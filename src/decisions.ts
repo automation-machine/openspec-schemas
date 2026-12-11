@@ -9,6 +9,7 @@ import {Document, parseAllDocuments, Scalar} from 'yaml';
 import {config, local} from './core.js';
 import {decisionPoints} from './decision-settings.js';
 import {normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
+import {commitOf, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
 import {withStateLock} from './state-lock.js';
 
 export const decisionDirectory = '.cliewen-openspec/decisions';
@@ -20,11 +21,19 @@ const channels = ['terminal', 'agent', 'factory'] as const;
 
 export type DecisionOption = {id: string; effect: string};
 export type DecisionAnswer = {option: string; by: string; via: string; statement?: string; reason: string; at: string; request: string};
+// Most points bind named files; accept-change binds a commit's tree and the
+// base it was requested against, so the answer can be committed with it.
+export type PathSubject = {name: string; baseline: string | null; paths: Record<string, string>};
+export type TreeSubject = {change: string; base: string; candidate: string; tree: string};
+export const isTreeSubject = (subject: PathSubject | TreeSubject): subject is TreeSubject => 'tree' in subject;
+export const subjectName = (subject: PathSubject | TreeSubject): string => isTreeSubject(subject) ? subject.change : subject.name;
+const acceptOptions = ['accept', 'request-changes', 'reject'];
+
 export type DecisionRecord = {
   version: 1; id: string; point: string; title: string; question: string;
   options: DecisionOption[]; evidence: string[]; risks: string[];
   recommendation: {option: string; reason: string};
-  subject: {name: string; baseline: string | null; paths: Record<string, string>};
+  subject: PathSubject | TreeSubject;
   requested: {by: string; at: string};
   answer?: DecisionAnswer;
 };
@@ -86,6 +95,27 @@ function subjectPaths(root: string, point: string, subject: string): string[] {
   return fail(`Decision point ${point} defines no subject`);
 }
 
+// The candidate is the committed HEAD and the base the integration branch's
+// tip; both must be settled before a judge can accept exactly this content.
+function treeSubject(root: string, change: string, options: DecisionOption[]): TreeSubject {
+  const ids = options.map(option => option.id);
+  if (ids.length !== acceptOptions.length || acceptOptions.some(id => !ids.includes(id))) fail(`accept-change options must be exactly ${acceptOptions.join(', ')}`);
+  if (!trackedFilesClean(root)) fail('accept-change needs a clean working tree: commit or stash the changes first, so the request binds what you will integrate');
+  const branch = config(root).acceptance.branch;
+  const base = commitOf(root, branch);
+  if (!base) fail(`The integration branch ${branch} does not exist; set acceptance.branch or create the branch`);
+  const candidate = commitOf(root, 'HEAD');
+  if (!candidate) fail('accept-change needs a commit to accept');
+  if (!isAncestor(root, base, candidate)) fail(`The tip of ${branch} is not in HEAD's history; merge ${branch} into this branch first, so acceptance covers the result you integrate`);
+  return {change, base, candidate, tree: treeDigest(root, candidate)};
+}
+
+function candidateUnchanged(root: string, record: DecisionRecord): void {
+  if (!isTreeSubject(record.subject)) return;
+  const head = commitOf(root, 'HEAD');
+  if (!head || treeDigest(root, head) !== record.subject.tree) fail(`Decision ${record.id} no longer matches HEAD: files outside ${decisionDirectory}/ changed since the request; write a new request for the current candidate`);
+}
+
 function baseline(root: string): string | null {
   try { return execFileSync('git', ['rev-parse', '--verify', '-q', 'HEAD'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true}).trim() || null; }
   catch { return null; }
@@ -129,9 +159,14 @@ function validateRecord(raw: unknown, file: string): DecisionRecord {
   if (raw.version !== 1) fail(`${file} has unsupported version ${String(raw.version)}`);
   const body = validateBody({title: raw.title, question: raw.question, options: raw.options, evidence: raw.evidence, risks: raw.risks, recommendation: raw.recommendation, requestedBy: (raw.requested as {by?: unknown} | undefined)?.by});
   only(raw.requested, ['by', 'at'], `${file} requested`);
-  only(raw.subject, ['name', 'baseline', 'paths'], `${file} subject`);
-  const paths = raw.subject.paths;
-  if (!paths || typeof paths !== 'object' || Array.isArray(paths) || Object.values(paths).some(value => typeof value !== 'string')) fail(`${file} subject.paths must map each bound path to its digest`);
+  if (raw.point === 'accept-change') {
+    only(raw.subject, ['change', 'base', 'candidate', 'tree'], `${file} subject`);
+    for (const key of ['change', 'base', 'candidate', 'tree']) text(raw.subject[key], `${file} subject.${key}`);
+  } else {
+    only(raw.subject, ['name', 'baseline', 'paths'], `${file} subject`);
+    const paths = raw.subject.paths;
+    if (!paths || typeof paths !== 'object' || Array.isArray(paths) || Object.values(paths).some(value => typeof value !== 'string')) fail(`${file} subject.paths must map each bound path to its digest`);
+  }
   if (raw.answer !== undefined) only(raw.answer, ['option', 'by', 'via', 'statement', 'reason', 'at', 'request'], `${file} answer`);
   const record = raw as unknown as DecisionRecord;
   if (!decisionPoints[record.point]) fail(`${file} names an undefined decision point: ${record.point}`);
@@ -166,7 +201,9 @@ export function readDecision(root: string, id: string): {record: DecisionRecord;
 }
 
 export function viewDecision(root: string, record: DecisionRecord): DecisionView {
-  const changedPaths = Object.entries(record.subject.paths).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
+  // A tree-bound decision applies to its candidate whatever happens later on the
+  // branch; `decision check` decides whether it covers a given integration.
+  const changedPaths = isTreeSubject(record.subject) ? [] : Object.entries(record.subject.paths).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
   const requestChanged = record.answer !== undefined && record.answer.request !== requestDigest(record);
   const state: DecisionState = record.answer === undefined ? 'pending' : changedPaths.length || requestChanged ? 'stale' : 'answered';
   return {...record, state, changedPaths, requestChanged, path: recordPath(record.id)};
@@ -190,14 +227,14 @@ export function requestDecision(root: string, point: string, subject: string, so
   if (!kebab.test(subject)) fail('Subject must be a kebab-case name');
   const body = validateBody(parseOneDocument(source, 'Request'));
   return withStateLock(root, () => {
-    const paths = Object.fromEntries(subjectPaths(root, point, subject).map(file => [file, contentDigest(root, file) as string]));
+    const bound = point === 'accept-change' ? treeSubject(root, subject, body.options) : {name: subject, baseline: baseline(root), paths: Object.fromEntries(subjectPaths(root, point, subject).map(file => [file, contentDigest(root, file) as string]))};
     const stem = `${subject}-${point}`, taken = new Set(ids(root));
     let id = stem;
     for (let n = 2; taken.has(id); n++) id = `${stem}-${n}`;
     const record: DecisionRecord = {
       version: 1, id, point, title: body.title, question: body.question, options: body.options,
       evidence: body.evidence, risks: body.risks, recommendation: body.recommendation,
-      subject: {name: subject, baseline: baseline(root), paths},
+      subject: bound,
       requested: {by: body.requestedBy, at: now.toISOString()},
     };
     fs.mkdirSync(local(root, decisionDirectory), {recursive: true});
@@ -215,6 +252,7 @@ function recordAnswer(root: string, id: string, input: AnswerInput, now: Date, a
     const view = viewDecision(root, record);
     if (record.answer !== undefined) fail(`Decision ${id} is already answered (${view.state}); write a new request to decide again`);
     if (view.changedPaths.length) fail(`Decision ${id} is stale: bound content changed since the request was written (${view.changedPaths.join(', ')}); write a new request`);
+    candidateUnchanged(root, record);
     if (!record.options.some(option => option.id === input.option)) fail(`Option ${input.option} is not listed; choose one of ${record.options.map(option => option.id).join(', ')}`);
     if (!allowedChannels.includes(input.via)) fail(`--via must be one of ${allowedChannels.join(', ')}`);
     const answer: DecisionAnswer = {option: input.option, by: text(input.by, '--by'), via: input.via, ...(input.statement === undefined ? {} : {statement: text(input.statement, '--statement')}), reason: text(input.reason, '--reason'), at: now.toISOString(), request: requestDigest(record)};
@@ -222,6 +260,7 @@ function recordAnswer(root: string, id: string, input: AnswerInput, now: Date, a
     const absolute = local(root, recordPath(id));
     if (fs.readFileSync(absolute, 'utf8') !== source) fail(`Decision ${id} changed while answering; review it again`);
     if (viewDecision(root, record).changedPaths.length) fail(`Decision ${id} became stale while answering; write a new request`);
+    candidateUnchanged(root, record);
     const answered = {...record, answer};
     fs.writeFileSync(absolute, serialize(answered));
     return viewDecision(root, answered);

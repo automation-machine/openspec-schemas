@@ -166,3 +166,102 @@ test('an approved change needs acceptance [ACPT-017] [Test-type: Integration] [C
   });
   assert.deepEqual(touchedChanges(r.root, base, 'HEAD'), [{change: 'demo', approved: true, archived: false, needsAcceptance: true}]);
 });
+
+const acceptBody = {
+  title: 'Accept the result of "Demo"',
+  question: 'Accept this result for integration?',
+  options: [{id: 'accept', effect: 'The agent archives and integrates.'}, {id: 'request-changes', effect: 'The agent revises and asks again.'}, {id: 'reject', effect: 'The change stops.'}],
+  evidence: ['All tasks are verified.'],
+  risks: ['None known.'],
+  recommendation: {option: 'accept', reason: 'Verified.'},
+  requestedBy: 'test-agent',
+};
+
+// A repository with main and a change branch whose tip is the candidate.
+function workspace(t) {
+  const r = repository(t);
+  const run = (args, {expected = 0, input} = {}) => {
+    const result = spawnSync(process.execPath, [cli, ...args], {cwd: r.root, encoding: 'utf8', input, timeout: 30000});
+    assert.equal(result.status, expected, result.stderr + result.stdout);
+    return result;
+  };
+  const json = (args, options) => JSON.parse(run([...args, '--json'], options).stdout);
+  r.write('.cliewen-openspec/config.yaml', 'docsRoot: docs\n');
+  const base = r.commit('base', {'README.md': 'base\n', '.gitignore': 'request.yaml\n'});
+  r.git('switch', '-qc', 'change');
+  const candidate = r.commit('work', {'openspec/changes/demo/proposal.md': '# Proposal\n', 'src/demo.txt': 'done\n'});
+  r.write('request.yaml', JSON.stringify(acceptBody));
+  const request = options => json(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], options).decision;
+  const answer = (id, option = 'accept', options) => json(['decision', 'answer', id, '--option', option, '--by', 'Judge', '--via', 'agent', '--reason', 'Checked.'], options).decision;
+  return {...r, run, json, base, candidate, request, answer};
+}
+
+test('an acceptance request binds the candidate tree and base [ACPT-001] [Test-type: Integration] [Case: bind] [Coverage: positive]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const w = workspace(t);
+  const decision = w.request();
+  assert.deepEqual(decision.subject, {change: 'demo', base: w.base, candidate: w.candidate, tree: treeDigest(w.root, w.candidate)});
+  assert.equal(decision.state, 'pending');
+});
+
+test('an acceptance request that cannot be bound writes nothing [ACPT-002] [Test-type: Integration] [Case: refusals] [Coverage: negative]', t => {
+  const w = workspace(t);
+  const refused = pattern => { assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, pattern); };
+  w.write('src/demo.txt', 'uncommitted\n');
+  refused(/needs a clean working tree/);
+  w.git('checkout', '--', 'src/demo.txt');
+  w.commit('use trunk', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: trunk\n'});
+  refused(/integration branch trunk does not exist/);
+  w.git('reset', '-q', '--hard', 'HEAD~1');
+  w.git('switch', '-q', 'main'); w.commit('main moves', {'README.md': 'moved\n'}); w.git('switch', '-q', 'change');
+  refused(/tip of main is not in HEAD's history/);
+  w.git('merge', '-q', '--no-edit', 'main');
+  w.write('request.yaml', JSON.stringify({...acceptBody, options: acceptBody.options.slice(0, 2), recommendation: {option: 'accept', reason: 'r'}}));
+  refused(/accept-change options must be exactly accept, request-changes, reject/);
+  assert.equal(fs.existsSync(path.join(w.root, '.cliewen-openspec/decisions')), false);
+});
+
+test('an acceptance answer is recorded while only decision files changed [ACPT-003] [Test-type: Integration] [Case: answer-after-commit] [Coverage: positive]', t => {
+  const w = workspace(t);
+  const decision = w.request();
+  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'request');
+  assert.equal(w.answer(decision.id).state, 'answered');
+});
+
+test('an acceptance answer is refused after the candidate changed [ACPT-003] [Test-type: Integration] [Case: candidate-moved] [Coverage: negative]', t => {
+  const w = workspace(t);
+  const decision = w.request();
+  w.commit('more work', {'src/demo.txt': 'changed\n'});
+  assert.match(w.run(['decision', 'answer', decision.id, '--option', 'accept', '--by', 'Judge', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /no longer matches HEAD[\s\S]*write a new request/);
+  assert.equal(w.json(['decision', 'show', decision.id]).decision.answer, undefined);
+});
+
+test('a tree-bound request shows its base and tree [DESQ-016] [Test-type: Integration] [Case: show] [Coverage: positive]', t => {
+  const w = workspace(t);
+  const shown = w.json(['decision', 'show', w.request().id]).decision;
+  assert.deepEqual(Object.keys(shown.subject).sort(), ['base', 'candidate', 'change', 'tree']);
+  assert.equal(shown.subject.paths, undefined);
+});
+
+test('an accept-change file with path digests is refused [DESQ-016] [Test-type: Integration] [Case: wrong-subject] [Coverage: negative]', t => {
+  const w = workspace(t);
+  const decision = w.request();
+  const file = path.join(w.root, decision.path);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/subject:\n(  .*\n)+/, 'subject:\n  name: demo\n  baseline: null\n  paths: {}\n'));
+  assert.match(w.run(['decision', 'show', decision.id], {expected: 2}).stderr, /subject has unknown key|Unknown .*subject key|subject/);
+});
+
+test('later commits keep an accepted candidate answered [DESQ-017] [Test-type: Integration] [Case: later-commits] [Coverage: positive]', t => {
+  const w = workspace(t);
+  const decision = w.answer(w.request().id);
+  w.commit('later', {'src/demo.txt': 'later\n', '.cliewen-openspec/decisions/.keep': ''});
+  assert.equal(w.json(['decision', 'show', decision.id]).decision.state, 'answered');
+});
+
+test('an edited accept-change request becomes stale [DESQ-017] [Test-type: Integration] [Case: edited-request] [Coverage: negative]', t => {
+  const w = workspace(t);
+  const decision = w.answer(w.request().id);
+  const file = path.join(w.root, decision.path);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('Accept this result for integration?', 'Accept something else?'));
+  assert.equal(w.json(['decision', 'show', decision.id]).decision.state, 'stale');
+});
