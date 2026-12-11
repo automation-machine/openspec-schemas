@@ -56,3 +56,40 @@ test('a flow page without a judge setting or an OpenSpec label is reported [ACPT
     .replace('["OpenSpec: verify"]', '["Verify"]');
   assert.deepEqual(flowPageProblems(page), ['OpenSpec phase verify is not labeled', 'setting for accept-change is missing']);
 });
+
+function repository(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-acceptance-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), text); };
+  const git = (...args) => {
+    const result = spawnSync('git', args, {cwd: root, encoding: 'utf8', timeout: 30000});
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid'); git('config', 'core.autocrlf', 'false');
+  const commit = (message, files) => { for (const [file, text] of Object.entries(files)) write(file, text); git('add', '-A'); git('commit', '-qm', message); return git('rev-parse', 'HEAD'); };
+  return {root, write, git, commit};
+}
+
+test('committing the answer keeps the tree digest [ACPT-004] [Test-type: Integration] [Case: answer-commit] [Coverage: positive]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const r = repository(t);
+  const candidate = r.commit('candidate', {'src/a.txt': 'one\n', 'openspec/changes/demo/proposal.md': '# Proposal\n'});
+  const answered = r.commit('answer', {'.cliewen-openspec/decisions/demo-accept-change.yaml': 'answer: yes\n'});
+  assert.equal(treeDigest(r.root, answered), treeDigest(r.root, candidate));
+  // A checkout with other line-ending settings reads the same objects.
+  r.git('config', 'core.autocrlf', 'true');
+  fs.rmSync(path.join(r.root, 'src/a.txt')); r.git('checkout', '--', 'src/a.txt');
+  assert.equal(treeDigest(r.root, 'HEAD'), treeDigest(r.root, candidate));
+});
+
+test('changing any other file changes the tree digest [ACPT-004] [Test-type: Integration] [Case: other-change] [Coverage: negative]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const r = repository(t);
+  const candidate = r.commit('candidate', {'src/a.txt': 'one\n'});
+  const edited = r.commit('edit', {'src/a.txt': 'two\n'});
+  assert.notEqual(treeDigest(r.root, edited), treeDigest(r.root, candidate));
+  const added = r.commit('add file', {'src/b.txt': 'two\n'});
+  assert.notEqual(treeDigest(r.root, added), treeDigest(r.root, edited), 'an added file counts');
+});
