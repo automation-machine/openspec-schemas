@@ -301,7 +301,8 @@ test('installed Delivery and Combined guidance asks for a decision request [DESQ
 });
 
 test('the decision flow page names its decision point and setting [DESQ-015] [Test-type: Integration] [Case: flow-page] [Coverage: positive]', async t => {
-  const page = fs.readFileSync(fileURLToPath(new URL('../docs/guide/decisions.md', import.meta.url)), 'utf8');
+  // Windows checkouts with core.autocrlf give the page CRLF line endings.
+  const page = fs.readFileSync(fileURLToPath(new URL('../docs/guide/decisions.md', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
   const diagrams = [...page.matchAll(/```mermaid\n([\s\S]*?)```/g)].map(match => match[1]);
   assert.equal(diagrams.length, 1, 'one flow diagram');
   assert.match(diagrams[0], /approve-proposal/);
