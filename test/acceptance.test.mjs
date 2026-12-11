@@ -515,3 +515,54 @@ async function workflowProblems(text) {
   if (!/else\s+base=origin\/main/.test(script)) problems.push('other branches do not use origin/main');
   return problems;
 }
+
+// Install the schemas into a fresh OpenSpec project and read them back.
+async function installedSchemas(t) {
+  const {parse} = await import('yaml');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-acceptance-guidance-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(root, 'openspec/specs'), {recursive: true});
+  fs.mkdirSync(path.join(root, 'openspec/changes'), {recursive: true});
+  fs.writeFileSync(path.join(root, 'openspec/config.yaml'), 'schema: spec-driven\n');
+  assert.equal(spawnSync('git', ['init', '-q'], {cwd: root}).status, 0);
+  const installed = spawnSync(process.execPath, [cli, 'init'], {cwd: root, encoding: 'utf8', timeout: 30000});
+  assert.equal(installed.status, 0, installed.stderr);
+  const schema = name => parse(fs.readFileSync(path.join(root, `openspec/schemas/${name}/schema.yaml`), 'utf8'));
+  return {delivery: schema('cliewen-delivery'), combined: schema('cliewen-all'), discovery: schema('cliewen-discovery'),
+    closure: fs.readFileSync(path.join(root, '.cliewen-openspec/closure.md'), 'utf8')};
+}
+
+test('acceptance is asked once and authorizes integration [ACPT-018] [Test-type: Integration] [Case: ask-once] [Coverage: positive]', async t => {
+  const {delivery, combined, closure} = await installedSchemas(t);
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    const apply = schema.apply.instruction;
+    for (const expected of [/When the result is implemented and verified[^.]*ask the judge to accept it once/, /decision request --point accept-change --subject <change>/,
+      /Show the request and stop until the judge answers/, /--statement/, /After request-changes, make the changes, verify them and ask for acceptance again/,
+      /After accept, archive the change with native OpenSpec and integrate it by acceptance\.integration[\s\S]*?without asking again/, /Do not archive before accept/,
+      /Archive only after the judge accepts the result/]) assert.match(apply, expected, `${name}: ${expected}`);
+  }
+  assert.match(closure, /Archive only after the judge accepted the result with accept-change, and do not ask again once accepted/);
+});
+
+test('planning steps and closure ask for no acceptance or separate archive approval [ACPT-018] [Test-type: Integration] [Case: not-earlier] [Coverage: negative]', async t => {
+  const {delivery, combined, closure} = await installedSchemas(t);
+  for (const artifact of [...delivery.artifacts, ...combined.artifacts]) assert.doesNotMatch(artifact.instruction, /point accept-change/, artifact.id);
+  for (const text of [delivery.apply.instruction, combined.apply.instruction, closure]) {
+    assert.doesNotMatch(text, /Archive requires its own authorization|Obtain the required archive authorization/);
+  }
+});
+
+test('installed guidance requires the check before a push [ACPT-015] [Test-type: Integration] [Case: check-before-push] [Coverage: positive]', async t => {
+  const {delivery, combined} = await installedSchemas(t);
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    const apply = schema.apply.instruction;
+    assert.match(apply, /Before you push tracked work or open its pull request, run cliewen-openspec decision check/, name);
+    assert.match(apply, /When it fails, request acceptance for the reported change and stop/, name);
+    assert.match(apply, /Never push tracked work to the integration branch while the check fails/, name);
+  }
+});
+
+test('Discovery, which asks for no plan approval, carries no push check [ACPT-015] [Test-type: Integration] [Case: discovery] [Coverage: negative]', async t => {
+  const {discovery} = await installedSchemas(t);
+  assert.doesNotMatch(discovery.apply.instruction, /decision check|point accept-change/);
+});

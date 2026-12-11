@@ -74,7 +74,7 @@ test('packed all workflow closes without delivery and delivers with approval and
   assert.ok(phaseGate >= 0 && allocation > phaseGate, 'Combined approval gate must precede shared allocation guidance');
   assert.doesNotMatch(pendingSpecs.instruction, /leave draft IDs unassigned/);
   const pendingDecision = JSON.parse(ospec('instructions', 'decision', '--change', name, '--json'));
-  assert.match(pendingDecision.instruction, /Implementation approval does not authorize archive/);
+  assert.match(pendingDecision.instruction, /Implementation approval does not authorize archive, push, or a pull request; the judge's acceptance of the result does/);
   assert.match(pendingDecision.instruction, /Check documented defaults, allowed inputs, and examples/);
   assert.equal(fs.existsSync(registryPath) ? fs.readFileSync(registryPath, 'utf8') : null, registryBeforeReview);
   assert.equal(fs.readFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'utf8'), configBeforeReview);
