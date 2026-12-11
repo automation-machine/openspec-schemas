@@ -1,6 +1,6 @@
 // Candidate-bound acceptance: which changes an integration touches, which of
 // them need an accepted `accept-change` decision, and whether they have one.
-import {decisionsDirectory, filesAt, fileAt, changedPaths, commitOf, isAncestor, treeDigest} from './git-objects.js';
+import {decisionsDirectory, filesAt, fileAt, changedPaths, commitOf, commitsBetween, isAncestor, treeDigest} from './git-objects.js';
 import {decisionFromText, isTreeSubject, requestDigest, subjectName, type DecisionRecord} from './decisions.js';
 import {config, configFrom} from './core.js';
 import {changeOfPath} from './openspec-changes.js';
@@ -76,6 +76,8 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     const accepted = answered.filter(record => record.answer?.option === 'accept');
     const match = accepted.find(record => isTreeSubject(record.subject) && record.subject.base === base && record.subject.tree === tree);
     if (match) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted for this base and content', decision: match.id};
+    const archived = archivedAfterAcceptance(root, base, candidate, touched.change, accepted);
+    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only the change and openspec/specs/ changed after acceptance', decision: archived};
     const reason = !requests.length ? 'no request: run decision request --point accept-change'
       : !answered.length ? 'not answered: the judge has not answered the acceptance request'
       : !accepted.length ? `answered with another option (${answered.map(record => record.answer?.option).join(', ')})`
@@ -88,6 +90,23 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     : changes.some(change => change.needsAcceptance) ? 'Every change that needs acceptance is accepted for this base and content.'
     : 'No tracked change needs acceptance in this integration.';
   return {version: 1, base, candidate, result: missing.length ? 'fail' : 'pass', message, changes};
+}
+
+// The archive the agent makes after `accept` needs no new acceptance: the
+// accepted tree must be the base's or a commit's in the checked range, and
+// everything after it may touch only the change itself, its archive
+// directory, the synced specs and decision files.
+function archivedAfterAcceptance(root: string, base: string, candidate: string, change: string, accepted: DecisionRecord[]): string | null {
+  const commits = [base, ...commitsBetween(root, base, candidate)];
+  const trees = new Map(commits.map(commit => [commit, treeDigest(root, commit)]));
+  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith('openspec/specs/') || changeOfPath(file)?.change === change;
+  for (const record of accepted) {
+    if (!isTreeSubject(record.subject)) continue;
+    const {tree, base: acceptedBase} = record.subject;
+    const at = commits.find(commit => trees.get(commit) === tree && isAncestor(root, acceptedBase, commit));
+    if (at && changedPaths(root, at, candidate).every(allowed)) return record.id;
+  }
+  return null;
 }
 
 export function checkSummary(result: CheckResult): string {

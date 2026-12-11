@@ -294,7 +294,7 @@ test('a merge that adds content of its own fails [ACPT-005] [Test-type: Integrat
   const w = approved(workspace(t));
   accepted(w);
   w.git('switch', '-q', 'main'); w.git('merge', '-q', '--no-ff', '--no-commit', 'change');
-  w.write('openspec/changes/demo/notes.md', 'added during the merge\n'); w.git('add', '-A'); w.git('commit', '-qm', 'merge');
+  w.write('src/extra.txt', 'added during the merge\n'); w.git('add', '-A'); w.git('commit', '-qm', 'merge');
   const result = check(w, ['--base', w.base], 1);
   assert.match(result.changes[0].reason, /^content changed/);
 });
@@ -386,4 +386,47 @@ test('an unknown revision is an error, not a result [ACPT-010] [Test-type: Integ
   const w = workspace(t);
   const result = w.run(['decision', 'check', '--base', 'no-such-ref', '--json'], {expected: 2});
   assert.deepEqual(JSON.parse(result.stdout), {ok: false, error: 'Base no-such-ref is not a commit'});
+});
+
+// OpenSpec's archive: move the change into the archive and sync its specs.
+function archive(w, extra = {}) {
+  fs.mkdirSync(path.join(w.root, 'openspec/changes/archive'), {recursive: true});
+  w.git('mv', 'openspec/changes/demo', 'openspec/changes/archive/2026-12-11-demo');
+  return w.commit('archive demo', {'openspec/specs/demo/spec.md': '# demo Specification\n', ...extra});
+}
+
+test('the archive after acceptance passes, pushed together or later [ACPT-021] [Test-type: Integration] [Case: archive-after] [Coverage: positive]', t => {
+  let w = approved(workspace(t));
+  const decision = accepted(w); archive(w);
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
+  let result = check(w, ['--base', w.base]);
+  assert.equal(result.result, 'pass', JSON.stringify(result));
+  assert.deepEqual([result.changes[0].status, result.changes[0].decision], ['accepted', decision.id]);
+  assert.match(result.changes[0].reason, /then archived/);
+  // The accepted result first, the archive in a later push.
+  w = approved(workspace(t)); accepted(w);
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
+  const integrated = w.git('rev-parse', 'HEAD');
+  archive(w);
+  result = check(w, ['--base', integrated]);
+  assert.equal(result.result, 'pass', JSON.stringify(result));
+});
+
+test('an archive without an acceptance fails [ACPT-021] [Test-type: Integration] [Case: archive-unaccepted] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  archive(w);
+  assert.match(check(w, [], 1).changes[0].reason, /^no request/);
+});
+
+test('an archive commit with other changes fails [ACPT-022] [Test-type: Integration] [Case: archive-plus-code] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  accepted(w); archive(w, {'src/demo.txt': 'slipped in\n'});
+  const result = check(w, [], 1);
+  assert.match(result.changes[0].reason, /^content changed/);
+});
+
+test('an archive commit with only its own files is not reported as changed [ACPT-022] [Test-type: Integration] [Case: archive-only] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w); archive(w, {'openspec/changes/archive/2026-12-11-demo/proposal.md': '# Proposal\n\nLinks repaired.\n'});
+  assert.equal(check(w).result, 'pass');
 });
