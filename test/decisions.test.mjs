@@ -1,0 +1,311 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {parse} from 'yaml';
+import {validateBody, parseOneDocument, decideAutomatically, requestDecision} from '../dist/decisions.js';
+import {decisionSettings, decisionPoints} from '../dist/decision-settings.js';
+
+const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+const change = 'openspec/changes/demo';
+
+const body = {
+  title: 'Approve the proposal "Demo"',
+  question: 'Approve this proposal for implementation?',
+  options: [{id: 'approve', effect: 'Implementation may start.'}, {id: 'revise', effect: 'The agent revises the proposal.'}],
+  evidence: ['The proposal covers every criterion.'],
+  risks: ['The format becomes a contract.'],
+  recommendation: {option: 'approve', reason: 'All choices are answered.'},
+  requestedBy: 'test-agent',
+};
+
+function fixture(t, {settings = 'docsRoot: docs\n'} = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decisions-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), text); };
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const run = (executable, args, {expected = 0, input} = {}) => {
+    const result = spawnSync(executable, args, {cwd: root, encoding: 'utf8', input, timeout: 30000});
+    assert.equal(result.status, expected, result.error?.message ?? result.stderr + result.stdout);
+    return result;
+  };
+  const git = (...args) => run('git', args).stdout.trim();
+  const cliewen = (args, options) => run(process.execPath, [cli, ...args], options);
+  const json = (args, options) => JSON.parse(cliewen([...args, '--json'], options).stdout);
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid'); git('config', 'core.autocrlf', 'false');
+  write('.cliewen-openspec/config.yaml', settings);
+  write(`${change}/proposal.md`, '# Proposal\n\nDo the thing.\n');
+  write(`${change}/decision.md`, '# Decision\n');
+  write(`${change}/specs/demo/spec.md`, '# Spec\n');
+  write(`${change}/tasks.md`, '- [ ] 1.1 Do it\n');
+  write('README.md', 'unrelated\n');
+  git('add', '.'); git('commit', '-qm', 'base');
+  write('request.yaml', JSON.stringify(body));
+  const request = (extra = {}) => json(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], extra).decision;
+  const answer = (id, extra = [], options) => json(['decision', 'answer', id, '--option', 'approve', '--by', 'A. Maintainer', '--via', 'agent', '--reason', 'Choices answered.', ...extra], options);
+  return {root, write, read, run, git, cliewen, json, request, answer};
+}
+
+test('a valid request is written with its bound subject [DESQ-001] [Test-type: Integration] [Case: write] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  assert.equal(decision.id, 'demo-approve-proposal');
+  assert.equal(decision.path, '.cliewen-openspec/decisions/demo-approve-proposal.yaml');
+  assert.equal(decision.state, 'pending');
+  const stored = parse(f.read(decision.path));
+  assert.equal(stored.version, 1);
+  assert.equal(stored.answer, undefined);
+  assert.equal(stored.subject.baseline, f.git('rev-parse', 'HEAD'));
+  assert.deepEqual(Object.keys(stored.subject.paths), [`${change}/decision.md`, `${change}/proposal.md`, `${change}/specs/demo/spec.md`, `${change}/tasks.md`]);
+  for (const digest of Object.values(stored.subject.paths)) assert.match(digest, /^sha256:[0-9a-f]{64}$/);
+  assert.match(f.read(decision.path), /at: "\d{4}-\d\d-\d\dT[^"]+Z"/, 'timestamps are quoted strings');
+});
+
+test('a request read from standard input is written [DESQ-001] [Test-type: Integration] [Case: stdin] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const decision = f.json(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', '-'], {input: `title: ${body.title}\nquestion: ${body.question}\noptions:\n  - {id: approve, effect: Start}\n  - {id: revise, effect: Revise}\nevidence: [e]\nrisks: [r]\nrecommendation: {option: approve, reason: ok}\nrequestedBy: agent\n`}).decision;
+  assert.equal(decision.state, 'pending');
+});
+
+test('a repeated request gets the next suffix and leaves the first unchanged [DESQ-002] [Test-type: Integration] [Case: repeat] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const first = f.request();
+  const before = f.read(first.path);
+  assert.equal(f.request().id, 'demo-approve-proposal-2');
+  assert.equal(f.request().id, 'demo-approve-proposal-3');
+  assert.equal(f.read(first.path), before);
+});
+
+test('a request for a missing change or undefined point writes nothing [DESQ-002] [Test-type: Integration] [Case: bad-subject] [Coverage: negative]', t => {
+  const f = fixture(t);
+  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'missing', '--from', 'request.yaml'], {expected: 2}).stderr, /No proposal found for change missing/);
+  assert.match(f.cliewen(['decision', 'request', '--point', 'merge-now', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /Unknown decision point: merge-now/);
+  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/decisions')), false);
+});
+
+test('invalid request bodies are refused in plain language [DESQ-003] [Test-type: Unit] [Case: validation] [Coverage: negative]', () => {
+  const refuse = (change, pattern) => assert.throws(() => validateBody({...body, ...change}), pattern);
+  refuse({title: undefined}, /missing title/);
+  refuse({options: [body.options[0]]}, /at least two options/);
+  refuse({recommendation: {option: 'reject', reason: 'x'}}, /not one of the listed options/);
+  refuse({extra: true}, /Unknown request field: extra/);
+  refuse({question: 'REPLACE_WITH_QUESTION'}, /template placeholder/);
+  refuse({evidence: ['<REQUIRED>']}, /template placeholder/);
+  refuse({options: [body.options[0], body.options[0]]}, /listed twice/);
+  refuse({risks: []}, /risks must be a nonempty list/);
+  assert.throws(() => parseOneDocument('title: a\n---\ntitle: b\n', 'Request'), /exactly one YAML document/);
+  assert.deepEqual(validateBody(body).options.map(option => option.id), ['approve', 'revise']);
+});
+
+test('the CLI refuses an invalid body and writes nothing [DESQ-003] [Test-type: Integration] [Case: cli-validation] [Coverage: negative]', t => {
+  const f = fixture(t);
+  f.write('request.yaml', JSON.stringify({...body, recommendation: {option: 'merge', reason: 'x'}}));
+  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /not one of the listed options/);
+  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/decisions')), false);
+});
+
+test('line endings alone do not make an answer stale [DESQ-004] [Test-type: Integration] [Case: crlf] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.answer(decision.id);
+  f.write(`${change}/proposal.md`, '# Proposal\r\n\r\nDo the thing.\r\n');
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'answered');
+  f.write(`${change}/proposal.md`, '# Proposal\r\n\r\nDo another thing.\r\n');
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'stale');
+});
+
+test('decision files are never bound [DESQ-004] [Test-type: Integration] [Case: store-excluded] [Coverage: negative]', t => {
+  const f = fixture(t);
+  f.write(`${change}/specs/demo/spec.md`, '# Spec\n');
+  const decision = f.request();
+  assert.equal(Object.keys(decision.subject.paths).some(file => file.startsWith('.cliewen-openspec/decisions/')), false);
+});
+
+test('an agent finds exactly the pending requests [DESQ-005] [Test-type: Integration] [Case: pending-list] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const answered = f.request(), second = f.request(), pending = f.request();
+  f.answer(answered.id);
+  f.answer(second.id);
+  const all = f.json(['decision', 'list']);
+  assert.equal(all.version, 1);
+  assert.deepEqual(all.decisions.map(d => [d.id, d.state]), [[answered.id, 'answered'], [second.id, 'answered'], [pending.id, 'pending']]);
+  const listed = f.json(['decision', 'list', '--pending']).decisions;
+  assert.deepEqual(listed.map(d => d.id), [pending.id]);
+  for (const key of ['id', 'point', 'title', 'question', 'options', 'evidence', 'risks', 'recommendation', 'state', 'path']) assert.ok(key in listed[0], key);
+  assert.match(f.cliewen(['decision', 'list', '--pending']).stdout, /Approve the proposal "Demo"[\s\S]*approve: Implementation may start\. \(recommended\)/);
+});
+
+test('an empty queue reports no pending decisions [DESQ-005] [Test-type: Integration] [Case: empty] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  assert.deepEqual(f.json(['decision', 'list', '--pending']).decisions, []);
+  assert.match(f.cliewen(['decision', 'list', '--pending']).stdout, /No pending decisions\./);
+});
+
+test('bound content changes after the answer make it stale [DESQ-006] [Test-type: Integration] [Case: content-edit] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.answer(decision.id);
+  f.write(`${change}/specs/demo/spec.md`, '# Spec\n\nNew requirement.\n');
+  const view = f.json(['decision', 'show', decision.id]).decision;
+  assert.equal(view.state, 'stale');
+  assert.deepEqual(view.changedPaths, [`${change}/specs/demo/spec.md`]);
+  fs.rmSync(path.join(f.root, `${change}/decision.md`));
+  assert.ok(f.json(['decision', 'show', decision.id]).decision.changedPaths.includes(`${change}/decision.md`));
+});
+
+test('editing the answered request makes it stale [DESQ-007] [Test-type: Integration] [Case: tamper] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.answer(decision.id);
+  f.write(decision.path, f.read(decision.path).replace('question: Approve this proposal for implementation?', 'question: Approve something else?'));
+  const view = f.json(['decision', 'show', decision.id]).decision;
+  assert.equal(view.state, 'stale');
+  assert.equal(view.requestChanged, true);
+  assert.deepEqual(view.changedPaths, []);
+});
+
+test('committing the answer, ticking tasks and rebasing keep it answered [DESQ-008] [Test-type: Integration] [Case: history] [Coverage: positive]', t => {
+  const f = fixture(t);
+  f.git('switch', '-qc', 'change');
+  const decision = f.request();
+  f.answer(decision.id);
+  f.git('add', '.'); f.git('commit', '-qm', 'answer');
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'answered');
+  f.write(`${change}/tasks.md`, '- [x] 1.1 Do it\n');
+  f.git('commit', '-qam', 'tick');
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'answered');
+  f.git('switch', '-q', 'main');
+  f.write('other.md', 'moved\n'); f.git('add', '.'); f.git('commit', '-qm', 'main moves');
+  f.git('switch', '-q', 'change'); f.git('rebase', '-q', 'main');
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'answered');
+});
+
+test('a person\'s answer is recorded through an agent with the trust limit [DESQ-009] [Test-type: Integration] [Case: agent-answer] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  const result = f.answer(decision.id, ['--statement', 'Ja, jeg godkender proposalen']);
+  assert.match(result.trustLimit, /declared, not authenticated/);
+  assert.equal(result.decision.state, 'answered');
+  const stored = parse(f.read(decision.path));
+  assert.deepEqual({...stored.answer, at: undefined, request: undefined}, {option: 'approve', by: 'A. Maintainer', via: 'agent', statement: 'Ja, jeg godkender proposalen', reason: 'Choices answered.', at: undefined, request: undefined});
+  assert.match(stored.answer.request, /^sha256:[0-9a-f]{64}$/);
+  assert.match(f.cliewen(['decision', 'show', decision.id]).stdout, /answer: approve by A\. Maintainer via agent/);
+});
+
+test('invalid answers change nothing and explain why [DESQ-010] [Test-type: Integration] [Case: refusals] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  const before = f.read(decision.path);
+  const refuse = (args, pattern) => assert.match(f.cliewen(['decision', 'answer', decision.id, ...args], {expected: 2}).stderr, pattern);
+  refuse(['--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], /Option merge is not listed; choose one of approve, revise/);
+  refuse(['--option', 'approve', '--by', 'A', '--via', 'email', '--reason', 'r'], /--via must be one of terminal, agent, factory/);
+  refuse(['--option', 'approve', '--via', 'agent', '--reason', 'r'], /requires --by/);
+  refuse(['--option', 'approve', '--by', 'A', '--via', 'policy', '--reason', 'r'], /--via must be one of/);
+  assert.equal(f.read(decision.path), before);
+  f.write(`${change}/proposal.md`, 'changed\n');
+  refuse(['--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], /stale: bound content changed[\s\S]*write a new request/);
+  f.write(`${change}/proposal.md`, '# Proposal\n\nDo the thing.\n');
+  f.answer(decision.id);
+  refuse(['--option', 'revise', '--by', 'A', '--via', 'agent', '--reason', 'r'], /already answered[\s\S]*write a new request/);
+  assert.match(f.cliewen(['decision', 'answer', 'nothing-here', '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /Unknown decision: nothing-here/);
+});
+
+test('every defined point uses ask without configuration [DESQ-011] [Test-type: Unit] [Case: defaults] [Coverage: positive]', () => {
+  assert.deepEqual(decisionSettings(undefined), {'approve-proposal': {policy: 'ask'}});
+  assert.deepEqual(decisionSettings({'approve-proposal': {policy: 'ask'}}), {'approve-proposal': {policy: 'ask'}});
+  assert.deepEqual(decisionSettings({'approve-proposal': {}}), {'approve-proposal': {policy: 'ask'}});
+});
+
+test('auto, unknown points and unknown values are refused [DESQ-012] [Test-type: Unit] [Case: invalid-policy] [Coverage: negative]', () => {
+  assert.throws(() => decisionSettings({'approve-proposal': {policy: 'auto'}}), /cannot be auto[\s\S]*Points that support auto: none\./);
+  assert.throws(() => decisionSettings({'merge-now': {policy: 'ask'}}), /Unknown decision point: merge-now/);
+  assert.throws(() => decisionSettings({'approve-proposal': {policy: 'sometimes'}}), /must be ask or auto/);
+  assert.throws(() => decisionSettings({'approve-proposal': {policy: 'ask', when: 'x'}}), /Unknown decisionPoints\.approve-proposal key: when/);
+});
+
+test('decision commands refuse a configuration with auto [DESQ-012] [Test-type: Integration] [Case: cli-policy] [Coverage: negative]', t => {
+  const f = fixture(t, {settings: 'decisionPoints:\n  approve-proposal:\n    policy: auto\n'});
+  assert.match(f.cliewen(['decision', 'list'], {expected: 2}).stderr, /cannot be auto/);
+});
+
+test('the automatic path records a policy decision only where a point allows it [DESQ-012] [Test-type: Unit] [Case: auto-path] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = requestDecision(f.root, 'approve-proposal', 'demo', JSON.stringify(body));
+  assert.throws(() => decideAutomatically(f.root, decision.id, 'approve', 'conditions hold'), /cannot be decided automatically/);
+});
+
+test('an automatic decision writes the same record with via policy [DESQ-012] [Test-type: Unit] [Case: auto-record] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const decision = requestDecision(f.root, 'approve-proposal', 'demo', JSON.stringify(body));
+  // No shipped point defines conditions yet; give one temporarily to exercise the record path.
+  decisionPoints['approve-proposal'].autoConditions = 'test-only condition';
+  t.after(() => { decisionPoints['approve-proposal'].autoConditions = null; });
+  const view = decideAutomatically(f.root, decision.id, 'approve', 'conditions hold');
+  assert.equal(view.state, 'answered');
+  assert.deepEqual([view.answer.by, view.answer.via, view.answer.reason], ['policy', 'policy', 'conditions hold']);
+});
+
+test('proposal approval binds the change planning files only [DESQ-013] [Test-type: Integration] [Case: subject] [Coverage: positive]', t => {
+  const f = fixture(t);
+  f.write(`${change}/design.md`, '# Design\n');
+  f.write(`${change}/notes/scratch.md`, 'not bound\n');
+  f.write('openspec/changes/other/proposal.md', '# Other\n');
+  const paths = Object.keys(f.request().subject.paths);
+  assert.deepEqual(paths, [`${change}/decision.md`, `${change}/design.md`, `${change}/proposal.md`, `${change}/specs/demo/spec.md`, `${change}/tasks.md`]);
+});
+
+test('a change without optional files binds its proposal alone [DESQ-013] [Test-type: Integration] [Case: minimal] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  for (const file of ['decision.md', 'tasks.md', 'specs']) fs.rmSync(path.join(f.root, change, file), {recursive: true});
+  assert.deepEqual(Object.keys(f.request().subject.paths), [`${change}/proposal.md`]);
+});
+
+test('installed Delivery and Combined guidance asks for a decision request [DESQ-014] [Test-type: Integration] [Case: installed-guidance] [Coverage: positive]', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-guidance-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(root, 'openspec/specs'), {recursive: true});
+  fs.mkdirSync(path.join(root, 'openspec/changes'), {recursive: true});
+  fs.writeFileSync(path.join(root, 'openspec/config.yaml'), 'schema: spec-driven\n');
+  assert.equal(spawnSync('git', ['init', '-q'], {cwd: root}).status, 0);
+  const installed = spawnSync(process.execPath, [cli, 'init'], {cwd: root, encoding: 'utf8', timeout: 30000});
+  assert.equal(installed.status, 0, installed.stderr);
+  const schema = name => parse(fs.readFileSync(path.join(root, `openspec/schemas/${name}/schema.yaml`), 'utf8'));
+  const delivery = schema('cliewen-delivery'), combined = schema('cliewen-all');
+  const guidance = [
+    /decision request --point approve-proposal --subject <change>/,
+    /stop until they answer/,
+    /decision answer <id> --option <option> --by <their name> --via agent --reason <reason> --statement "<their own words>"/,
+    /say that the answer was not recorded/,
+  ];
+  const instructions = {
+    'Delivery apply': delivery.apply.instruction,
+    'Combined decision': combined.artifacts.find(artifact => artifact.id === 'decision').instruction,
+    'Combined apply': combined.apply.instruction,
+  };
+  for (const [name, text] of Object.entries(instructions)) for (const pattern of guidance) assert.match(text, pattern, name);
+  // The proposal step comes before approval, so it carries no request guidance.
+  assert.doesNotMatch(delivery.artifacts.find(artifact => artifact.id === 'proposal').instruction, /decision request --point/);
+});
+
+test('the decision flow page names its decision point and setting [DESQ-015] [Test-type: Integration] [Case: flow-page] [Coverage: positive]', async t => {
+  const page = fs.readFileSync(fileURLToPath(new URL('../docs/guide/decisions.md', import.meta.url)), 'utf8');
+  const diagrams = [...page.matchAll(/```mermaid\n([\s\S]*?)```/g)].map(match => match[1]);
+  assert.equal(diagrams.length, 1, 'one flow diagram');
+  assert.match(diagrams[0], /approve-proposal/);
+  assert.match(diagrams[0], /decisionPoints\.approve-proposal\.policy/);
+  // Run the real Mermaid syntax check on the page in an isolated documentation root.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-flow-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(root, '.cliewen-openspec'), {recursive: true});
+  fs.mkdirSync(path.join(root, 'docs'), {recursive: true});
+  fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'documentationChecks:\n  mermaid: enforce\n  links: off\n  metadata: off\n');
+  fs.writeFileSync(path.join(root, 'docs/decisions.md'), page);
+  const result = spawnSync(process.execPath, [cli, 'docs', 'check', '--json'], {cwd: root, encoding: 'utf8', timeout: 60000});
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.categories.mermaid.status, 'passed', JSON.stringify(report.findings));
+  assert.equal(report.categories.mermaid.checked, 1);
+});

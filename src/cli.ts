@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {coordinate, syncIds, resumeIds, abandonRequest} from './ac-coordination.js';
 import path from 'node:path';
+import fs from 'node:fs';
 import { applyProfile, checkReport, lifecycle, uninstall, nextId, renamePrefix, capabilityForPrefix, recover, version } from './core.js';
 import {selectSetupProfile} from './setup-profile.js';
 
@@ -31,7 +32,7 @@ try {
   if (change && command !== 'check') throw Error('--change is supported only by check');
   if (failPending && command !== 'check') throw Error('--fail-on-pending is supported only by check');
   if (change && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) throw Error('Change must be a kebab-case name');
-  if (json && !['init', 'profile', 'update', 'uninstall', 'check', 'docs', 'ci', 'evidence'].includes(command ?? '')) throw Error('--json is supported only by init, profile, update, uninstall, check, docs check, ci inspect, and evidence compose');
+  if (json && !['init', 'profile', 'update', 'uninstall', 'check', 'docs', 'ci', 'evidence', 'decision'].includes(command ?? '')) throw Error('--json is supported only by init, profile, update, uninstall, check, docs check, ci inspect, evidence compose, and decision');
   if (capability && command !== 'check' && (command !== 'ac' || args[0] !== 'next')) throw Error('--capability is supported only by check and ac next');
   if (command === 'evidence') {
     if (args.shift() !== 'compose' || args.some(file => file.startsWith('--'))) throw Error('Use evidence compose REPORT REPORT [...]');
@@ -65,6 +66,37 @@ try {
       ] : []),
     ].join('\n'));
     process.exitCode = result.exitCode;
+  }
+  else if (command === 'decision') {
+    const action = args.shift();
+    const {requestDecision, listDecisions, showDecision, answerDecision, decisionSummary, trustLimit} = await import('./decisions.js');
+    const values: Record<string, string | undefined> = Object.fromEntries(['--point', '--subject', '--from', '--option', '--by', '--via', '--reason', '--statement'].map(name => [name, option(name)]));
+    const pending = flag('--pending');
+    const allowed: Record<string, string[]> = {request: ['--point', '--subject', '--from'], list: [], show: [], answer: ['--option', '--by', '--via', '--reason', '--statement']};
+    const usage = 'Use decision request --point POINT --subject SUBJECT --from FILE|-, decision list [--pending], decision show ID, or decision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT]; each accepts --json';
+    if (!action || !Object.hasOwn(allowed, action)) throw Error(usage);
+    const extra = [...Object.entries(values).filter(([name, value]) => value !== undefined && !allowed[action].includes(name)).map(([name]) => name), ...(pending && action !== 'list' ? ['--pending'] : [])];
+    if (extra.length) throw Error(`${extra.join(', ')} not supported by decision ${action}. ${usage}`);
+    const required = (name: string): string => { const value = values[name]; if (value === undefined) throw Error(`decision ${action} requires ${name}. ${usage}`); return value; };
+    if (action === 'list') {
+      if (args.length) throw Error(usage);
+      const decisions = listDecisions(root, pending);
+      console.log(json ? JSON.stringify({version: 1, decisions}, null, 2) : decisions.length ? decisions.map(decisionSummary).join('\n\n') : `No ${pending ? 'pending ' : ''}decisions.`);
+    } else if (action === 'show') {
+      if (args.length !== 1) throw Error(usage);
+      const decision = showDecision(root, args[0]);
+      console.log(json ? JSON.stringify({version: 1, decision}, null, 2) : decisionSummary(decision));
+    } else if (action === 'request') {
+      if (args.length) throw Error(usage);
+      const from = required('--from');
+      const source = from === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(from), 'utf8');
+      const decision = requestDecision(root, required('--point'), required('--subject'), source);
+      console.log(json ? JSON.stringify({version: 1, decision}, null, 2) : `Pending decision ${decision.id} written to ${decision.path}.\n${decisionSummary(decision)}`);
+    } else {
+      if (args.length !== 1) throw Error(usage);
+      const decision = answerDecision(root, args[0], {option: required('--option'), by: required('--by'), via: required('--via'), reason: required('--reason'), statement: values['--statement']});
+      console.log(json ? JSON.stringify({version: 1, decision, trustLimit}, null, 2) : `Recorded ${decision.answer!.option} for ${decision.id} in ${decision.path}.\n${trustLimit}`);
+    }
   }
   else if (command === 'ac') {
     const action = args.shift();
@@ -110,7 +142,7 @@ try {
     ].join('\n'));
     if (!json && result.error !== undefined) console.error(result.error);
     process.exitCode = result.error === undefined ? (result.ok ? 0 : 1) : 2;
-  } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
+  } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {
   const message = e instanceof Error ? e.message : String(e);

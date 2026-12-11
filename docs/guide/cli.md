@@ -181,6 +181,17 @@ To return to local allocation, finish or abandon pending requests, run `ac sync`
 
 Use `evidence compose REPORT REPORT [...] [--json]` to write the configured evidence report from two or more original reports. Use repository-relative paths and collect every input for the same revision and scope. See [combine reports from different runners](../testing/evidence.md#combine-reports-from-different-runners).
 
+## decision
+
+```sh
+cliewen-openspec decision request --point approve-proposal --subject add-csv-export --from request.yaml
+cliewen-openspec decision list --pending --json
+cliewen-openspec decision show add-csv-export-approve-proposal
+cliewen-openspec decision answer add-csv-export-approve-proposal --option approve --by "A. Maintainer" --via agent --reason "Scope and tests match." --statement "Yes, go ahead."
+```
+
+`decision request` writes a pending request to `.cliewen-openspec/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `answered` or `stale`; `--pending` lists only requests that wait for an answer. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
+
 ## check
 
 ```sh

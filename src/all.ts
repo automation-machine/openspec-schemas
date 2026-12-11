@@ -4,6 +4,7 @@ import {template, instruction, deliveryTestingInstruction, routing} from './sche
 export function allFiles(): Record<string, string> {
   const base = 'openspec/schemas/cliewen-all/';
   const approval = instruction('all/instructions/approval.md');
+  const decisionRequests = instruction('base/instructions/decision-requests.md');
   const artifacts = [
     {id: 'proposal', generates: 'proposal.md', description: 'Question, intent, and limits', template: 'proposal.md', requires: []},
     {id: 'investigation', generates: 'investigation.md', description: 'Alternatives and observed evidence', template: 'investigation.md', requires: ['proposal']},
@@ -13,12 +14,13 @@ export function allFiles(): Record<string, string> {
   ].map(artifact => {
     const shared = artifact.id === 'investigation' ? instruction('discovery/instructions/investigation.md')
       : artifact.id === 'specs' ? instruction('delivery/instructions/specs.md')
-      : artifact.id === 'tasks' ? deliveryTestingInstruction('tasks') : '';
+      : artifact.id === 'tasks' ? deliveryTestingInstruction('tasks')
+      : artifact.id === 'decision' ? decisionRequests : '';
     return {...artifact, instruction: [routing, approval, instruction(`all/instructions/${artifact.id}.md`), shared].filter(Boolean).join(' ')};
   });
   return {
     [base + 'schema.yaml']: stringify({name: 'cliewen-all', version: 1, description: 'Investigation through delivery or explicit no-delivery closure in one change', artifacts,
-      apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, approval, instruction('all/instructions/apply.md'), deliveryTestingInstruction('apply')].join(' ')}}),
+      apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, approval, instruction('all/instructions/apply.md'), decisionRequests, deliveryTestingInstruction('apply')].join(' ')}}),
     [base + 'templates/proposal.md']: template('all/templates/proposal.md'),
     [base + 'templates/investigation.md']: template('discovery/templates/investigation.md'),
     [base + 'templates/decision.md']: template('all/templates/decision.md'),

@@ -25,6 +25,11 @@
       "prefix": "EVID",
       "previousPrefixes": [],
       "highWater": 4
+    },
+    "decision-queue": {
+      "prefix": "DESQ",
+      "previousPrefixes": [],
+      "highWater": 15
     }
   },
   "unassignedPrefixes": {}

@@ -41,6 +41,7 @@ ac:
     work-scoping: SCOPE
     change-closure: CLOSE
     evidence-first-verification: EVID
+    decision-queue: DESQ
   padding: 3
 testing:
   quality:

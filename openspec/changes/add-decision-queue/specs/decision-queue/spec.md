@@ -1,0 +1,119 @@
+# Spec Delta
+
+## Purpose
+
+Decision points become explicit decision requests that a person or an agent can find, answer and audit after the session ends. A request states what is asked, the options and their effects, the evidence, risks and a recommendation. Its answer records who answered, through which channel and why, and is bound to the exact content it concerns, so it cannot be reused after that content changes. See Decision 036, "Present every decision point as an explicit decision request" (`docs/decisions/036-explicit-decision-requests.md`).
+
+## ADDED Requirements
+
+### Requirement: Write a pending decision request
+
+`decision request --point POINT --subject SUBJECT --from FILE|-` SHALL write a pending request to `.cliewen-openspec/decisions/<subject>-<point>.yaml`, with a numeric suffix for repeats. The request SHALL contain `version: 1`, an `id`, the point, a title, a question, at least two options each with an effect, evidence, risks, a recommendation naming a listed option with its reason, the bound subject, and who requested it and when, with timestamps as strings.
+
+#### Scenario: A valid request is written [DESQ-001]
+Test-type: Integration
+- **WHEN** an agent supplies a complete request body for a defined point and subject
+- **THEN** the command writes one YAML file in `.cliewen-openspec/decisions/` with the request fields, the baseline commit and a digest per bound path, and no `answer`
+- **AND** `--json` reports the new request's id and path
+
+#### Scenario: A repeated request gets a new file [DESQ-002]
+Test-type: Integration
+- **WHEN** a request for the same subject and point already exists
+- **THEN** the new request is written with the next free numeric suffix and the existing file is unchanged
+
+#### Scenario: An invalid request is refused [DESQ-003]
+Test-type: Unit
+- **WHEN** the body names an undefined point, lacks a required field, has fewer than two options, recommends an option that is not listed, contains an unknown field, contains more than one YAML document, or still holds a template placeholder
+- **THEN** the command writes nothing and names the problem in plain language
+
+### Requirement: Bind a request to its content
+
+A request's subject SHALL record the current commit as `baseline` and a SHA-256 digest of each bound path's text, read with one fixed line-ending rule. The subject SHALL never bind files under `.cliewen-openspec/decisions/`.
+
+#### Scenario: Line endings alone do not make an answer stale [DESQ-004]
+Test-type: Integration
+- **WHEN** the same bound content is checked out with different line endings, as with `core.autocrlf` on Windows
+- **THEN** the digests match and the decision remains `answered`
+
+### Requirement: List and show decisions
+
+`decision list [--pending] [--json]` and `decision show ID [--json]` SHALL report each decision with its state. JSON output SHALL carry a format version and, for each decision, its id, point, title, question, options, recommendation, state and path, and the answer when present.
+
+#### Scenario: An agent finds pending requests [DESQ-005]
+Test-type: Integration
+- **WHEN** an agent runs `decision list --pending --json` in a repository with pending, answered and stale decisions
+- **THEN** the output lists exactly the pending requests with everything needed to present and answer them
+
+### Requirement: Compute decision state
+
+A decision without an answer SHALL be `pending`. An answered decision SHALL be `answered` while every bound digest matches the current content and the request digest stored in the answer matches the request fields, and `stale` otherwise. The state SHALL be computed when read and never stored.
+
+#### Scenario: Bound content changes after the answer [DESQ-006]
+Test-type: Integration
+- **WHEN** a bound file's text changes after the decision was answered
+- **THEN** list and show report the decision as `stale` and name the changed path
+
+#### Scenario: The answered request is edited [DESQ-007]
+Test-type: Integration
+- **WHEN** any request field changes after the answer was recorded
+- **THEN** list and show report the decision as `stale` because the request digest no longer matches
+
+#### Scenario: Recording the answer and moving history keep the answer valid [DESQ-008]
+Test-type: Integration
+- **WHEN** the answer is committed, a task checkbox in a bound `tasks.md` is ticked, or the branch is rebased without changes to bound content
+- **THEN** the decision remains `answered`
+
+### Requirement: Answer a decision request
+
+`decision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT]` SHALL add an `answer` to the request's file with the option, answerer, channel, reason, the statement when given, the time and a SHA-256 digest of the request fields. It SHALL recheck the bound content immediately before writing. It SHALL state in its output that the answerer's identity is declared, not authenticated.
+
+#### Scenario: A person's answer is recorded through an agent [DESQ-009]
+Test-type: Integration
+- **WHEN** an agent records a person's answer with `--via agent` and the person's own words as `--statement`
+- **THEN** the file gains an answer with those values, the decision becomes `answered`, and the output states the trust limit
+
+#### Scenario: An invalid answer is refused [DESQ-010]
+Test-type: Integration
+- **WHEN** the option is not listed, a required flag is missing, the decision is already answered, or the decision is stale
+- **THEN** the command changes nothing and explains why, and a stale or answered decision points to writing a new request
+
+### Requirement: Configure each decision point's policy
+
+`.cliewen-openspec/config.yaml` SHALL accept `decisionPoints.<point>.policy` with the value `ask` or `auto`. A point without a setting SHALL use `ask`. `auto` SHALL be accepted only for points whose conditions the engine defines; no point defines conditions in this version. An automatic decision SHALL write the same record with `via: policy` and its reason.
+
+#### Scenario: No policy is configured [DESQ-011]
+Test-type: Unit
+- **WHEN** the configuration has no `decisionPoints` section
+- **THEN** every defined point uses `ask`
+
+#### Scenario: Auto is requested for a point without conditions [DESQ-012]
+Test-type: Unit
+- **WHEN** the configuration sets `auto` for `approve-proposal`, or sets an unknown point or value
+- **THEN** decision commands refuse the configuration and name the points that support `auto`, which is none in this version
+
+### Requirement: Define the proposal approval point
+
+The engine SHALL define the decision point `approve-proposal`. Its default subject SHALL bind the change's `proposal.md`, `decision.md` or `design.md` when present, every file under `specs/`, and `tasks.md` with task checkbox marks normalized. A missing answer SHALL NOT block implementation in this version.
+
+#### Scenario: Proposal approval binds the change's planning files [DESQ-013]
+Test-type: Integration
+- **WHEN** an agent requests `approve-proposal` for a change without naming paths
+- **THEN** the request binds the change's proposal, decision or design, specs and tasks files and nothing outside the change
+
+### Requirement: Guide agents to request proposal approval
+
+The Delivery and Combined schema guidance SHALL ask the agent, when the proposal is ready for approval, to write an `approve-proposal` request and stop. When the person answers in conversation, the guidance SHALL ask the agent to record that answer with `decision answer`, using the person's own words as the statement.
+
+#### Scenario: Installed guidance asks for a request instead of a chat question [DESQ-014]
+Test-type: Integration
+- **WHEN** the Delivery and Combined schemas are installed
+- **THEN** their approval guidance tells the agent to write an `approve-proposal` request, stop, and record the person's answer with their own words
+
+### Requirement: Document the decision queue flow
+
+The guide SHALL include a page for the decision queue flow with a Mermaid diagram that marks the `approve-proposal` decision point and names the `decisionPoints.approve-proposal.policy` setting that controls it.
+
+#### Scenario: The flow page names its decision point and setting [DESQ-015]
+Test-type: Integration
+- **WHEN** the documentation is checked
+- **THEN** the flow page's diagram passes the Mermaid check and contains the `approve-proposal` point and its configuration field

@@ -4,6 +4,9 @@ Changes that matter to projects using Cliewen for OpenSpec.
 
 ## Unreleased
 
+- Record proposal approval as a decision request instead of a question that disappears with the conversation. `decision request`, `decision list`, `decision show` and `decision answer` write and read YAML files in `.cliewen-openspec/decisions/`. Each answer is bound to the change's planning files and becomes `stale` when they change. Delivery and Combined guidance asks agents to write the request and record your answer in your own words. Approval stays advisory: a missing answer does not block implementation. [Decision requests](docs/guide/decisions.md)
+- New installations write `decisionPoints` to `.cliewen-openspec/config.yaml`. Existing configuration keeps working without it. Earlier Cliewen versions refuse a configuration that contains `decisionPoints`, so upgrade every tool that reads the file together. [Decision points](docs/configuration.md#decision-points)
+
 ## 0.8.2 (2026-11-30)
 
 - Delivery and Combined now suggest describing the user's situation when it helps narrow an acceptance criterion.

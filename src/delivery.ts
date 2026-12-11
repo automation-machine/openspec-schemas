@@ -11,7 +11,7 @@ export function deliveryFiles(): Record<string, string> {
   const base = 'openspec/schemas/cliewen-delivery/';
   return {
     '.cliewen-openspec/templates/decision.md': template('base/templates/decision.md'),
-    [base + 'schema.yaml']: stringify({ name: 'cliewen-delivery', version: 1, description: 'Delivery with shared documentation, decisions and evidence', artifacts, apply: { requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, deliveryTestingInstruction('apply')].join(' ') } }),
+    [base + 'schema.yaml']: stringify({ name: 'cliewen-delivery', version: 1, description: 'Delivery with shared documentation, decisions and evidence', artifacts, apply: { requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, instruction('base/instructions/decision-requests.md'), deliveryTestingInstruction('apply')].join(' ') } }),
     [base + 'templates/proposal.md']: template('delivery/templates/proposal.md'),
     [base + 'templates/spec.md']: template('delivery/templates/spec.md'),
     [base + 'templates/design.md']: template('delivery/templates/design.md'),

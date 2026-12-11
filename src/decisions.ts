@@ -1,0 +1,245 @@
+// Decision requests (Decision 036): pending questions with options, evidence,
+// risks and a recommendation, answered through one command and bound to the
+// exact content they concern. Records are data in .cliewen-openspec/decisions/;
+// the ask/auto policy is a setting in .cliewen-openspec/config.yaml.
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {Document, parseAllDocuments, Scalar} from 'yaml';
+import {config, local} from './core.js';
+import {decisionPoints} from './decision-settings.js';
+import {normalizeTaskMarks, proposalApprovalPaths} from './openspec-changes.js';
+import {withStateLock} from './state-lock.js';
+
+export const decisionDirectory = '.cliewen-openspec/decisions';
+export const trustLimit = 'The answerer\'s identity is declared, not authenticated: the record shows who was named as answering, not who actually did.';
+const kebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const optionId = /^[a-z][a-z0-9-]*$/;
+const placeholder = /REPLACE_WITH_|<REQUIRED>/;
+const channels = ['terminal', 'agent', 'factory'] as const;
+
+export type DecisionOption = {id: string; effect: string};
+export type DecisionAnswer = {option: string; by: string; via: string; statement?: string; reason: string; at: string; request: string};
+export type DecisionRecord = {
+  version: 1; id: string; point: string; title: string; question: string;
+  options: DecisionOption[]; evidence: string[]; risks: string[];
+  recommendation: {option: string; reason: string};
+  subject: {name: string; baseline: string | null; paths: Record<string, string>};
+  requested: {by: string; at: string};
+  answer?: DecisionAnswer;
+};
+export type DecisionState = 'pending' | 'answered' | 'stale';
+export type DecisionView = DecisionRecord & {state: DecisionState; changedPaths: string[]; requestChanged: boolean; path: string};
+
+const recordKeys = ['version', 'id', 'point', 'title', 'question', 'options', 'evidence', 'risks', 'recommendation', 'subject', 'requested', 'answer'];
+const bodyKeys = ['title', 'question', 'options', 'evidence', 'risks', 'recommendation', 'requestedBy'];
+
+function fail(message: string): never { throw Error(message); }
+function text(value: unknown, name: string): string {
+  if (typeof value !== 'string' || !value.trim()) fail(`${name} must be a nonempty string`);
+  if (placeholder.test(value)) fail(`${name} still holds a template placeholder; replace it with the actual content`);
+  return value;
+}
+function only(value: unknown, allowed: string[], name: string): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${name} must be a mapping`);
+  for (const key of Object.keys(value)) if (!allowed.includes(key)) fail(`Unknown ${name} field: ${key}`);
+}
+function list(value: unknown, name: string): string[] {
+  if (!Array.isArray(value) || !value.length) fail(`${name} must be a nonempty list`);
+  return value.map((item, index) => text(item, `${name}[${index}]`));
+}
+
+// One YAML document only, as the Go tool's approval reader requires: a second
+// document could carry content that some readers see and others ignore.
+export function parseOneDocument(source: string, name: string): unknown {
+  const documents = parseAllDocuments(source);
+  if (!Array.isArray(documents) || documents.length !== 1) fail(`${name} must contain exactly one YAML document`);
+  const [document] = documents;
+  if (document.errors.length) fail(`${name} is not valid YAML: ${document.errors[0].message}`);
+  // Keep timestamps and other scalars as written, so every reader computes the same digest.
+  return document.toJS({});
+}
+
+function sortDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortDeep);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortDeep((value as Record<string, unknown>)[key])]));
+  return value;
+}
+const sha256 = (value: string) => `sha256:${createHash('sha256').update(value).digest('hex')}`;
+
+export function requestDigest(record: DecisionRecord): string {
+  const {answer: _answer, ...request} = record;
+  return sha256(JSON.stringify(sortDeep(request)));
+}
+
+// One rule for reading bound text: CRLF becomes LF, so Windows checkouts with
+// core.autocrlf bind the same content as LF checkouts.
+export function contentDigest(root: string, file: string): string | null {
+  if (file === decisionDirectory || file.startsWith(`${decisionDirectory}/`)) fail(`Decision files cannot be bound: ${file}`);
+  const absolute = local(root, file);
+  if (!fs.existsSync(absolute)) return null;
+  return sha256(normalizeTaskMarks(file, fs.readFileSync(absolute, 'utf8').replace(/\r\n/g, '\n')));
+}
+
+function subjectPaths(root: string, point: string, subject: string): string[] {
+  if (point === 'approve-proposal') return proposalApprovalPaths(root, subject);
+  return fail(`Decision point ${point} defines no subject`);
+}
+
+function baseline(root: string): string | null {
+  try { return execFileSync('git', ['rev-parse', '--verify', '-q', 'HEAD'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true}).trim() || null; }
+  catch { return null; }
+}
+
+export function validateBody(raw: unknown): {title: string; question: string; options: DecisionOption[]; evidence: string[]; risks: string[]; recommendation: {option: string; reason: string}; requestedBy: string} {
+  only(raw, bodyKeys, 'request');
+  for (const key of bodyKeys) if (raw[key] === undefined) fail(`Request is missing ${key}`);
+  if (!Array.isArray(raw.options) || raw.options.length < 2) fail('Request options must list at least two options');
+  const seen = new Set<string>();
+  const options = raw.options.map((option, index) => {
+    only(option, ['id', 'effect'], `options[${index}]`);
+    const id = text(option.id, `options[${index}].id`);
+    if (!optionId.test(id)) fail(`options[${index}].id must be lowercase letters, digits and hyphens, starting with a letter`);
+    if (seen.has(id)) fail(`Option ${id} is listed twice`);
+    seen.add(id);
+    return {id, effect: text(option.effect, `options[${index}].effect`)};
+  });
+  only(raw.recommendation, ['option', 'reason'], 'recommendation');
+  const recommended = text(raw.recommendation.option, 'recommendation.option');
+  if (!seen.has(recommended)) fail(`recommendation.option ${recommended} is not one of the listed options`);
+  return {
+    title: text(raw.title, 'title'), question: text(raw.question, 'question'), options,
+    evidence: list(raw.evidence, 'evidence'), risks: list(raw.risks, 'risks'),
+    recommendation: {option: recommended, reason: text(raw.recommendation.reason, 'recommendation.reason')},
+    requestedBy: text(raw.requestedBy, 'requestedBy'),
+  };
+}
+
+function validateRecord(raw: unknown, file: string): DecisionRecord {
+  only(raw, recordKeys, file);
+  if (raw.version !== 1) fail(`${file} has unsupported version ${String(raw.version)}`);
+  const body = validateBody({title: raw.title, question: raw.question, options: raw.options, evidence: raw.evidence, risks: raw.risks, recommendation: raw.recommendation, requestedBy: (raw.requested as {by?: unknown} | undefined)?.by});
+  only(raw.requested, ['by', 'at'], `${file} requested`);
+  only(raw.subject, ['name', 'baseline', 'paths'], `${file} subject`);
+  const paths = raw.subject.paths;
+  if (!paths || typeof paths !== 'object' || Array.isArray(paths) || Object.values(paths).some(value => typeof value !== 'string')) fail(`${file} subject.paths must map each bound path to its digest`);
+  if (raw.answer !== undefined) only(raw.answer, ['option', 'by', 'via', 'statement', 'reason', 'at', 'request'], `${file} answer`);
+  const record = raw as unknown as DecisionRecord;
+  if (!decisionPoints[record.point]) fail(`${file} names an undefined decision point: ${record.point}`);
+  return record;
+}
+
+const ids = (root: string) => {
+  const directory = local(root, decisionDirectory);
+  return fs.existsSync(directory) ? fs.readdirSync(directory).filter(name => name.endsWith('.yaml')).map(name => name.slice(0, -5)).sort() : [];
+};
+const recordPath = (id: string) => `${decisionDirectory}/${id}.yaml`;
+
+function serialize(record: DecisionRecord): string {
+  const document = new Document(record);
+  // Quote timestamps so YAML 1.1 readers do not turn them into dates.
+  for (const key of [['requested', 'at'], ['answer', 'at']]) {
+    const node = document.getIn(key, true);
+    if (node instanceof Scalar) node.type = Scalar.QUOTE_DOUBLE;
+  }
+  return document.toString({lineWidth: 0});
+}
+
+export function readDecision(root: string, id: string): {record: DecisionRecord; source: string} {
+  if (!kebab.test(id)) fail(`Unknown decision: ${id}`);
+  const file = recordPath(id), absolute = local(root, file);
+  if (!fs.existsSync(absolute)) fail(`Unknown decision: ${id}`);
+  const source = fs.readFileSync(absolute, 'utf8');
+  return {record: validateRecord(parseOneDocument(source, file), file), source};
+}
+
+export function viewDecision(root: string, record: DecisionRecord): DecisionView {
+  const changedPaths = Object.entries(record.subject.paths).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
+  const requestChanged = record.answer !== undefined && record.answer.request !== requestDigest(record);
+  const state: DecisionState = record.answer === undefined ? 'pending' : changedPaths.length || requestChanged ? 'stale' : 'answered';
+  return {...record, state, changedPaths, requestChanged, path: recordPath(record.id)};
+}
+
+export function listDecisions(root: string, pendingOnly = false): DecisionView[] {
+  config(root);
+  return ids(root).map(id => viewDecision(root, readDecision(root, id).record)).filter(view => !pendingOnly || view.state === 'pending');
+}
+
+export function showDecision(root: string, id: string): DecisionView {
+  config(root);
+  return viewDecision(root, readDecision(root, id).record);
+}
+
+export function requestDecision(root: string, point: string, subject: string, source: string, now = new Date()): DecisionView {
+  // Loading the configuration validates every point's policy; `auto` is
+  // refused there for points without engine-defined conditions.
+  config(root);
+  if (!decisionPoints[point]) fail(`Unknown decision point: ${point}. Defined points: ${Object.keys(decisionPoints).join(', ')}`);
+  if (!kebab.test(subject)) fail('Subject must be a kebab-case name');
+  const body = validateBody(parseOneDocument(source, 'Request'));
+  return withStateLock(root, () => {
+    const paths = Object.fromEntries(subjectPaths(root, point, subject).map(file => [file, contentDigest(root, file) as string]));
+    const stem = `${subject}-${point}`, taken = new Set(ids(root));
+    let id = stem;
+    for (let n = 2; taken.has(id); n++) id = `${stem}-${n}`;
+    const record: DecisionRecord = {
+      version: 1, id, point, title: body.title, question: body.question, options: body.options,
+      evidence: body.evidence, risks: body.risks, recommendation: body.recommendation,
+      subject: {name: subject, baseline: baseline(root), paths},
+      requested: {by: body.requestedBy, at: now.toISOString()},
+    };
+    fs.mkdirSync(local(root, decisionDirectory), {recursive: true});
+    fs.writeFileSync(local(root, recordPath(id)), serialize(record), {flag: 'wx'});
+    return viewDecision(root, record);
+  });
+}
+
+export type AnswerInput = {option: string; by: string; via: string; reason: string; statement?: string};
+
+function recordAnswer(root: string, id: string, input: AnswerInput, now: Date, allowedChannels: readonly string[]): DecisionView {
+  config(root);
+  return withStateLock(root, () => {
+    const {record, source} = readDecision(root, id);
+    const view = viewDecision(root, record);
+    if (record.answer !== undefined) fail(`Decision ${id} is already answered (${view.state}); write a new request to decide again`);
+    if (view.changedPaths.length) fail(`Decision ${id} is stale: bound content changed since the request was written (${view.changedPaths.join(', ')}); write a new request`);
+    if (!record.options.some(option => option.id === input.option)) fail(`Option ${input.option} is not listed; choose one of ${record.options.map(option => option.id).join(', ')}`);
+    if (!allowedChannels.includes(input.via)) fail(`--via must be one of ${allowedChannels.join(', ')}`);
+    const answer: DecisionAnswer = {option: input.option, by: text(input.by, '--by'), via: input.via, ...(input.statement === undefined ? {} : {statement: text(input.statement, '--statement')}), reason: text(input.reason, '--reason'), at: now.toISOString(), request: requestDigest(record)};
+    // Recheck immediately before writing: neither the record nor its bound content may have moved.
+    const absolute = local(root, recordPath(id));
+    if (fs.readFileSync(absolute, 'utf8') !== source) fail(`Decision ${id} changed while answering; review it again`);
+    if (viewDecision(root, record).changedPaths.length) fail(`Decision ${id} became stale while answering; write a new request`);
+    const answered = {...record, answer};
+    fs.writeFileSync(absolute, serialize(answered));
+    return viewDecision(root, answered);
+  });
+}
+
+export function answerDecision(root: string, id: string, input: AnswerInput, now = new Date()): DecisionView {
+  return recordAnswer(root, id, input, now, channels);
+}
+
+// The record an `auto` policy writes. It is not reachable from the CLI and no
+// point permits it yet; the direct route in milestone 3 is its first user.
+export function decideAutomatically(root: string, id: string, option: string, reason: string, now = new Date()): DecisionView {
+  const {record} = readDecision(root, id);
+  if (decisionPoints[record.point]?.autoConditions === null) fail(`Decision point ${record.point} cannot be decided automatically`);
+  return recordAnswer(root, id, {option, by: 'policy', via: 'policy', reason}, now, ['policy']);
+}
+
+export function decisionSummary(view: DecisionView): string {
+  const lines = [
+    `${view.title}`,
+    `  id: ${view.id}   point: ${view.point}   state: ${view.state}`,
+    `  question: ${view.question}`,
+    ...view.options.map(option => `  - ${option.id}: ${option.effect}${option.id === view.recommendation.option ? ' (recommended)' : ''}`),
+    `  recommendation: ${view.recommendation.option}, because ${view.recommendation.reason}`,
+    `  evidence: ${view.evidence.join('; ')}`,
+    `  risks: ${view.risks.join('; ')}`,
+  ];
+  if (view.answer) lines.push(`  answer: ${view.answer.option} by ${view.answer.by} via ${view.answer.via} at ${view.answer.at}: ${view.answer.reason}`);
+  if (view.changedPaths.length) lines.push(`  changed since request: ${view.changedPaths.join(', ')}`);
+  if (view.requestChanged) lines.push('  the request was edited after it was answered');
+  return lines.join('\n');
+}

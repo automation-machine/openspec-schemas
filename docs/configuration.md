@@ -171,6 +171,18 @@ readiness:
 
 [How an agent handles an unanswered question](guide/workflow.md#assess-implementation-readiness)
 
+## Decision points
+
+Each decision point has a policy. `ask` makes the agent write a decision request and wait for an answer. A point without a setting uses `ask`.
+
+```yaml
+decisionPoints:
+  approve-proposal:
+    policy: ask
+```
+
+`auto` lets Cliewen decide when conditions it defines hold, and still writes a record. No current point defines such conditions, so `auto` is refused for every point today, as are unknown points and values. Requests and answers are data and live in `.cliewen-openspec/decisions/`, not in this file. [Decision requests](guide/decisions.md)
+
 ## Release notes at change closure
 
 The agent checks by default whether delivered changes warrant a release note during the pre-archive review. Set `releaseNotes.path` to an existing repository-relative file or directory to select a destination explicitly. For example:
@@ -208,6 +220,9 @@ contextSelection:
   maxFiles: 8
 review:
   maxRounds: 1
+decisionPoints:
+  approve-proposal:
+    policy: ask
 readiness:
   enabled: true
   threshold: 3
