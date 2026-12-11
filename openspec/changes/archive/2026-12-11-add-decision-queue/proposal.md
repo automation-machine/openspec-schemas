@@ -2,15 +2,15 @@
 
 ## Why
 
-Decision points exist today only as agent questions in a conversation. When the session ends, the question, its evidence and the answer are lost, and an external agent can neither find nor answer them. [Decision 036: Present every decision point as an explicit decision request](../../../docs/decisions/036-explicit-decision-requests.md) requires a pending request with a fixed structure, one answer command for people and agents, and an `ask` or `auto` policy per decision point. [Decision 037: Let OpenSpec own the format and the engine own decisions](../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md) places that queue in this project's CLI, not in OpenSpec.
+Decision points exist today only as agent questions in a conversation. When the session ends, the question, its evidence and the answer are lost, and an external agent can neither find nor answer them. [Decision 036: Present every decision point as an explicit decision request](../../../../docs/decisions/036-explicit-decision-requests.md) requires a pending request with a fixed structure, one answer command for people and agents, and an `ask` or `auto` policy per decision point. [Decision 037: Let OpenSpec own the format and the engine own decisions](../../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md) places that queue in this project's CLI, not in OpenSpec.
 
-This change is milestone 1 of [the change engine plan](../../../docs/plans/change-engine.md), the project's planning authority. Acceptance (milestone 2), routes (milestone 3) and plan changes (milestone 4) all become decision types in this queue, so its storage, format and binding to content must hold for all of them.
+This change is milestone 1 of [the change engine plan](../../../../docs/plans/change-engine.md), the project's planning authority. Acceptance (milestone 2), routes (milestone 3) and plan changes (milestone 4) all become decision types in this queue, so its storage, format and binding to content must hold for all of them.
 
 ## Question, scope, and investigation limits
 
 **Question:** Which command names, file location and file format should the decision queue use, and how does a decision bind to the exact content it concerns?
 
-**In scope:** creating pending requests; listing them in human and JSON form; answering with answerer, reason and the bound content; the per-point `ask`/`auto` policy in `.cliewen-openspec/config.yaml` (the single configuration file under [Decision 038](../../../docs/decisions/038-documented-fixed-flows-and-one-configuration-file.md)); a flow page with a Mermaid diagram for the queue; and guidance that tells agents to write a request instead of only asking in chat.
+**In scope:** creating pending requests; listing them in human and JSON form; answering with answerer, reason and the bound content; the per-point `ask`/`auto` policy in `.cliewen-openspec/config.yaml` (the single configuration file under [Decision 038](../../../../docs/decisions/038-documented-fixed-flows-and-one-configuration-file.md)); a flow page with a Mermaid diagram for the queue; and guidance that tells agents to write a request instead of only asking in chat.
 
 **Out of scope:** acceptance and its CI check (milestone 2), route decisions (milestone 3), plan-change decisions and the inbox (milestone 4), and evidence input fingerprints (milestone 5). Restricting who may answer is also out of scope: like the Go tool, this milestone records a declared answerer but cannot authenticate one.
 
@@ -24,7 +24,7 @@ This change is milestone 1 of [the change engine plan](../../../docs/plans/chang
 4. Answers survive the session and are reviewable in Git history and pull requests.
 5. The format fits acceptance, route, override, proposal approval and plan change without a second mechanism.
 6. Parallel branches do not routinely conflict over queue files.
-7. Behavior is testable by deterministic CLI and JSON tests ([Decision 041](../../../docs/decisions/041-change-scoped-agent-trials.md)).
+7. Behavior is testable by deterministic CLI and JSON tests ([Decision 041](../../../../docs/decisions/041-change-scoped-agent-trials.md)).
 
 ## Decisions for the owner
 

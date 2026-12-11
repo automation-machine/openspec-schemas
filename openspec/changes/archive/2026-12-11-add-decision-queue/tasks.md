@@ -35,7 +35,7 @@ Assertion review: 34 controlled faults, one or more per case, each failed its ta
 
 ## Deferred
 
-The owner deferred these on December 11, 2026; [the change engine plan](../../../docs/plans/change-engine.md) tracks them.
+The owner deferred these on December 11, 2026; [the change engine plan](../../../../docs/plans/change-engine.md) tracks them.
 
 - Run the agent trial for the changed approval guidance under Decision 041: a fresh agent reaching proposal approval writes an `approve-proposal` request, stops, and records the person's actual statement.
 - Use the queue on this repository's next change, and record what helped or got in the way.
