@@ -8,7 +8,7 @@ inputs:
   docs/guide/decisions.md: 6f316d25176488ed938a4634c57c56d33edf2b1d8802c44957e3c47c8d093d9b
   openspec/changes/add-decision-queue/.openspec.yaml: 65c3345e1c3d504d7d6d4c78031a47c64dce0bd538d041c90aa63facc03a7aba
   openspec/changes/add-decision-queue/specs/decision-queue/spec.md: 45911fba1cd49963941e8160291632c76ca47560b7821a94835fd4c364c4c9df
-  openspec/changes/add-decision-queue/tasks.md: 692e82f38a11ad5efe7b291c464743c76a976c59df6d32e7c33e12d9f465483d
+  openspec/changes/add-decision-queue/tasks.md: 956fadbf4c56af720147200367992043f62776aca09eeaf0b96fa7e761a723a5
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
   openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
@@ -35,12 +35,12 @@ inputs:
   src/cli.ts: a6adbbd8499575bd69c126365a1f59f40eb4d5a8355dd503bd7b9c034e087d08
   src/core.ts: 622a239b01c124ffde6e710bc24bfd6bd782405863aaef990e0769d4ca1f03d8
   src/decision-settings.ts: 34b55dae49a1c2bb98efbc274a97d2a0986b0408cb6dfaacc939ca91bbaf0d1d
-  src/decisions.ts: 03c24070c0d227ea857bc19044c1b1a179e65ab3e75af7da2ae743ceec3abb54
+  src/decisions.ts: 157468eeff331043b3ca0ca57df3a457b5de6b4c74173bdef7614c7d6341d7fe
   src/delivery.ts: 4d09a3f3517e7a8a6e0e8ac45a0e76e979293bb6308da14b58f73aa12c89c366
   src/openspec-changes.ts: 5bcbe454112a6152f041fb4f45b21621069b6d42deb9c9993d6fc1b30032ce5e
   src/schema-source.ts: 8b96e27fd3a0332062be476ca344733d95461bcaa1072968e4577293ed109659
   src/state-lock.ts: 3090151d2af8d77466d30cbd9e8854620f3e5f5b568c6438e1f4a0fef2815199
-  test/decisions.test.mjs: 6a085dd0e62d56ddcec8fa01c48a69f784f944a701217636316d0a78aa2fa5f8
+  test/decisions.test.mjs: 46c03df2cf3dcc43297215406d858a4012748c26c584cee09bc4df95fdf9eb2a
 effectiveness:
   - scenario: DESQ-001
     cases:
@@ -240,7 +240,7 @@ effectiveness:
       - --test-name-pattern
       - \[DESQ-005\]
       - test/decisions.test.mjs
-    observation: The pending-list case failed on an assertion while empty and malformed-record still passed; restoring the source made every DESQ-005 test pass again.
+    observation: The pending-list case failed on an assertion while empty and malformed-record and copied-record still passed; restoring the source made every DESQ-005 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-005
@@ -260,7 +260,7 @@ effectiveness:
       - --test-name-pattern
       - \[DESQ-005\]
       - test/decisions.test.mjs
-    observation: The empty case failed on an assertion while pending-list and malformed-record still passed; restoring the source made every DESQ-005 test pass again.
+    observation: The empty case failed on an assertion while pending-list and malformed-record and copied-record still passed; restoring the source made every DESQ-005 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-005
@@ -280,7 +280,27 @@ effectiveness:
       - --test-name-pattern
       - \[DESQ-005\]
       - test/decisions.test.mjs
-    observation: The malformed-record case failed on an assertion while pending-list and empty still passed; restoring the source made every DESQ-005 test pass again.
+    observation: The malformed-record case failed on an assertion while pending-list and empty and copied-record still passed; restoring the source made every DESQ-005 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-005
+    cases:
+      - copied-record
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A copied decision file is refused instead of listed twice.
+    defect: Accept a decision file whose id differs from its name.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-005\]
+      - test/decisions.test.mjs
+    observation: The copied-record case failed on an assertion while pending-list and empty and malformed-record still passed; restoring the source made every DESQ-005 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-006

@@ -333,6 +333,13 @@ test('a malformed decision file stops the listing and names the file [DESQ-005] 
   assert.match(f.cliewen(['decision', 'list', '--pending'], {expected: 2}).stderr, /Unknown \.cliewen-openspec\/decisions\/demo-approve-proposal\.yaml field: surprise/);
 });
 
+test('a copied decision file is refused instead of listed twice [DESQ-005] [Test-type: Integration] [Case: copied-record] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.write('.cliewen-openspec/decisions/demo-approve-proposal-copy.yaml', f.read(decision.path));
+  assert.match(f.cliewen(['decision', 'list'], {expected: 2}).stderr, /demo-approve-proposal-copy\.yaml declares id demo-approve-proposal; the id must match the file name/);
+});
+
 test('an answer stays answered while bound content is unchanged [DESQ-006] [Test-type: Integration] [Case: unchanged] [Coverage: positive]', t => {
   const f = fixture(t);
   const decision = f.request();

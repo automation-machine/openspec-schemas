@@ -18,9 +18,24 @@
 
 ## Final review
 
-- [ ] 2.1 Run an agent trial for the changed approval guidance under Decision 041: a fresh agent reaching proposal approval writes an `approve-proposal` request, stops, and records the person's actual statement. Record the result and its limits in `docs/testing/`.
 - [x] 2.2 Review the delivery against the proposal, decision and spec, run `npm test`, `cliewen-openspec docs check` and `openspec validate add-decision-queue`, and record the evidence report for the scenarios.
 
-## Workflow follow-up
+### Closure review (December 11, 2026)
 
-- [ ] 3.1 Use the queue on this repository's next change: write its `approve-proposal` request and record the owner's answer. Record what helped or got in the way in this change or the plan.
+Scope: every agreed outcome in `decision.md` is delivered and verified by the tagged tests in `test/decisions.test.mjs`. Two additions were necessary: `DESQ-003` and `DESQ-012` also require Integration evidence, and the configuration reference and CLI reference document the commands. No unrequested behavior was added.
+
+Code review, one round (`review.maxRounds: 1`), of `main..add-decision-queue` read directly:
+
+- Medium, fixed: a decision file whose `id` differed from its file name, such as a hand-copied request, was listed twice under one id with the wrong path. `readDecision` now refuses it, tested by the `copied-record` case.
+- Low, not fixed: `decision answer` rewrites the file in place, so a crash during the write could truncate it; Git history keeps the previous content.
+- Low, not fixed: one malformed decision file stops the whole listing. This is the strict-parsing design, but a factory polling the queue sees no requests until the file is repaired.
+- Low, not fixed: `--from` resolves relative to the working directory, not `--root`.
+
+Assertion review: 34 controlled faults, one or more per case, each failed its targeted test on an assertion and was restored; see `.cliewen-openspec/reviews/change-add-decision-queue.yaml`. The remaining `lifecycle-unresolved` warning predates this change: several permanent specs have scenarios without AC IDs, so lifecycle comparison cannot run in this repository.
+
+## Deferred
+
+The owner deferred these on December 11, 2026; [the change engine plan](../../../docs/plans/change-engine.md) tracks them.
+
+- Run the agent trial for the changed approval guidance under Decision 041: a fresh agent reaching proposal approval writes an `approve-proposal` request, stops, and records the person's actual statement.
+- Use the queue on this repository's next change, and record what helped or got in the way.

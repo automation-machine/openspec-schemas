@@ -150,7 +150,10 @@ export function readDecision(root: string, id: string): {record: DecisionRecord;
   const file = recordPath(id), absolute = local(root, file);
   if (!fs.existsSync(absolute)) fail(`Unknown decision: ${id}`);
   const source = fs.readFileSync(absolute, 'utf8');
-  return {record: validateRecord(parseOneDocument(source, file), file), source};
+  const record = validateRecord(parseOneDocument(source, file), file);
+  // A copied file would otherwise list twice under one id and report the wrong path.
+  if (record.id !== id) fail(`${file} declares id ${record.id}; the id must match the file name`);
+  return {record, source};
 }
 
 export function viewDecision(root: string, record: DecisionRecord): DecisionView {

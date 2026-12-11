@@ -61,6 +61,8 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - External reference repair.
 - Identifier allocation for artifact types beyond acceptance criteria and decisions.
 - Ticket-system adapters for plans.
+- Run the agent trial for the decision queue's proposal-approval guidance ([Decision 041](../decisions/041-change-scoped-agent-trials.md)) before the next release. The owner deferred it when milestone 1 closed.
+- Use the decision queue for the next change's proposal approval, and record what helped or got in the way.
 - A new agent session cannot find the active plan on its own, or know that the next milestone should become an OpenSpec change. The next-work command in milestone 4 should solve this without requiring a pointer in `AGENTS.md`.
 
 Until the inbox exists in milestone 4, this list is its record.
