@@ -6,7 +6,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse} from 'yaml';
-import {validateBody, parseOneDocument, decideAutomatically, requestDecision} from '../dist/decisions.js';
+import {validateBody, parseOneDocument, decideAutomatically, requestDecision, contentDigest} from '../dist/decisions.js';
 import {decisionSettings, decisionPoints} from '../dist/decision-settings.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
@@ -126,9 +126,11 @@ test('line endings alone do not make an answer stale [DESQ-004] [Test-type: Inte
 
 test('decision files are never bound [DESQ-004] [Test-type: Integration] [Case: store-excluded] [Coverage: negative]', t => {
   const f = fixture(t);
-  f.write(`${change}/specs/demo/spec.md`, '# Spec\n');
-  const decision = f.request();
-  assert.equal(Object.keys(decision.subject.paths).some(file => file.startsWith('.cliewen-openspec/decisions/')), false);
+  const first = f.request();
+  f.answer(first.id);
+  const second = f.request();
+  assert.equal(Object.keys(second.subject.paths).some(file => file.startsWith('.cliewen-openspec/decisions/')), false);
+  assert.throws(() => contentDigest(f.root, first.path), /Decision files cannot be bound/);
 });
 
 test('an agent finds exactly the pending requests [DESQ-005] [Test-type: Integration] [Case: pending-list] [Coverage: positive]', t => {
@@ -402,16 +404,3 @@ test('artifact steps before approval carry no request guidance [DESQ-014] [Test-
   }
 });
 
-test('the flow check rejects a broken diagram [DESQ-015] [Test-type: Integration] [Case: broken-diagram] [Coverage: negative]', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-flow-bad-'));
-  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  fs.mkdirSync(path.join(root, '.cliewen-openspec'), {recursive: true});
-  fs.mkdirSync(path.join(root, 'docs'), {recursive: true});
-  fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'documentationChecks:\n  mermaid: enforce\n  links: off\n  metadata: off\n');
-  fs.writeFileSync(path.join(root, 'docs/decisions.md'), '# Flow\n\n```mermaid\nflowchart LR\n    A[approve-proposal --> \n```\n');
-  const result = spawnSync(process.execPath, [cli, 'docs', 'check', '--json'], {cwd: root, encoding: 'utf8', timeout: 60000});
-  const report = JSON.parse(result.stdout);
-  assert.equal(report.categories.mermaid.status, 'issues');
-  assert.equal(report.ok, false);
-  assert.ok(report.findings.some(finding => finding.path === 'docs/decisions.md'), JSON.stringify(report.findings));
-});

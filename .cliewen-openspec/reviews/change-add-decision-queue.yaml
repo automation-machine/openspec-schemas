@@ -40,7 +40,7 @@ inputs:
   src/openspec-changes.ts: 5bcbe454112a6152f041fb4f45b21621069b6d42deb9c9993d6fc1b30032ce5e
   src/schema-source.ts: 8b96e27fd3a0332062be476ca344733d95461bcaa1072968e4577293ed109659
   src/state-lock.ts: 3090151d2af8d77466d30cbd9e8854620f3e5f5b568c6438e1f4a0fef2815199
-  test/decisions.test.mjs: 39cb02159bffd5278e25cfd181b4bcc65218193f91ad7ff5f9c410ca15b65aaa
+  test/decisions.test.mjs: 6a085dd0e62d56ddcec8fa01c48a69f784f944a701217636316d0a78aa2fa5f8
 effectiveness:
   - scenario: DESQ-001
     cases:
@@ -57,9 +57,49 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - a valid request is written
+      - \[DESQ-001\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    observation: The write case failed on an assertion while stdin and missing-from still passed; restoring the source made every DESQ-001 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-001
+    cases:
+      - stdin
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/cli.ts
+    method: controlled-fault
+    assertion: A body piped on standard input is written as a request.
+    defect: Read --from - as a file path instead of standard input.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-001\]
+      - test/decisions.test.mjs
+    observation: The stdin case failed on an assertion while write and missing-from still passed; restoring the source made every DESQ-001 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-001
+    cases:
+      - missing-from
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/cli.ts
+    method: controlled-fault
+    assertion: decision request refuses --option and writes nothing.
+    defect: Accept options that belong to another subcommand.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-001\]
+      - test/decisions.test.mjs
+    observation: The missing-from case failed on an assertion while write and stdin still passed; restoring the source made every DESQ-001 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-002
@@ -77,9 +117,29 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - a repeated request gets the next suffix
+      - \[DESQ-002\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    observation: The repeat case failed on an assertion while bad-subject still passed; restoring the source made every DESQ-002 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-002
+    cases:
+      - bad-subject
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An undefined point is refused by name before anything is written.
+    defect: Skip the defined-point check.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-002\]
+      - test/decisions.test.mjs
+    observation: The bad-subject case failed on an assertion while repeat still passed; restoring the source made every DESQ-002 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-003
@@ -91,16 +151,36 @@ effectiveness:
     sourceFiles:
       - src/decisions.ts
     method: controlled-fault
-    assertion: A recommendation outside the options is refused and nothing is written.
+    assertion: A recommendation outside the options is refused in the reader and the CLI.
     defect: Accept a recommendation that is not a listed option.
     command:
       - node
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - invalid request bodies are refused|the CLI refuses an invalid body
+      - \[DESQ-003\]
       - test/decisions.test.mjs
-    observation: 2 targeted tests failed on an assertion (Missing expected exception.'); restoring the source made them pass again.
+    observation: The validation and cli-validation cases failed on an assertion while valid-body still passed; restoring the source made every DESQ-003 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-003
+    cases:
+      - valid-body
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A valid body keeps the stated requester.
+    defect: Replace the requester with a constant.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-003\]
+      - test/decisions.test.mjs
+    observation: The valid-body case failed on an assertion while validation and cli-validation still passed; restoring the source made every DESQ-003 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-004
@@ -118,9 +198,29 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - line endings alone do not make an answer stale
+      - \[DESQ-004\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    observation: The crlf case failed on an assertion while store-excluded still passed; restoring the source made every DESQ-004 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-004
+    cases:
+      - store-excluded
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A second request binds no decision file and the digest refuses one.
+    defect: Bind earlier decision files and drop the guard against binding them.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-004\]
+      - test/decisions.test.mjs
+    observation: The store-excluded case failed on an assertion while crlf still passed; restoring the source made every DESQ-004 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-005
@@ -138,9 +238,49 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - an agent finds exactly the pending requests
+      - \[DESQ-005\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    observation: The pending-list case failed on an assertion while empty and malformed-record still passed; restoring the source made every DESQ-005 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-005
+    cases:
+      - empty
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/cli.ts
+    method: controlled-fault
+    assertion: An empty pending listing says that no pending decisions exist.
+    defect: Drop "pending" from the empty-queue message.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-005\]
+      - test/decisions.test.mjs
+    observation: The empty case failed on an assertion while pending-list and malformed-record still passed; restoring the source made every DESQ-005 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-005
+    cases:
+      - malformed-record
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A decision file with an unknown field stops the listing and is named.
+    defect: Accept unknown fields in stored decision files.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-005\]
+      - test/decisions.test.mjs
+    observation: The malformed-record case failed on an assertion while pending-list and empty still passed; restoring the source made every DESQ-005 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-006
@@ -158,9 +298,30 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - bound content changes after the answer
+      - \[DESQ-006\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    observation: The content-edit case failed on an assertion while unchanged still passed; restoring the source made every DESQ-006 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-006
+    cases:
+      - content-edit
+      - unchanged
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: Unchanged bound content keeps the answer answered.
+    defect: Treat matching digests as changed.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-006\]
+      - test/decisions.test.mjs
+    observation: The content-edit and unchanged cases failed on an assertion; restoring the source made every DESQ-006 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-007
@@ -178,9 +339,29 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - editing the answered request makes it stale
+      - \[DESQ-007\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    observation: The tamper case failed on an assertion while untouched still passed; restoring the source made every DESQ-007 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-007
+    cases:
+      - untouched
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An untouched answered request keeps its digest.
+    defect: Include the answer in the request digest.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-007\]
+      - test/decisions.test.mjs
+    observation: The untouched case failed on an assertion while tamper still passed; restoring the source made every DESQ-007 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-008
@@ -198,14 +379,35 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - committing the answer, ticking tasks and rebasing
+      - \[DESQ-008\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    observation: The history case failed on an assertion while rebase-change still passed; restoring the source made every DESQ-008 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-008
+    cases:
+      - rebase-change
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: A rebase that adds a task makes the approval stale.
+    defect: Ignore task list content entirely.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-008\]
+      - test/decisions.test.mjs
+    observation: The rebase-change case failed on an assertion while history still passed; restoring the source made every DESQ-008 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-009
     cases:
       - agent-answer
+      - placeholder-statement
     testFiles:
       - test/decisions.test.mjs
     sourceFiles:
@@ -218,9 +420,29 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - a person's answer is recorded through an agent
+      - \[DESQ-009\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    observation: The agent-answer and placeholder-statement cases failed on an assertion; restoring the source made every DESQ-009 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-009
+    cases:
+      - placeholder-statement
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A placeholder statement is refused and the request stays pending.
+    defect: Store the statement without validation.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-009\]
+      - test/decisions.test.mjs
+    observation: The placeholder-statement case failed on an assertion while agent-answer still passed; restoring the source made every DESQ-009 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-010
@@ -238,9 +460,30 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - invalid answers change nothing
+      - \[DESQ-010\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Recorded revise for demo-approve-proposal in .cliewen-openspec/decisions/demo-approve-proposal.yaml.); restoring the source made it pass again.
+    observation: The refusals case failed on an assertion while corrected still passed; restoring the source made every DESQ-010 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-010
+    cases:
+      - refusals
+      - corrected
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A corrected answer given at a terminal is recorded.
+    defect: Drop terminal from the answer channels.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-010\]
+      - test/decisions.test.mjs
+    observation: The refusals and corrected cases failed on an assertion; restoring the source made every DESQ-010 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-011
@@ -258,9 +501,29 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - every defined point uses ask without configuration
+      - \[DESQ-011\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    observation: The defaults case failed on an assertion while not-mapping still passed; restoring the source made every DESQ-011 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-011
+    cases:
+      - not-mapping
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decision-settings.ts
+    method: controlled-fault
+    assertion: A decisionPoints list is refused as not a mapping.
+    defect: Accept a list as the decisionPoints mapping.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-011\]
+      - test/decisions.test.mjs
+    observation: The not-mapping case failed on an assertion while defaults still passed; restoring the source made every DESQ-011 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-012
@@ -279,9 +542,49 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - auto, unknown points and unknown values are refused|decision commands refuse a configuration with auto
+      - \[DESQ-012\]
       - test/decisions.test.mjs
-    observation: 2 targeted tests failed on an assertion (Missing expected exception.'); restoring the source made them pass again.
+    observation: The invalid-policy and cli-policy cases failed on an assertion while auto-path and auto-record still passed; restoring the source made every DESQ-012 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-012
+    cases:
+      - auto-path
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The automatic path refuses a point without conditions.
+    defect: Let the automatic path decide points without conditions.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-012\]
+      - test/decisions.test.mjs
+    observation: The auto-path case failed on an assertion while invalid-policy and cli-policy and auto-record still passed; restoring the source made every DESQ-012 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-012
+    cases:
+      - auto-record
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An automatic decision is recorded by and via policy.
+    defect: Record automatic decisions under a different answerer.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-012\]
+      - test/decisions.test.mjs
+    observation: The auto-record case failed on an assertion while invalid-policy and cli-policy and auto-path still passed; restoring the source made every DESQ-012 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-013
@@ -299,9 +602,49 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - proposal approval binds the change planning files only
+      - \[DESQ-013\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    observation: The subject case failed on an assertion while minimal and no-proposal still passed; restoring the source made every DESQ-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-013
+    cases:
+      - minimal
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: A change with only a proposal binds the proposal alone.
+    defect: Bind optional planning files that do not exist.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-013\]
+      - test/decisions.test.mjs
+    observation: The minimal case failed on an assertion while subject and no-proposal still passed; restoring the source made every DESQ-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-013
+    cases:
+      - no-proposal
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: A change directory without a proposal cannot be approved.
+    defect: Skip the proposal existence check.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-013\]
+      - test/decisions.test.mjs
+    observation: The no-proposal case failed on an assertion while subject and minimal still passed; restoring the source made every DESQ-013 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-014
@@ -319,9 +662,30 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - installed Delivery and Combined guidance asks for a decision request
+      - \[DESQ-014\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (Combined decision'); restoring the source made it pass again.
+    observation: The installed-guidance case failed on an assertion while earlier-steps still passed; restoring the source made every DESQ-014 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-014
+    cases:
+      - installed-guidance
+      - earlier-steps
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/delivery.ts
+    method: controlled-fault
+    assertion: Artifact steps before approval carry no request guidance.
+    defect: Add the request guidance to the Delivery proposal step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DESQ-014\]
+      - test/decisions.test.mjs
+    observation: The installed-guidance and earlier-steps cases failed on an assertion; restoring the source made every DESQ-014 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: DESQ-015
@@ -339,10 +703,15 @@ effectiveness:
       - --test
       - --test-reporter=tap
       - --test-name-pattern
-      - the decision flow page names its decision point and setting
+      - \[DESQ-015\]
       - test/decisions.test.mjs
-    observation: 1 targeted test failed on an assertion (The input did not match the regular expression /decisionPoints\.approve-proposal\.policy/. Input); restoring the source made it pass again.
+    observation: The flow-page case failed on an assertion; restoring the source made every DESQ-015 test pass again.
     failureKind: behavior
     status: reviewed
 lifecycle: []
-exceptions: []
+exceptions:
+  - policy: coverage
+    scenario: DESQ-015
+    category: negative
+    status: reviewed
+    reason: The flow page is static documentation. Its negative path, a broken diagram, is detected by the existing Mermaid check covered by DOCS scenarios; the controlled fault that removes the configuration field shows the positive test fails when the page loses its decision point setting.
