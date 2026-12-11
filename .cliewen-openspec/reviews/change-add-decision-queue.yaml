@@ -1,0 +1,348 @@
+version: 1
+scope:
+  change: add-decision-queue
+baseline: 03479e0c04114f9289d17a38bc7d753108fecbc5
+inputs:
+  .cliewen-openspec/ac-registry.json: 1c407e1e53af2d21c2c428722d5758164dd6134b84d55051a663ba4bcff6bf27
+  .cliewen-openspec/config.yaml: 00ce716c8af27d1512e571746259326153e796a70d82786c202db1c4e8bf062a
+  docs/guide/decisions.md: 6f316d25176488ed938a4634c57c56d33edf2b1d8802c44957e3c47c8d093d9b
+  openspec/changes/add-decision-queue/.openspec.yaml: 65c3345e1c3d504d7d6d4c78031a47c64dce0bd538d041c90aa63facc03a7aba
+  openspec/changes/add-decision-queue/specs/decision-queue/spec.md: 45911fba1cd49963941e8160291632c76ca47560b7821a94835fd4c364c4c9df
+  openspec/changes/add-decision-queue/tasks.md: 692e82f38a11ad5efe7b291c464743c76a976c59df6d32e7c33e12d9f465483d
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: 3abd148b6d3497ab3ae23171c0f9be54e9b648aa85eea30eb3fe6b4602c062e8
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: 924a15147396ac71bef873da4e6922460bf229fa9614f1a70b637108539096a2
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  package-lock.json: 1982ed478392b563a0d2ab0ab74e6094a09a850b777ece5617c0b68c2300d6ef
+  package.json: 467b38a006f9446ab5a3984e964f53fdc83875174fa9e284e43c0543f5eab165
+  schemas/base/instructions/decision-requests.md: f9079208c2796871a927a69a95b015a258ee25f9d2a0bd97b49deff4f5225a27
+  src/all.ts: adc81b552ceb02a8456c757fb3eff84567474d68aba7700c204565461ed81d06
+  src/cli.ts: a6adbbd8499575bd69c126365a1f59f40eb4d5a8355dd503bd7b9c034e087d08
+  src/core.ts: 622a239b01c124ffde6e710bc24bfd6bd782405863aaef990e0769d4ca1f03d8
+  src/decision-settings.ts: 34b55dae49a1c2bb98efbc274a97d2a0986b0408cb6dfaacc939ca91bbaf0d1d
+  src/decisions.ts: 03c24070c0d227ea857bc19044c1b1a179e65ab3e75af7da2ae743ceec3abb54
+  src/delivery.ts: 4d09a3f3517e7a8a6e0e8ac45a0e76e979293bb6308da14b58f73aa12c89c366
+  src/openspec-changes.ts: 5bcbe454112a6152f041fb4f45b21621069b6d42deb9c9993d6fc1b30032ce5e
+  src/schema-source.ts: 8b96e27fd3a0332062be476ca344733d95461bcaa1072968e4577293ed109659
+  src/state-lock.ts: 3090151d2af8d77466d30cbd9e8854620f3e5f5b568c6438e1f4a0fef2815199
+  test/decisions.test.mjs: 39cb02159bffd5278e25cfd181b4bcc65218193f91ad7ff5f9c410ca15b65aaa
+effectiveness:
+  - scenario: DESQ-001
+    cases:
+      - write
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The stored subject records the current commit as baseline.
+    defect: Write requests without the baseline commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - a valid request is written
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-002
+    cases:
+      - repeat
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The first repeat is named with -2 and the next with -3.
+    defect: Skip the -2 suffix for the first repeat.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - a repeated request gets the next suffix
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-003
+    cases:
+      - validation
+      - cli-validation
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A recommendation outside the options is refused and nothing is written.
+    defect: Accept a recommendation that is not a listed option.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - invalid request bodies are refused|the CLI refuses an invalid body
+      - test/decisions.test.mjs
+    observation: 2 targeted tests failed on an assertion (Missing expected exception.'); restoring the source made them pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-004
+    cases:
+      - crlf
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A CRLF checkout of the same content stays answered.
+    defect: Digest bound text without normalizing CRLF.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - line endings alone do not make an answer stale
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-005
+    cases:
+      - pending-list
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The pending listing contains exactly the unanswered request.
+    defect: Invert the pending filter.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - an agent finds exactly the pending requests
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-006
+    cases:
+      - content-edit
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An edited bound spec makes the answer stale and is named.
+    defect: Ignore changed bound files when computing state.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - bound content changes after the answer
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-007
+    cases:
+      - tamper
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An edited question after the answer makes the decision stale.
+    defect: Skip the request digest comparison.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - editing the answered request makes it stale
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-008
+    cases:
+      - history
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: Ticking a task leaves the approval answered.
+    defect: Bind task checkbox marks.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - committing the answer, ticking tasks and rebasing
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-009
+    cases:
+      - agent-answer
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The stored answer holds the person's own words.
+    defect: Drop the person's statement from the answer.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - a person's answer is recorded through an agent
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-010
+    cases:
+      - refusals
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A second answer is refused with advice to write a new request.
+    defect: Allow answering an already answered request.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - invalid answers change nothing
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Recorded revise for demo-approve-proposal in .cliewen-openspec/decisions/demo-approve-proposal.yaml.); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-011
+    cases:
+      - defaults
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decision-settings.ts
+    method: controlled-fault
+    assertion: Every defined point uses ask when unconfigured.
+    defect: Leave points without a default policy.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - every defined point uses ask without configuration
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-012
+    cases:
+      - invalid-policy
+      - cli-policy
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decision-settings.ts
+    method: controlled-fault
+    assertion: auto is refused for approve-proposal in the reader and the CLI.
+    defect: Accept auto for a point without conditions.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - auto, unknown points and unknown values are refused|decision commands refuse a configuration with auto
+      - test/decisions.test.mjs
+    observation: 2 targeted tests failed on an assertion (Missing expected exception.'); restoring the source made them pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-013
+    cases:
+      - subject
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: Only the proposal, decision, design, specs and tasks are bound.
+    defect: Bind every file in the change directory.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - proposal approval binds the change planning files only
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Expected values to be strictly deep-equal); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-014
+    cases:
+      - installed-guidance
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/all.ts
+    method: controlled-fault
+    assertion: The installed Combined decision instruction tells the agent to write the request.
+    defect: Omit the request guidance from the Combined decision step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - installed Delivery and Combined guidance asks for a decision request
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (Combined decision'); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-015
+    cases:
+      - flow-page
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - docs/guide/decisions.md
+    method: controlled-fault
+    assertion: The diagram names the decisionPoints.approve-proposal.policy field.
+    defect: Drop the configuration field from the flow diagram.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - the decision flow page names its decision point and setting
+      - test/decisions.test.mjs
+    observation: 1 targeted test failed on an assertion (The input did not match the regular expression /decisionPoints\.approve-proposal\.policy/. Input); restoring the source made it pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []

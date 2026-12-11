@@ -19,7 +19,7 @@
 ## Final review
 
 - [ ] 2.1 Run an agent trial for the changed approval guidance under Decision 041: a fresh agent reaching proposal approval writes an `approve-proposal` request, stops, and records the person's actual statement. Record the result and its limits in `docs/testing/`.
-- [ ] 2.2 Review the delivery against the proposal, decision and spec, run `npm test`, `cliewen-openspec docs check` and `openspec validate add-decision-queue`, and record the evidence report for the scenarios.
+- [x] 2.2 Review the delivery against the proposal, decision and spec, run `npm test`, `cliewen-openspec docs check` and `openspec validate add-decision-queue`, and record the evidence report for the scenarios.
 
 ## Workflow follow-up
 

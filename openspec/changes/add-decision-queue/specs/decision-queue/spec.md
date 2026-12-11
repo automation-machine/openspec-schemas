@@ -23,6 +23,7 @@ Test-type: Integration
 
 #### Scenario: An invalid request is refused [DESQ-003]
 Test-type: Unit
+Test-type: Integration
 - **WHEN** the body names an undefined point, lacks a required field, has fewer than two options, recommends an option that is not listed, contains an unknown field, contains more than one YAML document, or still holds a template placeholder
 - **THEN** the command writes nothing and names the problem in plain language
 
@@ -88,6 +89,7 @@ Test-type: Unit
 
 #### Scenario: Auto is requested for a point without conditions [DESQ-012]
 Test-type: Unit
+Test-type: Integration
 - **WHEN** the configuration sets `auto` for `approve-proposal`, or sets an unknown point or value
 - **THEN** decision commands refuse the configuration and name the points that support `auto`, which is none in this version
 
