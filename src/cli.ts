@@ -70,15 +70,21 @@ try {
   else if (command === 'decision') {
     const action = args.shift();
     const {requestDecision, listDecisions, showDecision, answerDecision, decisionSummary, trustLimit} = await import('./decisions.js');
-    const values: Record<string, string | undefined> = Object.fromEntries(['--point', '--subject', '--from', '--option', '--by', '--via', '--reason', '--statement'].map(name => [name, option(name)]));
+    const values: Record<string, string | undefined> = Object.fromEntries(['--point', '--subject', '--from', '--option', '--by', '--via', '--reason', '--statement', '--candidate', '--base'].map(name => [name, option(name)]));
     const pending = flag('--pending');
-    const allowed: Record<string, string[]> = {request: ['--point', '--subject', '--from'], list: [], show: [], answer: ['--option', '--by', '--via', '--reason', '--statement']};
-    const usage = 'Use decision request --point POINT --subject SUBJECT --from FILE|-, decision list [--pending], decision show ID, or decision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT]; each accepts --json';
+    const allowed: Record<string, string[]> = {request: ['--point', '--subject', '--from'], list: [], show: [], answer: ['--option', '--by', '--via', '--reason', '--statement'], check: ['--candidate', '--base']};
+    const usage = 'Use decision request --point POINT --subject SUBJECT --from FILE|-, decision list [--pending], decision show ID, decision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT], or decision check [--candidate REV] [--base REV]; each accepts --json';
     if (!action || !Object.hasOwn(allowed, action)) throw Error(usage);
     const extra = [...Object.entries(values).filter(([name, value]) => value !== undefined && !allowed[action].includes(name)).map(([name]) => name), ...(pending && action !== 'list' ? ['--pending'] : [])];
     if (extra.length) throw Error(`${extra.join(', ')} not supported by decision ${action}. ${usage}`);
     const required = (name: string): string => { const value = values[name]; if (value === undefined) throw Error(`decision ${action} requires ${name}. ${usage}`); return value; };
-    if (action === 'list') {
+    if (action === 'check') {
+      if (args.length) throw Error(usage);
+      const {checkIntegration, checkSummary} = await import('./acceptance.js');
+      const result = checkIntegration(root, {candidate: values['--candidate'], base: values['--base']});
+      console.log(json ? JSON.stringify(result, null, 2) : checkSummary(result));
+      process.exitCode = result.result === 'pass' ? 0 : 1;
+    } else if (action === 'list') {
       if (args.length) throw Error(usage);
       const decisions = listDecisions(root, pending);
       console.log(json ? JSON.stringify({version: 1, decisions}, null, 2) : decisions.length ? decisions.map(decisionSummary).join('\n\n') : `No ${pending ? 'pending ' : ''}decisions.`);
@@ -142,7 +148,7 @@ try {
     ].join('\n'));
     if (!json && result.error !== undefined) console.error(result.error);
     process.exitCode = result.error === undefined ? (result.ok ? 0 : 1) : 2;
-  } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
+  } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {
   const message = e instanceof Error ? e.message : String(e);

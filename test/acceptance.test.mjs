@@ -265,3 +265,125 @@ test('an edited accept-change request becomes stale [DESQ-017] [Test-type: Integ
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('Accept this result for integration?', 'Accept something else?'));
   assert.equal(w.json(['decision', 'show', decision.id]).decision.state, 'stale');
 });
+
+// Approve the plan, then request and answer acceptance on the change branch.
+function approved(w) {
+  w.commit('approve', {'.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve')});
+  return w;
+}
+function accepted(w, option = 'accept') {
+  const decision = w.answer(w.request().id, option);
+  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', `answer ${option}`);
+  return decision;
+}
+const check = (w, args = [], expected = 0) => w.json(['decision', 'check', ...args], {expected});
+
+test('an accepted change passes after a merge commit, a squash or a fast-forward [ACPT-005] [Test-type: Integration] [Case: merge-methods] [Coverage: positive]', t => {
+  for (const method of [['merge', '-q', '--no-ff', '--no-edit', 'change'], ['merge', '-q', '--squash', 'change'], ['merge', '-q', '--ff-only', 'change']]) {
+    const w = approved(workspace(t));
+    accepted(w);
+    w.git('switch', '-q', 'main'); w.git(...method);
+    if (method.includes('--squash')) w.git('commit', '-qm', 'squash');
+    const result = check(w, ['--base', w.base]);
+    assert.equal(result.result, 'pass', `${method.join(' ')}: ${JSON.stringify(result)}`);
+    assert.equal(result.changes[0].status, 'accepted');
+  }
+});
+
+test('a merge that adds content of its own fails [ACPT-005] [Test-type: Integration] [Case: merge-adds] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w);
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--no-ff', '--no-commit', 'change');
+  w.write('openspec/changes/demo/notes.md', 'added during the merge\n'); w.git('add', '-A'); w.git('commit', '-qm', 'merge');
+  const result = check(w, ['--base', w.base], 1);
+  assert.match(result.changes[0].reason, /^content changed/);
+});
+
+test('each missing or unusable acceptance fails with its reason [ACPT-006] [Test-type: Integration] [Case: reasons] [Coverage: positive]', t => {
+  const reason = w => check(w, [], 1).changes[0].reason;
+  let w = approved(workspace(t));
+  assert.match(reason(w), /^no request/);
+  w.request(); w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'request');
+  assert.match(reason(w), /^not answered/);
+  w = approved(workspace(t)); accepted(w, 'reject');
+  assert.match(reason(w), /^answered with another option \(reject\)/);
+  w = approved(workspace(t)); accepted(w);
+  w.git('switch', '-q', 'main'); w.commit('main moves', {'README.md': 'moved\n'}); w.git('switch', '-q', 'change'); w.git('merge', '-q', '--no-edit', 'main');
+  assert.match(reason(w), /^base moved/);
+  w = approved(workspace(t)); accepted(w); w.commit('more', {'src/demo.txt': 'more\n'});
+  assert.match(reason(w), /^content changed/);
+});
+
+test('an acceptance for another change does not count [ACPT-006] [Test-type: Integration] [Case: other-change] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  w.commit('other change', {'openspec/changes/other/proposal.md': '# Other\n'});
+  const decision = w.json(['decision', 'request', '--point', 'accept-change', '--subject', 'other', '--from', 'request.yaml']).decision;
+  w.answer(decision.id); w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'accept other');
+  const result = check(w, [], 1);
+  assert.deepEqual(result.changes.map(change => [change.change, change.status]), [['demo', 'missing'], ['other', 'not-needed']]);
+  assert.match(result.changes[0].reason, /^no request/);
+});
+
+test('a new acceptance after requested changes passes [ACPT-019] [Test-type: Integration] [Case: loop] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  accepted(w, 'request-changes');
+  w.commit('changes made', {'src/demo.txt': 'better\n'});
+  accepted(w);
+  assert.equal(check(w).result, 'pass');
+});
+
+test('requested changes alone do not pass [ACPT-019] [Test-type: Integration] [Case: loop-open] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w, 'request-changes');
+  w.commit('changes made', {'src/demo.txt': 'better\n'});
+  assert.match(check(w, [], 1).changes[0].reason, /^answered with another option \(request-changes\)/);
+});
+
+test('integration without tracked changes passes [ACPT-007] [Test-type: Integration] [Case: direct-work] [Coverage: positive]', t => {
+  const w = workspace(t);
+  w.git('switch', '-q', 'main');
+  w.commit('direct fix', {'src/fix.txt': 'fixed\n', '.cliewen-openspec/decisions/notes.txt': 'not a decision\n'});
+  const result = check(w, ['--base', w.base]);
+  assert.equal(result.result, 'pass');
+  assert.deepEqual(result.changes, []);
+  assert.match(result.message, /No tracked change needs acceptance/);
+});
+
+test('direct work next to an approved change without acceptance fails [ACPT-007] [Test-type: Integration] [Case: mixed] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  w.commit('direct fix too', {'src/fix.txt': 'fixed\n'});
+  assert.equal(check(w, [], 1).result, 'fail');
+});
+
+test('the check uses the base settings and committed decisions [ACPT-009] [Test-type: Integration] [Case: base-settings] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  accepted(w);
+  // The candidate tries to redirect the base and to switch on auto; the base's settings still apply.
+  w.git('branch', 'other', w.base);
+  w.commit('weaken', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\ndecisionPoints:\n  accept-change:\n    policy: auto\n'});
+  const result = check(w, [], 1);
+  assert.equal(result.base, w.base);
+  assert.match(result.changes[0].reason, /^content changed/);
+});
+
+test('an uncommitted answer does not count [ACPT-009] [Test-type: Integration] [Case: uncommitted-answer] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  w.answer(w.request().id);
+  assert.match(check(w, [], 1).changes[0].reason, /^no request/);
+});
+
+test('agents read the check result as JSON [ACPT-010] [Test-type: Integration] [Case: json] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  const decision = accepted(w);
+  const result = check(w);
+  assert.deepEqual(Object.keys(result).sort(), ['base', 'candidate', 'changes', 'message', 'result', 'version']);
+  assert.equal(result.version, 1);
+  assert.deepEqual(result.changes, [{change: 'demo', needsAcceptance: true, status: 'accepted', reason: 'accepted for this base and content', decision: decision.id}]);
+  assert.match(w.run(['decision', 'check']).stdout, /^PASS /);
+});
+
+test('an unknown revision is an error, not a result [ACPT-010] [Test-type: Integration] [Case: bad-revision] [Coverage: negative]', t => {
+  const w = workspace(t);
+  const result = w.run(['decision', 'check', '--base', 'no-such-ref', '--json'], {expected: 2});
+  assert.deepEqual(JSON.parse(result.stdout), {ok: false, error: 'Base no-such-ref is not a commit'});
+});
