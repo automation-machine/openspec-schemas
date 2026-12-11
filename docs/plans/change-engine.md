@@ -1,10 +1,12 @@
 ---
 type: plan
-status: draft
+status: active
 ---
 # Build the change engine
 
-Draft for owner review. The owner confirmed the direction on December 11, 2026 in [Decision 035: Consolidate Cliewen into this repository as a change engine](../decisions/035-consolidate-into-one-change-engine-repository.md); this plan orders the work and is open to change until approved.
+The owner confirmed the direction on December 11, 2026 in [Decision 035: Consolidate Cliewen into this repository as a change engine](../decisions/035-consolidate-into-one-change-engine-repository.md) and approved this plan the same day. The plan orders the work and may change until it is complete.
+
+This plan is the project's selected planning authority under the shared planning guidance in [`.cliewen-openspec/planning.md`](../../.cliewen-openspec/planning.md). Milestones become OpenSpec changes under `openspec/changes/` when they become actionable; each change links back here, and this plan does not repeat their status.
 
 ## Goal
 
@@ -59,6 +61,7 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - External reference repair.
 - Identifier allocation for artifact types beyond acceptance criteria and decisions.
 - Ticket-system adapters for plans.
+- A new agent session cannot find the active plan on its own, or know that the next milestone should become an OpenSpec change. The next-work command in milestone 4 should solve this without requiring a pointer in `AGENTS.md`.
 
 Until the inbox exists in milestone 4, this list is its record.
 
