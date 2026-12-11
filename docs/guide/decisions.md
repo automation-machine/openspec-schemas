@@ -11,7 +11,7 @@ This page describes the flow as it works today. The design comes from Decision 0
 
 ```mermaid
 flowchart LR
-    R[Proposal ready for approval] --> P{"approve-proposal<br/>decisionPoints.approve-proposal.policy"}
+    R[Plan complete: tasks.md written] --> P{"approve-proposal<br/>decisionPoints.approve-proposal.policy"}
     P -- ask --> W[Agent writes the request and stops]
     W --> A[Person answers]
     A --> D[Agent records the answer with the person's words]
@@ -78,10 +78,10 @@ The answer goes into the same file, together with a digest of the request it ans
 | `answered` | The answer matches the request and every bound file is unchanged. |
 | `stale` | A bound file changed after the answer, or the request was edited after it was answered. `decision show` names the changed files. |
 
-Cliewen computes the state each time it reads a request and never stores it. Ticking off a task in `tasks.md` does not make an approval stale, because checkbox marks are ignored. Line endings are ignored too, so a Windows checkout with `core.autocrlf` matches an LF checkout. Committing the answer or rebasing a branch without changing the bound files keeps the answer valid. To decide again after a change, write a new request.
+Cliewen computes the state each time it reads a request and never stores it. Ticking off a task in `tasks.md` does not make an approval stale, because checkbox marks are ignored. Setting `status:` in the frontmatter of `decision.md` is ignored too, because it only repeats the recorded answer. Line endings are ignored too, so a Windows checkout with `core.autocrlf` matches an LF checkout. Committing the answer or rebasing a branch without changing the bound files keeps the answer valid. To decide again after a change, write a new request.
 
 ## How agents use it
 
-The Delivery and Combined workflows tell the agent to write an `approve-proposal` request when the proposal is ready, show it to you, and stop. When you answer in the conversation, the agent records your answer with `decision answer --via agent` and your own words as the statement. If the command is unavailable, the agent asks in the conversation and says the answer was not recorded.
+The Delivery and Combined workflows tell the agent to write an `approve-proposal` request once the plan is complete, after `tasks.md`, show it to you, and stop. When you answer in the conversation, the agent records your answer with `decision answer --via agent` and your own words as the statement. If the command is unavailable, the agent asks in the conversation and says the answer was not recorded.
 
 A recorded answer does not replace the workflow's existing approval rules, and it authorizes nothing beyond the chosen option's effect. Archive, push and release still need their own authorization.

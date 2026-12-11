@@ -291,9 +291,8 @@ test('installed Delivery and Combined guidance asks for a decision request [DESQ
     /say that the answer was not recorded/,
   ];
   const instructions = {
-    'Delivery apply': delivery.apply.instruction,
-    'Combined decision': combined.artifacts.find(artifact => artifact.id === 'decision').instruction,
-    'Combined apply': combined.apply.instruction,
+    'Delivery tasks': delivery.artifacts.find(artifact => artifact.id === 'tasks').instruction,
+    'Combined tasks': combined.artifacts.find(artifact => artifact.id === 'tasks').instruction,
   };
   for (const [name, text] of Object.entries(instructions)) for (const pattern of guidance) assert.match(text, pattern, name);
   // The proposal step comes before approval, so it carries no request guidance.
@@ -402,13 +401,56 @@ test('a change directory without a proposal cannot be approved [DESQ-013] [Test-
   assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /No proposal found for change demo/);
 });
 
-test('artifact steps before approval carry no request guidance [DESQ-014] [Test-type: Integration] [Case: earlier-steps] [Coverage: negative]', async () => {
+async function schemas() {
   const {deliveryFiles} = await import('../dist/delivery.js');
   const {allFiles} = await import('../dist/all.js');
-  const delivery = parse(deliveryFiles()['openspec/schemas/cliewen-delivery/schema.yaml']);
-  const combined = parse(allFiles()['openspec/schemas/cliewen-all/schema.yaml']);
-  for (const artifact of [...delivery.artifacts, ...combined.artifacts.filter(artifact => artifact.id !== 'decision')]) {
-    assert.doesNotMatch(artifact.instruction, /decision request --point approve-proposal/, artifact.id);
+  return {
+    delivery: parse(deliveryFiles()['openspec/schemas/cliewen-delivery/schema.yaml']),
+    combined: parse(allFiles()['openspec/schemas/cliewen-all/schema.yaml']),
+  };
+}
+const requestGuidance = /decision request --point approve-proposal/;
+
+test('artifact steps before approval carry no request guidance [DESQ-014] [Test-type: Integration] [Case: earlier-steps] [Coverage: negative]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const artifact of [...delivery.artifacts, ...combined.artifacts].filter(artifact => artifact.id !== 'tasks')) {
+    assert.doesNotMatch(artifact.instruction, requestGuidance, artifact.id);
   }
 });
 
+test('plan approval is asked after tasks in both schemas [DESQ-019] [Test-type: Integration] [Case: tasks-step] [Coverage: positive]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    assert.match(schema.artifacts.find(artifact => artifact.id === 'tasks').instruction, requestGuidance, name);
+    assert.match(schema.artifacts.find(artifact => artifact.id === 'tasks').instruction, /after tasks\.md, ask for approval of the plan once/, name);
+  }
+});
+
+test('plan approval is no longer asked at the decision or apply step [DESQ-019] [Test-type: Integration] [Case: old-steps] [Coverage: negative]', async () => {
+  const {delivery, combined} = await schemas();
+  assert.doesNotMatch(combined.artifacts.find(artifact => artifact.id === 'decision').instruction, requestGuidance);
+  assert.doesNotMatch(combined.apply.instruction, requestGuidance);
+  assert.doesNotMatch(delivery.apply.instruction, requestGuidance);
+});
+
+const decisionText = (status, outcome, after = '') => `---\ntype: decision\nstatus: ${status}\noutcome: ${outcome}\n---\n# Decision\n${after}`;
+
+test('recording approval as decision status keeps it answered [DESQ-020] [Test-type: Integration] [Case: status-line] [Coverage: positive]', t => {
+  const f = fixture(t);
+  f.write(`${change}/decision.md`, decisionText('proposed', 'delivery'));
+  const decision = f.request();
+  f.answer(decision.id);
+  f.write(`${change}/decision.md`, decisionText('accepted', 'delivery'));
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'answered');
+});
+
+test('other edits to decision.md still make the approval stale [DESQ-020] [Test-type: Integration] [Case: other-edits] [Coverage: negative]', t => {
+  const f = fixture(t);
+  f.write(`${change}/decision.md`, decisionText('proposed', 'delivery'));
+  const decision = f.request();
+  f.answer(decision.id);
+  f.write(`${change}/decision.md`, decisionText('proposed', 'no-change'));
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'stale');
+  f.write(`${change}/decision.md`, decisionText('proposed', 'delivery', '\n---\nstatus: accepted\n'));
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'stale', 'a status line outside the frontmatter counts');
+});

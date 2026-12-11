@@ -27,7 +27,11 @@ export function proposalApprovalPaths(root: string, change: string): string[] {
   return [...named, ...files(root, `${directory}/specs`)].sort();
 }
 
-// Ticking a task off during implementation must not make an approval stale.
-export function normalizeTaskMarks(file: string, text: string): string {
-  return /(^|\/)tasks\.md$/.test(file) ? text.replace(/^(\s*[-*] )\[[xX]\]/gm, '$1[ ]') : text;
+// Bookkeeping that follows an approval must not make it stale: ticking a task
+// off, and recording the approval as `status:` in decision.md's frontmatter.
+// The answer in the decision queue is the approval; the status line repeats it.
+export function normalizeBookkeeping(file: string, text: string): string {
+  if (/(^|\/)tasks\.md$/.test(file)) return text.replace(/^(\s*[-*] )\[[xX]\]/gm, '$1[ ]');
+  if (/(^|\/)decision\.md$/.test(file)) return text.replace(/^(---\n(?:(?!---\n)[^\n]*\n)*?)status:[^\n]*/, '$1status:');
+  return text;
 }

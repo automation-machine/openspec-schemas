@@ -8,7 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {Document, parseAllDocuments, Scalar} from 'yaml';
 import {config, local} from './core.js';
 import {decisionPoints} from './decision-settings.js';
-import {normalizeTaskMarks, proposalApprovalPaths} from './openspec-changes.js';
+import {normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
 
 export const decisionDirectory = '.cliewen-openspec/decisions';
@@ -78,7 +78,7 @@ export function contentDigest(root: string, file: string): string | null {
   if (file === decisionDirectory || file.startsWith(`${decisionDirectory}/`)) fail(`Decision files cannot be bound: ${file}`);
   const absolute = local(root, file);
   if (!fs.existsSync(absolute)) return null;
-  return sha256(normalizeTaskMarks(file, fs.readFileSync(absolute, 'utf8').replace(/\r\n/g, '\n')));
+  return sha256(normalizeBookkeeping(file, fs.readFileSync(absolute, 'utf8').replace(/\r\n/g, '\n')));
 }
 
 function subjectPaths(root: string, point: string, subject: string): string[] {

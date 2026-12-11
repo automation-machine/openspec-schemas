@@ -42,7 +42,7 @@ Test-type: Integration
 
 ### Requirement: Guide agents to request proposal approval
 
-The Delivery and Combined schema guidance SHALL ask the agent to write an `approve-proposal` request and stop once every planning artifact of the change's schema exists, which is after `tasks.md`, whichever OpenSpec command wrote them. In Combined, specs are drafted without acceptance criteria IDs until the plan is approved. When a person answers in conversation, the guidance SHALL ask the agent to record that answer with `decision answer`, using the person's own words as the statement.
+The Delivery and Combined schema guidance SHALL ask the agent to write an `approve-proposal` request and stop once every planning artifact of the change's schema exists, which is after `tasks.md`, whichever OpenSpec command wrote them. Both schemas allocate acceptance criteria IDs when specs are written. When a person answers in conversation, the guidance SHALL ask the agent to record that answer with `decision answer`, using the person's own words as the statement.
 
 #### Scenario: Installed guidance asks for a request instead of a chat question [DESQ-014]
 Test-type: Integration
@@ -53,3 +53,17 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** the Delivery and Combined schemas are installed
 - **THEN** the `approve-proposal` guidance appears in the tasks artifact's instructions and not in the decision or apply instructions
+
+### Requirement: Define the proposal approval point
+
+The engine SHALL define the decision point `approve-proposal`. Its default subject SHALL bind the change's `proposal.md`, `decision.md` or `design.md` when present, every file under `specs/`, and `tasks.md` with task checkbox marks normalized. In `decision.md`, the `status:` line of the leading frontmatter SHALL be normalized, because it repeats the answer. A missing answer SHALL NOT block implementation in this version.
+
+#### Scenario: Proposal approval binds the change's planning files [DESQ-013]
+Test-type: Integration
+- **WHEN** an agent requests `approve-proposal` for a change without naming paths
+- **THEN** the request binds the change's proposal, decision or design, specs and tasks files and nothing outside the change
+
+#### Scenario: Recording the approval in decision.md keeps it answered [DESQ-020]
+Test-type: Integration
+- **WHEN** the approval is answered and the agent then changes the frontmatter `status:` of `decision.md` from `proposed` to `accepted`
+- **THEN** the decision remains `answered`, while any other change to `decision.md`, including a `status:` line outside the frontmatter, makes it `stale`

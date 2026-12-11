@@ -36,8 +36,9 @@ test('packed all workflow closes without delivery and delivers with approval and
   const start = name => {
     ospec('new', 'change', name, '--schema', 'cliewen-all');
     const firstInstructions = JSON.parse(ospec('instructions', 'proposal', '--change', name, '--json'));
-    assert.match(firstInstructions.instruction, /Do not allocate new acceptance IDs or register mappings, even for drafts/);
-    assert.match(firstInstructions.instruction, /do not reset counters or claim the stage passed/);
+    // Combined allocates acceptance IDs when specs are written, as Delivery does (Decision 042).
+    assert.match(firstInstructions.instruction, /Allocate acceptance IDs when you write specs, as in Delivery/);
+    assert.doesNotMatch(firstInstructions.instruction, /leave draft IDs unassigned/);
     const before = cl(['check', '--change', name, '--json'], 1);
     assert.ok(before.findings.some(f => f.code === 'all-decision-required'));
     write(`openspec/changes/${name}/proposal.md`, '# Proposal\n\n## Why\nCallers need an explicit encoding choice.\n\n## What Changes\nInvestigate an optional marker.\n\n## Capabilities\n### New Capabilities\n- export: CSV export\n\n## Impact\nReview formatter behavior.\n');
@@ -71,7 +72,7 @@ test('packed all workflow closes without delivery and delivers with approval and
   const phaseGate = pendingSpecs.instruction.indexOf('Until real human agreement');
   const allocation = pendingSpecs.instruction.indexOf('Register new capability mappings');
   assert.ok(phaseGate >= 0 && allocation > phaseGate, 'Combined approval gate must precede shared allocation guidance');
-  assert.match(pendingSpecs.instruction, /leave draft IDs unassigned/);
+  assert.doesNotMatch(pendingSpecs.instruction, /leave draft IDs unassigned/);
   const pendingDecision = JSON.parse(ospec('instructions', 'decision', '--change', name, '--json'));
   assert.match(pendingDecision.instruction, /Implementation approval does not authorize archive/);
   assert.match(pendingDecision.instruction, /Check documented defaults, allowed inputs, and examples/);
