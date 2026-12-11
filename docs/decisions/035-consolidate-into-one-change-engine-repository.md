@@ -7,7 +7,7 @@ status: accepted
 
 ## Context
 
-Two repositories implement the same method: the Go `clue` tool in `cliewen/cliewen` and this OpenSpec extension. Maintaining both splits effort, and neither covers everything. The Go tool has candidate-bound acceptance, route enforcement, plans with milestone state and a next-work command, typed validation, and evidence input fingerprints. This repository has OpenSpec integration, test-quality settings, documentation checks and CI inspection. The owner wants one engine for changes that a software factory, up to a fully automated one, can drive.
+Two repositories implement the same method: the Go `clue` tool in [`cliewen/cliewen`](https://github.com/cliewen/cliewen) and this OpenSpec extension. Maintaining both splits effort, and neither covers everything. The Go tool has candidate-bound acceptance, route enforcement, plans with milestone state and a next-work command, typed validation, and evidence input fingerprints. This repository has OpenSpec integration, test-quality settings, documentation checks and CI inspection. The owner wants one engine for changes that a software factory, up to a fully automated one, can drive.
 
 ## Decision
 
