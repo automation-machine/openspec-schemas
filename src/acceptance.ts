@@ -95,7 +95,8 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
 // The archive the agent makes after `accept` needs no new acceptance: the
 // accepted tree must be the base's or a commit's in the checked range, and
 // everything after it may touch only the change itself, its archive
-// directory, the synced specs and decision files.
+// directory, the synced specs and decision files. The accepted base must be
+// in the base's history, so one push still integrates one accepted state.
 function archivedAfterAcceptance(root: string, base: string, candidate: string, change: string, accepted: DecisionRecord[]): string | null {
   const commits = [base, ...commitsBetween(root, base, candidate)];
   const trees = new Map(commits.map(commit => [commit, treeDigest(root, commit)]));
@@ -103,8 +104,8 @@ function archivedAfterAcceptance(root: string, base: string, candidate: string, 
   for (const record of accepted) {
     if (!isTreeSubject(record.subject)) continue;
     const {tree, base: acceptedBase} = record.subject;
-    const at = commits.find(commit => trees.get(commit) === tree && isAncestor(root, acceptedBase, commit));
-    if (at && changedPaths(root, at, candidate).every(allowed)) return record.id;
+    const at = commits.find(commit => trees.get(commit) === tree);
+    if (at && isAncestor(root, acceptedBase, base) && changedPaths(root, at, candidate).every(allowed)) return record.id;
   }
   return null;
 }

@@ -430,3 +430,53 @@ test('an archive commit with only its own files is not reported as changed [ACPT
   accepted(w); archive(w, {'openspec/changes/archive/2026-12-11-demo/proposal.md': '# Proposal\n\nLinks repaired.\n'});
   assert.equal(check(w).result, 'pass');
 });
+
+// Integrate demo, then a second accepted change, "other", on top of it.
+function twoIntegrations(t) {
+  const w = approved(workspace(t));
+  accepted(w);
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
+  const first = w.git('rev-parse', 'HEAD');
+  w.git('switch', '-qc', 'other');
+  w.commit('other work', {'openspec/changes/other/proposal.md': '# Proposal\n', 'src/other.txt': 'done\n',
+    '.cliewen-openspec/decisions/other-approve-proposal.yaml': decisionFile('other-approve-proposal', 'approve-proposal', 'other', 'approve')});
+  const decision = w.json(['decision', 'request', '--point', 'accept-change', '--subject', 'other', '--from', 'request.yaml']).decision;
+  w.answer(decision.id);
+  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'answer accept');
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'other');
+  return {w, first};
+}
+
+test('two integrations in one push fail [ACPT-011] [Test-type: Integration] [Case: two-in-one-push] [Coverage: positive]', t => {
+  const {w} = twoIntegrations(t);
+  const result = check(w, ['--base', w.base], 1);
+  const reasons = Object.fromEntries(result.changes.map(change => [change.change, change.reason]));
+  assert.match(reasons.demo, /^content changed/);
+  assert.match(reasons.other, /^base moved/);
+});
+
+test('the same two integrations pushed one at a time pass [ACPT-011] [Test-type: Integration] [Case: one-per-push] [Coverage: negative]', t => {
+  const {w, first} = twoIntegrations(t);
+  assert.equal(check(w, ['--base', w.base, '--candidate', first]).result, 'pass');
+  assert.equal(check(w, ['--base', first]).result, 'pass');
+});
+
+test('rewritten history fails as a range that cannot be assessed [ACPT-012] [Test-type: Integration] [Case: rewritten] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  accepted(w);
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
+  const previous = w.git('rev-parse', 'HEAD');
+  w.git('commit', '-q', '--amend', '-m', 'rewritten');
+  const result = check(w, ['--base', previous], 1);
+  assert.match(result.message, /range cannot be assessed/);
+  assert.deepEqual(result.changes, []);
+});
+
+test('a previous tip in the new history is assessed [ACPT-012] [Test-type: Integration] [Case: fast-forward] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w);
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
+  const result = check(w, ['--base', w.base]);
+  assert.doesNotMatch(result.message, /cannot be assessed/);
+  assert.equal(result.changes[0].change, 'demo');
+});

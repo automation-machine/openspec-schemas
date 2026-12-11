@@ -92,7 +92,7 @@ Test-type: Integration
 
 ### Requirement: Let the archive after acceptance pass
 
-The archive the agent makes after `accept` SHALL not need a new acceptance. The check SHALL pass a change when its accepted `tree` equals the tree of the base or of a commit in the checked range, and the candidate differs from that commit only under the change's own directory, its archive directory, `openspec/specs/` and `.cliewen-openspec/decisions/`.
+The archive the agent makes after `accept` SHALL not need a new acceptance. The check SHALL pass a change when its accepted `tree` equals the tree of the base or of a commit in the checked range, and the candidate differs from that commit only under the change's own directory, its archive directory, `openspec/specs/` and `.cliewen-openspec/decisions/`. The accepted `base` SHALL be the check base or in its history, so one push still integrates one accepted state.
 
 #### Scenario: The archive after acceptance passes [ACPT-021]
 Test-type: Integration
