@@ -42,6 +42,7 @@ ac:
     change-closure: CLOSE
     evidence-first-verification: EVID
     decision-queue: DESQ
+    change-acceptance: ACPT
   padding: 3
 testing:
   quality:

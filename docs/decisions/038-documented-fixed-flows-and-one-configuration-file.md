@@ -1,9 +1,11 @@
 ---
 type: decision
 category: documentation
-status: accepted
+status: superseded
 ---
 # Document each fixed flow as a diagram kept in step with the code
+
+Superseded on December 11, 2026 by [Decision 042: Let the OpenSpec lifecycle govern every flow](042-flows-follow-the-openspec-lifecycle.md). Fixed flows, one diagram page per flow and the consistency check continue. "All configuration lives in one YAML file" is replaced: settings that OpenSpec offers stay in OpenSpec, and Cliewen's file holds only the rest. The text below preserves the original decision.
 
 ## Context
 

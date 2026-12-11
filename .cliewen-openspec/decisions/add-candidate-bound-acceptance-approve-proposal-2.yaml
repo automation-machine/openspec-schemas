@@ -1,0 +1,46 @@
+version: 1
+id: add-candidate-bound-acceptance-approve-proposal-2
+point: approve-proposal
+title: Approve the revised plan "Add candidate-bound acceptance"
+question: Approve the revised plan for milestone 2, the change flow page draft, and Decision 042 for implementation?
+options:
+  - id: approve
+    effect: Decision 042 is accepted and supersedes Decision 038. Implementation starts with the flow page (task 1.2). When the result is verified, you are asked once to accept it; after accept, the agent archives and integrates by acceptance.integration without asking again. No ruleset or release is authorized.
+  - id: revise
+    effect: The agent revises as you direct and asks again.
+  - id: reject
+    effect: Milestone 2 stops here and the change is closed without implementation.
+evidence:
+  - "Flow (docs/guide/change-flow.md, draft): OpenSpec propose, then judge approves the plan, OpenSpec apply and verify, Cliewen evidence and review, judge accepts the result, OpenSpec archive, Cliewen push or pull request, CI decision-check. OpenSpec phases blue, Cliewen steps green, judge steps yellow."
+  - Plan approval moves to the end of propose in both schemas, after tasks.md, so it covers specs and tasks.
+  - Archive happens only after accept; the archive commit passes the check when it changes only the change's directories, openspec/specs/ and decision files.
+  - "Decision 042 (proposed): the OpenSpec lifecycle governs every flow, judge steps sit at phase boundaries, no Cliewen setting duplicates an OpenSpec setting, and flow pages mark OpenSpec steps."
+  - openspec validate add-candidate-bound-acceptance passes; docs check parses the flow diagram without findings.
+risks:
+  - Without a ruleset on this repository, the check only detects a missing acceptance after the push.
+  - The archive commit's synced specs are not compared with the accepted delta specs; only the changed paths are limited.
+  - A tracked change that edits only code is not detected until milestone 3.
+  - Agent guidance changes, so an agent trial is needed before release.
+recommendation:
+  option: approve
+  reason: the plan follows the OpenSpec lifecycle with two judge steps, and every point you raised is in the flow, decision, specs and tasks.
+subject:
+  name: add-candidate-bound-acceptance
+  baseline: 189c83e61007421d8184c9651685a57644e4e689
+  paths:
+    openspec/changes/add-candidate-bound-acceptance/decision.md: sha256:b6cdd518d9190ad7fde1db0c825355dcf1202ee482922723a2f93ed7b7bdd100
+    openspec/changes/add-candidate-bound-acceptance/proposal.md: sha256:9641469fdd98b81deabdace9aa2a3dc6d0b998bfe5b25c65872b3afdc2770c63
+    openspec/changes/add-candidate-bound-acceptance/specs/change-acceptance/spec.md: sha256:2411fc6acadf228922a058481f16cfa873d153d929611801adb128d5d9b830ef
+    openspec/changes/add-candidate-bound-acceptance/specs/decision-queue/spec.md: sha256:a8a69d832262fcdd215a52f5fe763e6199061d3a8c576b8b101b4484a2912b4d
+    openspec/changes/add-candidate-bound-acceptance/tasks.md: sha256:8e5538b7883edd5dcdf834a30b19f58324546d5820fa288b04dfd5be5f649ed4
+requested:
+  by: claude-code
+  at: "2026-12-11T20:13:44.736Z"
+answer:
+  option: approve
+  by: Flemming N. Larsen
+  via: agent
+  statement: jeg godkender
+  reason: The owner approved the revised plan, the flow page draft and Decision 042.
+  at: "2026-12-11T20:16:30.935Z"
+  request: sha256:0041a5c8a40d7986340544f2041714f79c5a1cbae64cbdb445e8f0c609e53dc2

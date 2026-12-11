@@ -1,0 +1,108 @@
+---
+type: guide
+---
+# The change flow
+
+> **Planned.** This page describes the flow being delivered by the change `add-candidate-bound-acceptance`. Today plan approval exists but does not block anything, and the Combined schema asks for it after `decision.md` instead of after `tasks.md`. Acceptance of the result, archiving after acceptance, the `acceptance.integration` setting and the CI check are not available yet.
+
+A change is work that has its own directory under `openspec/changes/`, with a proposal, specs and tasks. It goes through two judge steps: the plan is approved before implementation, and the result is accepted before it reaches the integration branch, `main` by default. Between and after those steps, the agent works without asking.
+
+A small fix committed without a change directory is direct work. It does not go through this flow.
+
+## The flow
+
+```mermaid
+flowchart TD
+    subgraph PROPOSE["OpenSpec: propose"]
+        P1[proposal.md] --> P2["Combined only: investigation.md, decision.md"]
+        P2 --> P3["specs/ and tasks.md<br/>Delivery also design.md"]
+    end
+    P3 --> J1{"Judge: approve the plan<br/>approve-proposal<br/>decisionPoints.approve-proposal.policy"}
+    J1 -- revise --> P1
+    J1 -- reject --> X[Change closed]
+    J1 -- approve --> AP
+    subgraph APPLY["OpenSpec: apply"]
+        AP[Agent implements the tasks with their tests]
+    end
+    AP --> VE
+    subgraph VERIFY["OpenSpec: verify"]
+        VE[Agent verifies against the specs]
+    end
+    VE --> EV[Cliewen: evidence and closure review]
+    EV --> J2{"Judge: accept the result<br/>accept-change<br/>decisionPoints.accept-change.policy"}
+    J2 -- request-changes --> AP
+    J2 -- reject --> X
+    J2 -- accept --> AR
+    subgraph ARCHIVE["OpenSpec: archive"]
+        AR["Sync specs to openspec/specs/<br/>and archive the change"]
+    end
+    AR --> G["Cliewen: push or pull request<br/>acceptance.integration"]
+    G --> C{"Cliewen CI: decision-check"}
+    C -- acceptance found --> OK[Run passes]
+    C -- acceptance missing --> F["Run fails, or the host rejects the push<br/>when a host rule requires the check"]
+
+    classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f;
+    classDef cliewen fill:#dcfce7,stroke:#15803d,color:#052e16;
+    classDef judge fill:#fde68a,stroke:#b45309,color:#3b1d00;
+    class P1,P2,P3,AP,VE,AR openspec;
+    class EV,G,C,OK,F,X cliewen;
+    class J1,J2 judge;
+    style PROPOSE fill:#eff6ff,stroke:#1d4ed8
+    style APPLY fill:#eff6ff,stroke:#1d4ed8
+    style VERIFY fill:#eff6ff,stroke:#1d4ed8
+    style ARCHIVE fill:#eff6ff,stroke:#1d4ed8
+```
+
+| Color | Meaning |
+|---|---|
+| Blue, in boxes labeled "OpenSpec" | An OpenSpec phase. OpenSpec fixes what happens here; Cliewen supplies the schemas and guidance it runs. |
+| Green, labeled "Cliewen" | A step Cliewen adds: evidence and review, integration, and the CI check. |
+| Yellow diamond | A judge step. It names its decision point and the setting in `.cliewen-openspec/config.yaml` that controls it. |
+
+Both judge settings accept only `ask` today: the judge is always asked. Whether OpenSpec writes the planning files one at a time (`continue`) or all at once (`ff`) is chosen in OpenSpec, with `openspec config profile` and the command you run; plan approval comes after the last one either way. The flow follows Decision 042 in the project repository, `docs/decisions/042-flows-follow-the-openspec-lifecycle.md`.
+
+## Who the judge is
+
+The judge is whoever has the authority to answer. Usually that is a person. In a software factory it can be an agent acting as judge. Each answer is recorded in `.cliewen-openspec/decisions/` with who answered and how: `terminal` when the judge runs the command, `agent` when an agent records what a person said, or `factory` when an automated system answers under its own authority. See [Decision requests](decisions.md).
+
+## The two judge steps
+
+**Approve the plan.** At the end of the propose phase, when every planning file for the change's schema is written and `openspec validate` passes, the agent writes an `approve-proposal` request and stops. `revise` sends the plan back to the agent, which changes it and asks again. `approve` lets implementation start.
+
+**Accept the result.** After verification, when the tasks are done and verified, evidence is collected and the closure review is finished, the agent writes an `accept-change` request and stops. The request is bound to the exact content of the result and to the tip of `main` it was built on. `request-changes` sends the work back; the agent makes the changes and asks again, as often as needed. `accept` lets the agent finish without further questions.
+
+If the plan files change after approval, or the result changes after acceptance, the answer no longer applies and the agent asks again.
+
+## What the agent does without asking
+
+After `accept`, the agent:
+
+1. runs the OpenSpec archive phase, which updates `openspec/specs/` from the change's specs and moves the change to `openspec/changes/archive/`;
+2. integrates it as `acceptance.integration` says: `push` (the default) pushes to `main`, and `pull-request` opens a pull request.
+
+Archiving happens only after acceptance. Releases are not part of this flow and still need their own request.
+
+## What CI checks
+
+The `decision-check` job runs `cliewen-openspec decision check` on every pull request and push. It looks for an accepted `accept-change` for every approved change the integration touches, bound to the same content and base. Changes that are not yet approved, such as a new proposal, pass without one, and so does direct work. The archive commit made after acceptance also passes, because it only moves the accepted change into the archive and updates `openspec/specs/`.
+
+What a failed check stops depends on the host:
+
+| Host setting | Result of a push without acceptance |
+|---|---|
+| A rule requires the `decision-check` job | The host rejects the push |
+| No such rule | The push lands, and the run on `main` fails |
+
+On GitHub, the rule is a ruleset on `main` that requires the `decision-check` status check. To add it:
+
+1. Open the repository's **Settings**, then **Rules** and **Rulesets**, and choose **New ruleset**, then **New branch ruleset**.
+2. Name it, and set **Enforcement status** to **Active**.
+3. Under **Target branches**, add the default branch.
+4. Turn on **Require status checks to pass** and add `decision-check`.
+5. Leave the bypass list empty. Anyone on it can push past the rule.
+
+Rulesets need GitHub Pro for private repositories owned by a personal account. With the rule in place, every commit, including direct work, must pass the check on another branch before it can be pushed to `main`: push the branch, wait for the check, then push the same commit to `main`.
+
+## Changing the flow
+
+The two judge steps and their order are fixed. A configurable flow, for projects that prefer a different one, is not supported and would need a new project decision.

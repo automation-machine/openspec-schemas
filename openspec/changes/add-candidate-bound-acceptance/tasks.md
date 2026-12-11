@@ -1,0 +1,30 @@
+# Tasks
+
+<!-- Read decision.md first. Testing placement is per-task: each task adds its tests, runs `npm test`, and fixes failures before the next task starts. Scenario names refer to specs/change-acceptance/spec.md unless marked decision-queue. -->
+
+## Work and completion checks
+
+- [x] 1.1 Register the `change-acceptance` prefix `ACPT`, chosen by the owner, and assign IDs to the spec scenarios. `DESQ-018` was allocated for automatic acceptance, which the owner replaced with one acceptance per ready result; it stays unused. Check: `cliewen-openspec ac next` succeeded for both capabilities and `openspec validate add-candidate-bound-acceptance` passes.
+- [x] 1.2 Finish the change flow page, `docs/guide/change-flow.md`, first: OpenSpec phases, Cliewen steps and judge steps in three styles with a legend, both judge steps with their decision points and settings, archive after acceptance, the CI outcomes and the GitHub ruleset steps; keep its "Planned" note until the flow works. Add it to `site/pages.mjs`. Mark Decision 042 accepted and Decision 038 superseded, with links both ways and the index updated. Use the Humanizer skill. Tests (Integration): "The flow page names its point, setting and both outcomes". Check: `npm test` and `cliewen-openspec docs check`.
+- [ ] 1.3 Ask for plan approval at the end of propose: move the `approve-proposal` guidance in the Combined schema from the decision artifact to the tasks artifact, and in Delivery from apply to the tasks artifact. This repository's installed copies refresh from the published package at release, as `AGENTS.md` requires. Tests (Integration): decision-queue "Plan approval is asked once the plan is complete". Check: `npm test`.
+- [ ] 1.4 Add Git object reading behind one module: the tree digest of a commit excluding `.cliewen-openspec/decisions/`, a file's content at a commit, ancestry, and changed paths between two commits. Tests (Integration, disposable Git repository): "Committing the answer keeps the digest". Check: `npm test`.
+- [ ] 1.5 Add `acceptance.branch`, `acceptance.integration` and the `accept-change` point to the configuration and point definitions. Tests (Unit): "Defaults and refusals" and "The integration method is a setting". Check: `npm test`.
+- [ ] 1.6 Extend the OpenSpec adapter to map changed paths to change names, including archive directories with a date prefix, and to decide which touched changes need acceptance. Tests (Integration): "Archiving a change needs its acceptance" and "A change before approval lands without acceptance". Check: `npm test`.
+- [ ] 1.7 Add tree-bound subjects to `decision request` for `accept-change`: clean tree, base and ancestry, the fixed options, and the subject fields; list and show compare only the request digest for them. Tests (Integration): "A request binds the candidate's tree and base", "A request that cannot be bound is refused", decision-queue "A tree-bound request records its base and tree" and "Later commits do not make an accepted candidate stale". Check: `npm test`.
+- [ ] 1.8 Make `decision answer` refuse an `accept-change` answer when `HEAD`'s tree digest differs from the bound tree. Tests (Integration): "An answer is refused after the candidate changed". Check: `npm test`.
+- [ ] 1.9 Add `decision check` with candidate and base options, configuration from the base, decision files from the candidate, per-change reasons, exit codes and versioned JSON. Tests (Integration): "An accepted change passes after any merge method", "A candidate cannot change the configuration that checks it", "Agents read the result as JSON", "A missing or unusable acceptance fails with its reason", "A new acceptance after requested changes passes" and "Integration without tracked changes passes". Check: `npm test`.
+- [ ] 1.10 Let the archive made after acceptance pass: find the accepted tree in the base or the pushed range and allow only the change's own directories and `openspec/specs/` to differ from it. Tests (Integration): "The archive after acceptance passes" and "An archive commit with other changes fails". Check: `npm test`.
+- [ ] 1.11 Cover pushed ranges: one accepted state per push, and a message when the previous tip is not an ancestor. Tests (Integration): "Two integrations in one push fail" and "Rewritten history fails". Check: `npm test`.
+- [ ] 1.12 Add the `decision-check` job to `.github/workflows/test.yml` with full history, the three triggers and their bases, and event values in environment variables. Tests (Integration): "The workflow runs the check with full history". Check: `npm test`; the first CI run after push confirms that the job's check run is reported.
+- [ ] 1.13 Change the integration guidance in the Delivery and Combined schema sources. Tests (Integration): "Acceptance is asked once and authorizes integration" and "Installed guidance requires the check before a push". Check: `npm test`.
+- [ ] 1.14 Update the CLI reference and `docs/configuration.md`, amend Decision 037 to say the check prevents integration where the host requires it and detects it otherwise, and remove the flow page's "Planned" note. Use the Humanizer skill. Check: `npm test` and `cliewen-openspec docs check`.
+- [ ] 1.15 Add a `CHANGELOG.md` entry for adopters: the flow, the new command and point, the configuration keys, plan approval at the end of propose, what the CI step stops with and without a host rule, and that older versions refuse a configuration with `acceptance`. Check: `cliewen-openspec docs check`.
+
+## Final review
+
+- [ ] 2.1 Review the delivery against the proposal, decision and specs, run `npm test`, `cliewen-openspec docs check` and `openspec validate add-candidate-bound-acceptance`, collect evidence for the scenarios, and review each test case with a controlled fault.
+
+## Workflow follow-up
+
+- [ ] 3.1 When the result is verified, request `accept-change` for this change once; after `accept`, archive and push, so the first push with the new job is itself checked.
+- [ ] 3.2 Record in the plan's inbox what helped or got in the way when using acceptance for the first time.

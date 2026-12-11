@@ -1,0 +1,41 @@
+version: 1
+id: add-candidate-bound-acceptance-approve-proposal
+point: approve-proposal
+title: Approve the proposal "Add candidate-bound acceptance"
+question: Approve this proposal and its decision for specs, tasks and implementation? The enforcement agreement (D7) has moved to the change add-enforcement-agreement.
+options:
+  - id: approve
+    effect: decision.md becomes accepted; specs, tasks and implementation may start. No ruleset, push, archive or release is authorized.
+  - id: revise
+    effect: The agent revises the proposal or decision as you direct and asks again.
+  - id: reject
+    effect: Milestone 2 stops here and the change is closed without implementation.
+evidence:
+  - The owner chose option A for D1-D6 on December 11, 2026, and moved the enforcement agreement to its own change the same day.
+  - A disposable public repository showed that a ruleset requiring a status check rejects a direct push of an unchecked commit, also from the administrator, and accepts it after the check passed on another branch.
+  - A local experiment showed that a tree digest excluding the decision directory matches main after a merge commit, squash and fast-forward when the base is the tip, and stops matching when main has moved.
+risks:
+  - Without a ruleset on this repository, the check only detects a missing acceptance after the push.
+  - With a ruleset, every push to main, direct work included, needs a branch round trip first.
+  - A tracked change that edits only code is not detected until milestone 3.
+  - Agent guidance changes, so an agent trial is needed before release.
+recommendation:
+  option: approve
+  reason: the riskiest assumption was tested and held, every consequential choice has your answer, and the remaining risks are stated with their mitigations.
+subject:
+  name: add-candidate-bound-acceptance
+  baseline: 189c83e61007421d8184c9651685a57644e4e689
+  paths:
+    openspec/changes/add-candidate-bound-acceptance/decision.md: sha256:4481f229afe0d98e39a7a19abc2602ed2e2f846a23bb79563990220477547f0e
+    openspec/changes/add-candidate-bound-acceptance/proposal.md: sha256:23ed81fd1e8c56d300774d687522bdb5b1b5de110b4c26e72e2e993f80ffea3c
+requested:
+  by: claude-code
+  at: "2026-12-11T17:15:13.026Z"
+answer:
+  option: approve
+  by: Flemming N. Larsen
+  via: agent
+  statement: Vi bør nok lave ændring D7 i sin egen change proposal. Denne proposal er godkendt.
+  reason: The owner moved D7 to its own change and approved the rest of the proposal.
+  at: "2026-12-11T17:15:13.197Z"
+  request: sha256:f3908bb3f9e8821fd6e8d4a4c3ac36d194611d2670ff1fcf9db61ab4d9d9f83f

@@ -5,6 +5,7 @@ export const pages = [
   { source: 'docs/guide/workflow.md', output: 'workflow.html', title: 'From proposal to archive', group: 'Using Cliewen' },
   { source: 'docs/guide/discovery.md', output: 'discovery.html', title: 'Investigate a change', group: 'Using Cliewen' },
   { source: 'docs/guide/all.md', output: 'all.html', title: 'Investigate and deliver', group: 'Using Cliewen' },
+  { source: 'docs/guide/change-flow.md', output: 'change-flow.html', title: 'The change flow', group: 'Using Cliewen' },
   { source: 'docs/guide/decisions.md', output: 'decisions.html', title: 'Decision requests', group: 'Using Cliewen' },
   { source: 'docs/configuration.md', output: 'configuration.html', title: 'Configuration', group: 'Using Cliewen' },
   { source: 'docs/testing/evidence.md', output: 'evidence.html', title: 'Evidence and troubleshooting', group: 'Using Cliewen' },

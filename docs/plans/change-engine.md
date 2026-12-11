@@ -25,7 +25,7 @@ Each milestone becomes one or more OpenSpec changes when it becomes actionable. 
 3. **Routes and overrides.** Route choice and route override as decision types, with the override's risk recorded and checked in CI ([Decision 039](../decisions/039-two-routes-with-optional-direct-task-list.md)).
 4. **Plans, next work and the inbox.** In-repository plans with milestone state, a next-work command, plan changes as decisions, and one inbox for ideas, todos, learnings and issues with promotion ([Decision 040](../decisions/040-plans-in-repository-and-one-inbox.md)).
 5. **Evidence inputs.** Fingerprints of the inputs that produce evidence, so a decision can show it applied to the same candidate; review records bound to revisions.
-6. **Documented flows.** One Mermaid page per flow with decision points and their settings, and a check that keeps diagrams and code in step ([Decision 038](../decisions/038-documented-fixed-flows-and-one-configuration-file.md)). Each earlier milestone adds its flow page as it lands; this milestone adds the check and fills gaps.
+6. **Documented flows.** One Mermaid page per flow with decision points and their settings, and a check that keeps diagrams and code in step ([Decision 042](../decisions/042-flows-follow-the-openspec-lifecycle.md), which superseded Decision 038). Each earlier milestone adds its flow page as it lands; this milestone adds the check and fills gaps.
 7. **Migration.** Move the projects that use the Go tool, starting with Robocode Tank Royale, then model2diagram. Port the remaining important Go-tool features, move its open work here, and archive its repository.
 
 ## Porting inventory
@@ -64,6 +64,11 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - Run the agent trial for the decision queue's proposal-approval guidance ([Decision 041](../decisions/041-change-scoped-agent-trials.md)) before the next release. The owner deferred it when milestone 1 closed.
 - Use the decision queue for the next change's proposal approval, and record what helped or got in the way.
 - A new agent session cannot find the active plan on its own, or know that the next milestone should become an OpenSpec change. The next-work command in milestone 4 should solve this without requiring a pointer in `AGENTS.md`.
+- The enforcement agreement, moved out of milestone 2 by the owner on December 11, 2026: compare the protection a user wants with the host's rules, notice when those rules change, and change them only after a decision. Proposal: [`add-enforcement-agreement`](../../openspec/changes/add-enforcement-agreement/proposal.md).
+- Host adapters for GitLab and Bitbucket, so the enforcement agreement can read and change their rules.
+- Order change directories naturally with a number prefix that Cliewen allocates, as it does for acceptance criteria. The owner approved the number prefix on December 11, 2026. OpenSpec accepts lowercase names that start with a digit, such as `0012-add-auth`, and the archive adds its date in front. It applies to new changes; existing directories, including `add-candidate-bound-acceptance` and `add-enforcement-agreement`, keep their names, because renaming a change also changes the paths its approval is bound to.
+- Make the decision queue's text output easier to read: evidence is joined with "; " after sentences that end in a period, and the reason is printed as "because The ...".
+- A pending request whose bound files changed still shows as `pending`; only `answer` refuses it. There is no command to withdraw it, so milestone 2's first approval request was deleted by hand and written again. Show such a request as outdated and add a way to withdraw it.
 
 Until the inbox exists in milestone 4, this list is its record.
 
