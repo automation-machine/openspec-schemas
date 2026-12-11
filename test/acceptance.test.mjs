@@ -93,3 +93,31 @@ test('changing any other file changes the tree digest [ACPT-004] [Test-type: Int
   const added = r.commit('add file', {'src/b.txt': 'two\n'});
   assert.notEqual(treeDigest(r.root, added), treeDigest(r.root, edited), 'an added file counts');
 });
+
+test('acceptance defaults to main and ask, and refuses auto [ACPT-013] [Test-type: Unit] [Case: defaults] [Coverage: positive]', async () => {
+  const {configFrom} = await import('../dist/core.js');
+  const settings = configFrom(os.tmpdir(), 'docsRoot: docs\n');
+  assert.deepEqual(settings.acceptance, {branch: 'main', integration: 'push'});
+  assert.deepEqual(settings.decisionPoints['accept-change'], {policy: 'ask'});
+  assert.equal(configFrom(os.tmpdir(), 'acceptance:\n  branch: release/2.x\n').acceptance.branch, 'release/2.x');
+});
+
+test('auto for accept-change and invalid branches are refused [ACPT-013] [Test-type: Unit] [Case: refusals] [Coverage: negative]', async () => {
+  const {configFrom} = await import('../dist/core.js');
+  assert.throws(() => configFrom(os.tmpdir(), 'decisionPoints:\n  accept-change:\n    policy: auto\n'), /accept-change\.policy cannot be auto[\s\S]*Points that support auto: none\./);
+  for (const branch of ['-main', 'a..b', 'main/', 'feature.lock', 'a b', ''])
+    assert.throws(() => configFrom(os.tmpdir(), `acceptance:\n  branch: '${branch}'\n`), /acceptance\.branch must be a branch name/, branch);
+  assert.throws(() => configFrom(os.tmpdir(), 'acceptance:\n  target: main\n'), /Unknown acceptance key: target/);
+});
+
+test('the integration method is push by default or pull-request [ACPT-020] [Test-type: Unit] [Case: methods] [Coverage: positive]', async () => {
+  const {configFrom} = await import('../dist/core.js');
+  assert.equal(configFrom(os.tmpdir(), 'docsRoot: docs\n').acceptance.integration, 'push');
+  assert.equal(configFrom(os.tmpdir(), 'acceptance:\n  integration: pull-request\n').acceptance.integration, 'pull-request');
+});
+
+test('another integration method is refused with the allowed values [ACPT-020] [Test-type: Unit] [Case: invalid-method] [Coverage: negative]', async () => {
+  const {configFrom} = await import('../dist/core.js');
+  for (const value of ['merge', 'PR', 'true'])
+    assert.throws(() => configFrom(os.tmpdir(), `acceptance:\n  integration: ${value}\n`), /acceptance\.integration must be push or pull-request/, value);
+});

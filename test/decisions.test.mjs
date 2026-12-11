@@ -224,9 +224,10 @@ test('invalid answers change nothing and explain why [DESQ-010] [Test-type: Inte
 });
 
 test('every defined point uses ask without configuration [DESQ-011] [Test-type: Unit] [Case: defaults] [Coverage: positive]', () => {
-  assert.deepEqual(decisionSettings(undefined), {'approve-proposal': {policy: 'ask'}});
-  assert.deepEqual(decisionSettings({'approve-proposal': {policy: 'ask'}}), {'approve-proposal': {policy: 'ask'}});
-  assert.deepEqual(decisionSettings({'approve-proposal': {}}), {'approve-proposal': {policy: 'ask'}});
+  const allAsk = {'approve-proposal': {policy: 'ask'}, 'accept-change': {policy: 'ask'}};
+  assert.deepEqual(decisionSettings(undefined), allAsk);
+  assert.deepEqual(decisionSettings({'approve-proposal': {policy: 'ask'}}), allAsk);
+  assert.deepEqual(decisionSettings({'approve-proposal': {}}), allAsk);
 });
 
 test('auto, unknown points and unknown values are refused [DESQ-012] [Test-type: Unit] [Case: invalid-policy] [Coverage: negative]', () => {

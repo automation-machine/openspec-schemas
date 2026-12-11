@@ -1,5 +1,5 @@
 // Decision points and their ask/auto policy (Decision 036). Flows are fixed in
-// code (Decision 038), so the set of points is defined here, not in YAML.
+// code (Decision 042), so the set of points is defined here, not in YAML.
 export type DecisionPolicy = 'ask' | 'auto';
 export type DecisionPoint = {
   // Conditions under which the engine may decide without asking. A point
@@ -10,6 +10,7 @@ export type DecisionPoint = {
 
 export const decisionPoints: Record<string, DecisionPoint> = {
   'approve-proposal': {autoConditions: null},
+  'accept-change': {autoConditions: null},
 };
 
 export type DecisionSettings = Record<string, {policy: DecisionPolicy}>;
