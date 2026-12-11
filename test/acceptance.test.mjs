@@ -480,3 +480,38 @@ test('a previous tip in the new history is assessed [ACPT-012] [Test-type: Integ
   assert.doesNotMatch(result.message, /cannot be assessed/);
   assert.equal(result.changes[0].change, 'demo');
 });
+
+test('the workflow runs the check with full history [ACPT-014] [Test-type: Integration] [Case: workflow] [Coverage: positive]', async t => {
+  const problems = await workflowProblems(readPage('.github/workflows/test.yml'));
+  assert.deepEqual(problems, []);
+});
+
+test('a workflow without full history or with event expressions in the script is reported [ACPT-014] [Test-type: Integration] [Case: workflow-broken] [Coverage: negative]', async t => {
+  const text = readPage('.github/workflows/test.yml');
+  assert.match((await workflowProblems(text.replace('fetch-depth: 0', 'fetch-depth: 1'))).join('\n'), /fetch-depth/);
+  assert.match((await workflowProblems(text.replace('base=origin/main\n          fi\n          # A', 'base=${{ github.event.before }}\n          fi\n          # A'))).join('\n'), /event expression/);
+  assert.match((await workflowProblems(text.replace("branches: ['**']", 'branches: [main]'))).join('\n'), /other branches/);
+});
+
+// The decision-check job: full history, the three triggers with their bases,
+// and event values passed through env so they never become script text.
+async function workflowProblems(text) {
+  const {parse} = await import('yaml');
+  const workflow = parse(text);
+  const job = workflow.jobs?.['decision-check'];
+  if (!job) return ['no decision-check job'];
+  const problems = [];
+  const pushBranches = workflow.on?.push?.branches ?? [];
+  if (!('pull_request' in (workflow.on ?? {}))) problems.push('not run on pull requests');
+  if (!pushBranches.includes('**')) problems.push('not run on pushes to main and other branches');
+  if (job.if) problems.push('the job is conditional');
+  const checkout = job.steps.find(step => String(step.uses ?? '').startsWith('actions/checkout'));
+  if (checkout?.with?.['fetch-depth'] !== 0) problems.push('checkout needs fetch-depth: 0');
+  const script = job.steps.find(step => String(step.run ?? '').includes('decision check'))?.run ?? '';
+  if (!script) problems.push('no decision check step');
+  if (script.includes('${{')) problems.push('event expression inside the script');
+  if (job.env?.PR_BASE !== '${{ github.event.pull_request.base.sha }}' || !/pull_request[\s\S]*base="\$PR_BASE"/.test(script)) problems.push('pull request base is not the pull request base commit');
+  if (job.env?.PUSH_BEFORE !== '${{ github.event.before }}' || !/main[\s\S]*base="\$PUSH_BEFORE"/.test(script)) problems.push('push to main does not use the previous tip');
+  if (!/else\s+base=origin\/main/.test(script)) problems.push('other branches do not use origin/main');
+  return problems;
+}
