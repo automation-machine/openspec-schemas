@@ -35,3 +35,15 @@ export function normalizeBookkeeping(file: string, text: string): string {
   if (/(^|\/)decision\.md$/.test(file)) return text.replace(/^(---\n(?:(?!---\n)[^\n]*\n)*?)status:[^\n]*/, '$1status:');
   return text;
 }
+
+const archiveDate = /^\d{4}-\d{2}-\d{2}-/;
+
+// The change a path belongs to, active or archived, or null for other paths.
+// OpenSpec archives a change as openspec/changes/archive/<date>-<change>/.
+export function changeOfPath(file: string): {change: string; archived: boolean} | null {
+  const parts = file.split('/');
+  if (parts[0] !== 'openspec' || parts[1] !== 'changes' || parts.length < 4) return null;
+  if (parts[2] !== 'archive') return {change: parts[2], archived: false};
+  if (parts.length < 5 || !archiveDate.test(parts[3])) return null;
+  return {change: parts[3].replace(archiveDate, ''), archived: true};
+}

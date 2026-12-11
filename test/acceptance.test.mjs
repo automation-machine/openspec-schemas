@@ -121,3 +121,48 @@ test('another integration method is refused with the allowed values [ACPT-020] [
   for (const value of ['merge', 'PR', 'true'])
     assert.throws(() => configFrom(os.tmpdir(), `acceptance:\n  integration: ${value}\n`), /acceptance\.integration must be push or pull-request/, value);
 });
+
+// A minimal answered decision file, as the queue writes it.
+function decisionFile(id, point, change, option, extra = '') {
+  return `version: 1\nid: ${id}\npoint: ${point}\ntitle: T\nquestion: Q?\noptions:\n  - {id: ${option}, effect: E}\n  - {id: other, effect: E}\nevidence: [e]\nrisks: [r]\nrecommendation: {option: ${option}, reason: r}\nsubject:\n  name: ${change}\n  baseline: null\n  paths: {}\n${extra}requested: {by: agent, at: "2026-12-11T00:00:00.000Z"}\nanswer: {option: ${option}, by: judge, via: agent, reason: r, at: "2026-12-11T00:00:00.000Z", request: "sha256:x"}\n`;
+}
+
+test('archiving a change counts as touching it and needs acceptance [ACPT-008] [Test-type: Integration] [Case: archive-move] [Coverage: positive]', async t => {
+  const {touchedChanges} = await import('../dist/acceptance.js');
+  const r = repository(t);
+  const base = r.commit('change', {'openspec/changes/demo/proposal.md': '# Proposal\n'});
+  fs.mkdirSync(path.join(r.root, 'openspec/changes/archive'), {recursive: true});
+  r.git('mv', 'openspec/changes/demo', 'openspec/changes/archive/2026-12-11-demo');
+  r.git('commit', '-qm', 'archive');
+  assert.deepEqual(touchedChanges(r.root, base, 'HEAD'), [{change: 'demo', approved: false, archived: true, needsAcceptance: true}]);
+});
+
+test('a change without approval or archive does not need acceptance [ACPT-008] [Test-type: Integration] [Case: active-unapproved] [Coverage: negative]', async t => {
+  const {touchedChanges} = await import('../dist/acceptance.js');
+  const r = repository(t);
+  const base = r.commit('base', {'README.md': 'x\n'});
+  r.commit('edit', {'openspec/changes/demo/proposal.md': '# Proposal\n', 'openspec/changes/archive-notes.md': 'not a change directory\n'});
+  assert.deepEqual(touchedChanges(r.root, base, 'HEAD'), [{change: 'demo', approved: false, archived: false, needsAcceptance: false}]);
+});
+
+test('a change before approval lands without acceptance [ACPT-017] [Test-type: Integration] [Case: proposal-only] [Coverage: positive]', async t => {
+  const {touchedChanges} = await import('../dist/acceptance.js');
+  const r = repository(t);
+  const base = r.commit('base', {'README.md': 'x\n'});
+  r.commit('proposal', {
+    'openspec/changes/demo/proposal.md': '# Proposal\n',
+    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'revise'),
+  });
+  assert.equal(touchedChanges(r.root, base, 'HEAD')[0].needsAcceptance, false, 'a plan sent back for revision is not approved');
+});
+
+test('an approved change needs acceptance [ACPT-017] [Test-type: Integration] [Case: approved] [Coverage: negative]', async t => {
+  const {touchedChanges} = await import('../dist/acceptance.js');
+  const r = repository(t);
+  const base = r.commit('base', {'README.md': 'x\n'});
+  r.commit('approved', {
+    'openspec/changes/demo/proposal.md': '# Proposal\n',
+    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve'),
+  });
+  assert.deepEqual(touchedChanges(r.root, base, 'HEAD'), [{change: 'demo', approved: true, archived: false, needsAcceptance: true}]);
+});

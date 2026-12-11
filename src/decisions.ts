@@ -115,6 +115,15 @@ export function validateBody(raw: unknown): {title: string; question: string; op
   };
 }
 
+// Parses a decision file's text, such as one read from a commit, with the
+// same strict rules as files in the working tree.
+export function decisionFromText(source: string, file: string): DecisionRecord {
+  const record = validateRecord(parseOneDocument(source, file), file);
+  const expected = file.split('/').pop()?.replace(/\.yaml$/, '');
+  if (record.id !== expected) fail(`${file} declares id ${record.id}; the id must match the file name`);
+  return record;
+}
+
 function validateRecord(raw: unknown, file: string): DecisionRecord {
   only(raw, recordKeys, file);
   if (raw.version !== 1) fail(`${file} has unsupported version ${String(raw.version)}`);
