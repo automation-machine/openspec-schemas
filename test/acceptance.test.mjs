@@ -358,11 +358,14 @@ test('direct work next to an approved change without acceptance fails [ACPT-007]
 test('the check uses the base settings and committed decisions [ACPT-009] [Test-type: Integration] [Case: base-settings] [Coverage: positive]', t => {
   const w = approved(workspace(t));
   accepted(w);
-  // The candidate tries to redirect the base and to switch on auto; the base's settings still apply.
-  w.git('branch', 'other', w.base);
+  // The candidate tries to redirect the base to its own branch, then to switch on auto; the base's settings still apply.
+  w.git('branch', 'other', 'HEAD');
+  w.commit('redirect', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\n'});
+  let result = check(w, [], 1);
+  assert.equal(result.base, w.base, 'a valid redirect in the candidate is ignored');
   w.commit('weaken', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\ndecisionPoints:\n  accept-change:\n    policy: auto\n'});
-  const result = check(w, [], 1);
-  assert.equal(result.base, w.base);
+  result = check(w, [], 1);
+  assert.equal(result.base, w.base, 'an invalid candidate configuration does not stop the check');
   assert.match(result.changes[0].reason, /^content changed/);
 });
 
