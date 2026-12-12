@@ -1,0 +1,35 @@
+version: 1
+id: add-vision-and-goals-approve-proposal
+point: approve-proposal
+title: Approve the plan "Add vision and goals"
+question: Approve the plan for milestone 4a, and confirm or correct the draft vision and four goals?
+options:
+  - id: approve
+    effect: decision.md becomes accepted and implementation starts. The vision and goals are confirmed as written, with any corrections you give; task 1.7 removes their draft notes. When the result is verified, you are asked once to accept it. No release is authorized.
+  - id: revise
+    effect: The agent revises the plan or the drafts as you direct and asks again.
+  - id: reject
+    effect: Milestone 4a stops here and the change is closed without implementation.
+evidence:
+  - "Chosen: docsRoot/vision.md and docsRoot/goals/<slug>.md, both optional; agents read them before proposing work; no link between specs and goals (D3-E); nothing new is checked."
+  - Drafts written by an agent start with a note naming their sources; only your confirmation removes it. Unknown parts stay marked unknown.
+  - "Draft goals: decisions-are-visible, evidence-backs-behavior, documentation-stays-true, one-engine-replaces-the-go-tool. The vision's problem section and the documentation goal's why and success are marked unknown because no source states them."
+  - Spec delta product-context with PCTX-001 to PCTX-006; openspec validate add-vision-and-goals passes; docs check finds nothing in the new files.
+  - Decision 044 (planned) amends Decision 025 to name the places.
+risks:
+  - Guidance alone does not make agents read the files; an agent trial shows whether they do, and you decide when it runs.
+  - Nothing detects a goal that no longer matches the work.
+recommendation:
+  option: approve
+  reason: every choice has your answer, and the drafts are short enough to correct in your reply.
+subject:
+  name: add-vision-and-goals
+  baseline: 0aec4939cd9c5452119d608e95f267f56056d481
+  paths:
+    openspec/changes/add-vision-and-goals/decision.md: sha256:ffae803c15312c4b1f0621ea71ae2b6a16348929b72f28e02d759a4028765933
+    openspec/changes/add-vision-and-goals/proposal.md: sha256:66eff7776bf9e506037b956d70f52769aad331147085c4a810c1967efea70c2e
+    openspec/changes/add-vision-and-goals/specs/product-context/spec.md: sha256:3d2e7fd9750d318ebaff49a47800562c4c3bfc0cb86a8d759e723ee6499b8950
+    openspec/changes/add-vision-and-goals/tasks.md: sha256:083980baafd117d680832872ddb9206690b83984d988fdd1e3601fb0f96443bf
+requested:
+  by: claude-code
+  at: "2026-12-12T23:09:57.342Z"
