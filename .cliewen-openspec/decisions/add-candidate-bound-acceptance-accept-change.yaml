@@ -1,0 +1,33 @@
+version: 1
+id: add-candidate-bound-acceptance-accept-change
+point: accept-change
+title: Accept the result of "Add candidate-bound acceptance"
+question: Accept this result, so the agent archives the change and pushes it to main?
+options:
+  - id: accept
+    effect: The agent archives the change with OpenSpec, runs decision check and pushes to main without asking again.
+  - id: request-changes
+    effect: The agent makes the changes you name, verifies them and asks again.
+  - id: reject
+    effect: The change stops; nothing is archived or pushed.
+evidence:
+  - All tasks 1.1 to 1.15 and the final review 2.1 are done; tasks.md holds the closure review.
+  - npm test passes 295 tests; openspec validate passes; docs check reports no new warnings.
+  - cliewen-openspec check --change add-candidate-bound-acceptance passes 32 scenarios with fresh execution evidence.
+  - 65 controlled faults, one per test case, each failed its targeted test on an assertion (.cliewen-openspec/reviews/change-add-candidate-bound-acceptance.yaml).
+  - The flow page docs/guide/change-flow.md, the CLI reference, the configuration page, Decision 037 and CHANGELOG.md describe the delivered behavior.
+risks:
+  - The plan approval approve-proposal-2 is now stale, because the approved specs and the decision.md normalization changed during implementation as agreed (plan approval after tasks.md, status line ignored). The new behavior counts the old answer as approval, so this change still needs acceptance.
+  - The first push of this branch runs the new decision-check job in CI; it confirms the job is reported (task 1.12). No ruleset requires it yet, so a failing run would not block the push.
+  - Four low code-review findings are left as is; see the closure review in tasks.md.
+recommendation:
+  option: accept
+  reason: Every agreed outcome is delivered, tested with positive and negative cases, fault-reviewed and documented.
+subject:
+  change: add-candidate-bound-acceptance
+  base: 189c83e61007421d8184c9651685a57644e4e689
+  candidate: 642d5670ef19110be91ddba8cb6be67dfbc9ad61
+  tree: 6d0bd911c9900af964e4725c606d82381a7d6b1be70aecd328d60e4a2f299225
+requested:
+  by: claude-code
+  at: "2026-12-12T19:42:59.728Z"
