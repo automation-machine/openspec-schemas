@@ -1,7 +1,5 @@
 # Vision
 
-> **Draft.** An agent wrote this from the [README](../README.md), [the change engine plan](plans/change-engine.md) and [Decision 035: Consolidate Cliewen into this repository as a change engine](decisions/035-consolidate-into-one-change-engine-repository.md). The owner has not confirmed it.
-
 ## What the product is
 
 An engine for software changes, built on [OpenSpec](https://openspec.dev/). A person or a software-factory agent can drive it. OpenSpec owns changes, specs and archive; the engine adds decisions, acceptance, traceability and evidence ([Decision 037: Let OpenSpec own the format and the engine own decisions](decisions/037-openspec-owns-format-engine-owns-decisions.md)).

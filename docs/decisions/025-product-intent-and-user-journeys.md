@@ -29,6 +29,8 @@ The owner confirmed on November 10, 2026, that detecting drift and scope creep i
 
 One common installed reference and guide examples supply the guidance without a new schema artifact, configuration flag, identity allocator, or product-level documentation validator. Agent compliance and usability claims require observations beyond delivery of those instructions.
 
+Amended on December 13, 2026 by [Decision 044: Keep the vision and goals in known places](044-vision-and-goals-in-known-places.md): a project that keeps a vision and goals keeps them in `vision.md` and `goals/` under `docsRoot`, and agents read them before proposing work.
+
 ## Implementation checkpoint
 
 Shared guidance, exact installer ownership, workflow cues, and the illustrative guide journey are implemented in development source. [The product-context review](../testing/product-context-001.md) records 112 passing package tests, packed OpenSpec 1.15.0/1.17.0 retrieval with unchanged graphs, mixed settings, no-delivery checks, guide/browser checks, and limits. These establish delivered instructions and lifecycle behavior; no new agent observation or user-success claim is made. The owner accepted the implementation and authorized archive on November 10, 2026. OpenSpec synchronized all seven requirements into the [permanent product-context specification](../../openspec/specs/product-context/spec.md).

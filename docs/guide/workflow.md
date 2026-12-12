@@ -17,7 +17,38 @@ For consequential choices, identify the riskiest assumption, an alternative, a c
 
 ### Keep the user's outcome in view
 
-Version 0.2.0 adds `.cliewen-openspec/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. A separate `goal.md` is optional. Keep unknown intent and success measures unknown until there is a source for them.
+Version 0.2.0 adds `.cliewen-openspec/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. Keep unknown intent and success measures unknown until there is a source for them.
+
+A project can also keep its direction in two known places under `docsRoot`. Agents read them before proposing or scoping work:
+
+```text
+docs/
+├── vision.md             what the product is, whom it serves, the problem, scope, constraints
+└── goals/
+    └── fast-feedback.md  who wants it, why, what success looks like
+```
+
+Both are optional, and installation creates neither. A goal file holds agreed direction, has a slug name without a number or status, and does not list specs; specs do not link to goals either. A proposal can name the goal it serves in plain text. When a request conflicts with the vision, the agent says so and you decide.
+
+A goal can be this short:
+
+```markdown
+# Developers get feedback within a minute
+
+**Who wants it:** developers on the payments team.
+
+**Why:** slow checks make people push without running them.
+
+**Success:** the local check suite finishes in under a minute on a laptop.
+```
+
+An agent can draft a vision or goals from your README, plans and decisions. The draft starts with a note like this, and only you remove it when you confirm the content:
+
+```markdown
+> **Draft.** An agent wrote this from the README and docs/plans/roadmap.md. The owner has not confirmed it.
+```
+
+Parts no source states stay marked as unknown.
 
 In Delivery and Combined, describe the user's situation when it helps you narrow an acceptance criterion. Suppose a release manager is deciding whether to ship and only one of two required CI reports has arrived. One useful criterion is that the assessment names the missing report. If the expected behavior is already clear, go straight to the OpenSpec scenario.
 
@@ -39,7 +70,7 @@ In that product, link “Review totals” to its invoice-totals spec and “Expo
 
 Use the same context to detect drift and scope creep. Adding automatic invoice scheduling might support the product's wider purpose while exceeding an agreed CSV-export delivery. Keep that wish for separate prioritization in the selected plan or tickets when planning is enabled. With planning disabled, note the additional scope in the current handoff. Obtain direction before material expansion; ordinary authorized implementation choices and necessary in-scope corrections can proceed with relevant verification. Do not rewrite the goal to justify work that has drifted.
 
-`features.documentation` controls optional intent/journey record creation and maintenance; `features.planning` independently controls ticket access and plan updates. With documentation disabled, preserve existing records and add no documentation work. Supplied product context can still inform scoping. When a durable explanation helps, reuse existing documents and paths; optional new examples are `product-intent.md` or `journeys/reconcile-invoices.md` under `docsRoot`. Installation creates neither.
+`features.documentation` controls optional intent/journey record creation and maintenance; `features.planning` independently controls ticket access and plan updates. With documentation disabled, preserve existing records and add no documentation work. Supplied product context can still inform scoping. When a durable explanation helps, reuse existing documents and paths; optional new examples are `vision.md`, `goals/fast-feedback.md` or `journeys/reconcile-invoices.md` under `docsRoot`. Installation creates none of them.
 
 During review and closure, reconcile affected explanations with actual behavior. Distinguish the desired outcome, delivered capabilities, and observed results. State when no user observation was collected. A diagram, passing tests, or archive alone does not prove that users achieved the outcome.
 
