@@ -11,13 +11,15 @@ status: accepted
 
 ## Decision
 
-Plans and milestones live in the repository as files, versioned with what they promise. A factory or agent reads them without signing in anywhere. A plan may change until it is complete, and changing an unfinished plan is a decision under [Decision 036](036-explicit-decision-requests.md). A ticket-system adapter that mirrors plans waits until a concrete user needs it.
+Plans and milestones live in the repository as files, versioned with what they promise. A factory or agent reads them without signing in anywhere. A plan may change until it is complete. The judge changes it directly, and Git history records the change; it is not a decision request. A ticket-system adapter that mirrors plans waits until a concrete user needs it.
 
-Unplanned items go into one inbox. Each item has a type: `idea`, `todo`, `learning` or `issue`. Items can be promoted to a plan change, a todo, an idea or an upstream issue, or dropped. When no planned work remains, the inbox offers the candidates to make concrete.
+Unplanned items go into one inbox. Each item has a type: `idea`, `todo`, `learning` or `issue`, and the date it was registered. Items have no number: the date is the only order they have until the user chooses which to take next. Items can be promoted to a plan change, a todo, an idea or an upstream issue, or dropped. When no planned work remains, the inbox offers the candidates to make concrete.
 
 Agents capture learnings during work when they meet something worth keeping, and in a fixed step when a change closes, which may record none. Capturing needs no decision; promotion does when it changes a plan or sends something outside the repository.
 
 ## Status and consequences
+
+Amended on December 12, 2026 by the owner: a plan change is not a decision request, and inbox items carry a date instead of a number. Decision records hold a project's own choices, such as architecture, frameworks and ways of working, not the steps of Cliewen's process. The same principle as [Decision 043](043-the-judge-chooses-the-route.md) applies: the judge's choice needs no record of its own.
 
 The owner confirmed this on December 11, 2026. One inbox avoids three lists that each go stale.
 
