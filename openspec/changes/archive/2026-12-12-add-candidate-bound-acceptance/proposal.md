@@ -2,9 +2,9 @@
 
 ## Why
 
-A tracked change can reach `main` today without anyone recording that it was accepted. On December 11, 2026, the decision queue reached `main` through direct pushes of seven commits; `main` has no branch protection and no rulesets, so nothing could have stopped it. [Decision 036](../../../docs/decisions/036-explicit-decision-requests.md) makes acceptance a decision request bound to the exact candidate, and [Decision 037](../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md) puts enforcement in the CLI and a required CI check, because OpenSpec has no hooks.
+A tracked change can reach `main` today without anyone recording that it was accepted. On December 11, 2026, the decision queue reached `main` through direct pushes of seven commits; `main` has no branch protection and no rulesets, so nothing could have stopped it. [Decision 036](../../../../docs/decisions/036-explicit-decision-requests.md) makes acceptance a decision request bound to the exact candidate, and [Decision 037](../../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md) puts enforcement in the CLI and a required CI check, because OpenSpec has no hooks.
 
-This change is milestone 2 of [the change engine plan](../../../docs/plans/change-engine.md), the project's planning authority. It builds on the queue from milestone 1 ([archived change](../archive/2026-12-11-add-decision-queue/decision.md)), whose decision noted that acceptance adds the base commit and requires it to be the integration tip.
+This change is milestone 2 of [the change engine plan](../../../../docs/plans/change-engine.md), the project's planning authority. It builds on the queue from milestone 1 ([archived change](../2026-12-11-add-decision-queue/decision.md)), whose decision noted that acceptance adds the base commit and requires it to be the integration tip.
 
 ## Question, scope, and investigation limits
 
@@ -12,7 +12,7 @@ This change is milestone 2 of [the change engine plan](../../../docs/plans/chang
 
 **In scope:** an `accept-change` decision point in the queue; binding to the candidate's content and its base; a preflight that tells a person or agent whether a candidate can be integrated; a CI check for pull requests and pushes; a flow page; and guidance that stops agents from integrating tracked work without an answered acceptance.
 
-**Out of scope:** route choice and overrides (milestone 3), evidence input fingerprints (milestone 5), and restricting who may answer. Reading and changing host rules to match the protection a user wants moves to its own change, [`add-enforcement-agreement`](../add-enforcement-agreement/proposal.md). Adding a ruleset to this repository is your separate decision.
+**Out of scope:** route choice and overrides (milestone 3), evidence input fingerprints (milestone 5), and restricting who may answer. Reading and changing host rules to match the protection a user wants moves to its own change, [`add-enforcement-agreement`](../../add-enforcement-agreement/proposal.md). Adding a ruleset to this repository is your separate decision.
 
 **Investigation limits:** read-only inspection of this repository, its GitHub settings and the Go tool at commit `de3c3c8`; disposable local Git experiments. Any experiment on GitHub needs your approval first. The [investigation](investigation.md) records sources and observations.
 
@@ -97,7 +97,7 @@ GitHub's ruleset documentation confirms rules for required status checks, requir
 
 **Stop or revise if:** a direct push cannot be stopped without requiring pull requests. Then you choose between pull requests for tracked work on this repository and detection only. The proposal is revised to say which, and Decision 037 gets an amendment.
 
-**Could every criterion pass and still fail?** Yes. The integration that happened on December 11 was an agent's push under your instruction. A red run afterwards does not undo it. The guidance must make the agent run `decision check` before any push of tracked work and refuse to push without an answered acceptance. An agent trial under [Decision 041](../../../docs/decisions/041-change-scoped-agent-trials.md) checks that.
+**Could every criterion pass and still fail?** Yes. The integration that happened on December 11 was an agent's push under your instruction. A red run afterwards does not undo it. The guidance must make the agent run `decision check` before any push of tracked work and refuse to push without an answered acceptance. An agent trial under [Decision 041](../../../../docs/decisions/041-change-scoped-agent-trials.md) checks that.
 
 ## Reference: the Go tool
 
@@ -111,7 +111,7 @@ The owner chose option A for D1–D6 on December 11, 2026, and later changed D4 
 - `decision check` as preflight and CI step, reading policy and decision definitions from the base commit.
 - A CI step in this repository's `test.yml` and a documented step for adopters.
 - Agent guidance: run the preflight before pushing tracked work, and never integrate it without an answered acceptance.
-- The change flow page, written first, following the OpenSpec lifecycle with judge steps marked ([Decision 042](../../../docs/decisions/042-flows-follow-the-openspec-lifecycle.md), proposed).
+- The change flow page, written first, following the OpenSpec lifecycle with judge steps marked ([Decision 042](../../../../docs/decisions/042-flows-follow-the-openspec-lifecycle.md), proposed).
 - Plan approval at the end of propose in both schemas.
 - Archive only after the judge accepts the result.
 

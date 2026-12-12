@@ -17,13 +17,13 @@ Deliver candidate-bound acceptance with option A for D1–D3 and D5–D6 and opt
 | D2 Test | Done; see the investigation. |
 | D3 Binding | SHA-256 over the candidate commit's tree, read from Git objects and excluding `.cliewen-openspec/decisions/`, plus the base commit. |
 | D4 Scope | An integration needs acceptance when it touches a change that has an answered approval or is archived. The judge is asked once per verified result. |
-| Flow | The change flow follows the OpenSpec lifecycle under the proposed [Decision 042: Let the OpenSpec lifecycle govern every flow](../../../docs/decisions/042-flows-follow-the-openspec-lifecycle.md): plan approval at the end of propose, acceptance after verification, archive only after acceptance. The flow page is written first. |
+| Flow | The change flow follows the OpenSpec lifecycle under the proposed [Decision 042: Let the OpenSpec lifecycle govern every flow](../../../../docs/decisions/042-flows-follow-the-openspec-lifecycle.md): plan approval at the end of propose, acceptance after verification, archive only after acceptance. The flow page is written first. |
 | D5 Commands | An `accept-change` point in the queue and `decision check`. Git or the host performs the merge. |
 | D6 CI | A documented workflow step, used in this repository's `test.yml`. |
 
 Agreed behavior:
 
-- **The flow.** [`docs/guide/change-flow.md`](../../../docs/guide/change-flow.md) is the reference and is finished before any code. The judge is whoever has authority to answer: usually a person, in a software factory possibly an agent. OpenSpec phases, Cliewen steps and judge steps are drawn in distinct styles.
+- **The flow.** [`docs/guide/change-flow.md`](../../../../docs/guide/change-flow.md) is the reference and is finished before any code. The judge is whoever has authority to answer: usually a person, in a software factory possibly an agent. OpenSpec phases, Cliewen steps and judge steps are drawn in distinct styles.
 - **Plan approval at the end of propose.** Both schemas ask for `approve-proposal` once every planning artifact exists, after `tasks.md`. In Combined this moves the request from the decision artifact to the tasks artifact. Both schemas allocate acceptance criteria IDs when specs are written; the Combined-only rule that held them back is removed. The `status:` line in `decision.md` is ignored when the approval's binding is checked, because the queue's answer is the approval. The owner chose this variant during implementation as the simplest.
 
 - **Requesting acceptance.** `decision request --point accept-change --subject <change> --from FILE|-` requires a clean working tree. It binds the committed `HEAD` as candidate and the tip of the integration branch as base. The base must be an ancestor of the candidate. The subject records `base`, `candidate` (for information) and `tree`. The options are `accept`, `request-changes` and `reject`.
@@ -35,7 +35,7 @@ Agreed behavior:
 - **Agent guidance.** The agent asks for acceptance once, when the result is verified: tasks done, evidence collected and review finished. It writes an `accept-change` request, shows it and stops. It records the judge's answer, with a person's own words when it relays them, and commits the decision file. On `request-changes` it makes the changes and asks again, in a loop. On `accept` it archives the change and integrates by `acceptance.integration`, pushing or opening a pull request, without asking again; an `accept` answer is the request to archive and integrate. It runs `decision check` before integrating and never pushes tracked work to the integration branch while the check fails. Releases still need their own request.
 - **Docs.** The flow page marks both judge steps with their settings. It explains the two outcomes: with a ruleset that requires the `decision-check` job, a push without acceptance is rejected; without one, the push lands and the run on `main` turns red. It gives the ruleset steps and notes that private personal repositories need GitHub Pro for rulesets.
 
-Code that reads change directories and archive names stays in the OpenSpec adapter from milestone 1 ([Decision 037](../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md)).
+Code that reads change directories and archive names stays in the OpenSpec adapter from milestone 1 ([Decision 037](../../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md)).
 
 ## Risks and verification
 
@@ -44,7 +44,7 @@ Code that reads change directories and archive names stays in the OpenSpec adapt
 - **Check runs.** The test used commit statuses. Whether an Actions job's check run satisfies the rule the same way is documented by GitHub but not tested here; the first run in this repository verifies it.
 - **Spec sync after acceptance.** The archive commit may change `openspec/specs/` without a new acceptance. The check limits which paths may change, not what the synced specs say; OpenSpec's archive produces that content from the accepted delta specs.
 - **Code-only tracked work.** A tracked change that edits only code, without touching its change directory, is not detected until milestone 3 adds routes.
-- **Verification.** Deterministic tests in disposable Git repositories cover request binding, each refusal reason, merge commit, squash and fast-forward integrations, a moved base, a rewritten range, untracked direct work, and policy read from the base. The changed agent guidance needs an agent trial under [Decision 041](../../../docs/decisions/041-change-scoped-agent-trials.md); the owner decides when it runs.
+- **Verification.** Deterministic tests in disposable Git repositories cover request binding, each refusal reason, merge commit, squash and fast-forward integrations, a moved base, a rewritten range, untracked direct work, and policy read from the base. The changed agent guidance needs an agent trial under [Decision 041](../../../../docs/decisions/041-change-scoped-agent-trials.md); the owner decides when it runs.
 
 ## Approval and remaining uncertainty
 
@@ -56,6 +56,6 @@ Approval authorizes implementing the tasks and accepts Decision 042. It does not
 
 - New capability `change-acceptance`. `decision-queue` is modified: a second point, a tree-and-base subject, and plan approval at the end of propose.
 - Decision 042 accepted; Decision 038 marked superseded with links both ways.
-- Comparing the wanted protection with the host's rules, noticing when those rules change, and changing them after a decision continue in [`add-enforcement-agreement`](../add-enforcement-agreement/proposal.md).
-- [Decision 037](../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md) gets a short amendment saying that the check prevents integration where the host requires it, and otherwise detects it.
+- Comparing the wanted protection with the host's rules, noticing when those rules change, and changing them after a decision continue in [`add-enforcement-agreement`](../../add-enforcement-agreement/proposal.md).
+- [Decision 037](../../../../docs/decisions/037-openspec-owns-format-engine-owns-decisions.md) gets a short amendment saying that the check prevents integration where the host requires it, and otherwise detects it.
 - Whether this repository adds the ruleset is a separate decision for the owner after delivery.

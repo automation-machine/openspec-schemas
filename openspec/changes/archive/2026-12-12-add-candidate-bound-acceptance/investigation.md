@@ -18,7 +18,7 @@ Read-only checks on December 11, 2026:
 | `.github/workflows/test.yml` | Runs on `push` to `main` and on `pull_request`; `actions/checkout` uses its default depth of one commit, so a push range cannot be read without `fetch-depth: 0` |
 | History of `main` | `5ff1ed6..189c83e`: seven commits in two direct pushes on December 11, including the whole decision queue change, at the owner's request |
 
-The queue from milestone 1 binds named files by SHA-256 of their normalized text ([`src/decisions.ts`](../../../src/decisions.ts)) and defines one point, `approve-proposal` ([`src/decision-settings.ts`](../../../src/decision-settings.ts)). Its decision recorded that acceptance must add the base commit and require it to be the integration tip ([milestone 1 decision](../archive/2026-12-11-add-decision-queue/decision.md)).
+The queue from milestone 1 binds named files by SHA-256 of their normalized text ([`src/decisions.ts`](../../../../src/decisions.ts)) and defines one point, `approve-proposal` ([`src/decision-settings.ts`](../../../../src/decision-settings.ts)). Its decision recorded that acceptance must add the base commit and require it to be the integration tip ([milestone 1 decision](../2026-12-11-add-decision-queue/decision.md)).
 
 ### GitHub rulesets
 
