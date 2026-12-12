@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: superseded
 ---
 # Keep two routes and let direct work carry a task list

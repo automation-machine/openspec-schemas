@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: accepted
 ---
 # Separate test coverage, effectiveness, and lifecycle review

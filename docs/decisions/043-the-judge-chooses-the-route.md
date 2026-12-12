@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: accepted
 ---
 # Let the judge choose the route without a record

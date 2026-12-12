@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: accepted
 ---
 # Apply clear writing and diagram guidance across agent-authored text

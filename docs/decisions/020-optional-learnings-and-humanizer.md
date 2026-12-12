@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: accepted
 ---
 # Add optional project learnings and Humanizer support

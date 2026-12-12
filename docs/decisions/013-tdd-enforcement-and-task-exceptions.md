@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: superseded
 ---
 # Enforce TDD for behavior changes with explicit task exceptions

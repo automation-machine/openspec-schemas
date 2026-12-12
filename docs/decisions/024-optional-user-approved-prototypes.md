@@ -1,6 +1,6 @@
 ---
 type: decision
-category: process
+category: product
 status: accepted
 ---
 # Use optional prototypes to resolve consequential uncertainty
