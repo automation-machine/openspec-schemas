@@ -1,0 +1,1307 @@
+version: 1
+scope:
+  change: add-candidate-bound-acceptance
+baseline: 189c83e61007421d8184c9651685a57644e4e689
+inputs:
+  .cliewen-openspec/config.yaml: 4b49e5dad28d37fe285a9eac9b3bdbfef7522b9211083c2110fcea74c3470abb
+  .github/workflows/test.yml: 2f76fd8c04bbb424da2ecce23479c302523003c149b82deea69105567a17e6f1
+  docs/guide/change-flow.md: f905361fd838978c32039db12b577bb4ae4b4e9f996e9bb00da5b011f92ed7d2
+  openspec/changes/add-candidate-bound-acceptance/specs/change-acceptance/spec.md: 8fe9755aa45554f858f80f132d3ff7bcd49b4eb6625b0958f7eed05c88ee5436
+  openspec/changes/add-candidate-bound-acceptance/specs/decision-queue/spec.md: d1e3383253f9e9799a0a21fec62cc84471af578658d3547adb32d7a7b103fec1
+  openspec/changes/add-candidate-bound-acceptance/tasks.md: 89fc099259f826bcfca0b9e6d80360719cce9ef8a96b44c5e73f0d4db44c412e
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-queue/spec.md: aec72ad8fc971635ff750e7466b53f0b150b3a5cb46880f552508823e05fd058
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: 3abd148b6d3497ab3ae23171c0f9be54e9b648aa85eea30eb3fe6b4602c062e8
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: 924a15147396ac71bef873da4e6922460bf229fa9614f1a70b637108539096a2
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  package-lock.json: 1982ed478392b563a0d2ab0ab74e6094a09a850b777ece5617c0b68c2300d6ef
+  package.json: 467b38a006f9446ab5a3984e964f53fdc83875174fa9e284e43c0543f5eab165
+  schemas/base/instructions/acceptance.md: e4869187808c2b6a455b9c3e5e60732cbae9d73c9270256dfa87dfbe9c81a59d
+  src/acceptance.ts: 1e792d646b410c2a76a5983c1219d79c54819a230f63a2f3c0992fea02659d45
+  src/all.ts: ae0aac370e98710c6c8a6294e77362bdfbf9febb2162cfd5636a830ec784d0fc
+  src/core.ts: b2a123bbc85bb69ed8a0e1202c616285b8c98a59b72d570025659406094ce053
+  src/decisions.ts: 4dabd6a88f39abd6e1a6076b0a1c3e72fc2815b15d50532fe8e7ab5d0c954a9e
+  src/delivery.ts: 8df0acf9de13726b941f9421b0ef45f0f1aae3549a410d44991864a710583eb5
+  src/discovery.ts: 44c90c091fb5c100f9848e201dead2f2bf669eaeaca69f251dc5262d61e3c701
+  src/git-objects.ts: 1f63836fb0f6339b864e1c97b8af782315b5a6d5cc8b0d64143e6d998f9295aa
+  src/openspec-changes.ts: 5c350df6c5fd9ae5b6215ff61ec2931b1330bed6dd2930012486f5879f96a7b6
+  test/acceptance.test.mjs: 463884b5ba1269ea4087fe2f4a5b29d2560feb9f2d6e91bda3345664e1334282
+  test/decisions.test.mjs: 2caecd8af2d63e5b09708b2f22a38b8df7a6a8901db69a6da60d0690974f112c
+effectiveness:
+  - scenario: ACPT-001
+    cases:
+      - bind
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The request subject records change, base, candidate and the candidate tree digest.
+    defect: Bind the tree digest of the base instead of the candidate.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-001]"
+      - test/acceptance.test.mjs
+    observation: The bind case failed on an assertion; restoring the files made every ACPT-001 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-002
+    cases:
+      - refusals
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A request with uncommitted tracked edits is refused and writes nothing.
+    defect: Skip the clean working tree refusal.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-002]"
+      - test/acceptance.test.mjs
+    observation: The refusals case failed on an assertion; restoring the files made every ACPT-002 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-003
+    cases:
+      - answer-after-commit
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An answer is recorded after a commit that adds only decision files.
+    defect: Compare HEAD with the candidate commit ID instead of its tree digest.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-003]"
+      - test/acceptance.test.mjs
+    observation: The answer-after-commit case failed on an assertion while candidate-moved still passed; restoring the files made every ACPT-003 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-003
+    cases:
+      - candidate-moved
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An answer is refused after the candidate changed and nothing is recorded.
+    defect: Skip the candidate comparison when answering.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-003]"
+      - test/acceptance.test.mjs
+    observation: The candidate-moved case failed on an assertion while answer-after-commit still passed; restoring the files made every ACPT-003 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-004
+    cases:
+      - answer-commit
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/git-objects.ts
+    method: controlled-fault
+    assertion: Committing a decision file keeps the tree digest, also with another line-ending setting.
+    defect: Include decision files in the tree digest.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-004]"
+      - test/acceptance.test.mjs
+    observation: The answer-commit case failed on an assertion while other-change still passed; restoring the files made every ACPT-004 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-004
+    cases:
+      - other-change
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/git-objects.ts
+    method: controlled-fault
+    assertion: Editing or adding another file changes the tree digest.
+    defect: Digest only paths, not file contents.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-004]"
+      - test/acceptance.test.mjs
+    observation: The other-change case failed on an assertion while answer-commit still passed; restoring the files made every ACPT-004 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-005
+    cases:
+      - merge-methods
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An accepted change passes after a merge commit, a squash and a fast-forward.
+    defect: Match the accepted candidate commit ID instead of its content.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-005]"
+      - test/acceptance.test.mjs
+    observation: The merge-methods case failed on an assertion while merge-adds still passed; restoring the files made every ACPT-005 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-005
+    cases:
+      - merge-adds
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A merge that adds its own content fails as content changed.
+    defect: Accept any content for the accepted base.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-005]"
+      - test/acceptance.test.mjs
+    observation: The merge-adds case failed on an assertion while merge-methods still passed; restoring the files made every ACPT-005 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-006
+    cases:
+      - reasons
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Each missing acceptance reports its own reason, including base moved.
+    defect: Report a moved base as changed content.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-006]"
+      - test/acceptance.test.mjs
+    observation: The reasons case failed on an assertion while other-change still passed; restoring the files made every ACPT-006 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-006
+    cases:
+      - other-change
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An acceptance for another change leaves the approved change missing.
+    defect: Count acceptance requests for any change.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-006]"
+      - test/acceptance.test.mjs
+    observation: The other-change case failed on an assertion while reasons still passed; restoring the files made every ACPT-006 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-007
+    cases:
+      - direct-work
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An integration without tracked changes passes with no change entries.
+    defect: Fail integrations that touch no tracked change.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-007]"
+      - test/acceptance.test.mjs
+    observation: The direct-work case failed on an assertion while mixed still passed; restoring the files made every ACPT-007 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-007
+    cases:
+      - mixed
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Direct work next to an approved change without acceptance fails.
+    defect: Ignore plan approval when deciding which changes need acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-007]"
+      - test/acceptance.test.mjs
+    observation: The mixed case failed on an assertion while direct-work still passed; restoring the files made every ACPT-007 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-008
+    cases:
+      - archive-move
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Moving a change into the archive marks it archived and needing acceptance.
+    defect: Never treat a change as archived.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-008]"
+      - test/acceptance.test.mjs
+    observation: The archive-move case failed on an assertion while active-unapproved still passed; restoring the files made every ACPT-008 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-008
+    cases:
+      - active-unapproved
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: An unapproved change is touched without needing acceptance, and files beside change directories are no change.
+    defect: Treat files directly under openspec/changes/ as changes.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-008]"
+      - test/acceptance.test.mjs
+    observation: The active-unapproved case failed on an assertion while archive-move still passed; restoring the files made every ACPT-008 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-009
+    cases:
+      - base-settings
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The default base comes from the base's committed settings, not the candidate's.
+    defect: Take the integration branch from the candidate's settings.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-009]"
+      - test/acceptance.test.mjs
+    observation: The base-settings case failed on an assertion while uncommitted-answer still passed; restoring the files made every ACPT-009 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-009
+    cases:
+      - uncommitted-answer
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An answer that is not committed does not count.
+    defect: Read decisions from the working tree.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-009]"
+      - test/acceptance.test.mjs
+    observation: The uncommitted-answer case failed on an assertion; base-settings also failed; restoring the files made every ACPT-009 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-010
+    cases:
+      - json
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The JSON result has version 1 and one entry per change.
+    defect: Report another result version.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-010]"
+      - test/acceptance.test.mjs
+    observation: The json case failed on an assertion while bad-revision still passed; restoring the files made every ACPT-010 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-010
+    cases:
+      - bad-revision
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An unknown revision prints a JSON error naming the revision.
+    defect: Pass unknown revisions on to Git.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-010]"
+      - test/acceptance.test.mjs
+    observation: The bad-revision case failed on an assertion while json still passed; restoring the files made every ACPT-010 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-011
+    cases:
+      - two-in-one-push
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Two integrations in one push fail, the second as base moved.
+    defect: Accept an archive whose accepted base is newer than the check base.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-011]"
+      - test/acceptance.test.mjs
+    observation: The two-in-one-push case failed on an assertion while one-per-push still passed; restoring the files made every ACPT-011 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-011
+    cases:
+      - one-per-push
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Each integration pushed on its own passes against its previous tip.
+    defect: Ignore --base and always use the integration branch tip.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-011]"
+      - test/acceptance.test.mjs
+    observation: The one-per-push case failed on an assertion; two-in-one-push also failed; restoring the files made every ACPT-011 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-012
+    cases:
+      - rewritten
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A base outside the candidate history fails as a range that cannot be assessed.
+    defect: Skip the ancestry check.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-012]"
+      - test/acceptance.test.mjs
+    observation: The rewritten case failed on an assertion while fast-forward still passed; restoring the files made every ACPT-012 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-012
+    cases:
+      - fast-forward
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A previous tip in the new history is assessed.
+    defect: Reverse the ancestry check.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-012]"
+      - test/acceptance.test.mjs
+    observation: The fast-forward case failed on an assertion while rewritten still passed; restoring the files made every ACPT-012 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-013
+    cases:
+      - defaults
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: The defaults are main, push and ask.
+    defect: Default to pull requests.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-013]"
+      - test/acceptance.test.mjs
+    observation: The defaults case failed on an assertion while refusals still passed; restoring the files made every ACPT-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-013
+    cases:
+      - refusals
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Invalid branch names, auto and unknown keys are refused.
+    defect: Allow branch names ending in .lock.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-013]"
+      - test/acceptance.test.mjs
+    observation: The refusals case failed on an assertion while defaults still passed; restoring the files made every ACPT-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-014
+    cases:
+      - workflow
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - .github/workflows/test.yml
+    method: controlled-fault
+    assertion: This repository's workflow defines the decision-check job with full history, triggers and bases.
+    defect: Check out only the last commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-014]"
+      - test/acceptance.test.mjs
+    observation: The workflow case failed on an assertion while workflow-broken still passed; restoring the files made every ACPT-014 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-014
+    cases:
+      - workflow-broken
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - test/acceptance.test.mjs
+    method: controlled-fault
+    assertion: A workflow with shallow history, an event expression in the script or no branch trigger is reported.
+    defect: Stop reporting event expressions inside the script.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-014]"
+      - test/acceptance.test.mjs
+    observation: The workflow-broken case failed on an assertion while workflow still passed; restoring the files made every ACPT-014 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-015
+    cases:
+      - check-before-push
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/acceptance.md
+    method: controlled-fault
+    assertion: Installed guidance runs decision check before a push and forbids pushing while it fails.
+    defect: Drop the rule against pushing while the check fails.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-015]"
+      - test/acceptance.test.mjs
+    observation: The check-before-push case failed on an assertion while discovery still passed; restoring the files made every ACPT-015 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-015
+    cases:
+      - discovery
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/discovery.ts
+    method: controlled-fault
+    assertion: Discovery carries no push check.
+    defect: Add the acceptance guidance to Discovery.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-015]"
+      - test/acceptance.test.mjs
+    observation: The discovery case failed on an assertion while check-before-push still passed; restoring the files made every ACPT-015 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-016
+    cases:
+      - flow-page
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - docs/guide/change-flow.md
+    method: controlled-fault
+    assertion: The flow page states both CI outcomes, labels phases and judge steps, and its diagram passes the Mermaid check.
+    defect: Drop the judge style from the diagram.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-016]"
+      - test/acceptance.test.mjs
+    observation: The flow-page case failed on an assertion; flow-page-incomplete also failed; restoring the files made every ACPT-016 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-016
+    cases:
+      - flow-page-incomplete
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - test/acceptance.test.mjs
+    method: controlled-fault
+    assertion: A page without the verify label and the accept-change setting reports both problems.
+    defect: Stop checking the verify phase label.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-016]"
+      - test/acceptance.test.mjs
+    observation: The flow-page-incomplete case failed on an assertion while flow-page still passed; restoring the files made every ACPT-016 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-017
+    cases:
+      - proposal-only
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A plan sent back for revision does not need acceptance.
+    defect: Count any answer as approval.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-017]"
+      - test/acceptance.test.mjs
+    observation: The proposal-only case failed on an assertion while approved still passed; restoring the files made every ACPT-017 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-017
+    cases:
+      - approved
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An approved change needs acceptance.
+    defect: Look for approval at the wrong decision point.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-017]"
+      - test/acceptance.test.mjs
+    observation: The approved case failed on an assertion while proposal-only still passed; restoring the files made every ACPT-017 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-018
+    cases:
+      - ask-once
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/acceptance.md
+    method: controlled-fault
+    assertion: Installed guidance asks once, loops on request-changes and archives only after accept.
+    defect: Drop the rule against archiving before accept.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-018]"
+      - test/acceptance.test.mjs
+    observation: The ask-once case failed on an assertion while not-earlier still passed; restoring the files made every ACPT-018 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-018
+    cases:
+      - not-earlier
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/delivery.ts
+    method: controlled-fault
+    assertion: No planning step asks for acceptance and no step asks for separate archive approval.
+    defect: Ask for acceptance at the tasks step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-018]"
+      - test/acceptance.test.mjs
+    observation: The not-earlier case failed on an assertion while ask-once still passed; restoring the files made every ACPT-018 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-019
+    cases:
+      - loop
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A new acceptance after requested changes passes.
+    defect: Consider only the first acceptance request for a change.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-019]"
+      - test/acceptance.test.mjs
+    observation: The loop case failed on an assertion while loop-open still passed; restoring the files made every ACPT-019 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-019
+    cases:
+      - loop-open
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Requested changes alone fail with the other option named.
+    defect: Treat request-changes as acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-019]"
+      - test/acceptance.test.mjs
+    observation: The loop-open case failed on an assertion while loop still passed; restoring the files made every ACPT-019 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-020
+    cases:
+      - methods
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: The integration method is push by default or pull-request.
+    defect: Ignore the configured integration method.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-020]"
+      - test/acceptance.test.mjs
+    observation: The methods case failed on an assertion while invalid-method still passed; restoring the files made every ACPT-020 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-020
+    cases:
+      - invalid-method
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Other integration methods are refused with the allowed values.
+    defect: Accept any integration method.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-020]"
+      - test/acceptance.test.mjs
+    observation: The invalid-method case failed on an assertion while methods still passed; restoring the files made every ACPT-020 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-021
+    cases:
+      - archive-after
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The archive after acceptance passes, pushed together or later.
+    defect: Drop the archive-after-acceptance rule.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-021]"
+      - test/acceptance.test.mjs
+    observation: The archive-after case failed on an assertion while archive-unaccepted still passed; restoring the files made every ACPT-021 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-021
+    cases:
+      - archive-unaccepted
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive without acceptance fails with no request.
+    defect: Let archived changes land without acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-021]"
+      - test/acceptance.test.mjs
+    observation: The archive-unaccepted case failed on an assertion; archive-after also failed; restoring the files made every ACPT-021 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-022
+    cases:
+      - archive-plus-code
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive commit with other changes fails as content changed.
+    defect: Allow any file to change after acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-022]"
+      - test/acceptance.test.mjs
+    observation: The archive-plus-code case failed on an assertion while archive-only still passed; restoring the files made every ACPT-022 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-022
+    cases:
+      - archive-only
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive commit with only the change's own files passes.
+    defect: Leave the change's archive directory out of the allowed paths.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-022]"
+      - test/acceptance.test.mjs
+    observation: The archive-only case failed on an assertion while archive-plus-code still passed; restoring the files made every ACPT-022 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-004
+    cases:
+      - crlf
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: CRLF alone does not make an answer stale, while a content edit does.
+    defect: Digest bound text without normalizing CRLF.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-004]"
+      - test/decisions.test.mjs
+    observation: The crlf case failed on an assertion while store-excluded still passed; restoring the files made every DESQ-004 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-004
+    cases:
+      - store-excluded
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: Decision files are never bound, and binding one is refused.
+    defect: Drop the guard against binding decision files.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-004]"
+      - test/decisions.test.mjs
+    observation: The store-excluded case failed on an assertion while crlf still passed; restoring the files made every DESQ-004 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-006
+    cases:
+      - content-edit
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An edited or removed bound file makes the answer stale and is named.
+    defect: Ignore changed bound files when computing state.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-006]"
+      - test/decisions.test.mjs
+    observation: The content-edit case failed on an assertion while unchanged still passed; restoring the files made every DESQ-006 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-006
+    cases:
+      - unchanged
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An answer stays answered while bound content is unchanged.
+    defect: Treat matching digests as changed.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-006]"
+      - test/decisions.test.mjs
+    observation: The unchanged case failed on an assertion; content-edit also failed; restoring the files made every DESQ-006 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-007
+    cases:
+      - tamper
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: Editing an answered request makes it stale with requestChanged.
+    defect: Skip the request digest comparison.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-007]"
+      - test/decisions.test.mjs
+    observation: The tamper case failed on an assertion while untouched still passed; restoring the files made every DESQ-007 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-007
+    cases:
+      - untouched
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An unedited answered request keeps its request digest.
+    defect: Include the answer in the request digest.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-007]"
+      - test/decisions.test.mjs
+    observation: The untouched case failed on an assertion while tamper still passed; restoring the files made every DESQ-007 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-008
+    cases:
+      - history
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: Committing the answer, ticking tasks and rebasing keep it answered.
+    defect: Bind task checkbox marks.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-008]"
+      - test/decisions.test.mjs
+    observation: The history case failed on an assertion while rebase-change still passed; restoring the files made every DESQ-008 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-008
+    cases:
+      - rebase-change
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: A rebase that changes tasks.md makes the answer stale and names it.
+    defect: Ignore task list content entirely.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-008]"
+      - test/decisions.test.mjs
+    observation: The rebase-change case failed on an assertion while history still passed; restoring the files made every DESQ-008 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-013
+    cases:
+      - subject
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: Approval binds the planning files only.
+    defect: Bind every file in the change directory.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-013]"
+      - test/decisions.test.mjs
+    observation: The subject case failed on an assertion while minimal and no-proposal still passed; restoring the files made every DESQ-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-013
+    cases:
+      - minimal
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: A change without optional files binds its proposal alone.
+    defect: Bind optional planning files that do not exist.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-013]"
+      - test/decisions.test.mjs
+    observation: The minimal case failed on an assertion while subject and no-proposal still passed; restoring the files made every DESQ-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-013
+    cases:
+      - no-proposal
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: A change directory without a proposal cannot be approved.
+    defect: Skip the proposal existence check.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-013]"
+      - test/decisions.test.mjs
+    observation: The no-proposal case failed on an assertion while subject and minimal still passed; restoring the files made every DESQ-013 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-014
+    cases:
+      - installed-guidance
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/all.ts
+    method: controlled-fault
+    assertion: Installed Delivery and Combined guidance asks for a decision request.
+    defect: Omit the request guidance from the Combined tasks step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-014]"
+      - test/decisions.test.mjs
+    observation: The installed-guidance case failed on an assertion while earlier-steps still passed; restoring the files made every DESQ-014 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-014
+    cases:
+      - earlier-steps
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/delivery.ts
+    method: controlled-fault
+    assertion: Artifact steps before tasks carry no request guidance.
+    defect: Add the request guidance to the Delivery proposal step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-014]"
+      - test/decisions.test.mjs
+    observation: The earlier-steps case failed on an assertion; installed-guidance also failed; restoring the files made every DESQ-014 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-016
+    cases:
+      - show
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A tree-bound request shows change, base, candidate and tree and no paths.
+    defect: Bind accept-change requests to file digests.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-016]"
+      - test/acceptance.test.mjs
+    observation: The show case failed on an assertion; wrong-subject also failed; restoring the files made every DESQ-016 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-016
+    cases:
+      - wrong-subject
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An accept-change file with path digests is refused.
+    defect: Accept path subjects for accept-change.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-016]"
+      - test/acceptance.test.mjs
+    observation: The wrong-subject case failed on an assertion while show still passed; restoring the files made every DESQ-016 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-017
+    cases:
+      - later-commits
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: Later commits keep an accepted candidate answered.
+    defect: Make tree-bound answers stale when HEAD moves.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-017]"
+      - test/acceptance.test.mjs
+    observation: The later-commits case failed on an assertion while edited-request still passed; restoring the files made every DESQ-017 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-017
+    cases:
+      - edited-request
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An edited accept-change request becomes stale.
+    defect: Skip the request digest for tree-bound requests.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-017]"
+      - test/acceptance.test.mjs
+    observation: The edited-request case failed on an assertion while later-commits still passed; restoring the files made every DESQ-017 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-019
+    cases:
+      - tasks-step
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/delivery.ts
+    method: controlled-fault
+    assertion: Both schemas ask for plan approval at the tasks step.
+    defect: Omit the request guidance from the Delivery tasks step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-019]"
+      - test/decisions.test.mjs
+    observation: The tasks-step case failed on an assertion while old-steps still passed; restoring the files made every DESQ-019 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-019
+    cases:
+      - old-steps
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/all.ts
+    method: controlled-fault
+    assertion: Plan approval is not asked at the Combined decision step or at apply.
+    defect: Keep the request guidance at the Combined decision step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-019]"
+      - test/decisions.test.mjs
+    observation: The old-steps case failed on an assertion while tasks-step still passed; restoring the files made every DESQ-019 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-020
+    cases:
+      - status-line
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: Setting the frontmatter status line keeps the approval answered.
+    defect: Bind the decision.md status line.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-020]"
+      - test/decisions.test.mjs
+    observation: The status-line case failed on an assertion while other-edits still passed; restoring the files made every DESQ-020 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-020
+    cases:
+      - other-edits
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/openspec-changes.ts
+    method: controlled-fault
+    assertion: Other edits to decision.md, including a status line outside the frontmatter, make the approval stale.
+    defect: Ignore decision.md content entirely.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-020]"
+      - test/decisions.test.mjs
+    observation: The other-edits case failed on an assertion while status-line still passed; restoring the files made every DESQ-020 test pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []

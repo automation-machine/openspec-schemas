@@ -22,7 +22,21 @@
 
 ## Final review
 
-- [ ] 2.1 Review the delivery against the proposal, decision and specs, run `npm test`, `cliewen-openspec docs check` and `openspec validate add-candidate-bound-acceptance`, collect evidence for the scenarios, and review each test case with a controlled fault.
+- [x] 2.1 Review the delivery against the proposal, decision and specs, run `npm test`, `cliewen-openspec docs check` and `openspec validate add-candidate-bound-acceptance`, collect evidence for the scenarios, and review each test case with a controlled fault.
+
+### Closure review (December 12, 2026)
+
+Scope: every agreed outcome in `decision.md` is delivered and verified by the tagged tests in `test/acceptance.test.mjs` and `test/decisions.test.mjs`. Two additions were necessary: the flow page gives adopters a GitHub Actions example for the `decision-check` job, and the "Full defaults" block in `docs/configuration.md` now lists `accept-change` and `acceptance`, which `init` has written since task 1.5. No unrequested behavior was added.
+
+Code review, one round (`review.maxRounds: 1`), of `main..add-candidate-bound-acceptance` read directly:
+
+- Medium, fixed in 1.11: the archive rule accepted an accepted base newer than the check base, so two integrations in one push could pass. The accepted base must now be the check base or in its history.
+- Low, not fixed: the check guards against mistakes, not tampering. Decision files are plain YAML, so a branch can delete an approval or write an answer by hand; Decision 036 already says answers are declared, not authenticated.
+- Low, not fixed: a new change that reuses the name of an archived change counts as archived and needs acceptance from its first commit.
+- Low, not fixed: after acceptance, any file under `openspec/specs/` may change, so an unrelated spec edit in the archive commit passes.
+- Low, not fixed: without `--base`, the check uses the local `main`, which can lag behind `origin/main`; CI passes the base explicitly.
+
+Assertion review: 63 controlled faults, one per case, each failed its targeted test on an assertion and was restored; see `.cliewen-openspec/reviews/change-add-candidate-bound-acceptance.yaml`. Four first attempts did not fail their test. Three faults were too weak and were replaced. One exposed a weak test: the `base-settings` case combined a branch redirect with an invalid `auto` setting, so the redirect was never exercised. The test now checks a valid redirect separately.
 
 ## Workflow follow-up
 
