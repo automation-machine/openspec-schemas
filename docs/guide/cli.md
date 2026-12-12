@@ -188,9 +188,19 @@ cliewen-openspec decision request --point approve-proposal --subject add-csv-exp
 cliewen-openspec decision list --pending --json
 cliewen-openspec decision show add-csv-export-approve-proposal
 cliewen-openspec decision answer add-csv-export-approve-proposal --option approve --by "A. Maintainer" --via agent --reason "Scope and tests match." --statement "Yes, go ahead."
+cliewen-openspec decision request --point accept-change --subject add-csv-export --from accept.yaml
+cliewen-openspec decision check --json
 ```
 
-`decision request` writes a pending request to `.cliewen-openspec/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `answered` or `stale`; `--pending` lists only requests that wait for an answer. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
+`decision request` writes a pending request to `.cliewen-openspec/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `answered` or `stale`; `--pending` lists only requests that wait for an answer. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. An `accept-change` request is bound to the committed result and the tip of the integration branch instead of to files; see [accept the result](decisions.md#accept-the-result). Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
+
+### decision check
+
+`decision check [--candidate REV] [--base REV] [--json]` decides whether an integration may land. It looks at the changes whose files differ between the base and the candidate. A change needs acceptance when its plan was approved (`approve-proposal` answered `approve`) or it is archived; drafts and unapproved proposals pass. A change that needs acceptance passes when an `accept` answer names this base and this content, or when only the change itself, its archive directory, `openspec/specs/` and decision files changed after the accepted commit. That second rule lets the archive made after acceptance through.
+
+The candidate defaults to `HEAD`. The base defaults to the tip of `acceptance.branch` (`main` by default). The command reads the configuration from the base commit and the decisions from the candidate commit, so neither can be changed by editing the working tree. Each failing change gets a reason: `no request`, `not answered`, `answered with another option`, `base moved` or `content changed`. When the base is not in the candidate's history, for example after a force push, the range cannot be assessed and the check fails.
+
+The exit code is 0 when the check passes, 1 when it fails and 2 on an error. With `--json`, the result has `version`, `base`, `candidate`, `result`, `message` and one entry per change; an error prints `{"ok": false, "error": "..."}`. The project's CI runs this command on every pull request and push; [the change flow](change-flow.md#what-ci-checks) shows which base each event uses.
 
 ## check
 

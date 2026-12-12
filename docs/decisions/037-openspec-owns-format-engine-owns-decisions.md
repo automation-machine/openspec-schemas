@@ -13,9 +13,11 @@ The owner considered three shapes: only custom schemas inside OpenSpec, a fully 
 
 OpenSpec owns the change and spec format, synchronization and archive. This project's CLI reads that format and owns the decision queue from [Decision 036](036-explicit-decision-requests.md), candidate-bound acceptance, traceability from intent through criteria to evidence, evidence assessment and the deterministic check.
 
-Enforcement happens outside OpenSpec: the CLI and a required CI check reject work that lacks a recorded decision, because OpenSpec offers no hook to stop it. Code that reads OpenSpec's format sits behind one adapter, so an OpenSpec upgrade changes the adapter and not the decision layer.
+Enforcement happens outside OpenSpec, because OpenSpec offers no hook to stop work: the CLI refuses to bind or answer a request that does not fit, and `decision check` fails an integration that lacks an accepted result. The check prevents the integration only where the host requires it, such as a GitHub ruleset that requires the `decision-check` job. Without such a rule it detects the problem after the push, and the failing run shows which change lacks acceptance. Code that reads OpenSpec's format sits behind one adapter, so an OpenSpec upgrade changes the adapter and not the decision layer.
 
 ## Status and consequences
+
+Amended on December 12, 2026 by the change `add-candidate-bound-acceptance`: enforcement prevents an integration where the host requires the check and detects it otherwise. See [the change flow](../guide/change-flow.md).
 
 The owner confirmed this split on December 11, 2026. The project keeps OpenSpec's ecosystem and conventions while the part it alone provides stays in its own code.
 

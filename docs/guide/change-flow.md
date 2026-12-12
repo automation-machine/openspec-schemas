@@ -3,8 +3,6 @@ type: guide
 ---
 # The change flow
 
-> **Planned.** This page describes the flow being delivered by the change `add-candidate-bound-acceptance`. Today plan approval exists but does not block anything, and the Combined schema asks for it after `decision.md` instead of after `tasks.md`. Acceptance of the result, archiving after acceptance, the `acceptance.integration` setting and the CI check are not available yet.
-
 A change is work that has its own directory under `openspec/changes/`, with a proposal, specs and tasks. It goes through two judge steps: the plan is approved before implementation, and the result is accepted before it reaches the integration branch, `main` by default. Between and after those steps, the agent works without asking.
 
 A small fix committed without a change directory is direct work. It does not go through this flow.
@@ -85,6 +83,40 @@ Archiving happens only after acceptance. Releases are not part of this flow and 
 ## What CI checks
 
 The `decision-check` job runs `cliewen-openspec decision check` on every pull request and push. It looks for an accepted `accept-change` for every approved change the integration touches, bound to the same content and base. Changes that are not yet approved, such as a new proposal, pass without one, and so does direct work. The archive commit made after acceptance also passes, because it only moves the accepted change into the archive and updates `openspec/specs/`.
+
+Add the job to your project's workflow. This GitHub Actions example assumes `cliewen-openspec` is a dev dependency and `main` is the integration branch:
+
+```yaml
+on:
+  push:
+    branches: ['**']
+  pull_request:
+jobs:
+  decision-check:
+    runs-on: ubuntu-latest
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+      REF_NAME: ${{ github.ref_name }}
+      PR_BASE: ${{ github.event.pull_request.base.sha }}
+      PUSH_BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - shell: bash
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"
+          elif [ "$REF_NAME" = main ]; then base="$PUSH_BEFORE"
+          else base=origin/main; fi
+          if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then base=origin/main; fi
+          npx --no-install cliewen-openspec decision check --base "$base"
+```
+
+The check needs the full history (`fetch-depth: 0`) to compare commits. A pull request is checked against its base commit, a push to `main` against the previous tip, and a push to another branch against `main`. Event values go through environment variables, so they never become part of the script.
 
 What a failed check stops depends on the host:
 

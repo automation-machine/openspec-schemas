@@ -19,9 +19,9 @@ flowchart LR
     D -. bound files change .-> S[Answer is stale; write a new request]
 ```
 
-The diagram has one decision point, `approve-proposal`, controlled by `decisionPoints.approve-proposal.policy` in `.cliewen-openspec/config.yaml`. The only valid value today is `ask`. The setting accepts `auto` only for points where Cliewen defines the conditions for deciding on its own, and no current point does.
+The diagram shows the first of two decision points, `approve-proposal`, controlled by `decisionPoints.approve-proposal.policy` in `.cliewen-openspec/config.yaml`. The second, `accept-change`, asks the judge to accept the finished result; see [Accept the result](#accept-the-result) and [the change flow](change-flow.md). The only valid policy today is `ask`. The setting accepts `auto` only for points where Cliewen defines the conditions for deciding on its own, and no current point does.
 
-Proposal approval is advisory in this version. A missing answer does not stop implementation; the request exists so that the question and answer are recorded and can be found.
+A missing plan approval does not stop implementation. Once the plan is approved, though, the change needs an accepted result before it reaches the integration branch.
 
 ## What a request looks like
 
@@ -80,8 +80,22 @@ The answer goes into the same file, together with a digest of the request it ans
 
 Cliewen computes the state each time it reads a request and never stores it. Ticking off a task in `tasks.md` does not make an approval stale, because checkbox marks are ignored. Setting `status:` in the frontmatter of `decision.md` is ignored too, because it only repeats the recorded answer. Line endings are ignored too, so a Windows checkout with `core.autocrlf` matches an LF checkout. Committing the answer or rebasing a branch without changing the bound files keeps the answer valid. To decide again after a change, write a new request.
 
+## Accept the result
+
+When the result is verified and committed, the agent asks the judge to accept it:
+
+```bash
+cliewen-openspec decision request --point accept-change --subject add-csv-export --from request.yaml
+```
+
+The body has the same fields as above, and its options must be exactly `accept`, `request-changes` and `reject`. Instead of file digests, the subject names the change, the commit being accepted (`candidate`), a SHA-256 digest of that commit's tracked files (`tree`), and the tip of the integration branch it builds on (`base`). Files in `.cliewen-openspec/decisions/` are left out of the digest.
+
+The command refuses to write the request when tracked files have uncommitted edits, when the integration branch does not exist, or when its tip is not in the current branch's history. In the last case, merge the integration branch and ask again. `decision answer` refuses the answer once the branch has commits that change more than decision files, because the judge would be accepting something other than what was asked about.
+
+Later commits do not make an `accept-change` answer stale; `decision check` compares them with the accepted content instead. Editing the request after the answer does. [Check an integration](cli.md#decision-check)
+
 ## How agents use it
 
-The Delivery and Combined workflows tell the agent to write an `approve-proposal` request once the plan is complete, after `tasks.md`, show it to you, and stop. When you answer in the conversation, the agent records your answer with `decision answer --via agent` and your own words as the statement. If the command is unavailable, the agent asks in the conversation and says the answer was not recorded.
+The Delivery and Combined workflows tell the agent to write an `approve-proposal` request once the plan is complete, after `tasks.md`, show it to you, and stop. When the result is verified, the agent writes one `accept-change` request and stops again. After `request-changes` it revises and asks again; after `accept` it archives the change and integrates it without asking. When you answer in the conversation, the agent records your answer with `decision answer --via agent` and your own words as the statement. If the command is unavailable, the agent asks in the conversation and says the answer was not recorded.
 
-A recorded answer does not replace the workflow's existing approval rules, and it authorizes nothing beyond the chosen option's effect. Archive, push and release still need their own authorization.
+A recorded answer does not replace the workflow's existing approval rules, and it authorizes nothing beyond the chosen option's effect. An `accept` answer to `accept-change` authorizes archive and integration; a release still needs its own authorization.

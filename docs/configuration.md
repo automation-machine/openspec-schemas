@@ -179,9 +179,25 @@ Each decision point has a policy. `ask` makes the agent write a decision request
 decisionPoints:
   approve-proposal:
     policy: ask
+  accept-change:
+    policy: ask
 ```
 
+`approve-proposal` asks the judge to approve the plan; `accept-change` asks the judge to accept the verified result before it is archived and integrated. [The change flow](guide/change-flow.md)
+
 `auto` lets Cliewen decide when conditions it defines hold, and still writes a record. No current point defines such conditions, so `auto` is refused for every point today, as are unknown points and values. Requests and answers are data and live in `.cliewen-openspec/decisions/`, not in this file. [Decision requests](guide/decisions.md)
+
+## Acceptance and integration
+
+`acceptance` says where accepted work goes and how it gets there:
+
+```yaml
+acceptance:
+  branch: main
+  integration: push
+```
+
+`branch` is the integration branch that `accept-change` requests and `decision check` compare against. `integration` tells the agent what to do after the judge accepts: `push` merges and pushes to the branch, `pull-request` opens a pull request instead. Cliewen does not change any host rule; see [the change flow](guide/change-flow.md#what-ci-checks) for what happens with and without a required check.
 
 ## Release notes at change closure
 
@@ -223,6 +239,11 @@ review:
 decisionPoints:
   approve-proposal:
     policy: ask
+  accept-change:
+    policy: ask
+acceptance:
+  branch: main
+  integration: push
 readiness:
   enabled: true
   threshold: 3
