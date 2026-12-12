@@ -36,7 +36,7 @@ Code review, one round (`review.maxRounds: 1`), of `main..add-candidate-bound-ac
 - Low, not fixed: after acceptance, any file under `openspec/specs/` may change, so an unrelated spec edit in the archive commit passes.
 - Low, not fixed: without `--base`, the check uses the local `main`, which can lag behind `origin/main`; CI passes the base explicitly.
 
-Assertion review: 63 controlled faults, one per case, each failed its targeted test on an assertion and was restored; see `.cliewen-openspec/reviews/change-add-candidate-bound-acceptance.yaml`. Four first attempts did not fail their test. Three faults were too weak and were replaced. One exposed a weak test: the `base-settings` case combined a branch redirect with an invalid `auto` setting, so the redirect was never exercised. The test now checks a valid redirect separately.
+Assertion review: 65 controlled faults, one per case, each failed its targeted test on an assertion and was restored; see `.cliewen-openspec/reviews/change-add-candidate-bound-acceptance.yaml`. Four first attempts did not fail their test. Three faults were too weak and were replaced. One exposed a weak test: the `base-settings` case combined a branch redirect with an invalid `auto` setting, so the redirect was never exercised. The test now checks a valid redirect separately. The first evidence check also found that `ACPT-001` had no negative case and `ACPT-002` no positive one; the `untracked` and `merged` cases fill them.
 
 ## Workflow follow-up
 

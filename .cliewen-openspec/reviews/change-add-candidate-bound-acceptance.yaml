@@ -8,7 +8,7 @@ inputs:
   docs/guide/change-flow.md: f905361fd838978c32039db12b577bb4ae4b4e9f996e9bb00da5b011f92ed7d2
   openspec/changes/add-candidate-bound-acceptance/specs/change-acceptance/spec.md: 8fe9755aa45554f858f80f132d3ff7bcd49b4eb6625b0958f7eed05c88ee5436
   openspec/changes/add-candidate-bound-acceptance/specs/decision-queue/spec.md: d1e3383253f9e9799a0a21fec62cc84471af578658d3547adb32d7a7b103fec1
-  openspec/changes/add-candidate-bound-acceptance/tasks.md: 89fc099259f826bcfca0b9e6d80360719cce9ef8a96b44c5e73f0d4db44c412e
+  openspec/changes/add-candidate-bound-acceptance/tasks.md: 4f475e290f0d29da577ad3222ebbd9ca9e4421c3b36f4c82cbd294b4bc1f568f
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
   openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
@@ -40,7 +40,7 @@ inputs:
   src/discovery.ts: 44c90c091fb5c100f9848e201dead2f2bf669eaeaca69f251dc5262d61e3c701
   src/git-objects.ts: 1f63836fb0f6339b864e1c97b8af782315b5a6d5cc8b0d64143e6d998f9295aa
   src/openspec-changes.ts: 5c350df6c5fd9ae5b6215ff61ec2931b1330bed6dd2930012486f5879f96a7b6
-  test/acceptance.test.mjs: 463884b5ba1269ea4087fe2f4a5b29d2560feb9f2d6e91bda3345664e1334282
+  test/acceptance.test.mjs: cdd576d92f943115911f83c7eb9de2d4f4c402a3fbf62438da5ea66e4ebd79a4
   test/decisions.test.mjs: 2caecd8af2d63e5b09708b2f22a38b8df7a6a8901db69a6da60d0690974f112c
 effectiveness:
   - scenario: ACPT-001
@@ -60,7 +60,7 @@ effectiveness:
       - --test-name-pattern
       - "[ACPT-001]"
       - test/acceptance.test.mjs
-    observation: The bind case failed on an assertion; restoring the files made every ACPT-001 test pass again.
+    observation: The bind case failed on an assertion; untracked also failed; restoring the files made every ACPT-001 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: ACPT-002
@@ -80,7 +80,7 @@ effectiveness:
       - --test-name-pattern
       - "[ACPT-002]"
       - test/acceptance.test.mjs
-    observation: The refusals case failed on an assertion; restoring the files made every ACPT-002 test pass again.
+    observation: The refusals case failed on an assertion while merged still passed; restoring the files made every ACPT-002 test pass again.
     failureKind: behavior
     status: reviewed
   - scenario: ACPT-003
@@ -1301,6 +1301,46 @@ effectiveness:
       - "[DESQ-020]"
       - test/decisions.test.mjs
     observation: The other-edits case failed on an assertion while status-line still passed; restoring the files made every DESQ-020 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-001
+    cases:
+      - untracked
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/git-objects.ts
+    method: controlled-fault
+    assertion: An untracked file neither blocks the request nor enters the bound tree.
+    defect: Treat untracked files as uncommitted changes.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-001]"
+      - test/acceptance.test.mjs
+    observation: The untracked case failed on an assertion while bind still passed; restoring the files made every ACPT-001 test pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-002
+    cases:
+      - merged
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: After merging the moved integration branch, the request is written with the new tip as base.
+    defect: Reverse the ancestry check when binding a request.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-002]"
+      - test/acceptance.test.mjs
+    observation: The merged case failed on an assertion while refusals still passed; restoring the files made every ACPT-002 test pass again.
     failureKind: behavior
     status: reviewed
 lifecycle: []
