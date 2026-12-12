@@ -1,9 +1,11 @@
 ---
 type: decision
 category: process
-status: accepted
+status: superseded
 ---
 # Keep two routes and let direct work carry a task list
+
+Superseded on December 12, 2026 by [Decision 043: Let the judge choose the route without a record](043-the-judge-chooses-the-route.md). Two routes, one question and the optional task list for direct work continue. Recording the choice of direct and the override decision are dropped: the judge's choice is final. The text below preserves the original decision.
 
 ## Context
 

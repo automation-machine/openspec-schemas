@@ -50,6 +50,6 @@ The command names and file layout above are illustrative; the change that implem
 
 ## Status and consequences
 
-The owner confirmed this design on December 11, 2026. Acceptance, route choice and override, proposal approval and changes to an unfinished plan become decision types in the same queue rather than separate mechanisms.
+The owner confirmed this design on December 11, 2026. Acceptance, route choice and override, proposal approval and changes to an unfinished plan become decision types in the same queue rather than separate mechanisms. [Decision 043](043-the-judge-chooses-the-route.md) later removed route choice and override from this list on December 12, 2026.
 
 This refines [Decision 026: Make human review useful without routine approval gates](026-meaningful-human-review-and-verification.md): its readable-material rule now has a fixed structure, and policy rather than habit decides which points wait for an answer. It refines [Decision 023: Extend OpenSpec through its conventions](023-openspec-native-planning-and-closure.md): projects still decide who may approve, through policy, while the engine records and checks the approval. It addresses the limit recorded in Decision 015. None is superseded.
