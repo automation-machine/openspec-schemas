@@ -204,6 +204,25 @@ test('an acceptance request binds the candidate tree and base [ACPT-001] [Test-t
   assert.equal(decision.state, 'pending');
 });
 
+test('untracked files do not enter the bound tree [ACPT-001] [Test-type: Integration] [Case: untracked] [Coverage: negative]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const w = workspace(t);
+  w.write('notes/untracked.txt', 'not committed\n');
+  const decision = w.request();
+  assert.equal(decision.subject.tree, treeDigest(w.root, w.candidate));
+  assert.equal(decision.subject.candidate, w.candidate);
+});
+
+test('a request is written once the integration branch is merged [ACPT-002] [Test-type: Integration] [Case: merged] [Coverage: positive]', t => {
+  const w = workspace(t);
+  w.git('switch', '-q', 'main'); const moved = w.commit('main moves', {'README.md': 'moved\n'}); w.git('switch', '-q', 'change');
+  w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2});
+  w.git('merge', '-q', '--no-edit', 'main');
+  const decision = w.request();
+  assert.equal(decision.subject.base, moved);
+  assert.equal(decision.state, 'pending');
+});
+
 test('an acceptance request that cannot be bound writes nothing [ACPT-002] [Test-type: Integration] [Case: refusals] [Coverage: negative]', t => {
   const w = workspace(t);
   const refused = pattern => { assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, pattern); };
