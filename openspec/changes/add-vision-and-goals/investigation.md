@@ -1,6 +1,6 @@
 # Investigation
 
-The owner answered D1 to D6 of the [proposal](proposal.md) with option A on December 12, 2026. This investigation checks those choices against OpenSpec and the existing documentation check. One of them, D3, does not work as proposed.
+The owner answered D1 to D6 of the [proposal](proposal.md) with option A on December 12, 2026. This investigation checks those choices against OpenSpec and the existing documentation check. One of them, D3, does not work as proposed, and the owner replaced it with option E, no link between specs and goals.
 
 ## Alternatives
 
@@ -8,8 +8,8 @@ The owner answered D1 to D6 of the [proposal](proposal.md) with option A on Dece
 |---|---|---|
 | Where the vision lives (D1) | `docsRoot/vision.md`; the README or another existing source | One known file works with the existing documentation check, which reads `docsRoot` by default. The Go tool used the same address, `docs/vision.md`. |
 | How goals are stored (D2) | one file per goal with a slug name; one `goals.md`; numbered goals with status | One file per goal gives each goal a stable path to link to. The Go tool's goals had three sections: who wants it, why, and what success looks like. |
-| How a spec and its goals are connected (D3) | a link in the spec's `## Purpose` (A); metadata OpenSpec does not define (B); a link from each goal to the specs that serve it (C, new); the goal's name in plain text in the Purpose (D, new) | A fails in OpenSpec 2.1.1, see Experiment 1. C works with the existing check and touches no spec. |
-| What Cliewen checks (D4) | nothing new; a form check | Nothing new is needed if D3 uses C, because the documentation check already verifies links under `docsRoot`. |
+| How a spec and its goals are connected (D3) | a link in the spec's `## Purpose` (A); metadata OpenSpec does not define (B); a link from each goal to the specs that serve it (C); the goal's name in plain text in the Purpose (D); no link (E) | A fails in OpenSpec 2.1.1, see Experiment 1. C works but makes every goal a list of specs to keep current. E needs nothing and meets the decision criteria. |
+| What Cliewen checks (D4) | nothing new; a form check | Nothing new is needed. The documentation check already reads the vision and goals under `docsRoot`. |
 | Keeping the existing system | guidance only, as in Decision 025 | Leaves no place to look, which is the problem the proposal states. |
 
 ## Sources and observations
@@ -37,8 +37,8 @@ Limits: one OpenSpec version (2.1.1); the check's "checked" count in Experiment 
 
 D1, D2, D4, D5 and D6 hold as chosen. D3 must change, because OpenSpec ignores Purpose in a delta for an existing spec and copies a new spec's Purpose with links that then point to the wrong place.
 
-**Recommendation for D3: option C.** Each goal file lists the specs that serve it, with links such as `[change acceptance](../../openspec/specs/change-acceptance/spec.md)`. Spec paths do not move, the links live under `docsRoot` where the documentation check already reads them, and no spec or OpenSpec format changes. An agent that starts from a spec finds its goals by searching `docs/goals/` for the spec's name. A change that adds a capability updates the goal file as part of its documentation, before acceptance.
+The investigation first recommended option C, each goal file linking to the specs that serve it. The owner rejected it on December 12, 2026: a goal is direction for the whole product, not a map of capabilities, and such lists would need upkeep with every new capability, which is the routine ceremony criterion 3 rules out.
 
-Option D, the goal's name in plain text in a new spec's Purpose, would also survive the archive, but it cannot be added to existing specs either and nothing checks it. It could complement C later if agents turn out to need the pointer inside the spec.
+**Chosen for D3: option E, no link.** Agents read `vision.md` and `goals/` as context before proposing work, which meets criterion 1 without touching specs. When a change serves a particular goal, its proposal's Why may say so in plain text; nothing checks it.
 
-Remaining uncertainty: whether agents actually search `docs/goals/` from a spec without being told; the guidance must tell them. Whether a future OpenSpec version applies Purpose deltas is unknown; C does not depend on it.
+Remaining uncertainty: whether agents read the vision and goals when the guidance tells them to. A later agent trial can show this.
