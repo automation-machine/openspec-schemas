@@ -42,5 +42,14 @@ Evidence: `cliewen-openspec check --change add-candidate-bound-acceptance` asses
 
 ## Workflow follow-up
 
-- [ ] 3.1 When the result is verified, request `accept-change` for this change once; after `accept`, archive and push, so the first push with the new job is itself checked.
-- [ ] 3.2 Record in the plan's inbox what helped or got in the way when using acceptance for the first time.
+- [x] 3.1 When the result is verified, request `accept-change` for this change once; after `accept`, archive and push, so the first push with the new job is itself checked.
+- [x] 3.2 Record in the plan's inbox what helped or got in the way when using acceptance for the first time. The learnings are below; the inbox entry follows as direct work after integration, because only the change and `openspec/specs/` may change after acceptance.
+
+### First use of acceptance (December 12, 2026)
+
+The owner answered `accept` to `add-candidate-bound-acceptance-accept-change` on December 12, 2026: "accept, jeg godkender resultatet".
+
+- Helped: one request with evidence, risks and a recommendation was enough; the owner answered once, and archive and push followed without further questions.
+- Got in the way: a follow-up task that edits files outside the change, such as this inbox entry, cannot run between acceptance and integration. Plan such edits before the request, or do them as direct work after integration.
+- Got in the way: the plan approval went stale when the specs changed during implementation, and nothing reports it. The check counts the old answer as approval, which is the safe direction, but the queue keeps showing a stale approval for an accepted change.
+- Helped: running `cliewen-openspec check --change` after the fault review found two coverage gaps that the review itself did not.
