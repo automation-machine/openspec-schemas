@@ -62,7 +62,10 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - Identifier allocation for artifact types beyond acceptance criteria and decisions.
 - Ticket-system adapters for plans.
 - Run the agent trial for the decision queue's proposal-approval guidance ([Decision 041](../decisions/041-change-scoped-agent-trials.md)) before the next release. The owner deferred it when milestone 1 closed.
-- Use the decision queue for the next change's proposal approval, and record what helped or got in the way.
+- Run the agent trial for the acceptance guidance from milestone 2 ([Decision 041](../decisions/041-change-scoped-agent-trials.md)): a fresh agent with a verified result writes one `accept-change` request, stops, and after `accept` archives and pushes without asking again.
+- Plan approval goes stale when the approved specs change during implementation, and nothing reports it. `decision check` still counts the old answer as approval, which is the safe direction, but the queue keeps showing a stale approval for an accepted change. Milestone 2 used both the queue and acceptance on itself; see its [first-use learnings](../../openspec/changes/archive/2026-12-12-add-candidate-bound-acceptance/tasks.md).
+- Edits outside the change, such as this inbox entry, cannot run between acceptance and integration, because only the change and `openspec/specs/` may change after acceptance. Guide agents to make them before the request or as direct work after integration.
+- Adding a ruleset that requires `decision-check` on this repository's `main` is the owner's decision. Without it, the check detects an unaccepted push but does not stop it.
 - A new agent session cannot find the active plan on its own, or know that the next milestone should become an OpenSpec change. The next-work command in milestone 4 should solve this without requiring a pointer in `AGENTS.md`.
 - The enforcement agreement, moved out of milestone 2 by the owner on December 11, 2026: compare the protection a user wants with the host's rules, notice when those rules change, and change them only after a decision. Proposal: [`add-enforcement-agreement`](../../openspec/changes/add-enforcement-agreement/proposal.md).
 - Host adapters for GitLab and Bitbucket, so the enforcement agreement can read and change their rules.
