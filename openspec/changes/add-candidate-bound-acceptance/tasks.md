@@ -38,6 +38,8 @@ Code review, one round (`review.maxRounds: 1`), of `main..add-candidate-bound-ac
 
 Assertion review: 65 controlled faults, one per case, each failed its targeted test on an assertion and was restored; see `.cliewen-openspec/reviews/change-add-candidate-bound-acceptance.yaml`. Four first attempts did not fail their test. Three faults were too weak and were replaced. One exposed a weak test: the `base-settings` case combined a branch redirect with an invalid `auto` setting, so the redirect was never exercised. The test now checks a valid redirect separately. The first evidence check also found that `ACPT-001` had no negative case and `ACPT-002` no positive one; the `untracked` and `merged` cases fill them.
 
+Evidence: `cliewen-openspec check --change add-candidate-bound-acceptance` assessed 32 scenarios with fresh execution evidence and passed. The remaining `lifecycle-unresolved` warning predates this change: several permanent specs have scenarios without AC IDs, so lifecycle comparison cannot run in this repository.
+
 ## Workflow follow-up
 
 - [ ] 3.1 When the result is verified, request `accept-change` for this change once; after `accept`, archive and push, so the first push with the new job is itself checked.

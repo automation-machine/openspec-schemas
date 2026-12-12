@@ -8,7 +8,7 @@ inputs:
   docs/guide/change-flow.md: f905361fd838978c32039db12b577bb4ae4b4e9f996e9bb00da5b011f92ed7d2
   openspec/changes/add-candidate-bound-acceptance/specs/change-acceptance/spec.md: 8fe9755aa45554f858f80f132d3ff7bcd49b4eb6625b0958f7eed05c88ee5436
   openspec/changes/add-candidate-bound-acceptance/specs/decision-queue/spec.md: d1e3383253f9e9799a0a21fec62cc84471af578658d3547adb32d7a7b103fec1
-  openspec/changes/add-candidate-bound-acceptance/tasks.md: 4f475e290f0d29da577ad3222ebbd9ca9e4421c3b36f4c82cbd294b4bc1f568f
+  openspec/changes/add-candidate-bound-acceptance/tasks.md: a7c3529a3638b2c9bd184bce0f18d7f39ea5007c10750d6e185a2a4299a4296b
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
   openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
