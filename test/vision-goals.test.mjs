@@ -1,0 +1,93 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {parse} from 'yaml';
+import {init, update, uninstall} from '../dist/core.js';
+
+const guidance = fs.readFileSync(new URL('../schemas/base/instructions/product-context.md', import.meta.url), 'utf8');
+
+// The phrases each acceptance criterion needs in the installed guidance.
+const required = {
+  places: ['`vision.md`', '`goals/<slug>.md` under docsRoot', 'Before proposing or scoping work, read them when they exist', 'Both are optional'],
+  content: ['what the product is, whom it serves, the problem it solves, what is in and out of scope, and constraints on direction', 'who wants it, why, and what success looks like', 'short slug, with no number and no status', 'agreed direction only'],
+  unlinked: ['Specs and goals are not linked', 'do not add goal links to a spec or lists of specs to a goal', 'may name the goal a change serves in plain text'],
+  draft: ['start the file with a note saying that it is a draft, which sources it came from', 'Only the owner\'s confirmation removes the note; never remove it yourself', 'as unknown'],
+  conflict: ['say so and follow the judge\'s answer', 'Do not refuse the work', 'do not record the conflict or the choice'],
+};
+const missing = (text, key) => required[key].filter(phrase => !text.includes(phrase));
+const without = (key, index = 0) => guidance.replace(required[key][index], '');
+
+test('the guidance names the vision and goal places and the reading step [PCTX-001] [Test-type: Unit] [Case: places] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'places'), []);
+});
+
+test('guidance without the reading step is reported [PCTX-001] [Test-type: Unit] [Case: places-missing] [Coverage: negative]', () => {
+  assert.deepEqual(missing(without('places', 2), 'places'), [required.places[2]]);
+});
+
+test('the guidance gives the vision and goal sections and slug names [PCTX-003] [Test-type: Unit] [Case: content] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'content'), []);
+});
+
+test('guidance that allows numbered goals is reported [PCTX-003] [Test-type: Unit] [Case: content-missing] [Coverage: negative]', () => {
+  assert.deepEqual(missing(without('content', 2), 'content'), [required.content[2]]);
+});
+
+test('the guidance keeps specs and goals unlinked [PCTX-004] [Test-type: Unit] [Case: unlinked] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'unlinked'), []);
+  assert.doesNotMatch(guidance, /link (each|every) (spec|goal) to/i);
+});
+
+test('guidance without the no-link rule is reported [PCTX-004] [Test-type: Unit] [Case: unlinked-missing] [Coverage: negative]', () => {
+  assert.deepEqual(missing(without('unlinked', 1), 'unlinked'), [required.unlinked[1]]);
+});
+
+test('the guidance requires a draft note that only the owner removes [PCTX-005] [Test-type: Unit] [Case: draft] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'draft'), []);
+});
+
+test('guidance that lets the agent remove the draft note is reported [PCTX-005] [Test-type: Unit] [Case: draft-missing] [Coverage: negative]', () => {
+  assert.deepEqual(missing(without('draft', 1), 'draft'), [required.draft[1]]);
+});
+
+test('the guidance leaves a conflict with the vision to the judge [PCTX-006] [Test-type: Unit] [Case: conflict] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'conflict'), []);
+});
+
+test('guidance that records the conflict is reported [PCTX-006] [Test-type: Unit] [Case: conflict-missing] [Coverage: negative]', () => {
+  assert.deepEqual(missing(without('conflict', 2), 'conflict'), [required.conflict[2]]);
+});
+
+function project(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-vision-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
+  fs.writeFileSync(path.join(root, 'openspec/config.yaml'), 'schema: spec-driven\n');
+  return root;
+}
+
+test('installation creates no vision, no goals and no artifact for them [PCTX-002] [Test-type: Integration] [Case: none-created] [Coverage: positive]', t => {
+  const root = project(t);
+  init(root, false, false);
+  assert.equal(fs.existsSync(path.join(root, 'docs/vision.md')), false);
+  assert.equal(fs.existsSync(path.join(root, 'docs/goals')), false);
+  for (const workflow of ['delivery', 'discovery', 'all']) {
+    const schema = parse(fs.readFileSync(path.join(root, `openspec/schemas/cliewen-${workflow}/schema.yaml`), 'utf8'));
+    assert.ok(!schema.artifacts.some(artifact => /vision|goal/.test(artifact.id)), workflow);
+  }
+});
+
+test('an existing vision and goals survive install, update and uninstall [PCTX-002] [Test-type: Integration] [Case: authored-kept] [Coverage: negative]', t => {
+  const root = project(t);
+  const authored = {'docs/vision.md': '# Our vision\n', 'docs/goals/fast-feedback.md': '# Fast feedback\n'};
+  for (const [file, text] of Object.entries(authored)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  init(root, false, false);
+  update(root);
+  uninstall(root);
+  for (const [file, text] of Object.entries(authored)) assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), text, file);
+});

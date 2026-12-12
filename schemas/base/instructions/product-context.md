@@ -8,6 +8,18 @@ Look first at relevant context already supplied or available in the project's au
 
 Use the known audience, problem, desired outcome, constraints, and supported success signals needed for this change. Keep missing intent or metrics unknown; do not invent accepted goals, numerical targets, or user research from implementation details. Clarify consequential missing information through existing project authority. A qualitative goal does not require a fabricated metric.
 
+## Read the vision and goals
+
+A project may keep its vision in `vision.md` and its goals in `goals/<slug>.md` under docsRoot. Before proposing or scoping work, read them when they exist and judge whether the work fits the product's direction. Both are optional: a project without them works as before, and routine work needs neither.
+
+A vision says what the product is, whom it serves, the problem it solves, what is in and out of scope, and constraints on direction. A goal says who wants it, why, and what success looks like. Name each goal file by a short slug, with no number and no status; Git history shows when a goal was added or removed. A goal file holds agreed direction only; keep an idea nobody has agreed to out of `goals/`.
+
+Specs and goals are not linked: do not add goal links to a spec or lists of specs to a goal. A proposal may name the goal a change serves in plain text.
+
+When you draft a vision or a goal, start the file with a note saying that it is a draft, which sources it came from, and that the owner has not confirmed it. Only the owner's confirmation removes the note; never remove it yourself. Mark parts no source states as unknown instead of filling them in.
+
+When requested work conflicts with the vision or a goal, say so and follow the judge's answer. Do not refuse the work on that ground, and do not record the conflict or the choice.
+
 ## Explain a journey only when it helps
 
 For consequential work across capabilities, describe the actor's starting need, relevant steps and handoffs, meaningful failure/recovery paths, and intended outcome. Use a short explanation with a diagram when it makes the path clearer; a table or prose can suffice. Do not require a complete product map, separate goal file, or journey ID.
@@ -22,7 +34,7 @@ Distinguish a necessary in-scope correction from an additional wish. An idea can
 
 ## Respect settings and preserve useful knowledge
 
-With features.documentation enabled, create or maintain a durable intent/journey explanation only when useful, using configured docsRoot or existing project locations and conventions. Keep each fact in one authoritative home and link to it. Existing records may be sufficient. Without an existing convention, optional examples include product-intent.md and journeys/<name>.md under docsRoot; installation creates neither.
+With features.documentation enabled, create or maintain a durable intent/journey explanation only when useful, using configured docsRoot or existing project locations and conventions. Keep each fact in one authoritative home and link to it. Existing records may be sufficient. Without an existing convention, optional examples include vision.md, goals/<slug>.md and journeys/<name>.md under docsRoot; installation creates none of them.
 
 With features.documentation disabled, add no optional intent/journey creation or maintenance requests and preserve authored files. Relevant context already supplied can still inform ordinary scoping and native behavioral specs. Ticket discovery, access, and plan updates independently follow features.planning and the existing planning reference; documentation guidance does not enable ticket access when planning is disabled. Report unavailable external context and pending authorized updates honestly, without inventing their contents or claiming updates succeeded.
 

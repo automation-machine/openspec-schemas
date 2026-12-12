@@ -1,6 +1,6 @@
 ---
 type: decision
-status: proposed
+status: accepted
 outcome: delivery
 ---
 # Outcome and chosen approach
@@ -41,9 +41,9 @@ Alternatives are compared in the [investigation](investigation.md#alternatives).
 
 ## Approval and remaining uncertainty
 
-The owner chose D1 to D6 in conversation on December 12, 2026, as recorded above. No approval has been recorded. Specs and tasks follow, and the whole plan, including the draft vision and goals, is submitted as one `approve-proposal` request after `tasks.md`.
+The owner chose D1 to D6 in conversation on December 12, 2026, as recorded above. The owner approved the whole plan, including the draft vision and goals as written, on December 13, 2026, recorded in the decision queue as `add-vision-and-goals-approve-proposal`.
 
-Approval will authorize implementing the tasks, accept Decision 044, and confirm the vision and goals as the owner corrected them. It does not authorize archive or push; those follow the judge's acceptance of the result.
+Approval authorizes implementing the tasks, accepts Decision 044, and confirms the vision and goals without corrections. It does not authorize archive or push; those follow the judge's acceptance of the result.
 
 ## Durable record and follow-up
 
