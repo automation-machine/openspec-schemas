@@ -2,9 +2,9 @@
 
 ## Why
 
-Neither an agent nor a newcomer can find out why this product exists, whom it serves, or which goals a change should serve. The [README](../../../README.md) says what the package installs, and [the change engine plan](../../../docs/plans/change-engine.md) says what to build next, but neither states the direction. An agent that must judge whether work is in scope either asks the owner every time or infers direction from the code, and code shows what a system does, never why anyone wanted it.
+Neither an agent nor a newcomer can find out why this product exists, whom it serves, or which goals a change should serve. The [README](../../../../README.md) says what the package installs, and [the change engine plan](../../../../docs/plans/change-engine.md) says what to build next, but neither states the direction. An agent that must judge whether work is in scope either asks the owner every time or infers direction from the code, and code shows what a system does, never why anyone wanted it.
 
-The Go tool kept one vision file and one file per goal ([product intent capability](https://github.com/cliewen/cliewen/tree/de3c3c89d6374cedee68d3c357cd0ff5834680ad/docs/capabilities/CAP-009-product-intent)). [Decision 025: Explain intent and journeys without duplicating specs](../../../docs/decisions/025-product-intent-and-user-journeys.md) gives agents guidance to reuse existing product context, but it deliberately added no goal file and no place to look.
+The Go tool kept one vision file and one file per goal ([product intent capability](https://github.com/cliewen/cliewen/tree/de3c3c89d6374cedee68d3c357cd0ff5834680ad/docs/capabilities/CAP-009-product-intent)). [Decision 025: Explain intent and journeys without duplicating specs](../../../../docs/decisions/025-product-intent-and-user-journeys.md) gives agents guidance to reuse existing product context, but it deliberately added no goal file and no place to look.
 
 This change is milestone 4a of the plan. The owner placed vision and goals before plans and the inbox on December 12, 2026, because the inbox and the next-work command need goals to relate to.
 

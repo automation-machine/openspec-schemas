@@ -14,11 +14,11 @@ The owner answered D1 to D6 of the [proposal](proposal.md) with option A on Dece
 
 ## Sources and observations
 
-- [Decision 025](../../../docs/decisions/025-product-intent-and-user-journeys.md) and the permanent [product-context spec](../../specs/product-context/spec.md): separate goal documents stay optional, and routine work needs no goal record. Vision and goal files in a known place are compatible with this as long as they stay optional for adopters.
+- [Decision 025](../../../../docs/decisions/025-product-intent-and-user-journeys.md) and the permanent [product-context spec](../../../specs/product-context/spec.md): separate goal documents stay optional, and routine work needs no goal record. Vision and goal files in a known place are compatible with this as long as they stay optional for adopters.
 - The Go tool at commit `de3c3c8`: `docs/vision.md` (`VIS-001`, status `draft`, provenance `inferred`) has sections for what the product is, whom it serves, the problem, what it is for, in and out of scope, and constraints on direction. Its 30 goals under `docs/goals/` each say who wants it, why, and what success looks like. Capabilities name their goal in a required `goal:` frontmatter field.
 - `src/documentation.ts`: with `documentationChecks.roots` empty, `docs check` reads only `docsRoot`. In this repository it read 231 files under `docs/` and none under `openspec/specs/`.
-- The archived [acceptance delta spec](../archive/2026-12-12-add-candidate-bound-acceptance/specs/change-acceptance/spec.md) wrote decision references in its Purpose as plain paths, not links. The new permanent spec got that Purpose verbatim.
-- Sources for this repository's own draft vision and goals (D5): the [README](../../../README.md), the Goal and Riskiest assumption sections of [the change engine plan](../../../docs/plans/change-engine.md), [Decision 035](../../../docs/decisions/035-consolidate-into-one-change-engine-repository.md) and the [Cliewen mapping](../../../docs/cliewen-mapping.md).
+- The archived [acceptance delta spec](../2026-12-12-add-candidate-bound-acceptance/specs/change-acceptance/spec.md) wrote decision references in its Purpose as plain paths, not links. The new permanent spec got that Purpose verbatim.
+- Sources for this repository's own draft vision and goals (D5): the [README](../../../../README.md), the Goal and Riskiest assumption sections of [the change engine plan](../../../../docs/plans/change-engine.md), [Decision 035](../../../../docs/decisions/035-consolidate-into-one-change-engine-repository.md) and the [Cliewen mapping](../../../../docs/cliewen-mapping.md).
 
 ## Experiments
 
