@@ -1,0 +1,318 @@
+version: 1
+scope:
+  change: fix-decision-queue-gaps
+baseline: 834a3da1be138b1415018aab416cdceb8ccb1963
+inputs:
+  .cliewen-openspec/config.yaml: 758e4dcf27af0dd9dca5d4279c0b370042b32eb45cf4a84d3bd27fda042abb2f
+  openspec/changes/fix-decision-queue-gaps/specs/change-acceptance/spec.md: f59fa6aa1153042127a4c1a302f766b3fa692ddaafb7eb147a45708c6fc6e60f
+  openspec/changes/fix-decision-queue-gaps/specs/decision-queue/spec.md: 8690d73763734289c8414e651a8c6c3d11c55e992eb79c96cc2353a25f10f4d1
+  openspec/changes/fix-decision-queue-gaps/tasks.md: 304b9273fa08c1dd40964b509a4bda44360cbec87f1928915c3e4f4877ffb393
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: abbfabe144acfd3cdf58c36049bd445ef4254df920b4cbab701475f24aac7648
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-queue/spec.md: 704491bf6ed33928de8559ad3e5d918f8b1e56daa1a320da2dfe8eb791ecb454
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: e73cdb8deb2d0c5bf207cf00bc328821694b67f077d3b4751132a76972a3d5f1
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: 924a15147396ac71bef873da4e6922460bf229fa9614f1a70b637108539096a2
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  schemas/base/instructions/acceptance.md: 76bac7e79e948473ed747772e8dc7e03e00114f85e1b374de65eb5113e042e90
+  src/acceptance.ts: 4e390f5d6fa1012e02d03704178d2cbc5313a8ad9eebffe99bdf6a73cc99668c
+  src/decisions.ts: 4e9f750b2ba5e411981e4b619006205a251d3eaa4eca90c80de338773996a39e
+  test/acceptance.test.mjs: ca2a872b5ab6bc288950350b85f75bbb9ed4eddd34539238c8f0b840767c9d45
+  test/decisions.test.mjs: 2859ac474b340a49a006bd52f9ab30f834994cf0327d86cf89fc309991d9c287
+effectiveness:
+  - scenario: ACPT-023
+    cases:
+      - on-tip
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A request on the integration branch tip is refused and writes nothing.
+    defect: Drop the refusal when the candidate is the base.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-023]"
+      - test/acceptance.test.mjs
+    observation: The on-tip case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-023
+    cases:
+      - on-branch
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A request from a branch with new commits binds base and candidate.
+    defect: Refuse every candidate that is not the base.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-023]"
+      - test/acceptance.test.mjs
+    observation: The on-branch case failed on an assertion; restoring the file made every test in the file pass again. on-tip also failed, because every request was refused.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-025
+    cases:
+      - sequential-archives
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The second archive push of two changes accepted together passes.
+    defect: Search for the accepted tree only between the check base and the candidate.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-025]"
+      - test/acceptance.test.mjs
+    observation: The sequential-archives case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-025
+    cases:
+      - sequential-plus-code
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A later archive push that also changes a file outside openspec fails.
+    defect: Allow every path after the accepted commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-025]"
+      - test/acceptance.test.mjs
+    observation: The sequential-plus-code case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-024
+    cases:
+      - outside-edits
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/acceptance.md
+    method: controlled-fault
+    assertion: The installed guidance keeps outside edits out of the accepted change.
+    defect: Weaken the guidance so any file may change after the request.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-024]"
+      - test/acceptance.test.mjs
+    observation: The outside-edits case failed on an assertion; restoring the file made every test in the file pass again. outside-edits-missing also failed, because its sentence was gone from the guidance.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-024
+    cases:
+      - outside-edits-missing
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - test/acceptance.test.mjs
+    method: controlled-fault
+    assertion: Guidance without the outside-edits rule is reported with both problems.
+    defect: Stop checking for the before-or-after rule in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-024]"
+      - test/acceptance.test.mjs
+    observation: The outside-edits-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-021
+    cases:
+      - outdated
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A pending request whose files changed is shown as outdated and left out of --pending.
+    defect: Keep such a request pending.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-021]"
+      - test/decisions.test.mjs
+    observation: The outdated case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-021
+    cases:
+      - unchanged
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A pending request with unchanged files stays pending.
+    defect: Report every unanswered request as outdated.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-021]"
+      - test/decisions.test.mjs
+    observation: The unchanged case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-022
+    cases:
+      - withdraw
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: Withdrawing a pending or outdated request removes its file.
+    defect: Report the withdrawal without deleting the file.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-022]"
+      - test/decisions.test.mjs
+    observation: The withdraw case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-022
+    cases:
+      - answered
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An answered decision is refused and kept.
+    defect: Let answered decisions be withdrawn.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-022]"
+      - test/decisions.test.mjs
+    observation: The answered case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-023
+    cases:
+      - covered
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: An accepted result keeps its changed plan approval answered.
+    defect: Ignore accepted results.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-023]"
+      - test/decisions.test.mjs
+    observation: The covered case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-023
+    cases:
+      - not-covered
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: A changed approval stays stale without an accept answer, also after request-changes.
+    defect: Let any answer to accept-change cover the approval.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-023]"
+      - test/decisions.test.mjs
+    observation: The not-covered case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-024
+    cases:
+      - readable
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: Evidence and risks are printed one per line and the recommendation as OPTION. REASON.
+    defect: Join the evidence with '; ' again.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-024]"
+      - test/decisions.test.mjs
+    observation: The readable case failed on an assertion; restoring the file made every test in the file pass again. no-joins also failed, because the evidence was joined again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-024
+    cases:
+      - no-joins
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/decisions.ts
+    method: controlled-fault
+    assertion: The summary joins no sentences with "; " and adds no "because".
+    defect: Add a line that joins the evidence and uses "because".
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-024]"
+      - test/decisions.test.mjs
+    observation: The no-joins case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []
