@@ -69,11 +69,11 @@ try {
   }
   else if (command === 'decision') {
     const action = args.shift();
-    const {requestDecision, listDecisions, showDecision, answerDecision, decisionSummary, trustLimit} = await import('./decisions.js');
+    const {requestDecision, listDecisions, showDecision, answerDecision, withdrawDecision, decisionSummary, trustLimit} = await import('./decisions.js');
     const values: Record<string, string | undefined> = Object.fromEntries(['--point', '--subject', '--from', '--option', '--by', '--via', '--reason', '--statement', '--candidate', '--base'].map(name => [name, option(name)]));
     const pending = flag('--pending');
-    const allowed: Record<string, string[]> = {request: ['--point', '--subject', '--from'], list: [], show: [], answer: ['--option', '--by', '--via', '--reason', '--statement'], check: ['--candidate', '--base']};
-    const usage = 'Use decision request --point POINT --subject SUBJECT --from FILE|-, decision list [--pending], decision show ID, decision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT], or decision check [--candidate REV] [--base REV]; each accepts --json';
+    const allowed: Record<string, string[]> = {request: ['--point', '--subject', '--from'], list: [], show: [], answer: ['--option', '--by', '--via', '--reason', '--statement'], withdraw: ['--reason'], check: ['--candidate', '--base']};
+    const usage = 'Use decision request --point POINT --subject SUBJECT --from FILE|-, decision list [--pending], decision show ID, decision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT], decision withdraw ID --reason TEXT, or decision check [--candidate REV] [--base REV]; each accepts --json';
     if (!action || !Object.hasOwn(allowed, action)) throw Error(usage);
     const extra = [...Object.entries(values).filter(([name, value]) => value !== undefined && !allowed[action].includes(name)).map(([name]) => name), ...(pending && action !== 'list' ? ['--pending'] : [])];
     if (extra.length) throw Error(`${extra.join(', ')} not supported by decision ${action}. ${usage}`);
@@ -98,6 +98,10 @@ try {
       const source = from === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(from), 'utf8');
       const decision = requestDecision(root, required('--point'), required('--subject'), source);
       console.log(json ? JSON.stringify({version: 1, decision}, null, 2) : `Pending decision ${decision.id} written to ${decision.path}.\n${decisionSummary(decision)}`);
+    } else if (action === 'withdraw') {
+      if (args.length !== 1) throw Error(usage);
+      const withdrawn = withdrawDecision(root, args[0], required('--reason'));
+      console.log(json ? JSON.stringify({version: 1, withdrawn}, null, 2) : `Withdrew ${withdrawn.id}: removed ${withdrawn.path}. Reason: ${withdrawn.reason}`);
     } else {
       if (args.length !== 1) throw Error(usage);
       const decision = answerDecision(root, args[0], {option: required('--option'), by: required('--by'), via: required('--via'), reason: required('--reason'), statement: values['--statement']});
@@ -148,7 +152,7 @@ try {
     ].join('\n'));
     if (!json && result.error !== undefined) console.error(result.error);
     process.exitCode = result.error === undefined ? (result.ok ? 0 : 1) : 2;
-  } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
+  } else if (!command || command === '--help') console.log('cliewen-openspec\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision withdraw ID --reason TEXT [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {
   const message = e instanceof Error ? e.message : String(e);

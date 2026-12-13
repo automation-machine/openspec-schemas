@@ -75,10 +75,19 @@ The answer goes into the same file, together with a digest of the request it ans
 | State | Meaning |
 |---|---|
 | `pending` | No answer yet. |
-| `answered` | The answer matches the request and every bound file is unchanged. |
+| `outdated` | No answer yet, but a bound file changed after the request. `answer` refuses it; withdraw it and write a new request. |
+| `answered` | The answer matches the request and every bound file is unchanged. A plan approval also stays `answered` when its change's result was accepted, because acceptance covers the final content. |
 | `stale` | A bound file changed after the answer, or the request was edited after it was answered. `decision show` names the changed files. |
 
 Cliewen computes the state each time it reads a request and never stores it. Ticking off a task in `tasks.md` does not make an approval stale, because checkbox marks are ignored. Setting `status:` in the frontmatter of `decision.md` is ignored too, because it only repeats the recorded answer. Line endings are ignored too, so a Windows checkout with `core.autocrlf` matches an LF checkout. Committing the answer or rebasing a branch without changing the bound files keeps the answer valid. To decide again after a change, write a new request.
+
+To remove a request that no longer applies, withdraw it with a reason:
+
+```bash
+cliewen-openspec decision withdraw add-csv-export-approve-proposal --reason "The plan was revised."
+```
+
+This deletes the request's file; Git keeps its history. An answered decision cannot be withdrawn, because it records a choice.
 
 ## Accept the result
 
@@ -90,7 +99,9 @@ cliewen-openspec decision request --point accept-change --subject add-csv-export
 
 The body has the same fields as above, and its options must be exactly `accept`, `request-changes` and `reject`. Instead of file digests, the subject names the change, the commit being accepted (`candidate`), a SHA-256 digest of that commit's tracked files (`tree`), and the tip of the integration branch it builds on (`base`). Files in `.cliewen-openspec/decisions/` are left out of the digest.
 
-The command refuses to write the request when tracked files have uncommitted edits, when the integration branch does not exist, or when its tip is not in the current branch's history. In the last case, merge the integration branch and ask again. `decision answer` refuses the answer once the branch has commits that change more than decision files, because the judge would be accepting something other than what was asked about.
+The command refuses to write the request when tracked files have uncommitted edits, when the integration branch does not exist, when its tip is not in the current branch's history, or when the current commit is that tip, as it is when you work directly on `main`. Commit the change on a branch and ask there. In the last case, merge the integration branch and ask again. `decision answer` refuses the answer once the branch has commits that change more than decision files, because the judge would be accepting something other than what was asked about.
+
+After the request, change only the change's own files until it is integrated: the archive and the synced specs. Make other edits, such as a plan entry, before the request or as direct work after integration.
 
 Later commits do not make an `accept-change` answer stale; `decision check` compares them with the accepted content instead. Editing the request after the answer does. [Check an integration](cli.md#decision-check)
 

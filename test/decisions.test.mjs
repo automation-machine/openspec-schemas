@@ -6,7 +6,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse} from 'yaml';
-import {validateBody, parseOneDocument, decideAutomatically, requestDecision, contentDigest} from '../dist/decisions.js';
+import {validateBody, parseOneDocument, decideAutomatically, requestDecision, contentDigest, decisionSummary} from '../dist/decisions.js';
 import {decisionSettings, decisionPoints} from '../dist/decision-settings.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
@@ -454,4 +454,98 @@ test('other edits to decision.md still make the approval stale [DESQ-020] [Test-
   assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'stale');
   f.write(`${change}/decision.md`, decisionText('proposed', 'delivery', '\n---\nstatus: accepted\n'));
   assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'stale', 'a status line outside the frontmatter counts');
+});
+
+test('a pending request whose files changed is outdated [DESQ-021] [Test-type: Integration] [Case: outdated] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.write(`${change}/specs/demo/spec.md`, '# Spec\n\nNew requirement.\n');
+  const view = f.json(['decision', 'show', decision.id]).decision;
+  assert.deepEqual([view.state, view.changedPaths], ['outdated', [`${change}/specs/demo/spec.md`]]);
+  assert.deepEqual(f.json(['decision', 'list']).decisions.map(d => d.state), ['outdated']);
+  assert.deepEqual(f.json(['decision', 'list', '--pending']).decisions, []);
+  assert.match(f.cliewen(['decision', 'show', decision.id]).stdout, /state: outdated[\s\S]*changed since request: openspec\/changes\/demo\/specs\/demo\/spec\.md/);
+});
+
+test('a pending request with unchanged files stays pending [DESQ-021] [Test-type: Integration] [Case: unchanged] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.write('README.md', 'unbound edit\n');
+  assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'pending');
+  assert.deepEqual(f.json(['decision', 'list', '--pending']).decisions.map(d => d.id), [decision.id]);
+});
+
+test('pending and outdated requests are withdrawn [DESQ-022] [Test-type: Integration] [Case: withdraw] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const pending = f.request(), outdated = f.request();
+  const withdrawn = f.json(['decision', 'withdraw', pending.id, '--reason', 'Asked too early.']).withdrawn;
+  assert.deepEqual(withdrawn, {id: pending.id, path: pending.path, reason: 'Asked too early.'});
+  assert.equal(fs.existsSync(path.join(f.root, pending.path)), false);
+  f.write(`${change}/proposal.md`, '# Proposal\n\nRevised.\n');
+  assert.match(f.cliewen(['decision', 'withdraw', outdated.id, '--reason', 'Plan revised.']).stdout, /Withdrew demo-approve-proposal-2: removed .*\. Reason: Plan revised\./);
+  assert.deepEqual(f.json(['decision', 'list']).decisions, []);
+});
+
+test('an answered decision cannot be withdrawn [DESQ-022] [Test-type: Integration] [Case: answered] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  f.answer(decision.id);
+  const before = f.read(decision.path);
+  assert.match(f.cliewen(['decision', 'withdraw', decision.id, '--reason', 'Changed my mind.'], {expected: 2}).stderr, /is answered and cannot be withdrawn/);
+  assert.match(f.cliewen(['decision', 'withdraw', decision.id], {expected: 2}).stderr, /requires --reason/);
+  assert.equal(f.read(decision.path), before);
+});
+
+const acceptBody = {...body, title: 'Accept the result of "Demo"', question: 'Accept this result?',
+  options: [{id: 'accept', effect: 'Archive and integrate.'}, {id: 'request-changes', effect: 'Revise.'}, {id: 'reject', effect: 'Stop.'}],
+  recommendation: {option: 'accept', reason: 'Verified.'}};
+
+// Approve the plan on main, implement on a branch so the approved files change,
+// then answer acceptance of the result with the given option.
+function implemented(t, option) {
+  const f = fixture(t);
+  f.write('.gitignore', 'request.yaml\naccept.yaml\n');
+  const approval = f.request();
+  f.answer(approval.id);
+  f.git('add', '.'); f.git('commit', '-qm', 'approve');
+  f.git('switch', '-qc', 'work');
+  f.write(`${change}/tasks.md`, '- [x] 1.1 Do it\n\nNotes added during implementation.\n');
+  f.git('add', '.'); f.git('commit', '-qm', 'implement');
+  if (option) {
+    f.write('accept.yaml', JSON.stringify(acceptBody));
+    const request = f.json(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'accept.yaml']).decision;
+    f.json(['decision', 'answer', request.id, '--option', option, '--by', 'Judge', '--via', 'agent', '--reason', 'Checked.']);
+  }
+  return {f, approval};
+}
+
+test('an accepted result covers its changed plan approval [DESQ-023] [Test-type: Integration] [Case: covered] [Coverage: positive]', t => {
+  const {f, approval} = implemented(t, 'accept');
+  const view = f.json(['decision', 'show', approval.id]).decision;
+  assert.equal(view.state, 'answered');
+  assert.ok(view.changedPaths.length);
+  assert.deepEqual(f.json(['decision', 'list']).decisions.map(d => [d.point, d.state]), [['accept-change', 'answered'], ['approve-proposal', 'answered']]);
+});
+
+test('a changed approval without an accepted result stays stale [DESQ-023] [Test-type: Integration] [Case: not-covered] [Coverage: negative]', t => {
+  for (const option of [undefined, 'request-changes']) {
+    const {f, approval} = implemented(t, option);
+    assert.equal(f.json(['decision', 'show', approval.id]).decision.state, 'stale', String(option));
+  }
+});
+
+const sentences = {version: 1, id: 'demo-approve-proposal', point: 'approve-proposal', state: 'pending', changedPaths: [], requestChanged: false,
+  ...body, evidence: ['The proposal covers every criterion.', 'Tests pass.'], risks: ['The format becomes a contract.', 'Docs may lag.'],
+  recommendation: {option: 'approve', reason: 'The plan is complete.'}};
+
+test('a summary prints evidence and risks one per line [DESQ-024] [Test-type: Unit] [Case: readable] [Coverage: positive]', () => {
+  const lines = decisionSummary(sentences).split('\n');
+  for (const item of [...sentences.evidence, ...sentences.risks]) assert.ok(lines.includes(`    - ${item}`), item);
+  assert.ok(lines.includes('  recommendation: approve. The plan is complete.'));
+});
+
+test('a summary joins no sentences and adds no "because" [DESQ-024] [Test-type: Unit] [Case: no-joins] [Coverage: negative]', () => {
+  const summary = decisionSummary(sentences);
+  assert.doesNotMatch(summary, /because/);
+  assert.doesNotMatch(summary, /\.; /);
 });

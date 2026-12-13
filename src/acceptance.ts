@@ -76,8 +76,8 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     const accepted = answered.filter(record => record.answer?.option === 'accept');
     const match = accepted.find(record => isTreeSubject(record.subject) && record.subject.base === base && record.subject.tree === tree);
     if (match) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted for this base and content', decision: match.id};
-    const archived = archivedAfterAcceptance(root, base, candidate, touched.change, accepted);
-    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only the change and openspec/specs/ changed after acceptance', decision: archived};
+    const archived = archivedAfterAcceptance(root, base, candidate, accepted);
+    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only changes, openspec/specs/ and decisions changed after acceptance', decision: archived};
     const reason = !requests.length ? 'no request: run decision request --point accept-change'
       : !answered.length ? 'not answered: the judge has not answered the acceptance request'
       : !accepted.length ? `answered with another option (${answered.map(record => record.answer?.option).join(', ')})`
@@ -93,19 +93,19 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
 }
 
 // The archive the agent makes after `accept` needs no new acceptance: the
-// accepted tree must be the base's or a commit's in the checked range, and
-// everything after it may touch only the change itself, its archive
-// directory, the synced specs and decision files. The accepted base must be
-// in the base's history, so one push still integrates one accepted state.
-function archivedAfterAcceptance(root: string, base: string, candidate: string, change: string, accepted: DecisionRecord[]): string | null {
-  const commits = [base, ...commitsBetween(root, base, candidate)];
-  const trees = new Map(commits.map(commit => [commit, treeDigest(root, commit)]));
-  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith('openspec/specs/') || changeOfPath(file)?.change === change;
+// accepted tree must be at a commit between the accepted base and the
+// candidate, and everything after it may touch only changes, synced specs and
+// decision files. Other changes there are checked on their own, so changes
+// accepted together can be archived one push at a time. The accepted base must
+// be in the base's history, so one push still integrates one accepted state.
+function archivedAfterAcceptance(root: string, base: string, candidate: string, accepted: DecisionRecord[]): string | null {
+  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/');
   for (const record of accepted) {
     if (!isTreeSubject(record.subject)) continue;
     const {tree, base: acceptedBase} = record.subject;
-    const at = commits.find(commit => trees.get(commit) === tree);
-    if (at && isAncestor(root, acceptedBase, base) && changedPaths(root, at, candidate).every(allowed)) return record.id;
+    if (!commitOf(root, acceptedBase) || !isAncestor(root, acceptedBase, base)) continue;
+    const at = [acceptedBase, ...commitsBetween(root, acceptedBase, candidate)].find(commit => treeDigest(root, commit) === tree);
+    if (at && changedPaths(root, at, candidate).every(allowed)) return record.id;
   }
   return null;
 }

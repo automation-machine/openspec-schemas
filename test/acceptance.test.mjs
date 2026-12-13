@@ -453,6 +453,75 @@ test('an archive commit with only its own files is not reported as changed [ACPT
   assert.equal(check(w).result, 'pass');
 });
 
+test('a request on the integration branch tip is refused [ACPT-023] [Test-type: Integration] [Case: on-tip] [Coverage: positive]', t => {
+  const w = workspace(t);
+  w.git('switch', '-q', 'main');
+  const result = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2});
+  assert.match(result.stderr, /HEAD is the tip of main, so there is no new work to accept; commit the change on a branch/);
+  assert.equal(fs.existsSync(path.join(w.root, '.cliewen-openspec/decisions')), false);
+});
+
+test('a request from a branch with new commits is written [ACPT-023] [Test-type: Integration] [Case: on-branch] [Coverage: negative]', t => {
+  const w = workspace(t);
+  const decision = w.request();
+  assert.deepEqual([decision.subject.base, decision.subject.candidate], [w.base, w.candidate]);
+});
+
+// Two changes accepted in one state on one branch, integrated together.
+function acceptedTogether(t) {
+  const w = workspace(t);
+  w.commit('second change', {'openspec/changes/other/proposal.md': '# Proposal\n',
+    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve'),
+    '.cliewen-openspec/decisions/other-approve-proposal.yaml': decisionFile('other-approve-proposal', 'approve-proposal', 'other', 'approve')});
+  for (const change of ['demo', 'other']) {
+    const decision = w.json(['decision', 'request', '--point', 'accept-change', '--subject', change, '--from', 'request.yaml']).decision;
+    w.answer(decision.id);
+  }
+  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'answers');
+  w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
+  return w;
+}
+function archiveOne(w, change, extra = {}) {
+  fs.mkdirSync(path.join(w.root, 'openspec/changes/archive'), {recursive: true});
+  w.git('mv', `openspec/changes/${change}`, `openspec/changes/archive/2026-12-13-${change}`);
+  return w.commit(`archive ${change}`, {[`openspec/specs/${change}/spec.md`]: `# ${change} Specification\n`, ...extra});
+}
+
+test('two changes accepted together are archived one push at a time [ACPT-025] [Test-type: Integration] [Case: sequential-archives] [Coverage: positive]', t => {
+  const w = acceptedTogether(t);
+  const integrated = w.git('rev-parse', 'HEAD');
+  const first = archiveOne(w, 'demo');
+  assert.equal(check(w, ['--base', integrated]).result, 'pass');
+  archiveOne(w, 'other');
+  const result = check(w, ['--base', first]);
+  assert.equal(result.result, 'pass', JSON.stringify(result));
+  assert.match(result.changes[0].reason, /then archived/);
+});
+
+test('a later archive push with a file outside openspec still fails [ACPT-025] [Test-type: Integration] [Case: sequential-plus-code] [Coverage: negative]', t => {
+  const w = acceptedTogether(t);
+  const first = archiveOne(w, 'demo');
+  archiveOne(w, 'other', {'src/demo.txt': 'slipped in\n'});
+  const result = check(w, ['--base', first], 1);
+  assert.deepEqual(result.changes.map(change => [change.change, change.status]), [['other', 'missing']]);
+});
+
+test('the acceptance guidance keeps outside edits out of the accepted change [ACPT-024] [Test-type: Unit] [Case: outside-edits] [Coverage: positive]', () => {
+  assert.deepEqual(outsideEditProblems(readPage('schemas/base/instructions/acceptance.md')), []);
+});
+
+test('guidance without the outside-edits rule is reported [ACPT-024] [Test-type: Unit] [Case: outside-edits-missing] [Coverage: negative]', () => {
+  const page = readPage('schemas/base/instructions/acceptance.md').replace(/After the request, only the change's own files may change[^\n]*\n/, '');
+  assert.deepEqual(outsideEditProblems(page), ['only the change may change after the request', 'other edits go before the request or after integration']);
+});
+
+function outsideEditProblems(page) {
+  const problems = [];
+  if (!/After the request, only the change's own files may change until it is integrated/.test(page)) problems.push('only the change may change after the request');
+  if (!/Make other edits[^.]*before you request acceptance, or as direct work after integration/.test(page)) problems.push('other edits go before the request or after integration');
+  return problems;
+}
+
 // Integrate demo, then a second accepted change, "other", on top of it.
 function twoIntegrations(t) {
   const w = approved(workspace(t));

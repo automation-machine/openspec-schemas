@@ -37,7 +37,7 @@ export type DecisionRecord = {
   requested: {by: string; at: string};
   answer?: DecisionAnswer;
 };
-export type DecisionState = 'pending' | 'answered' | 'stale';
+export type DecisionState = 'pending' | 'outdated' | 'answered' | 'stale';
 export type DecisionView = DecisionRecord & {state: DecisionState; changedPaths: string[]; requestChanged: boolean; path: string};
 
 const recordKeys = ['version', 'id', 'point', 'title', 'question', 'options', 'evidence', 'risks', 'recommendation', 'subject', 'requested', 'answer'];
@@ -107,6 +107,9 @@ function treeSubject(root: string, change: string, options: DecisionOption[]): T
   const candidate = commitOf(root, 'HEAD');
   if (!candidate) fail('accept-change needs a commit to accept');
   if (!isAncestor(root, base, candidate)) fail(`The tip of ${branch} is not in HEAD's history; merge ${branch} into this branch first, so acceptance covers the result you integrate`);
+  // Requested on the branch tip itself, the base would equal the candidate and
+  // the push check could never match the remote's tip.
+  if (candidate === base) fail(`HEAD is the tip of ${branch}, so there is no new work to accept; commit the change on a branch and request acceptance there`);
   return {change, base, candidate, tree: treeDigest(root, candidate)};
 }
 
@@ -200,23 +203,48 @@ export function readDecision(root: string, id: string): {record: DecisionRecord;
   return {record, source};
 }
 
-export function viewDecision(root: string, record: DecisionRecord): DecisionView {
+// Changes whose result a judge accepted. Their plan approvals are covered:
+// implementation and archive move the approved files, and acceptance binds the
+// final content instead.
+function acceptedChanges(records: DecisionRecord[]): Set<string> {
+  return new Set(records.filter(record => record.point === 'accept-change' && record.answer?.option === 'accept' && record.answer.request === requestDigest(record)).map(record => subjectName(record.subject)));
+}
+
+export function viewDecision(root: string, record: DecisionRecord, accepted = new Set<string>()): DecisionView {
   // A tree-bound decision applies to its candidate whatever happens later on the
   // branch; `decision check` decides whether it covers a given integration.
   const changedPaths = isTreeSubject(record.subject) ? [] : Object.entries(record.subject.paths).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
   const requestChanged = record.answer !== undefined && record.answer.request !== requestDigest(record);
-  const state: DecisionState = record.answer === undefined ? 'pending' : changedPaths.length || requestChanged ? 'stale' : 'answered';
+  const covered = record.point === 'approve-proposal' && accepted.has(subjectName(record.subject));
+  const state: DecisionState = record.answer === undefined ? changedPaths.length ? 'outdated' : 'pending'
+    : requestChanged || (changedPaths.length && !covered) ? 'stale' : 'answered';
   return {...record, state, changedPaths, requestChanged, path: recordPath(record.id)};
 }
 
 export function listDecisions(root: string, pendingOnly = false): DecisionView[] {
   config(root);
-  return ids(root).map(id => viewDecision(root, readDecision(root, id).record)).filter(view => !pendingOnly || view.state === 'pending');
+  const records = ids(root).map(id => readDecision(root, id).record);
+  const accepted = acceptedChanges(records);
+  return records.map(record => viewDecision(root, record, accepted)).filter(view => !pendingOnly || view.state === 'pending');
 }
 
 export function showDecision(root: string, id: string): DecisionView {
   config(root);
-  return viewDecision(root, readDecision(root, id).record);
+  const accepted = acceptedChanges(ids(root).map(other => readDecision(root, other).record));
+  return viewDecision(root, readDecision(root, id).record, accepted);
+}
+
+// Removes an unanswered request. It recorded no decision, so nothing is lost;
+// Git keeps its history. An answered decision stays as the record of a choice.
+export function withdrawDecision(root: string, id: string, reason: string): {id: string; path: string; reason: string} {
+  config(root);
+  text(reason, '--reason');
+  return withStateLock(root, () => {
+    const {record} = readDecision(root, id);
+    if (record.answer !== undefined) fail(`Decision ${id} is answered and cannot be withdrawn; write a new request to decide again`);
+    fs.unlinkSync(local(root, recordPath(id)));
+    return {id, path: recordPath(id), reason};
+  });
 }
 
 export function requestDecision(root: string, point: string, subject: string, source: string, now = new Date()): DecisionView {
@@ -272,7 +300,7 @@ export function answerDecision(root: string, id: string, input: AnswerInput, now
 }
 
 // The record an `auto` policy writes. It is not reachable from the CLI and no
-// point permits it yet; the direct route in milestone 3 is its first user.
+// point permits it yet.
 export function decideAutomatically(root: string, id: string, option: string, reason: string, now = new Date()): DecisionView {
   const {record} = readDecision(root, id);
   if (decisionPoints[record.point]?.autoConditions === null) fail(`Decision point ${record.point} cannot be decided automatically`);
@@ -285,9 +313,9 @@ export function decisionSummary(view: DecisionView): string {
     `  id: ${view.id}   point: ${view.point}   state: ${view.state}`,
     `  question: ${view.question}`,
     ...view.options.map(option => `  - ${option.id}: ${option.effect}${option.id === view.recommendation.option ? ' (recommended)' : ''}`),
-    `  recommendation: ${view.recommendation.option}, because ${view.recommendation.reason}`,
-    `  evidence: ${view.evidence.join('; ')}`,
-    `  risks: ${view.risks.join('; ')}`,
+    `  recommendation: ${view.recommendation.option}. ${view.recommendation.reason}`,
+    '  evidence:', ...view.evidence.map(item => `    - ${item}`),
+    '  risks:', ...view.risks.map(item => `    - ${item}`),
   ];
   if (view.answer) lines.push(`  answer: ${view.answer.option} by ${view.answer.by} via ${view.answer.via} at ${view.answer.at}: ${view.answer.reason}`);
   if (view.changedPaths.length) lines.push(`  changed since request: ${view.changedPaths.join(', ')}`);
