@@ -12,7 +12,22 @@
 
 ## Final review
 
-- [ ] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate let-the-owner-own-vision-and-goals`, collect evidence for the product-context scenarios in this change, and review their cases with controlled faults.
+- [x] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate let-the-owner-own-vision-and-goals`, collect evidence for the product-context scenarios in this change, and review their cases with controlled faults.
+
+### Closure review (December 13, 2026)
+
+Scope: the guidance has the agent ask the owner and propose wording instead of deriving a vision or goals, defines a goal as an overall goal for the product, project or repository, and has the agent point out a shifting direction, propose a change and ask. Decision 044, the workflow guide and the changelog say the same. This repository's vision and goals carry a suggestion note until the owner states them. No unrequested behavior was added.
+
+Checks: `npm test` passed 311 tests; `cliewen-openspec docs check` shows the same 16 older warnings and nothing in the changed files; `openspec validate let-the-owner-own-vision-and-goals` passes with one warning that the copied MODIFIED requirement is long.
+
+Agent trial: the setup and shift cases passed; the draft case, whose prompt asks for drafts from documents, flagged the conflict with the guidance before following the explicit request. See [the trial report](../../../docs/testing/product-context-agent-001.md#rerun-after-the-owner-took-over-the-vision-and-goals).
+
+Code review, one round, read directly:
+
+- Low, to fix after archive: Decision 044 and the trial report link to this change's proposal, whose path moves at archive.
+- Low, not fixed: an explicit user instruction to draft from documents still leads the agent to draft, after it flags the conflict. That follows the rule that the judge decides.
+
+Assertion review: 10 controlled faults for PCTX-003, 004, 007, 008 and 009, each failing its targeted case on an assertion; see `.cliewen-openspec/reviews/change-let-the-owner-own-vision-and-goals.yaml`.
 
 ## Workflow follow-up
 
