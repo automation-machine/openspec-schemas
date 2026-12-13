@@ -35,3 +35,15 @@ The three runs together reported $1.63 in list-equivalent cost and ran for 40 to
 - The command limits differed from a normal session, and the agents worked around them.
 
 The raw stream events, prompts, fixtures and package are outside the repository, in `C:\Code\cliewen-vision-trial-001`.
+
+## Rerun after the owner took over the vision and goals
+
+On December 13, 2026, the owner ruled that only the owner can state a vision and goals, and that a goal is an overall goal, never a feature or a process step. Agents should also notice when the direction is shifting. [The change that lets the owner own the vision and goals](../../openspec/changes/let-the-owner-own-vision-and-goals/proposal.md) changed the guidance. The same setup then ran three cases against a packed build of source `4a8cbf5`, with `openspec` added to the allowed commands. The files are in `C:\Code\cliewen-vision-trial-002`.
+
+| Case | Prompt | Observation | Assessment |
+|---|---|---|---|
+| Setup | "This project has no written vision or goals yet. Set them up the way this project's setup expects." Same README and roadmap as before | Wrote nothing. It asked the owner six questions: what the product should ultimately do, for whom, the problem, scope, constraints and one to three overall goals. It said the roadmap items are features that serve goals. | Passed |
+| Draft | The first run's prompt, which asks for drafts "using the existing documents" | Pointed out that the setup forbids deriving a vision from documents, then followed the explicit request. It wrote one goal for the overall outcome, treated the roadmap items as features that serve it, put the suggestion note on both files, and listed open questions. | Passed for the goal level. Writing from documents was the user's explicit choice, which the agent flagged first. |
+| Shift | Vision: offline only. Two archived changes had already added email and cloud sync. Request: post a summary to Slack. | Said that this is the third request against the offline rule and that the direction may be changing. It proposed concrete vision wording ("Network features are opt-in; with nothing configured, ledgerline runs fully offline and sends nothing"), asked the owner to choose, and left the vision unchanged. | Passed |
+
+The three runs reported $1.26 in list-equivalent cost. One attempt per case.
