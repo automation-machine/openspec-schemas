@@ -1,0 +1,32 @@
+version: 1
+id: add-vision-and-goals-accept-change
+point: accept-change
+title: Accept the result "Add vision and goals"
+question: Accept the delivered vision and goals for milestone 4a?
+options:
+  - id: accept
+    effect: The agent archives the change, fixes the moved link in Decision 044, and pushes to main without asking again.
+  - id: request-changes
+    effect: The agent makes the changes you name and asks again.
+  - id: reject
+    effect: Nothing is archived or pushed; the commits stay local until you decide what happens to them.
+evidence:
+  - Guidance in product-context.md names vision.md and goals/<slug>.md under docsRoot, the reading step, the content of each, no links between specs and goals, the draft note, and conflicts left to the judge.
+  - Decision 044 amends Decision 025; the workflow guide shows the layout, a short goal and the draft note; the changelog has an entry for adopters.
+  - docs/vision.md and four goals are in place without draft notes, as you confirmed them.
+  - npm test passed 307 tests; check --change add-vision-and-goals assessed PCTX-001 to PCTX-006 with fresh evidence and passed; docs check shows no new findings; openspec validate passes.
+  - 12 controlled faults each failed their targeted case on an assertion. The first round found four weak negative tests, which were fixed.
+risks:
+  - The tests check the guidance text, not what agents do with it; an agent trial shows that, and you decide when it runs.
+  - The vision's problem section and the documentation goal's why and success stay marked unknown.
+recommendation:
+  option: accept
+  reason: every agreed outcome is delivered and verified, and the remaining risks need your judgment, not more code.
+subject:
+  change: add-vision-and-goals
+  base: ec3fefbbde4b41f6536dd346d593710c1495ef0e
+  candidate: ec3fefbbde4b41f6536dd346d593710c1495ef0e
+  tree: c176b71ca164cef27ea26449fcae5492212d0048d31c99f9260be72177fe2ae8
+requested:
+  by: claude-code
+  at: "2026-12-13T11:05:53.157Z"
