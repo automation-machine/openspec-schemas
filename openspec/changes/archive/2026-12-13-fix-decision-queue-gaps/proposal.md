@@ -2,7 +2,7 @@
 
 ## Why
 
-Using the decision queue and acceptance on this repository left six gaps, recorded in the inbox of [the change engine plan](../../../docs/plans/change-engine.md):
+Using the decision queue and acceptance on this repository left six gaps, recorded in the inbox of [the change engine plan](../../../../docs/plans/change-engine.md):
 
 - An `accept-change` request made on `main` itself binds the same commit as base and candidate. The push check then compares with the remote tip and fails with "base moved". Milestone 4a hit this on December 13, 2026.
 - A pending request whose bound files changed still shows as `pending`, although `answer` refuses it. There is no way to withdraw it, so milestone 2's first approval request was deleted by hand.

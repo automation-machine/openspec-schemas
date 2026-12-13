@@ -2,7 +2,7 @@
 
 ## Context
 
-The decision queue ([Decision 036: Present every decision point as an explicit decision request](../../../docs/decisions/036-explicit-decision-requests.md)) computes state when it is read and never stores it. Acceptance binds a candidate tree and a base ([the change flow](../../../docs/guide/change-flow.md)).
+The decision queue ([Decision 036: Present every decision point as an explicit decision request](../../../../docs/decisions/036-explicit-decision-requests.md)) computes state when it is read and never stores it. Acceptance binds a candidate tree and a base ([the change flow](../../../../docs/guide/change-flow.md)).
 
 ## Decisions
 
