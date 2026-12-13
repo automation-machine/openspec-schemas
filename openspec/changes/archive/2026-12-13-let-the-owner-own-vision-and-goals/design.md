@@ -2,7 +2,7 @@
 
 ## Context
 
-[Decision 044: Keep the vision and goals in known places](../../../docs/decisions/044-vision-and-goals-in-known-places.md) set where the vision and goals live and let an agent draft them from existing sources. The proposal records why the owner changed that.
+[Decision 044: Keep the vision and goals in known places](../../../../docs/decisions/044-vision-and-goals-in-known-places.md) set where the vision and goals live and let an agent draft them from existing sources. The proposal records why the owner changed that.
 
 ## Decisions
 

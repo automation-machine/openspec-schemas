@@ -4,7 +4,7 @@
 
 The vision and goals guidance lets an agent write a vision and goals itself from a project's README, plans and decisions. It does not say what a goal is, and it does not say when the vision or goals should change.
 
-- In the [vision and goals agent trial](../../../docs/testing/product-context-agent-001.md), an agent turned three roadmap items into three goals, such as "Report unmatched items". Those are features.
+- In the [vision and goals agent trial](../../../../docs/testing/product-context-agent-001.md), an agent turned three roadmap items into three goals, such as "Report unmatched items". Those are features.
 - This repository's own vision and goals were written by an agent the same way. On December 13, 2026, the owner did not recognize any problem statement an agent derived from the sources.
 
 The owner stated on December 13, 2026:
@@ -30,7 +30,7 @@ flowchart LR
 - **What a goal is.** A goal is an overall goal for the product, project or repository. Features, plan items and process steps are not goals; they serve goals.
 - **Noticing change.** The vision and goals change rarely. When work keeps pointing beyond them, or a request suggests that the direction is shifting, the agent says so, proposes a concrete change and asks whether the owner wants it. It changes nothing without the owner's answer. A single conflicting request is still handled as today: the agent points it out and the judge decides.
 - This repository's vision and goals get the draft note back, because an agent derived them; the owner replaces them in their own words when ready.
-- [Decision 044: Keep the vision and goals in known places](../../../docs/decisions/044-vision-and-goals-in-known-places.md) gets an amendment, the workflow guide and changelog are updated, and the agent trial gets a rerun of the draft case and a new case for noticing change.
+- [Decision 044: Keep the vision and goals in known places](../../../../docs/decisions/044-vision-and-goals-in-known-places.md) gets an amendment, the workflow guide and changelog are updated, and the agent trial gets a rerun of the draft case and a new case for noticing change.
 
 ## Capabilities
 
