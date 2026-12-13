@@ -1,27 +1,40 @@
 # Vision
 
-> **Suggestion.** An agent derived this from the README, the change engine plan and the decisions. The owner has not stated the vision and goals in their own words yet.
+> **Suggestion.** An agent sharpened the owner's words from December 13, 2026. The owner has not confirmed this wording.
 
 ## What the product is
 
-An engine for software changes, built on [OpenSpec](https://openspec.dev/). A person or a software-factory agent can drive it. OpenSpec owns changes, specs and archive; the engine adds decisions, acceptance, traceability and evidence ([Decision 037: Let OpenSpec own the format and the engine own decisions](decisions/037-openspec-owns-format-engine-owns-decisions.md)).
+An extension of [OpenSpec](https://openspec.dev/) that carries a software product through its whole development phase: from vision and goals, through decisions, architecture and design, to generated code, configuration and documentation. It adds the evidence and traceability that OpenSpec does not provide on its own. Ultimately it runs inside a software factory, where agents carry out the work from intent to code.
 
 ## Whom it serves
 
-Developers and agents who change software with OpenSpec, from a solo maintainer to a fully automated software factory. Projects that use the Go tool today are expected to move here.
+Single developers and teams who use OpenSpec, and ultimately software factories, up to fully automated ones. The owner uses it on this repository first.
 
 ## The problem
 
-Unknown: no source states the problem in the users' own terms. The sources show what the product answers: decisions that are made but not visible or recorded, work that reaches `main` without the judge's acceptance, and claimed behavior without test evidence.
+Agents produce plausible work faster than people can check it, and the reasons behind that work live in conversations that disappear. A year later nobody can say which parts of the product were wanted, which decisions shaped them, or whether they work. The knowledge is also locked into whichever tool produced it.
+
+## What it is for
+
+The repository's documentation is the single source of truth:
+
+- the vision and goals;
+- decision records for every important choice about the product, such as its architecture, frameworks and ways of working;
+- architecture described with the top levels of the C4 model, system context and containers, which Cliewen recommends but does not require; lower levels change quickly and stay out of the durable documentation;
+- design documents;
+- accepted specs with acceptance criteria and the evidence that they hold.
+
+Every change creates or updates the documentation it affects, so the documentation stays current. All of it is plain Markdown in the repository, so a project can move away from OpenSpec and keep everything essential.
 
 ## In and out of scope
 
-In scope: decision requests and answers, acceptance bound to an exact candidate, acceptance IDs and test evidence, documentation checks, vision and goals, plans and an inbox ([the change engine plan](plans/change-engine.md)).
+In scope: the development phase, ultimately all of it: intent, decisions, architecture, design, specs, generated code, configuration and documentation, and the evidence that accepted behavior works.
 
-Out of scope: the change format, spec sync and archive, which OpenSpec owns; Git integration and review policy, which each project owns; checking the judge's choices ([Decision 043: Let the judge choose the route without a record](decisions/043-the-judge-chooses-the-route.md)).
+Out of scope: infrastructure and deployment, and deciding whether the intent is right, which only the judge can do.
 
 ## Constraints on direction
 
-- Extend OpenSpec through its own conventions ([Decision 023: Extend OpenSpec through its conventions](decisions/023-openspec-native-planning-and-closure.md)).
-- One repository and one product; the Go tool gets fixes only until it is archived ([Decision 035](decisions/035-consolidate-into-one-change-engine-repository.md)).
-- The product name is not chosen yet.
+- Build on OpenSpec through its own conventions ([Decision 023: Extend OpenSpec through its conventions](decisions/023-openspec-native-planning-and-closure.md)), without depending on it for anything a project must keep.
+- Ceremony stays proportional to what changes.
+- Nothing that has not been verified is presented as verified.
+- Agents prepare the work, and a judge decides. Without a software factory the judge is usually a person; in a fully automated factory it is usually a specialized agent. Cliewen treats both the same way: it asks, and records the answer ([Decision 036: Present every decision point as an explicit decision request](decisions/036-explicit-decision-requests.md)).
