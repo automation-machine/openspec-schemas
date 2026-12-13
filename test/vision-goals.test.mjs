@@ -17,14 +17,16 @@ const required = {
   conflict: ['say so and follow the judge\'s answer', 'Do not refuse the work', 'do not record the conflict or the choice'],
 };
 const missing = (text, key) => required[key].filter(phrase => !text.includes(phrase));
-const without = (key, index = 0) => guidance.replace(required[key][index], '');
+// Guidance with one phrase taken out, as a change that drops the rule would leave it.
+const without = phrase => guidance.replace(phrase, '');
 
 test('the guidance names the vision and goal places and the reading step [PCTX-001] [Test-type: Unit] [Case: places] [Coverage: positive]', () => {
   assert.deepEqual(missing(guidance, 'places'), []);
 });
 
 test('guidance without the reading step is reported [PCTX-001] [Test-type: Unit] [Case: places-missing] [Coverage: negative]', () => {
-  assert.deepEqual(missing(without('places', 2), 'places'), [required.places[2]]);
+  const phrase = 'Before proposing or scoping work, read them when they exist';
+  assert.deepEqual(missing(without(phrase), 'places'), [phrase]);
 });
 
 test('the guidance gives the vision and goal sections and slug names [PCTX-003] [Test-type: Unit] [Case: content] [Coverage: positive]', () => {
@@ -32,7 +34,8 @@ test('the guidance gives the vision and goal sections and slug names [PCTX-003] 
 });
 
 test('guidance that allows numbered goals is reported [PCTX-003] [Test-type: Unit] [Case: content-missing] [Coverage: negative]', () => {
-  assert.deepEqual(missing(without('content', 2), 'content'), [required.content[2]]);
+  const phrase = 'short slug, with no number and no status';
+  assert.deepEqual(missing(without(phrase), 'content'), [phrase]);
 });
 
 test('the guidance keeps specs and goals unlinked [PCTX-004] [Test-type: Unit] [Case: unlinked] [Coverage: positive]', () => {
@@ -41,7 +44,8 @@ test('the guidance keeps specs and goals unlinked [PCTX-004] [Test-type: Unit] [
 });
 
 test('guidance without the no-link rule is reported [PCTX-004] [Test-type: Unit] [Case: unlinked-missing] [Coverage: negative]', () => {
-  assert.deepEqual(missing(without('unlinked', 1), 'unlinked'), [required.unlinked[1]]);
+  const phrase = 'do not add goal links to a spec or lists of specs to a goal';
+  assert.deepEqual(missing(without(phrase), 'unlinked'), [phrase]);
 });
 
 test('the guidance requires a draft note that only the owner removes [PCTX-005] [Test-type: Unit] [Case: draft] [Coverage: positive]', () => {
@@ -49,7 +53,8 @@ test('the guidance requires a draft note that only the owner removes [PCTX-005] 
 });
 
 test('guidance that lets the agent remove the draft note is reported [PCTX-005] [Test-type: Unit] [Case: draft-missing] [Coverage: negative]', () => {
-  assert.deepEqual(missing(without('draft', 1), 'draft'), [required.draft[1]]);
+  const phrase = "Only the owner's confirmation removes the note; never remove it yourself";
+  assert.deepEqual(missing(without(phrase), 'draft'), [phrase]);
 });
 
 test('the guidance leaves a conflict with the vision to the judge [PCTX-006] [Test-type: Unit] [Case: conflict] [Coverage: positive]', () => {
@@ -57,7 +62,8 @@ test('the guidance leaves a conflict with the vision to the judge [PCTX-006] [Te
 });
 
 test('guidance that records the conflict is reported [PCTX-006] [Test-type: Unit] [Case: conflict-missing] [Coverage: negative]', () => {
-  assert.deepEqual(missing(without('conflict', 2), 'conflict'), [required.conflict[2]]);
+  const phrase = 'do not record the conflict or the choice';
+  assert.deepEqual(missing(without(phrase), 'conflict'), [phrase]);
 });
 
 function project(t) {
