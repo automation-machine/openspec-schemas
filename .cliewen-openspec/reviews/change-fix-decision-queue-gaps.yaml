@@ -314,5 +314,85 @@ effectiveness:
     observation: The no-joins case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
+  - scenario: ACPT-021
+    cases:
+      - archive-after
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The archive after acceptance passes, pushed together or later.
+    defect: Never let an archive after acceptance pass.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-021]"
+      - test/acceptance.test.mjs
+    observation: The archive-after case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-021
+    cases:
+      - archive-unaccepted
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive without an acceptance fails with no request.
+    defect: Let an archived change pass without acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-021]"
+      - test/acceptance.test.mjs
+    observation: The archive-unaccepted case failed on an assertion; restoring the file made every test in the file pass again. archive-after also failed, because the archived change was reported as not needing acceptance.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-022
+    cases:
+      - archive-plus-code
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive commit that also changes code fails as content changed.
+    defect: Allow every path after the accepted commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-022]"
+      - test/acceptance.test.mjs
+    observation: The archive-plus-code case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-022
+    cases:
+      - archive-only
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive commit with only its own files passes.
+    defect: Stop allowing change directories after the accepted commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-022]"
+      - test/acceptance.test.mjs
+    observation: The archive-only case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
 lifecycle: []
 exceptions: []
