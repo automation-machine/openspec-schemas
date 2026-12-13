@@ -1,0 +1,234 @@
+version: 1
+scope:
+  change: let-the-owner-own-vision-and-goals
+baseline: 9667c466b60ddd202b6f66bf7489a6626d1e10e7
+inputs:
+  .cliewen-openspec/config.yaml: 758e4dcf27af0dd9dca5d4279c0b370042b32eb45cf4a84d3bd27fda042abb2f
+  openspec/changes/let-the-owner-own-vision-and-goals/specs/product-context/spec.md: c3b4449f223618b34dededcc2af1c557e1733a2be72cd8f8cc19572068e6c168
+  openspec/changes/let-the-owner-own-vision-and-goals/tasks.md: 7bcdbb87c8672457f6362c281d75ac6993276f1f66188f7c8c930d28e24ddb09
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: abbfabe144acfd3cdf58c36049bd445ef4254df920b4cbab701475f24aac7648
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-queue/spec.md: 704491bf6ed33928de8559ad3e5d918f8b1e56daa1a320da2dfe8eb791ecb454
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: ffa50d403545caef08c1258b0815b26705b47c192aa54089e0ac50583b5687d1
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: 924a15147396ac71bef873da4e6922460bf229fa9614f1a70b637108539096a2
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  schemas/base/instructions/product-context.md: adee0aeeef8a60e8402cf5ec7bd348df1f2600228bd2d4d108df44d010aef4ac
+  test/vision-goals.test.mjs: 9256bbb17d728588eeea3bc8f347b42a0f255e8d23249d1b2b551a6477ca9372
+effectiveness:
+  - scenario: PCTX-003
+    cases:
+      - content
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/product-context.md
+    method: controlled-fault
+    assertion: The guidance gives the vision and goal sections and slug names without number or status.
+    defect: Allow numbered goal files.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-003\]
+      - test/vision-goals.test.mjs
+    observation: The content case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-003
+    cases:
+      - content-missing
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - test/vision-goals.test.mjs
+    method: controlled-fault
+    assertion: Guidance without the slug rule is reported as missing it.
+    defect: Stop requiring the slug-name phrase in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-003\]
+      - test/vision-goals.test.mjs
+    observation: The content-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-004
+    cases:
+      - unlinked
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/product-context.md
+    method: controlled-fault
+    assertion: The guidance keeps specs and goals unlinked.
+    defect: Tell agents to link each spec to the goals it serves.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-004\]
+      - test/vision-goals.test.mjs
+    observation: The unlinked case failed on an assertion; restoring the file made every test in the file pass again. unlinked-missing also failed, because its phrase was gone from the guidance.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-004
+    cases:
+      - unlinked-missing
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - test/vision-goals.test.mjs
+    method: controlled-fault
+    assertion: Guidance without the no-link rule is reported as missing it.
+    defect: Stop requiring the no-link phrase in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-004\]
+      - test/vision-goals.test.mjs
+    observation: The unlinked-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-007
+    cases:
+      - goal-level
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/product-context.md
+    method: controlled-fault
+    assertion: The guidance says a goal is an overall goal and that features, plan items and process steps serve goals.
+    defect: Say that plan items can be goals.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-007\]
+      - test/vision-goals.test.mjs
+    observation: The goal-level case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-007
+    cases:
+      - goal-level-missing
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - test/vision-goals.test.mjs
+    method: controlled-fault
+    assertion: Guidance that lets plan items be goals is reported as missing the rule.
+    defect: Stop requiring the plan-item phrase in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-007\]
+      - test/vision-goals.test.mjs
+    observation: The goal-level-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-008
+    cases:
+      - ask-owner
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/product-context.md
+    method: controlled-fault
+    assertion: The guidance has the agent ask the owner, propose wording, not derive a vision from sources, and mark unconfirmed text.
+    defect: Tell the agent to draft a vision from the README and plans.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-008\]
+      - test/vision-goals.test.mjs
+    observation: The ask-owner case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-008
+    cases:
+      - ask-owner-missing
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - test/vision-goals.test.mjs
+    method: controlled-fault
+    assertion: Guidance that lets the agent derive the vision is reported as missing the rule.
+    defect: Stop requiring the no-derivation phrase in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-008\]
+      - test/vision-goals.test.mjs
+    observation: The ask-owner-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-009
+    cases:
+      - shift
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/product-context.md
+    method: controlled-fault
+    assertion: The guidance has the agent point out a shift, propose a change, ask, and leave the vision unchanged until the owner answers.
+    defect: Tell the agent to update the vision and goals to match the work.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-009\]
+      - test/vision-goals.test.mjs
+    observation: The shift case failed on an assertion; restoring the file made every test in the file pass again. shift-missing also failed, because its phrase was gone from the guidance.
+    failureKind: behavior
+    status: reviewed
+  - scenario: PCTX-009
+    cases:
+      - shift-missing
+    testFiles:
+      - test/vision-goals.test.mjs
+    sourceFiles:
+      - test/vision-goals.test.mjs
+    method: controlled-fault
+    assertion: Guidance that changes the vision without an answer is reported as missing the rule.
+    defect: Stop requiring the leave-unchanged phrase in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[PCTX-009\]
+      - test/vision-goals.test.mjs
+    observation: The shift-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []
