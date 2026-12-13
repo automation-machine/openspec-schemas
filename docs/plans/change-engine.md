@@ -76,6 +76,7 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - Make the decision queue's text output easier to read: evidence is joined with "; " after sentences that end in a period, and the reason is printed as "because The ...".
 - A pending request whose bound files changed still shows as `pending`; only `answer` refuses it. There is no command to withdraw it, so milestone 2's first approval request was deleted by hand and written again. Show such a request as outdated and add a way to withdraw it.
 - `decision request --point accept-change` made on the integration branch itself binds the local tip as both base and candidate. The push check then compares with the remote tip and fails with "base moved". Milestone 4a hit this on December 13, 2026 and was moved to a branch and accepted again. Refuse such a request or bind the remote tip as base.
+- Give accepted specs a home that survives leaving OpenSpec. The owner noted on December 13, 2026 that `openspec/specs/` belongs to OpenSpec, so a project that switches away loses the path its specs live at ([goal: the knowledge outlives the tool](../goals/knowledge-outlives-the-tool.md)). OpenSpec 2.1.1 hardcodes `openspec/specs/` in its spec, list and archive commands, so moving them needs another route, for example an export when leaving, a mirror under `docs/`, or a setting proposed upstream.
 
 Until the inbox exists in milestone 4c, this list is its record.
 
