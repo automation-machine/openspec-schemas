@@ -39,7 +39,7 @@
     "product-context": {
       "prefix": "PCTX",
       "previousPrefixes": [],
-      "highWater": 7
+      "highWater": 9
     }
   },
   "unassignedPrefixes": {}
