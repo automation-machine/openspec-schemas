@@ -1,0 +1,34 @@
+version: 1
+id: let-the-owner-own-vision-and-goals-approve-proposal
+point: approve-proposal
+title: Approve the plan "Let the owner own the vision and goals"
+question: Approve this plan for who writes the vision and goals, what a goal is, and how agents notice a shift?
+options:
+  - id: approve
+    effect: Implementation starts on the branch let-the-owner-own-vision-and-goals. When the result is verified, you are asked once to accept it.
+  - id: revise
+    effect: The agent revises the plan as you direct and asks again.
+  - id: reject
+    effect: The change is closed without implementation.
+evidence:
+  - The owner states the vision and goals; an agent asks what the product should ultimately do and proposes sharper wording, and never derives them from README, plans, decisions or code (PCTX-008, replacing PCTX-005).
+  - A goal is an overall goal for the product, project or repository; features, plan items and process steps serve goals (PCTX-007).
+  - The vision and goals change rarely; when work keeps pointing beyond them, the agent points it out, proposes a change and asks, and changes nothing without your answer (PCTX-009). Nothing records or checks the shift.
+  - This repository's vision and goals get a note back saying an agent derived them, until you state them in your own words.
+  - Decision 044 is amended; the agent trial reruns the draft case and adds a shift case.
+risks:
+  - An agent may still write a vision itself or raise shifts too often; the trial shows this.
+recommendation:
+  option: approve
+  reason: it puts your three statements where agents read them, with tests and a trial.
+subject:
+  name: let-the-owner-own-vision-and-goals
+  baseline: e5cd514b5c312bc4a12988a0e524b64f4e65b4b8
+  paths:
+    openspec/changes/let-the-owner-own-vision-and-goals/design.md: sha256:8934af53d70d8d9b3f40d1f83378134291a8d98db7381bbf3eef95f19fb75c57
+    openspec/changes/let-the-owner-own-vision-and-goals/proposal.md: sha256:6f04ab1e8661b46221c84dea93283c7e89f380e381b3119a967a0cecc8717ef5
+    openspec/changes/let-the-owner-own-vision-and-goals/specs/product-context/spec.md: sha256:c3b4449f223618b34dededcc2af1c557e1733a2be72cd8f8cc19572068e6c168
+    openspec/changes/let-the-owner-own-vision-and-goals/tasks.md: sha256:3db3af4b50089dafd3201d9aba5c9774cf2ae15ca569c8a19919528c2ba16d73
+requested:
+  by: claude-code
+  at: "2026-12-13T12:20:20.909Z"
