@@ -1,5 +1,7 @@
 # Vision
 
+> **Suggestion.** An agent derived this from the README, the change engine plan and the decisions. The owner has not stated the vision and goals in their own words yet.
+
 ## What the product is
 
 An engine for software changes, built on [OpenSpec](https://openspec.dev/). A person or a software-factory agent can drive it. OpenSpec owns changes, specs and archive; the engine adds decisions, acceptance, traceability and evidence ([Decision 037: Let OpenSpec own the format and the engine own decisions](decisions/037-openspec-owns-format-engine-owns-decisions.md)).

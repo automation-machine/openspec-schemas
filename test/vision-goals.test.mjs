@@ -13,7 +13,9 @@ const required = {
   places: ['`vision.md`', '`goals/<slug>.md` under docsRoot', 'Before proposing or scoping work, read them when they exist', 'Both are optional'],
   content: ['what the product is, whom it serves, the problem it solves, what is in and out of scope, and constraints on direction', 'who wants it, why, and what success looks like', 'short slug, with no number and no status', 'agreed direction only'],
   unlinked: ['Specs and goals are not linked', 'do not add goal links to a spec or lists of specs to a goal', 'may name the goal a change serves in plain text'],
-  draft: ['start the file with a note saying that it is a draft, which sources it came from', 'Only the owner\'s confirmation removes the note; never remove it yourself', 'as unknown'],
+  goal: ['A goal is an overall goal for the product, project or repository', 'Features, plan items and process steps are not goals; they serve goals'],
+  owner: ['ask the owner what the product should ultimately do and whom it serves', 'propose sharper wording', 'Do not derive a vision or goals from the README, plans, decisions or code', 'a suggestion the owner has not confirmed', 'Only the owner\'s confirmation removes the note; never remove it yourself'],
+  shift: ['change rarely', 'point out the possible shift, propose a concrete change to the vision or goals, and ask whether the owner wants it', 'Leave them unchanged until the owner answers', 'do not record the shift'],
   conflict: ['say so and follow the judge\'s answer', 'Do not refuse the work', 'do not record the conflict or the choice'],
 };
 const missing = (text, key) => required[key].filter(phrase => !text.includes(phrase));
@@ -48,13 +50,32 @@ test('guidance without the no-link rule is reported [PCTX-004] [Test-type: Unit]
   assert.deepEqual(missing(without(phrase), 'unlinked'), [phrase]);
 });
 
-test('the guidance requires a draft note that only the owner removes [PCTX-005] [Test-type: Unit] [Case: draft] [Coverage: positive]', () => {
-  assert.deepEqual(missing(guidance, 'draft'), []);
+test('the guidance says a goal is an overall goal and plan items serve it [PCTX-007] [Test-type: Unit] [Case: goal-level] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'goal'), []);
 });
 
-test('guidance that lets the agent remove the draft note is reported [PCTX-005] [Test-type: Unit] [Case: draft-missing] [Coverage: negative]', () => {
-  const phrase = "Only the owner's confirmation removes the note; never remove it yourself";
-  assert.deepEqual(missing(without(phrase), 'draft'), [phrase]);
+test('guidance that lets plan items be goals is reported [PCTX-007] [Test-type: Unit] [Case: goal-level-missing] [Coverage: negative]', () => {
+  const phrase = 'Features, plan items and process steps are not goals; they serve goals';
+  assert.deepEqual(missing(without(phrase), 'goal'), [phrase]);
+});
+
+test('the guidance has the agent ask the owner instead of deriving the vision [PCTX-008] [Test-type: Unit] [Case: ask-owner] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'owner'), []);
+  assert.doesNotMatch(guidance, /draft (a|the) vision[^.]* from (the|existing)/i);
+});
+
+test('guidance that lets the agent derive the vision is reported [PCTX-008] [Test-type: Unit] [Case: ask-owner-missing] [Coverage: negative]', () => {
+  const phrase = 'Do not derive a vision or goals from the README, plans, decisions or code';
+  assert.deepEqual(missing(without(phrase), 'owner'), [phrase]);
+});
+
+test('the guidance has the agent point out a shift, propose and ask [PCTX-009] [Test-type: Unit] [Case: shift] [Coverage: positive]', () => {
+  assert.deepEqual(missing(guidance, 'shift'), []);
+});
+
+test('guidance that changes the vision without an answer is reported [PCTX-009] [Test-type: Unit] [Case: shift-missing] [Coverage: negative]', () => {
+  const phrase = 'Leave them unchanged until the owner answers';
+  assert.deepEqual(missing(without(phrase), 'shift'), [phrase]);
 });
 
 test('the guidance leaves a conflict with the vision to the judge [PCTX-006] [Test-type: Unit] [Case: conflict] [Coverage: positive]', () => {

@@ -42,13 +42,13 @@ A goal can be this short:
 **Success:** the local check suite finishes in under a minute on a laptop.
 ```
 
-An agent can draft a vision or goals from your README, plans and decisions. The draft starts with a note like this, and only you remove it when you confirm the content:
+The vision and goals are yours. A goal is an overall goal for the product, project or repository; features, plan items and process steps serve goals. When a project has none, the agent asks you what the product should ultimately do and whom it serves, and proposes sharper wording. It does not write them from your README or plans. Text you have not confirmed starts with a note like this, and only you remove it:
 
 ```markdown
-> **Draft.** An agent wrote this from the README and docs/plans/roadmap.md. The owner has not confirmed it.
+> **Suggestion.** An agent proposed this wording. The owner has not confirmed it.
 ```
 
-Parts no source states stay marked as unknown.
+The vision and goals change rarely. When your requests keep pointing beyond them, the agent points out the possible shift, proposes a change and asks whether you want it. It changes nothing without your answer.
 
 In Delivery and Combined, describe the user's situation when it helps you narrow an acceptance criterion. Suppose a release manager is deciding whether to ship and only one of two required CI reports has arrived. One useful criterion is that the assessment names the missing report. If the expected behavior is already clear, go straight to the OpenSpec scenario.
 

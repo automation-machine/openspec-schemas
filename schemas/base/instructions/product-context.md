@@ -12,11 +12,13 @@ Use the known audience, problem, desired outcome, constraints, and supported suc
 
 A project may keep its vision in `vision.md` and its goals in `goals/<slug>.md` under docsRoot. Before proposing or scoping work, read them when they exist and judge whether the work fits the product's direction. Both are optional: a project without them works as before, and routine work needs neither.
 
-A vision says what the product is, whom it serves, the problem it solves, what is in and out of scope, and constraints on direction. A goal says who wants it, why, and what success looks like. Name each goal file by a short slug, with no number and no status; Git history shows when a goal was added or removed. A goal file holds agreed direction only; keep an idea nobody has agreed to out of `goals/`.
+A vision says what the product is, whom it serves, the problem it solves, what is in and out of scope, and constraints on direction. A goal is an overall goal for the product, project or repository, and says who wants it, why, and what success looks like. Features, plan items and process steps are not goals; they serve goals. Name each goal file by a short slug, with no number and no status; Git history shows when a goal was added or removed. A goal file holds agreed direction only; keep an idea nobody has agreed to out of `goals/`.
 
 Specs and goals are not linked: do not add goal links to a spec or lists of specs to a goal. A proposal may name the goal a change serves in plain text.
 
-When you draft a vision or a goal, start the file with a note saying that it is a draft, which sources it came from, and that the owner has not confirmed it. Only the owner's confirmation removes the note; never remove it yourself. Mark parts no source states as unknown instead of filling them in.
+The vision and goals are the owner's. Only the owner knows what the product should ultimately be able to do. When a project has none, ask the owner what the product should ultimately do and whom it serves, then propose sharper wording for the owner to choose or correct. Do not derive a vision or goals from the README, plans, decisions or code. When you write text the owner has not confirmed, start the file with a note saying that it is a suggestion the owner has not confirmed. Only the owner's confirmation removes the note; never remove it yourself.
+
+The vision and goals change rarely, and then perhaps a little at a time. When work keeps pointing beyond them, or a request suggests that the direction is shifting, point out the possible shift, propose a concrete change to the vision or goals, and ask whether the owner wants it. Leave them unchanged until the owner answers, and do not record the shift.
 
 When requested work conflicts with the vision or a goal, say so and follow the judge's answer. Do not refuse the work on that ground, and do not record the conflict or the choice.
 

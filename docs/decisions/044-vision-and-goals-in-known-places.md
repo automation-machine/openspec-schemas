@@ -19,6 +19,8 @@ A project may keep its vision in `vision.md` and its goals in `goals/<slug>.md` 
 - Specs and goals are not linked. A goal is direction for the whole product; a map from goals to specs would need upkeep with every new capability. A proposal may name the goal it serves in plain text.
 - A vision or goal that an agent drafts starts with a note naming its sources. Only the owner's confirmation removes it.
 
+Amended on December 13, 2026 by [the change that lets the owner own the vision and goals](../../openspec/changes/let-the-owner-own-vision-and-goals/proposal.md): the owner states the vision and goals, and an agent asks and proposes wording instead of drafting them from existing sources. A goal is an overall goal for the product, project or repository, never a feature, plan item or process step. The vision and goals change rarely; when work keeps pointing beyond them, the agent points out the shift, proposes a change and asks the owner.
+
 The rest of Decision 025 stands: reuse existing context before creating documents, keep unknown intent unknown, and add no ceremony to routine work.
 
 ## Status and consequences
