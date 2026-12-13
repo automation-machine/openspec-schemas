@@ -29,12 +29,12 @@
     "decision-queue": {
       "prefix": "DESQ",
       "previousPrefixes": [],
-      "highWater": 20
+      "highWater": 24
     },
     "change-acceptance": {
       "prefix": "ACPT",
       "previousPrefixes": [],
-      "highWater": 22
+      "highWater": 24
     },
     "product-context": {
       "prefix": "PCTX",
