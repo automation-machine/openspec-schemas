@@ -9,9 +9,9 @@ This reference describes Cliewen `0.8.2`. For an older package, consult the refe
 
 ## Version compatibility
 
-Cliewen 0.8.2 requires **Node.js 22.12 or newer** and **OpenSpec 1.15.0 or newer**. Git remains necessary for identity coordination and revision-bound evidence. The documentation checker runs independently of Git and OpenSpec. Versions 0.1.0 and 0.2.0 retain their Node 20.19+ requirements. The worked guide uses OpenSpec 2.0.0.
+Cliewen 0.8.2 requires **Node.js 22.12 or newer** and **OpenSpec 1.15.0 or newer**. Git remains necessary for identity coordination and revision-bound evidence. The documentation checker runs independently of Git and OpenSpec. Versions 0.1.0 and 0.2.0 retain their Node 20.19+ requirements. The worked guide uses OpenSpec 2.4.1.
 
-Cliewen supports repository-local OpenSpec 2.0.0 workflows. External stores and multi-repo evidence remain unsupported. Init and update reject standalone stores and declared external planning layouts before recovery or writes. Local specs and changes take precedence when both exist.
+Cliewen supports repository-local OpenSpec 2 workflows and is tested with OpenSpec 2.4.1. External stores and multi-repo evidence remain unsupported. Init and update reject standalone stores and declared external planning layouts before recovery or writes. Local specs and changes take precedence when both exist.
 
 OpenSpec has its own installation requirements:
 
@@ -21,9 +21,10 @@ OpenSpec has its own installation requirements:
 | Published Cliewen 0.1.0 and 0.2.0 | Node 20.19+ |
 | OpenSpec 1.15.0 via npm | Compatible with Cliewen's Node minimum |
 | OpenSpec 1.17.0 or 2.0.0 via npm | Node 22.12+ |
+| OpenSpec 2.1.1 to 2.4.1 via npm | Node 22.20+ |
 | OpenSpec standalone binary | No Node runtime for OpenSpec itself; Cliewen still needs Node |
 
-Use Node 22.12+ for the worked guide. See [OpenSpec's release notes](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) for its own runtime requirements.
+Use Node 22.20+ for the worked guide. See [OpenSpec's release notes](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) for its own runtime requirements.
 
 The minimum is a compatibility floor, not proof that every newer release has been tested. A future Cliewen release may raise its OpenSpec or Node minimum. Review that release's requirements before upgrading.
 

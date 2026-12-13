@@ -14,6 +14,7 @@ Changes that matter to projects using Cliewen for OpenSpec.
 - The decision queue shows an unanswered request whose files changed as `outdated` instead of `pending`, and `decision withdraw ID --reason TEXT` removes such a request. Scripts that read the JSON `state` must handle `outdated`. A plan approval stays `answered` once its change's result is accepted, and the text output lists evidence and risks one per line. [Decision requests](docs/guide/decisions.md#states)
 - `decision request --point accept-change` refuses to run on the tip of the integration branch, where it bound the same commit as base and candidate and the push check later failed. Commit the change on a branch and ask there.
 - Changes accepted together can be archived in separate pushes; `decision check` used to fail the second archive. [decision check](docs/guide/cli.md#decision-check)
+- The guides and tests now use OpenSpec 2.4.1, which needs Node 22.20 or newer. Cliewen's schemas are unchanged and still target OpenSpec 2. After upgrading OpenSpec, run `openspec update` in the project and again outside any project to refresh the skills OpenSpec installs for the whole machine. [Update OpenSpec](docs/guide/updating.md)
 
 ## 0.8.2 (2026-11-30)
 

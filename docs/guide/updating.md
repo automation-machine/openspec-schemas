@@ -96,10 +96,12 @@ OpenSpec 2 stores native skills in `.agents/skills/` and uses links or fallback 
 Commit current work and customized native skills before upgrading. OpenSpec refreshes its canonical skills and can replace edits there. Keep lasting project guidance in `openspec/config.yaml` or a separately named project skill.
 
 ```sh
-npm install --save-dev --save-exact @fission-ai/openspec@2.0.0
+npm install --save-dev --save-exact @fission-ai/openspec@2.4.1
 npx --no-install openspec update --dry-run
 npx --no-install openspec update
 ```
+
+OpenSpec can also install its skills for every project on the machine, in `~/.agents/skills/`. Updating a project refreshes only that project's skills, and OpenSpec then reports that the global skills are out of date. Refresh them by running `openspec update` outside any OpenSpec project, for example from your home directory.
 
 The first command changes the dependency and lockfile. The preview reports integration changes; update applies them. Review the diff and any retained customized command or skill copies. Remove duplicates only after preserving useful instructions. Cliewen's resource update is a separate operation.
 
