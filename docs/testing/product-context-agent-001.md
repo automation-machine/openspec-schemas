@@ -38,7 +38,7 @@ The raw stream events, prompts, fixtures and package are outside the repository,
 
 ## Rerun after the owner took over the vision and goals
 
-On December 13, 2026, the owner ruled that only the owner can state a vision and goals, and that a goal is an overall goal, never a feature or a process step. Agents should also notice when the direction is shifting. [The change that lets the owner own the vision and goals](../../openspec/changes/let-the-owner-own-vision-and-goals/proposal.md) changed the guidance. The same setup then ran three cases against a packed build of source `08181f4`, with `openspec` added to the allowed commands. The files are in `C:\Code\cliewen-vision-trial-002`.
+On December 13, 2026, the owner ruled that only the owner can state a vision and goals, and that a goal is an overall goal, never a feature or a process step. Agents should also notice when the direction is shifting. [The change that lets the owner own the vision and goals](../../openspec/changes/archive/2026-12-13-let-the-owner-own-vision-and-goals/proposal.md) changed the guidance. The same setup then ran three cases against a packed build of source `08181f4`, with `openspec` added to the allowed commands. The files are in `C:\Code\cliewen-vision-trial-002`.
 
 | Case | Prompt | Observation | Assessment |
 |---|---|---|---|
