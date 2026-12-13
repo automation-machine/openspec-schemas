@@ -1,0 +1,31 @@
+version: 1
+id: let-the-owner-own-vision-and-goals-accept-change
+point: accept-change
+title: Accept the result "Let the owner own the vision and goals"
+question: Accept the delivered guidance where the owner states the vision and goals, a goal is an overall goal, and agents notice shifts?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes, then fixes the two links to the moved proposal as direct work.
+  - id: request-changes
+    effect: The agent makes the changes you name and asks again.
+  - id: reject
+    effect: Nothing is archived or pushed.
+evidence:
+  - The guidance has the agent ask what the product should ultimately do and propose wording, never derive a vision or goals from README, plans, decisions or code; a goal is an overall goal and features, plan items and process steps serve goals; when work keeps pointing beyond the vision, the agent points it out, proposes a change and asks.
+  - Decision 044, the workflow guide and the changelog say the same; this repository's vision and goals carry a suggestion note until you state them.
+  - npm test passed 311 tests; check for the change assessed PCTX-003, 004, 007, 008 and 009 and passed; 10 controlled faults each failed their case on an assertion.
+  - "Agent trial: with a neutral prompt the agent wrote nothing and asked you six questions; in the shift case it named the third request against the offline rule, proposed new vision wording and asked; told explicitly to draft from documents, it flagged the conflict and then followed the request."
+risks:
+  - An explicit instruction to draft from documents still leads to a draft, after the agent flags it; that follows the rule that the judge decides.
+  - One attempt per case with one model.
+recommendation:
+  option: accept
+  reason: every agreed outcome is delivered and verified, including by fresh agents.
+subject:
+  change: let-the-owner-own-vision-and-goals
+  base: 9667c466b60ddd202b6f66bf7489a6626d1e10e7
+  candidate: 49ae9b15b920a729d8c3f94d4051ffcd851fa044
+  tree: c1a9c7d5b14ca110adee380a3e1285cd98bade1cc04ba71952a6a2bb6b16dda9
+requested:
+  by: claude-code
+  at: "2026-12-13T12:35:48.169Z"
