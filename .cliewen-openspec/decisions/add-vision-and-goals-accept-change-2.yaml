@@ -1,0 +1,28 @@
+version: 1
+id: add-vision-and-goals-accept-change-2
+point: accept-change
+title: Accept the archived result "Add vision and goals" against origin/main
+question: Accept the same result again, now bound to the real base on main, so it can be pushed?
+options:
+  - id: accept
+    effect: The agent pushes to main without asking again; the moved link in Decision 044 and the plan update follow as direct work.
+  - id: request-changes
+    effect: The agent makes the changes you name and asks again.
+  - id: reject
+    effect: Nothing is pushed.
+evidence:
+  - The content is the result you accepted in add-vision-and-goals-accept-change, now archived; specs/product-context gained the four requirements.
+  - The first request bound base and candidate to the same local commit, because the work was done on local main; the push check compares with origin/main and would fail.
+risks:
+  - The two risks you asked to address (no agent trial yet; unknowns in the vision) are handled after the push.
+recommendation:
+  option: accept
+  reason: the content is unchanged; only the base binding was wrong.
+subject:
+  change: add-vision-and-goals
+  base: 02f710909c2a306abfe4f37a4b787efbf032eca7
+  candidate: 10afb3a1ae6e1e6486b2092b649d84fb95128666
+  tree: 4a9e1efc9bdd05e226acf9c7084c61c8e38f47bf1a65c66869222fc10ceed664
+requested:
+  by: claude-code
+  at: "2026-12-13T11:10:12.928Z"
