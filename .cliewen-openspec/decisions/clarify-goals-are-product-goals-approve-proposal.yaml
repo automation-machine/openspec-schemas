@@ -1,0 +1,32 @@
+version: 1
+id: clarify-goals-are-product-goals-approve-proposal
+point: approve-proposal
+title: Approve the plan "Clarify that goals are product goals"
+question: Approve this plan to define a goal as an overall goal for the product, project or repository?
+options:
+  - id: approve
+    effect: Implementation starts on the branch clarify-goals-are-product-goals. When the result is verified, you are asked once to accept it.
+  - id: revise
+    effect: The agent revises the plan as you direct and asks again.
+  - id: reject
+    effect: The change is closed without implementation.
+evidence:
+  - In the agent trial, the draft case turned three roadmap items into three goals, which are features.
+  - "The plan: the PCTX-003 requirement gains the sentence: a goal is an overall goal for the product, project or repository; a feature, a plan item or a process step is not a goal. New scenario PCTX-007 covers goals drafted from a roadmap."
+  - The guidance tells a drafting agent to derive the outcome that plan items serve; the workflow guide and changelog say the same; the draft case is run again.
+risks:
+  - An agent may still copy plan items; the rerun shows whether one sentence is enough.
+recommendation:
+  option: approve
+  reason: it states your definition where agents read it, with one test and one rerun.
+subject:
+  name: clarify-goals-are-product-goals
+  baseline: 107702e54dc45d0a2202bddaa4dc96823d40ca45
+  paths:
+    openspec/changes/clarify-goals-are-product-goals/design.md: sha256:4fe29f09d1cfd0299c4073a26ce2d94327f52445a7c210c881f55b2f2a288579
+    openspec/changes/clarify-goals-are-product-goals/proposal.md: sha256:a139e88caab53dea9db0c00cdbe441745c2da06926063e61977be0599ae15266
+    openspec/changes/clarify-goals-are-product-goals/specs/product-context/spec.md: sha256:88173db51b944b563a19a3aa2e07888d5dc76e42cf9f634d8a0b088c7e9e01e3
+    openspec/changes/clarify-goals-are-product-goals/tasks.md: sha256:93ed94f0dfdcdf7eae6e89eba178b76dd3655dac37c4eda6e9c289781163cae2
+requested:
+  by: claude-code
+  at: "2026-12-13T12:11:39.554Z"
