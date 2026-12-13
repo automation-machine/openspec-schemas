@@ -1,0 +1,35 @@
+version: 1
+id: fix-decision-queue-gaps-approve-proposal
+point: approve-proposal
+title: Approve the plan "Fix decision queue gaps"
+question: Approve this plan to close the five decision queue and acceptance gaps from the inbox?
+options:
+  - id: approve
+    effect: Implementation starts on the branch fix-decision-queue-gaps. When the result is verified, you are asked once to accept it.
+  - id: revise
+    effect: The agent revises the plan as you direct and asks again.
+  - id: reject
+    effect: The change is closed and the gaps stay in the inbox.
+evidence:
+  - An accept-change request whose candidate is the base is refused with a message to work on a branch (ACPT-023).
+  - A pending request whose files changed shows as outdated, and decision withdraw removes an unanswered request (DESQ-021, DESQ-022).
+  - A plan approval is shown as answered once the change's result was accepted (DESQ-023).
+  - Text output lists evidence and risks one per line, and the recommendation reads "OPTION. REASON" (DESQ-024).
+  - The acceptance guidance says edits outside the change come before the request or as direct work after integration (ACPT-024).
+risks:
+  - JSON consumers get a new state, outdated.
+recommendation:
+  option: approve
+  reason: each fix is small, tested, and comes from using the queue on this repository.
+subject:
+  name: fix-decision-queue-gaps
+  baseline: 54014f6e373044d6a9cf8d00bd50976834e7a055
+  paths:
+    openspec/changes/fix-decision-queue-gaps/design.md: sha256:e450bb086f6612eb58af2cafaad16e125407c9061f24ebb6eece08c90de0fa5b
+    openspec/changes/fix-decision-queue-gaps/proposal.md: sha256:1c18716eb549fe145acaea62ecdee659c5738b3f23347c48c2e13219719b7006
+    openspec/changes/fix-decision-queue-gaps/specs/change-acceptance/spec.md: sha256:fb0a62f813e5477fe22ac6326c271747db46e57f91ec5a26814770b1a7e83de0
+    openspec/changes/fix-decision-queue-gaps/specs/decision-queue/spec.md: sha256:8690d73763734289c8414e651a8c6c3d11c55e992eb79c96cc2353a25f10f4d1
+    openspec/changes/fix-decision-queue-gaps/tasks.md: sha256:0fcfd5001bfffcedc0ee06a8f6f92cc17dbd218df017f5abc5cf9b12910c18d4
+requested:
+  by: claude-code
+  at: "2026-12-13T14:12:32.678Z"
