@@ -1,0 +1,36 @@
+version: 1
+id: assess-existing-project-adoption-accept-change
+point: accept-change
+title: Accept closing "Assess adoption in established projects"
+question: Accept closing this investigation as further investigation, with its open question moved to the plan?
+options:
+  - id: accept
+    effect: The agent archives the change with its analysis kept in docs/analysis and pushes to main.
+  - id: request-changes
+    effect: The agent changes the closure as you direct and asks again.
+  - id: reject
+    effect: The investigation stays open.
+evidence:
+  - decision.md now says further investigation; the delivery change it proposed was deleted on December 12, 2026.
+  - The plan's inbox records "Require several verification types per acceptance criterion" with a link to the analysis.
+risks:
+  - None beyond the question staying open in the inbox.
+recommendation:
+  option: accept
+  reason: you agreed to this closure, and nothing is lost.
+subject:
+  change: assess-existing-project-adoption
+  base: eae66c3ff36614d95dedccba02c9a1505b7f7ee9
+  candidate: 4f3e7cfa3efd66902160725c9594227855925b3d
+  tree: e0b3d8ad68ce6ad7784875aa0161020f01ff765d59c7b99abf1690cdeff0fbb5
+requested:
+  by: claude-code
+  at: "2026-12-13T14:11:13.620Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja
+  reason: The owner accepted.
+  at: "2026-12-13T15:41:26.330Z"
+  request: sha256:0bf78a9403b0900d035ea744be5f75e52ab42bbb18d6058ffb57029f72eeaf19

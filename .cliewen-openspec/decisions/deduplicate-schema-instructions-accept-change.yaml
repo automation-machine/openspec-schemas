@@ -1,0 +1,36 @@
+version: 1
+id: deduplicate-schema-instructions-accept-change
+point: accept-change
+title: Accept the result "Share testing instruction expansion"
+question: Accept the deduplication finished on November 24, 2026, so it can be archived?
+options:
+  - id: accept
+    effect: The agent archives the change and pushes to main.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The change stays open.
+evidence:
+  - src/delivery.ts and src/all.ts both use the shared deliveryTestingInstruction from src/schema-source.ts.
+  - npm test passed 311 tests on December 13, 2026.
+risks:
+  - The original byte-for-byte install comparison is from November 24 and was not repeated, because the installed text has changed on purpose since.
+recommendation:
+  option: accept
+  reason: the code is in place and tested; only the archive was missing.
+subject:
+  change: deduplicate-schema-instructions
+  base: eae66c3ff36614d95dedccba02c9a1505b7f7ee9
+  candidate: 75a1571cf623dabad0e79bed178ffbc2b7e6d4e0
+  tree: e0b3d8ad68ce6ad7784875aa0161020f01ff765d59c7b99abf1690cdeff0fbb5
+requested:
+  by: claude-code
+  at: "2026-12-13T14:11:14.261Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja
+  reason: The owner accepted.
+  at: "2026-12-13T15:41:26.665Z"
+  request: sha256:4e85cdbd1b5698d1851fbe14a81943cae49f4ff256631286a5bfa9d95e6945e7
