@@ -1,41 +1,47 @@
 # Vision
 
-> **Suggestion.** An agent sharpened the owner's words from December 13, 2026. The owner has not confirmed this wording.
-
 ## What the product is
 
-An extension of [OpenSpec](https://openspec.dev/) that carries a software product through its whole development phase: from vision and goals, through decisions, architecture and design, to generated code, configuration and documentation. It adds the evidence and traceability that OpenSpec does not provide on its own. It works through OpenSpec's [custom schemas](https://openspec.dev/docs/customize-schemas), which define the artifacts a change produces, their order and their instructions, and adds its own commands only where a schema cannot reach, such as decisions, acceptance and evidence checks. Ultimately it runs inside a software factory, where agents carry out the work from intent to code.
+Cliewen extends [OpenSpec](https://openspec.dev/) to help people and agents trace what a product does back to why it was built. It connects goals and decisions to specifications, implementation and evidence so a reviewer can see what changed, what supports each claim and what remains uncertain.
+
+The long-term goal is to support the entire development phase, including work carried out by agents in a fully automated software factory.
 
 ## Whom it serves
 
-Single developers and teams who use OpenSpec, and ultimately software factories, up to fully automated ones. The owner uses it on this repository first.
+Individual developers and teams use Cliewen to build and maintain software. Architects and reviewers need to understand the consequences of a change before accepting it. New contributors, agents and auditors need to recover the reasoning later, even if the original team and tools are gone.
 
 ## The problem
 
-Agents produce plausible work faster than people can check it, and the reasons behind that work live in conversations that disappear. A year later nobody can say which parts of the product were wanted, which decisions shaped them, or whether they work. The knowledge is also locked into whichever tool produced it.
+Agents can produce plausible changes faster than people can review them. A passing test tells a reviewer little if it checks the wrong behavior. When the reasons for a change disappear with a conversation, the next contributor has to guess which behavior was intentional.
 
 ## What it is for
 
-The repository's documentation is the single source of truth:
+The repository documentation is authoritative for product intent, decisions and expected behavior. Each change updates the documents it affects. Current specs describe accepted behavior, decision records preserve the reasons for important choices, and Git records how the documents evolved.
 
-- the vision and goals;
-- decision records for every important choice about the product, such as its architecture, frameworks and ways of working;
-- architecture described with the top levels of the C4 model, system context and containers, which Cliewen recommends but does not require; lower levels change quickly and stay out of the durable documentation;
-- design documents;
-- accepted specs with acceptance criteria and the evidence that they hold.
-
-Every change creates or updates the documentation it affects, so the documentation stays current. All of it is plain Markdown in the repository, so a project can move away from OpenSpec and keep everything essential.
+Cliewen aims to make the links from intent to acceptance criteria and evidence machine-checkable. For example, a project may require an export to omit private fields. A check can confirm that a linked test passed for the proposed revision. A reviewer still needs to judge whether the test examines the exported fields or merely checks that a file exists.
 
 ## In and out of scope
 
-In scope: the development phase, ultimately all of it: intent, decisions, architecture, design, specs, generated code, configuration and documentation, and the evidence that accepted behavior works.
+Cliewen supports development from vision and goals through architecture, design and specs to code, configuration, documentation and verification. An existing project should be able to adopt it one change at a time, marking inferred intent for review.
 
-Out of scope: infrastructure and deployment, and deciding whether the intent is right, which only the judge can do.
+In a software factory, Cliewen provides the development workflow, checks and decision requests. The factory assigns and coordinates agents. Infrastructure, deployment and project scheduling are outside Cliewen's scope.
 
 ## Constraints on direction
 
-- Build on OpenSpec through its own conventions ([Decision 023: Extend OpenSpec through its conventions](decisions/023-openspec-native-planning-and-closure.md)), without depending on it for anything a project must keep.
-- Follow OpenSpec's choice of language, runtime and distribution: TypeScript on Node.js, installed with npm, on the platforms OpenSpec supports.
-- Ceremony stays proportional to what changes.
-- Nothing that has not been verified is presented as verified.
-- Agents prepare the work, and a judge decides. Without a software factory the judge is usually a person; in a fully automated factory it is usually a specialized agent. Cliewen treats both the same way: it asks, and records the answer ([Decision 036: Present every decision point as an explicit decision request](decisions/036-explicit-decision-requests.md)).
+- Build on [OpenSpec's conventions](decisions/023-openspec-native-planning-and-closure.md) through [custom schemas](architecture/README.md#technology-and-openspec-integration). Use the CLI for checks and decisions that schemas cannot express.
+- Keep product knowledge in readable, documented formats that remain usable without either tool.
+- Keep the work proportional to the change. A small correction should require only the context, documentation and checks it affects.
+- Distinguish recorded claims, verified facts and judgments about whether the evidence is sufficient. State what remains unverified.
+- The project decides who may judge intent and accept work. A person or an authorized agent can answer a [decision request](decisions/036-explicit-decision-requests.md). When policy allows an automatic decision, the record must still explain the outcome.
+
+## What success looks like
+
+- A reviewer can [explain the purpose of a change and identify gaps in the evidence](goals/accepted-work-is-traceable.md) without the original conversation.
+- A team can start with one feature in an established project. A year later, [the documentation still reflects the team's intent](goals/docs-are-the-source-of-truth.md).
+- A team can [remove Cliewen and OpenSpec](goals/knowledge-outlives-the-tool.md) and still explain why a behavior was accepted.
+
+## Open questions
+
+- As a repository grows, how can agents find enough context to avoid missing an important dependency?
+- How can a project assess whether an automated reviewer is sufficiently independent of the agent that produced the work?
+- How much effort does it take to keep the record accurate for a solo developer and for a factory making many changes at once?

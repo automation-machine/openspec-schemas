@@ -1,9 +1,9 @@
-# Every accepted behavior can be traced and proven
+# Reviewers can trace accepted behavior to intent and evidence
 
-> **Suggestion.** An agent sharpened the owner's words from December 13, 2026. The owner has not confirmed this wording.
+**Who wants it:** Reviewers, authorized agents and anyone who later needs to explain an acceptance decision.
 
-**Who wants it:** the judge who accepts work, whether a person or a specialized agent, and anyone who later asks why the product looks the way it does.
+**Why:** A passing test can check the wrong behavior. Reviewers need to see what the project intended, what the checks established and what still requires judgment.
 
-**Why:** agents can produce more than anyone can review. Trust has to come from evidence, not from a confident summary.
+**Success:** A reviewer can trace a behavior from its purpose and relevant decisions through the spec and acceptance criteria to the implementation and evidence for the revision under review. The record distinguishes verified facts from judgments about sufficiency and identifies gaps in the evidence.
 
-**Success:** each accepted behavior traces from its spec and acceptance criterion to passing evidence, and each acceptance is a recorded decision by the judge.
+A software factory can tell which decisions are pending and whether project policy allows work to proceed. For each acceptance, the record shows what was accepted, who or which policy authorized it and why.

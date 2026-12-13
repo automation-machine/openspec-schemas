@@ -1,9 +1,9 @@
-# The documentation is the product's single source of truth
+# Repository documentation keeps product intent current
 
-> **Suggestion.** An agent sharpened the owner's words from December 13, 2026. The owner has not confirmed this wording.
+**Who wants it:** Developers, architects and agents working on new or established products.
 
-**Who wants it:** anyone, person or agent, who works on or adopts the product.
+**Why:** Code shows how a system behaves today. Someone changing it also needs to know which behavior the project expects and why earlier choices matter.
 
-**Why:** code shows what a system does, never why. Without current documentation, every session has to work out the intent again.
+**Success:** A team can start with one feature in an existing product, flag inferred intent for review and update only the documents each change affects. A year later, the repository still describes the team's current goals, decisions, architecture, design and expected behavior for that feature.
 
-**Success:** the vision, goals, decisions, architecture, design and specs exist in the repository, and every accepted change has updated the documentation it affects.
+An agent new to the project can find the relevant decisions and specs without scanning the entire repository. An architect revisiting a decision can identify the requirements, designs and code that depend on it.

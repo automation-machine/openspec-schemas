@@ -1,9 +1,7 @@
-# The knowledge outlives the tool
+# Product knowledge outlives the tools
 
-> **Suggestion.** An agent sharpened the owner's words from December 13, 2026. The owner has not confirmed this wording.
+**Who wants it:** Teams changing tools, new contributors and auditors reviewing earlier work.
 
-**Who wants it:** projects that adopt the product.
+**Why:** A team may replace its development tools long before it stops maintaining the software built with them.
 
-**Why:** a tool can be replaced. A project's intent and decisions must not be lost with it.
-
-**Success:** a project can stop using OpenSpec and Cliewen and still have its vision, goals, decisions, architecture, design and specs as readable files in a place that does not belong to either tool. Accepted specs live in OpenSpec's `openspec/specs/` today, so they still need such a place.
+**Success:** After removing Cliewen and OpenSpec, a team can still read its vision, goals, decisions, architecture, designs and accepted specs in the repository. Accepted specs remain available outside the directories managed by either tool, even if the team deletes `openspec/`. The formats are documented and the references still resolve. A new contributor can explain why a behavior was accepted, interpret the supporting evidence and identify what remained unverified without installing either tool or recovering the original conversation.
