@@ -1,0 +1,42 @@
+version: 1
+id: fix-decision-queue-gaps-accept-change
+point: accept-change
+title: Accept the result "Fix the decision queue gaps"
+question: Accept the six fixes to the decision queue and the acceptance check, so the change can be archived and pushed to main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes. That push turns main's check green again.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The change stays open and main's check stays red.
+evidence:
+  - accept-change refuses a request made on the tip of the integration branch (ACPT-023).
+  - A pending request whose files changed is shown as outdated, and decision withdraw ID --reason TEXT removes it (DESQ-021, DESQ-022).
+  - A plan approval stays answered once the change's result is accepted (DESQ-023).
+  - The text output lists evidence and risks one per line and prints the recommendation as "OPTION. REASON" (DESQ-024).
+  - Added after your plan approval (ACPT-025). Changes accepted together can now be archived one push at a time. decision check --base 9d32d63 --candidate 834a3da, the push that turned main red, now passes.
+  - The acceptance guidance says to make edits outside the change before the request or after integration (ACPT-024).
+  - npm test passed 325 tests; docs check and openspec validate pass; 18 controlled faults were each caught by their tests.
+risks:
+  - JSON consumers that switch on state must handle the new value outdated; the changelog says so.
+  - ACPT-025 allows any path under openspec/changes/ after the accepted commit. Each other change there is still checked on its own, but its own acceptance is what guards it.
+recommendation:
+  option: accept
+  reason: Every scenario has passing positive and negative tests that caught a controlled fault, and the fix restores main's check.
+subject:
+  change: fix-decision-queue-gaps
+  base: 834a3da1be138b1415018aab416cdceb8ccb1963
+  candidate: 6658701efd6258dc065b53f2fa5517f537fb3541
+  tree: c8496e347127056ac2bdbd1a8d25ff155a2fe7762fc1b4345d71b0857a22ce77
+requested:
+  by: claude-code
+  at: "2026-12-13T16:27:40.844Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: Ja
+  reason: The owner accepted the six fixes and their verification.
+  at: "2026-12-13T16:28:58.739Z"
+  request: sha256:011d56dac25b468e861eaeae98fddc0737bd309819f5884a392644ef44d3d13d
