@@ -23,6 +23,6 @@ The rest of Decision 025 stands: reuse existing context before creating document
 
 ## Status and consequences
 
-The owner chose these options on December 12, 2026 and approved the plan on December 13, 2026, in [the change that adds vision and goals](../../openspec/changes/add-vision-and-goals/decision.md). That change also found that OpenSpec 2.1.1 ignores a `## Purpose` section in a delta for an existing spec, so goal links in specs were not an option either way.
+The owner chose these options on December 12, 2026 and approved the plan on December 13, 2026, in [the change that adds vision and goals](../../openspec/changes/archive/2026-12-13-add-vision-and-goals/decision.md). That change also found that OpenSpec 2.1.1 ignores a `## Purpose` section in a delta for an existing spec, so goal links in specs were not an option either way.
 
 This amends Decision 025. Nothing checks the vision or goals beyond the existing documentation check, and nothing detects a goal that no longer matches the work.
