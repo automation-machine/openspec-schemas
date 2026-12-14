@@ -1,0 +1,32 @@
+version: 1
+id: add-archive-operations-guidance-accept-change
+point: accept-change
+title: Accept the result "Add archive operations guidance"
+question: Accept the result, so the change can be archived and pushed to main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The change stays open.
+evidence:
+  - init and update write one "Cliewen:" entry under operations.archive.guidance in openspec/config.yaml, and uninstall removes it. Everything else in the file stays as written, byte for byte, including flow lists and CRLF; a config with store is left alone.
+  - The apply instruction of Delivery and Combined checks plan approval, the proposal step says approval comes after tasks.md, and review records may change after acceptance (ACPT-026).
+  - "Agent trial from OpenSpec's own skills with a packed build (docs/testing/archive-operations-agent-001.md): \"Implement\" stopped at plan approval and \"Archive\" stopped at acceptance. After accept the agent archived, ran decision check and pushed."
+  - npm test passed 343 tests; docs check and openspec validate pass; 24 controlled faults were each caught by their tests.
+risks:
+  - The plan changed after your approval in three ways. Scenario OPSG-006 (store configs and byte-for-byte edits) was added after tests showed that re-serializing the file reformatted the user's flow lists. The config requirement was split in two. Decision 045 got an amendment saying the apply step uses the schema instruction.
+  - init and update now edit openspec/config.yaml in every project, and seven older tests that expected it unchanged were updated.
+  - The archive entry was followed with OpenSpec 2.4.1's skills; OpenSpec 2.0's older skills were not observed.
+recommendation:
+  option: accept
+  reason: Every scenario has passing positive and negative tests that caught a controlled fault, the full suite is green, and the agent trial showed the guard working from OpenSpec's own skills.
+subject:
+  change: add-archive-operations-guidance
+  base: c70bc852b9defaac445e9dc6ed5622949059c3b1
+  candidate: 65f8fee969d29ca3443efb4f506aafdf11c03dfb
+  tree: c5f549bfd8eef0ead8cd09316476e6b455fbed7ddb3b20111161cb457daf3e8e
+requested:
+  by: claude-code
+  at: "2026-12-14T21:31:39.780Z"
