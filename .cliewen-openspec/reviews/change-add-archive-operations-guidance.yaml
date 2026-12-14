@@ -1,0 +1,544 @@
+version: 1
+scope:
+  change: add-archive-operations-guidance
+baseline: c70bc852b9defaac445e9dc6ed5622949059c3b1
+inputs:
+  .cliewen-openspec/config.yaml: 1e6667c23ed126a784ffe28af5df4b84c373190efb57b613a491a47db365e746
+  openspec/changes/add-archive-operations-guidance/specs/change-acceptance/spec.md: 61376a788bdf4e4ace587740d1e88c2ad883fad44ad4734f5a533dd225ec988b
+  openspec/changes/add-archive-operations-guidance/specs/decision-queue/spec.md: 66ceee124be90e5c2b0630f161fbd283022cdcc96c0ffeb24dba5894195794ae
+  openspec/changes/add-archive-operations-guidance/specs/operations-guidance/spec.md: 353d8d7139ac98de2fb0edea687e5030e6917cbe81c6c4e4d71aa8cd14650f26
+  openspec/changes/add-archive-operations-guidance/tasks.md: faaf4d2ba030fb270525d22bb43878be452eba30c5cc8564216a15695a72725d
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: d7342d06864be109a3b6b85d2c20706cdfced1866cab06c8816c73180b41ec8f
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-queue/spec.md: 34d21fd462693c23f75cc53b16b0704a963b7cc35a8d103c646f44adcfb35411
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: e73cdb8deb2d0c5bf207cf00bc328821694b67f077d3b4751132a76972a3d5f1
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: 924a15147396ac71bef873da4e6922460bf229fa9614f1a70b637108539096a2
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  schemas/base/instructions/approval-timing.md: dae94fb6286a68227f7b9726b4eca5ce091d89ba7e04f9e33ab6420a8f07f170
+  schemas/base/instructions/archive-operations.md: 607d8e38ec736bc93b2909d260b883df84efb3d8f9c98428f996813f1e57eb51
+  schemas/base/instructions/plan-approval-check.md: 60f2e61f5f8038bb1db490f3e8dbdd1652feff068c82583382d24ce9f4c8ca4c
+  src/acceptance.ts: 75c7264998fed233d2a6ef54cdbfe89c9e49e7f24c128d0422205d26644b6388
+  src/core.ts: 12ae5049032321583a63b3167e66193e8ec24b804e021a04352bb1f7676d10d7
+  src/delivery.ts: 7d3b9737efce6c796c7cfbd60bf26a8b154f4fc5d0b44ec8eaff48aa06fe35e6
+  src/operations-guidance.ts: 475e6027bc899bf3c4ed6d44bab3044386e14d0636935026c864767c8a249c01
+  test/acceptance.test.mjs: 2b6079de4fa711f0ba61f8a917a1074b01aa6046afe7fdea4750a3823c3c5485
+  test/decisions.test.mjs: ff5c6609cc9f833917cd3cda3c5b4fb1ed7d77496ee355da125ef2a798c26b25
+  test/operations-guidance.test.mjs: 2c108158c75769b5dd85eeb7c888937d730939a3d66185a14188095e09551db1
+effectiveness:
+  - scenario: ACPT-026
+    cases:
+      - review-record
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A review record added with the archive passes the check.
+    defect: Stop allowing review records after acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-026]"
+      - test/acceptance.test.mjs
+    observation: The review-record case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-026
+    cases:
+      - other-state-file
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: Another file under .cliewen-openspec after acceptance still fails the check.
+    defect: Allow every file under .cliewen-openspec after acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-026]"
+      - test/acceptance.test.mjs
+    observation: The other-state-file case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-021
+    cases:
+      - archive-after
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The archive after acceptance passes, pushed together or later.
+    defect: Never let an archive after acceptance pass.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-021]"
+      - test/acceptance.test.mjs
+    observation: The archive-after case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-021
+    cases:
+      - archive-unaccepted
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive without an acceptance fails with no request.
+    defect: Let an archived change pass without acceptance.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-021]"
+      - test/acceptance.test.mjs
+    observation: The archive-unaccepted case failed on an assertion; restoring the file made every test in the file pass again. archive-after also failed, because the archived change was reported as not needing acceptance.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-022
+    cases:
+      - archive-plus-code
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive commit that also changes code fails as content changed.
+    defect: Allow every path after the accepted commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-022]"
+      - test/acceptance.test.mjs
+    observation: The archive-plus-code case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-022
+    cases:
+      - archive-only
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An archive commit with only its own files passes.
+    defect: Stop allowing change directories after the accepted commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-022]"
+      - test/acceptance.test.mjs
+    observation: The archive-only case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-025
+    cases:
+      - sequential-archives
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: The second archive push of two changes accepted together passes.
+    defect: Search for the accepted tree only between the check base and the candidate.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-025]"
+      - test/acceptance.test.mjs
+    observation: The sequential-archives case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: ACPT-025
+    cases:
+      - sequential-plus-code
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A later archive push that also changes a file outside openspec fails.
+    defect: Allow every path after the accepted commit.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[ACPT-025]"
+      - test/acceptance.test.mjs
+    observation: The sequential-plus-code case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-025
+    cases:
+      - apply-check
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/plan-approval-check.md
+    method: controlled-fault
+    assertion: The apply instruction tells the agent to check approval and not implement without it.
+    defect: Let the agent implement without approval.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-025]"
+      - test/decisions.test.mjs
+    observation: The apply-check case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-025
+    cases:
+      - apply-only
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/delivery.ts
+    method: controlled-fault
+    assertion: The approval check sits only in the apply instruction.
+    defect: Repeat the approval check in the tasks step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-025]"
+      - test/decisions.test.mjs
+    observation: The apply-only case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-026
+    cases:
+      - proposal-timing
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/approval-timing.md
+    method: controlled-fault
+    assertion: The proposal step says approval comes after tasks.md.
+    defect: Say that approval comes before the proposal.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-026]"
+      - test/decisions.test.mjs
+    observation: The proposal-timing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DESQ-026
+    cases:
+      - proposal-only
+    testFiles:
+      - test/decisions.test.mjs
+    sourceFiles:
+      - src/delivery.ts
+    method: controlled-fault
+    assertion: Only the proposal step carries the approval timing.
+    defect: Repeat the approval timing in the specs step.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[DESQ-026]"
+      - test/decisions.test.mjs
+    observation: The proposal-only case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-001
+    cases:
+      - install
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: init adds the Cliewen entry beside the project's own and keeps comments.
+    defect: Stop writing the entry in init.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-001]"
+      - test/operations-guidance.test.mjs
+    observation: The install case failed on an assertion; restoring the file made every test in the file pass again. already-present also failed, because the entry was never written.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-001
+    cases:
+      - already-present
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: init changes nothing when the entry is already current.
+    defect: Add a second entry on every run instead of recognizing the first.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-001]"
+      - test/operations-guidance.test.mjs
+    observation: The already-present case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-002
+    cases:
+      - bad-shape
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: An operations value that is not a mapping is refused with nothing written.
+    defect: Accept an operations value that is not a mapping.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-002]"
+      - test/operations-guidance.test.mjs
+    observation: The bad-shape case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-002
+    cases:
+      - not-mapping
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: A config with other operations is accepted and gains the archive entry beside them, while a config that is not a mapping is refused.
+    defect: Write the archive entry under a wrong key when other operations exist.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-002]"
+      - test/operations-guidance.test.mjs
+    observation: The not-mapping case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-003
+    cases:
+      - replace
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: update replaces an older Cliewen entry in place and keeps the project's.
+    defect: Leave an older Cliewen entry in place.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-003]"
+      - test/operations-guidance.test.mjs
+    observation: The replace case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-003
+    cases:
+      - current
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: update reports no config write when the entry is current.
+    defect: Report a write even when the entry is current.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-003]"
+      - test/operations-guidance.test.mjs
+    observation: The current case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-004
+    cases:
+      - remove
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: uninstall removes only the Cliewen entry.
+    defect: Remove the project's entries too.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-004]"
+      - test/operations-guidance.test.mjs
+    observation: The remove case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-004
+    cases:
+      - empty-parents
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: uninstall drops emptied archive and operations keys and leaves other keys.
+    defect: Leave emptied parent keys behind.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-004]"
+      - test/operations-guidance.test.mjs
+    observation: The empty-parents case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-005
+    cases:
+      - text
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/archive-operations.md
+    method: controlled-fault
+    assertion: The entry names the accepted result as the condition for archiving.
+    defect: Drop the accepted-result condition.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-005]"
+      - test/operations-guidance.test.mjs
+    observation: The text case failed on an assertion; restoring the file made every test in the file pass again. text-missing also failed, because its phrase was gone from the entry.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-005
+    cases:
+      - text-missing
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - test/operations-guidance.test.mjs
+    method: controlled-fault
+    assertion: An entry without the stop rule is reported.
+    defect: Stop checking for the stop rule in the checker.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-005]"
+      - test/operations-guidance.test.mjs
+    observation: The text-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-006
+    cases:
+      - store
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: A config that selects a store stays unchanged.
+    defect: Write the entry into a config that selects a store.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-006]"
+      - test/operations-guidance.test.mjs
+    observation: The store case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-006
+    cases:
+      - byte-for-byte
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: Lines added to a CRLF file use CRLF and the rest of the file stays as written.
+    defect: Add lines with LF endings to a CRLF file.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-006]"
+      - test/operations-guidance.test.mjs
+    observation: The byte-for-byte case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: OPSG-006
+    cases:
+      - byte-for-byte-remove
+    testFiles:
+      - test/operations-guidance.test.mjs
+    sourceFiles:
+      - src/operations-guidance.ts
+    method: controlled-fault
+    assertion: uninstall restores the authored text exactly.
+    defect: Leave the indentation of the removed lines behind.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "[OPSG-006]"
+      - test/operations-guidance.test.mjs
+    observation: The byte-for-byte-remove case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []
