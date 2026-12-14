@@ -1,0 +1,27 @@
+---
+type: decision
+category: architecture
+status: proposed
+---
+# Attach Cliewen's apply and archive steps to OpenSpec's operations guidance
+
+## Context
+
+Plan approval, acceptance of the result and closure are written into Cliewen's custom schemas. OpenSpec's own apply and archive skills do not read that text when a user asks them directly to implement or archive a change. [The lifecycle investigation](../../openspec/changes/hook-into-openspec-lifecycle/investigation.md) showed that an agent started from those skills skipped both judge steps, and that closure guidance reaches the archive skill only through an `operations.archive` entry, which Cliewen does not write. With guidance in `openspec/config.yaml`, as operations or as lifecycle actions, the agent asked for approval before implementing and for acceptance before archiving.
+
+## Decision
+
+`init` and `update` write Cliewen's guidance under `operations.apply.guidance` and `operations.archive.guidance` in `openspec/config.yaml`, and `uninstall` removes it. Cliewen owns only its own entries and keeps everything else in the file. The custom schemas stay, and the baseline stays OpenSpec 2.
+
+| Operation | Cliewen guidance |
+|---|---|
+| apply | Continue only with an approved plan, otherwise request approval and stop. When implementation is done, verify, review and request acceptance. |
+| archive | Archive only an accepted result, otherwise request acceptance and stop. After the archive, apply the closure guidance, including integration. |
+
+Cliewen does not use lifecycle actions or ship as a preset for now. Lifecycle actions need OpenSpec 2.3 and add nothing these steps need. A preset would move the schemas out of `openspec/schemas/`.
+
+## Consequences
+
+- The judge steps and closure hold whichever OpenSpec skill or router the user starts from, on every OpenSpec 2 version that delivers operations.
+- A project that already has its own operations guidance keeps it; Cliewen's entries sit beside it.
+- If a later Cliewen step needs `suggest` mode or a custom hook, lifecycle actions remain available from OpenSpec 2.3.
