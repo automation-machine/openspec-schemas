@@ -1,7 +1,7 @@
 ---
 type: decision
 category: architecture
-status: proposed
+status: accepted
 ---
 # Attach Cliewen's apply and archive steps to OpenSpec's operations guidance
 

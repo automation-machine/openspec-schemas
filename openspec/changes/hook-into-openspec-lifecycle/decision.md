@@ -1,6 +1,6 @@
 ---
 type: decision
-status: proposed
+status: accepted
 ---
 # Investigation recommendation
 
@@ -24,4 +24,4 @@ A separate `cliewen-delivery` change should:
 
 ## Durable record
 
-[Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md), proposed until the owner accepts it.
+[Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md), accepted by the owner on December 14, 2026.
