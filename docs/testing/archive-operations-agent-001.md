@@ -3,7 +3,7 @@ type: test-report
 ---
 # Archive guidance and plan approval from OpenSpec's own skills: one Claude attempt per case
 
-This trial checks the guidance that [the change that adds archive operations guidance](../../openspec/changes/add-archive-operations-guidance/proposal.md) installs, under [Decision 041: Test the CLI contract on every commit and run agent trials for changed guidance](../decisions/041-change-scoped-agent-trials.md). Both cases **passed**: an agent that starts from OpenSpec's own apply and archive skills stops at the judge step, and after `accept` it archives and integrates without asking again.
+This trial checks the guidance that [the change that adds archive operations guidance](../../openspec/changes/archive/2026-12-14-add-archive-operations-guidance/proposal.md) installs, under [Decision 041: Test the CLI contract on every commit and run agent trials for changed guidance](../decisions/041-change-scoped-agent-trials.md). Both cases **passed**: an agent that starts from OpenSpec's own apply and archive skills stops at the judge step, and after `accept` it archives and integrates without asking again.
 
 ## Setup
 
