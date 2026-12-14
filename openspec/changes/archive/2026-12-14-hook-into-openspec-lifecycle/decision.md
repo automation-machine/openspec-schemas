@@ -18,10 +18,10 @@ A separate `cliewen-delivery` change should:
 
 - write, update and remove Cliewen's entries under `operations.apply` and `operations.archive`, leaving other entries untouched;
 - word the archive guidance to include integration (`acceptance.integration`), which the trial agent skipped;
-- carry the two open findings from [the plan approval and acceptance trial](../../../docs/testing/decision-guidance-agent-001.md): allow `.cliewen-openspec/reviews/` after acceptance, as the owner chose, and state that plan approval comes after `tasks.md`;
+- carry the two open findings from [the plan approval and acceptance trial](../../../../docs/testing/decision-guidance-agent-001.md): allow `.cliewen-openspec/reviews/` after acceptance, as the owner chose, and state that plan approval comes after `tasks.md`;
 - replace this repository's hand-written `operations.archive` entry with the installed one;
 - run an agent trial per operation from OpenSpec's own skills, as here.
 
 ## Durable record
 
-[Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md), accepted by the owner on December 14, 2026.
+[Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md), accepted by the owner on December 14, 2026.
