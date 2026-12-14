@@ -1,0 +1,39 @@
+version: 1
+id: hook-into-openspec-lifecycle-accept-change
+point: accept-change
+title: Accept the result "Hook into OpenSpec lifecycle"
+question: Accept the investigation's recommendation (OpenSpec operations guidance, no lifecycle actions, OpenSpec 2 baseline) and Decision 045, so the discovery change can be archived and the delivery change started?
+options:
+  - id: accept
+    effect: The agent archives the discovery change, merges it to main, pushes, and starts the delivery change.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The change stays open.
+evidence:
+  - Without guidance outside the schemas, agents started from OpenSpec's own apply and archive skills skipped both judge steps (cases H2, H4).
+  - Lifecycle actions and operations guidance each made the agent stop at approval and acceptance (H1, H3, O2, O4).
+  - Operations are delivered on OpenSpec 2.0.0 and 2.4.1; lifecycle actions only from 2.3.0.
+  - 13 agent calls, $6.15 list-equivalent cost; full observations in the investigation.
+risks:
+  - One attempt per case with one model; guidance wording was written for the test.
+  - Not observed with OpenSpec 2.0's older skills, or beside a project's own operations guidance.
+recommendation:
+  option: accept
+  reason: Operations guidance is the simplest route that worked and keeps the OpenSpec 2 baseline.
+subject:
+  change: hook-into-openspec-lifecycle
+  base: c67cb619ad04db59eb545420839fe8d9d90ff20b
+  candidate: 812f93a010ef39d101d62d11a742c49ae4542e98
+  tree: 8dc57dce3613e7558b8a1e7583cf88d214bd4a32cce27647a371ee31c23ad94a
+requested:
+  by: claude-code
+  at: "2026-12-14T20:34:52.593Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja
+  reason: "The owner answered ja to: Accepterer du anbefalingen og Decision 045?"
+  at: "2026-12-14T20:34:53.091Z"
+  request: sha256:5371551330e4ec8369fbbf6556863462bf062cdc8996afd70aad3536f9c98e0c
