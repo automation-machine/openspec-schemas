@@ -520,25 +520,5 @@ effectiveness:
     observation: The byte-for-byte case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
-  - scenario: OPSG-006
-    cases:
-      - byte-for-byte-remove
-    testFiles:
-      - test/operations-guidance.test.mjs
-    sourceFiles:
-      - src/operations-guidance.ts
-    method: controlled-fault
-    assertion: uninstall restores the authored text exactly.
-    defect: Leave the indentation of the removed lines behind.
-    command:
-      - node
-      - --test
-      - --test-reporter=tap
-      - --test-name-pattern
-      - "[OPSG-006]"
-      - test/operations-guidance.test.mjs
-    observation: The byte-for-byte-remove case failed on an assertion; restoring the file made every test in the file pass again.
-    failureKind: behavior
-    status: reviewed
 lifecycle: []
 exceptions: []
