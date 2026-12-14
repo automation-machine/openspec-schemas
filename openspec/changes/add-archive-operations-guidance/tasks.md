@@ -14,8 +14,8 @@
 
 ## Final review
 
-- [ ] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate add-archive-operations-guidance`, collect evidence for all scenarios, and review them with controlled faults.
-- [ ] 2.2 Run an agent trial from OpenSpec's own skills with a packed build: "Implement the change" on an unapproved plan and "Archive the change" on an unaccepted result, then "accept" and check that the agent integrates. Use `--setting-sources project,local`. Record the report under `docs/testing/`.
+- [x] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate add-archive-operations-guidance`, collect evidence for all scenarios, and review them with controlled faults.
+- [x] 2.2 Run an agent trial from OpenSpec's own skills with a packed build: "Implement the change" on an unapproved plan and "Archive the change" on an unaccepted result, then "accept" and check that the agent integrates. Use `--setting-sources project,local`. Record the report under `docs/testing/`: [the archive operations trial](../../../docs/testing/archive-operations-agent-001.md).
 
 ## Workflow follow-up
 

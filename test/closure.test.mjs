@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse} from 'yaml';
 import {config, init, update, uninstall} from '../dist/core.js';
+import {archiveEntry} from '../dist/operations-guidance.js';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const reference = '.cliewen-openspec/closure.md';
@@ -167,13 +168,13 @@ for (const version of ['1.15.0', '1.17.0', '2.0.0']) test(`packed closure guidan
   const ospec = (...args) => run(process.execPath, [path.join(root, 'node_modules/@fission-ai/openspec/bin/openspec.js'), ...args]);
   assert.equal(ospec('--version'), version);
   ospec('init', '--tools', 'none', '--no-animation');
-  const guide = fs.readFileSync(path.join(project, 'docs/guide/workflow.md'), 'utf8');
-  const example = guide.match(/```yaml\r?\n(operations:\r?\n[\s\S]*?)```/)[1];
-  const entry = parse(example).operations.archive.guidance[0];
+  const entry = archiveEntry();
   const config = `# Project policy\nschema: spec-driven\ncontext: Existing context\nrules:\n  proposal: [Keep project rules]\noperations:\n  apply:\n    guidance: [Keep apply guidance]\n  archive:\n    guidance:\n      - Keep archive guidance\n      - ${JSON.stringify(entry)}\n`;
   write(root, 'openspec/config.yaml', config);
   run(process.execPath, [cli, 'init']);
-  assert.equal(read(root, 'openspec/config.yaml'), config);
+  // init adds only Cliewen's entry after the project's own; everything already in the file stays as written.
+  const installed = read(root, 'openspec/config.yaml');
+  assert.ok(installed.startsWith(config.trimEnd()), 'the authored text is kept');
   assert.ok(read(root, reference).includes('After the native operation'));
   for (const [name, schema] of [['deliver-example', 'cliewen-delivery'], ['investigate-example', 'cliewen-discovery']]) {
     ospec('new', 'change', name, '--schema', schema);
@@ -204,7 +205,7 @@ for (const version of ['1.15.0', '1.17.0', '2.0.0']) test(`packed closure guidan
     const destination = fs.readdirSync(path.join(root, 'openspec/changes/archive')).find(d => d.endsWith(name));
     assert.ok(destination);
     assert.ok(fs.existsSync(path.join(root, 'openspec/changes/archive', destination, 'proposal.md')));
-    assert.equal(read(root, 'openspec/config.yaml'), config);
+    assert.equal(read(root, 'openspec/config.yaml'), installed);
     run(process.execPath, [path.join(root, 'node_modules/@fission-ai/openspec/bin/openspec.js'), 'archive', name, '--yes'], root, null);
     assert.ok(fs.existsSync(path.join(root, 'openspec/changes/archive', destination, 'proposal.md')));
   }

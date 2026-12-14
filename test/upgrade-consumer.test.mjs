@@ -47,7 +47,7 @@ for(const [publishedVersion,openspecVersion] of routes)test(`published ${publish
   }
   write(project,'openspec/specs/sample/spec.md','## Purpose\nExisting product behavior.\n\n#### Scenario: Existing identity [EXP-001]\n');
   write(project,'openspec/changes/archive/original-name/decision.md','# Existing historical decision\n');
-  const authored=['AGENTS.md','openspec/config.yaml','.cliewen-openspec/config.yaml','.cliewen-openspec/ac-registry.json','docs/README.md','docs/decisions/ADR-059-storage.md','openspec/specs/sample/spec.md','openspec/changes/archive/original-name/decision.md'];
+  const authored=['AGENTS.md','.cliewen-openspec/config.yaml','.cliewen-openspec/ac-registry.json','docs/README.md','docs/decisions/ADR-059-storage.md','openspec/specs/sample/spec.md','openspec/changes/archive/original-name/decision.md'];
   for(const workflow of ['delivery','discovery','all'])for(const name of ['.openspec.yaml','proposal.md'])authored.push(`openspec/changes/existing-${workflow}/${name}`);
   const skills=path.join(project,'.agents/skills');
   for(const dir of fs.readdirSync(skills,{withFileTypes:true}))if(dir.isDirectory()&&fs.existsSync(path.join(skills,dir.name,'SKILL.md')))authored.push(`.agents/skills/${dir.name}/SKILL.md`);
@@ -59,6 +59,10 @@ for(const [publishedVersion,openspecVersion] of routes)test(`published ${publish
   else assert.ok(preview.creates.includes('.cliewen-openspec/ci-inspection.md'));
   assert.deepEqual(cw('update'),{...preview,dryRun:false});
   for(const [file,digest]of Object.entries(before))assert.equal(hash(path.join(project,file)),digest,file);
+  // Update adds only Cliewen's archive guidance to OpenSpec's config; the project's own lines stay as written.
+  const openspecConfig=fs.readFileSync(path.join(project,'openspec/config.yaml'),'utf8');
+  assert.ok(openspecConfig.startsWith('# Preserve this policy\nschema: spec-driven\ncontext: Existing product\n'));
+  assert.match(openspecConfig,/operations:\n  archive:\n    guidance:\n      - "Cliewen: /);
   assert.deepEqual(cw('update','--dry-run').writes,[]);assert.equal(cw('check').ok,true);
   for(const workflow of ['delivery','discovery','all']){
     ospec('schema','validate',`cliewen-${workflow}`);
