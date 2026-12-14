@@ -6,8 +6,8 @@ inputs:
   .cliewen-openspec/config.yaml: 1e6667c23ed126a784ffe28af5df4b84c373190efb57b613a491a47db365e746
   openspec/changes/add-archive-operations-guidance/specs/change-acceptance/spec.md: 61376a788bdf4e4ace587740d1e88c2ad883fad44ad4734f5a533dd225ec988b
   openspec/changes/add-archive-operations-guidance/specs/decision-queue/spec.md: 66ceee124be90e5c2b0630f161fbd283022cdcc96c0ffeb24dba5894195794ae
-  openspec/changes/add-archive-operations-guidance/specs/operations-guidance/spec.md: 353d8d7139ac98de2fb0edea687e5030e6917cbe81c6c4e4d71aa8cd14650f26
-  openspec/changes/add-archive-operations-guidance/tasks.md: faaf4d2ba030fb270525d22bb43878be452eba30c5cc8564216a15695a72725d
+  openspec/changes/add-archive-operations-guidance/specs/operations-guidance/spec.md: 47c2219013fedadada7dbf99805f29c0a135b158b27090e2216d06700528ac4f
+  openspec/changes/add-archive-operations-guidance/tasks.md: 6a22510dd26984bb93b8eab611ecb3ee86386097dc1a7c88b60fd15bb67fd184
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-acceptance/spec.md: d7342d06864be109a3b6b85d2c20706cdfced1866cab06c8816c73180b41ec8f
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
