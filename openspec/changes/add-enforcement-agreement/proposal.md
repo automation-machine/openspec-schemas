@@ -1,5 +1,7 @@
 # Proposal
 
+> **Closed without delivery on December 14, 2026.** [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) removes the premise: Cliewen reports and guides, requires no host and changes no host rule, so there is no enforcement agreement to negotiate. The text below is kept as it was.
+
 ## Why
 
 Candidate-bound acceptance ([`add-candidate-bound-acceptance`](../add-candidate-bound-acceptance/proposal.md)) stops an unaccepted push only when the host requires its check; otherwise it detects the push afterwards. Whether a repository gets prevention or only detection depends on host rules that Cliewen does not read today, that the user may lack the rights to change, that an administrator may refuse to change, and that can change later without the user knowing. A user then believes `main` is protected when it is not, or finds direct pushes rejected after someone added a pull request rule.
