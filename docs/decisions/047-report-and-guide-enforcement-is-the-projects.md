@@ -21,6 +21,6 @@ An earlier plan treated a required CI check as part of the design and listed hos
 ## Consequences
 
 - A failed check on `main` is seen after the push, unless the project chose a host rule.
-- The enforcement agreement ([`add-enforcement-agreement`](../../openspec/changes/add-enforcement-agreement/proposal.md)) and host adapters for GitLab and Bitbucket are no longer planned. Reconsider them if a project asks.
+- The enforcement agreement ([`add-enforcement-agreement`](../../openspec/changes/archive/2026-12-14-add-enforcement-agreement/proposal.md)) and host adapters for GitLab and Bitbucket are no longer planned. Reconsider them if a project asks.
 - The change flow guide describes a host rule as an option, and a new guide explains how to run the check in any CI.
 - Agent guidance says to run `decision check` as its own command and read its exit code, because a pipe that hides the exit code let a failing check be pushed.
