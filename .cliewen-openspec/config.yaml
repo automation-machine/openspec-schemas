@@ -44,6 +44,7 @@ ac:
     decision-queue: DESQ
     change-acceptance: ACPT
     product-context: PCTX
+    operations-guidance: OPSG
   padding: 3
 testing:
   quality:
