@@ -1,7 +1,7 @@
 ---
 type: decision
 category: product
-status: proposed
+status: accepted
 ---
 # Follow OpenSpec: report and guide, and leave enforcement to the project
 
