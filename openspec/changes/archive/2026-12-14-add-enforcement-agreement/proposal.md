@@ -1,12 +1,12 @@
 # Proposal
 
-> **Closed without delivery on December 14, 2026.** [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) removes the premise: Cliewen reports and guides, requires no host and changes no host rule, so there is no enforcement agreement to negotiate. The text below is kept as it was.
+> **Closed without delivery on December 14, 2026.** [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) removes the premise: Cliewen reports and guides, requires no host and changes no host rule, so there is no enforcement agreement to negotiate. The text below is kept as it was.
 
 ## Why
 
 Candidate-bound acceptance ([`add-candidate-bound-acceptance`](../add-candidate-bound-acceptance/proposal.md)) stops an unaccepted push only when the host requires its check; otherwise it detects the push afterwards. Whether a repository gets prevention or only detection depends on host rules that Cliewen does not read today, that the user may lack the rights to change, that an administrator may refuse to change, and that can change later without the user knowing. A user then believes `main` is protected when it is not, or finds direct pushes rejected after someone added a pull request rule.
 
-This change lets the user choose the protection they want, shows what the host actually enforces, and records the best compromise they can get. When the host's rules change, Cliewen notices on the next run and the user and Cliewen adjust together. The owner described this model on December 11, 2026, while milestone 2 of [the change engine plan](../../../docs/plans/change-engine.md) was being prepared, and moved it out of that milestone to keep acceptance small. It builds on [Decision 036](../../../docs/decisions/036-explicit-decision-requests.md): changing a host rule affects people outside the repository, so it always needs an answered decision request.
+This change lets the user choose the protection they want, shows what the host actually enforces, and records the best compromise they can get. When the host's rules change, Cliewen notices on the next run and the user and Cliewen adjust together. The owner described this model on December 11, 2026, while milestone 2 of [the change engine plan](../../../../docs/plans/change-engine.md) was being prepared, and moved it out of that milestone to keep acceptance small. It builds on [Decision 036](../../../../docs/decisions/036-explicit-decision-requests.md): changing a host rule affects people outside the repository, so it always needs an answered decision request.
 
 ## Question, scope, and investigation limits
 
@@ -90,4 +90,4 @@ Point names, subject format and output are designed after D1 is answered and the
 
 - **Network:** `decision check` calls the host's API; without network or a token the level is `unknown` and the acceptance result is unchanged.
 - **Host settings:** this change can alter a repository's rules, always after an answered decision.
-- **Agent guidance:** changed text, so an agent trial runs under [Decision 041](../../../docs/decisions/041-change-scoped-agent-trials.md).
+- **Agent guidance:** changed text, so an agent trial runs under [Decision 041](../../../../docs/decisions/041-change-scoped-agent-trials.md).
