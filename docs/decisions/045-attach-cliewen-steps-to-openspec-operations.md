@@ -7,7 +7,7 @@ status: accepted
 
 ## Context
 
-Plan approval, acceptance of the result and closure are written into Cliewen's custom schemas. OpenSpec's own apply and archive skills do not read that text when a user asks them directly to implement or archive a change. [The lifecycle investigation](../../openspec/changes/hook-into-openspec-lifecycle/investigation.md) showed that an agent started from those skills skipped both judge steps, and that closure guidance reaches the archive skill only through an `operations.archive` entry, which Cliewen does not write. With guidance in `openspec/config.yaml`, as operations or as lifecycle actions, the agent asked for approval before implementing and for acceptance before archiving.
+Plan approval, acceptance of the result and closure are written into Cliewen's custom schemas. OpenSpec's own apply and archive skills do not read that text when a user asks them directly to implement or archive a change. [The lifecycle investigation](../../openspec/changes/archive/2026-12-14-hook-into-openspec-lifecycle/investigation.md) showed that an agent started from those skills skipped both judge steps, and that closure guidance reaches the archive skill only through an `operations.archive` entry, which Cliewen does not write. With guidance in `openspec/config.yaml`, as operations or as lifecycle actions, the agent asked for approval before implementing and for acceptance before archiving.
 
 ## Decision
 
