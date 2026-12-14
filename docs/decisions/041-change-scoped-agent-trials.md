@@ -20,3 +20,7 @@ Agent trials with Claude Code, Codex and OpenCode run the scenarios affected by 
 The owner confirmed this on December 11, 2026 and judged the cost of change-scoped trials worth paying.
 
 This refines [Decision 022: Use targeted agent trials for major changes and each release](022-proportionate-agent-validation.md) by tying trials to changed agent-facing text. Decision 022's minimum of one representative reviewed success per release cycle remains.
+
+## Amendment: how a trial runs (December 14, 2026)
+
+Trials run isolated from the user's personal setup. Claude Code runs with `--setting-sources project,local`, so the agent sees the project's OpenSpec skills and Claude Code's own and none of the user's personal skills, which otherwise change what the agent does. A case gives the agent a prompt that names an OpenSpec operation, such as "Archive the change", and no Cliewen step, because users start from OpenSpec's own skills. Each case has one attempt, a stated budget and a report under `docs/testing/` that lists its limits. A run that fails because of the trial's own setup is repeated and both runs are kept with the raw events.
