@@ -1,0 +1,34 @@
+version: 1
+id: add-archive-operations-guidance-approve-proposal
+point: approve-proposal
+title: Approve the plan "Add archive operations guidance"
+question: Approve this plan for implementation?
+options:
+  - id: approve
+    effect: Implementation starts with tasks 1.1 to 3.1.
+  - id: revise
+    effect: The agent changes the plan as you direct and asks again.
+evidence:
+  - OpenSpec's apply skill already receives the schema's apply instruction, while its archive skill receives nothing from the schema. So plan approval goes into the apply instruction and only the archive step uses operations.
+  - Four agent runs showed the skipped steps; two runs with operations guidance stopped correctly.
+  - The change also fixes the review record that acceptance refused and says when plan approval comes.
+risks:
+  - This amends Decision 045, which named operations.apply too. The amendment is part of the change.
+  - The archive entry only points to closure.md, so it may be followed less reliably than the inline text tested before. Task 2.2 runs a trial with the pointer.
+  - init and update now edit openspec/config.yaml for every project, not only with --default.
+recommendation:
+  option: approve
+  reason: It is the smallest change that closes the observed gaps and leaves the user's own configuration alone.
+subject:
+  name: add-archive-operations-guidance
+  baseline: d617130fa5a96ae6e4a2b476ad2793d00a102013
+  paths:
+    openspec/changes/add-archive-operations-guidance/design.md: sha256:dd7be25685d3405844e50058d9b485ce2c37833f5076e524bdc4860b48c48bf0
+    openspec/changes/add-archive-operations-guidance/proposal.md: sha256:1a4edda2209c6f1c0ffef01dc04ec35b4eb86c620afc29c752622f923c01e7e7
+    openspec/changes/add-archive-operations-guidance/specs/change-acceptance/spec.md: sha256:61376a788bdf4e4ace587740d1e88c2ad883fad44ad4734f5a533dd225ec988b
+    openspec/changes/add-archive-operations-guidance/specs/decision-queue/spec.md: sha256:66ceee124be90e5c2b0630f161fbd283022cdcc96c0ffeb24dba5894195794ae
+    openspec/changes/add-archive-operations-guidance/specs/operations-guidance/spec.md: sha256:0971356342e7537d0118f60cd3d015b86a7118e14b04dd7b68863bff1d7d882c
+    openspec/changes/add-archive-operations-guidance/tasks.md: sha256:2be0ed222d2e6d1eff517cdc80804650bad4232ee7aa4a187d1305bfd6742e2c
+requested:
+  by: claude-code
+  at: "2026-12-14T20:38:03.656Z"
