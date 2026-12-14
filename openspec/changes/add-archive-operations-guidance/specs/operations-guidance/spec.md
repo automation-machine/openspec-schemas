@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Write Cliewen's archive guidance into the project's operations
-`init` and `update` SHALL write one entry under `operations.archive.guidance` in `openspec/config.yaml`. The entry SHALL start with "Cliewen:", apply to changes that use a Cliewen schema, and tell the agent to archive only a result the judge accepted and to apply the closure guidance after the archive. Other entries and comments in the file SHALL stay unchanged.
+`init` and `update` SHALL write one entry under `operations.archive.guidance` in `openspec/config.yaml`. The entry SHALL start with "Cliewen:", apply to changes that use a Cliewen schema, and tell the agent to archive only a result the judge accepted and to apply the closure guidance after the archive. Every other character of the file SHALL stay as written, including comments and flow-style lists. A config that selects an external store with `store:` SHALL stay unchanged, because OpenSpec reads operations from the store.
 
 #### Scenario: Install writes the entry beside the project's own [OPSG-001]
 Test-type: Integration
@@ -14,6 +14,11 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** `init` or `update` runs and `operations` or `operations.archive.guidance` is not the expected shape
 - **THEN** the command fails with a message naming the key and writes nothing
+
+#### Scenario: A config that selects a store stays unchanged [OPSG-006]
+Test-type: Integration
+- **WHEN** `init` or `update` runs in a project whose `openspec/config.yaml` has a `store:` key, and in one without it
+- **THEN** the first file stays byte for byte as written and the second gains the entry, with flow-style lists and comments elsewhere in the file unchanged
 
 ### Requirement: Keep the entry current
 `update` SHALL replace a "Cliewen:" entry whose text differs from the installed text, add a missing one, and report no write when it is current.

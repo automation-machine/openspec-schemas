@@ -172,7 +172,7 @@ test('preview metadata agrees with apply, preserves authored state and rechecks 
   const root=fixture(t);localTool(root);
   write(root,'docs/README.md','# Existing address\n');write(root,'AGENTS.md','Project rules\n');
   const before=snapshot(root),preview=lifecycle(root,'init',true);
-  assert.equal(preview.installedVersion,null);assert.equal(preview.targetVersion,version);assert.deepEqual(preview.creates,preview.writes);assert.deepEqual(preview.replaces,[]);assert.deepEqual(snapshot(root),before);
+  assert.equal(preview.installedVersion,null);assert.equal(preview.targetVersion,version);assert.deepEqual(preview.creates,preview.writes.filter(file=>file!=='openspec/config.yaml'));assert.deepEqual(preview.replaces,['openspec/config.yaml']);assert.deepEqual(snapshot(root),before);
   assert.deepEqual(lifecycle(root,'init'),preview);
   assert.equal(fs.readFileSync(path.join(root,'docs/README.md'),'utf8'),'# Existing address\n');assert.equal(fs.readFileSync(path.join(root,'AGENTS.md'),'utf8'),'Project rules\n');
   const quiet=lifecycle(root,'update',true);assert.equal(quiet.installedVersion,version);assert.deepEqual(quiet.writes,[]);

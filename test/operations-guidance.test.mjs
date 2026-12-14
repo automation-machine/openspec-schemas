@@ -137,3 +137,28 @@ test('an entry without the stop rule or closure.md without acceptance is reporte
   assert.deepEqual(archiveProblems(archiveEntry().replace('and stop before you sync specs or move the change', ''), closure), ['request and stop are missing']);
   assert.deepEqual(archiveProblems(archiveEntry(), 'Close the change.'), ['closure.md lacks the acceptance request', 'closure.md lacks the integration setting']);
 });
+
+const authored = '# Project policy\nschema: spec-driven\nrules:\n  proposal: [Keep project rules]\noperations:\n  apply:\n    guidance: [Keep apply guidance]\n';
+
+test('init and update keep a config that selects a store byte for byte [OPSG-006] [Test-type: Integration] [Case: store] [Coverage: positive]', t => {
+  const config = 'schema: spec-driven\nstore: team-plans\n';
+  const root = project(t, config);
+  init(root, false, false);
+  assert.equal(read(root, configFile), config);
+  assert.deepEqual(update(root), {writes: [], deletes: []});
+  assert.equal(read(root, configFile), config);
+});
+
+test('the rest of a config without a store is untouched, flow lists included [OPSG-006] [Test-type: Integration] [Case: byte-for-byte] [Coverage: negative]', t => {
+  const root = project(t, authored);
+  init(root, false, false);
+  const written = read(root, configFile);
+  assert.ok(written.startsWith(authored), 'the authored text stays as the start of the file');
+  assert.deepEqual(guidance(root), [archiveEntry()]);
+  uninstall(root);
+  assert.equal(read(root, configFile), authored);
+  const crlf = project(t, 'schema: spec-driven\r\nrules:\r\n  proposal: [a]\r\n');
+  init(crlf, false, false);
+  assert.match(read(crlf, configFile), /^schema: spec-driven\r\nrules:\r\n  proposal: \[a\]\r\noperations:\r\n  archive:/);
+  assert.ok(!/[^\r]\n/.test(read(crlf, configFile)));
+});

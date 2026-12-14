@@ -44,7 +44,7 @@
     "operations-guidance": {
       "prefix": "OPSG",
       "previousPrefixes": [],
-      "highWater": 5
+      "highWater": 6
     }
   },
   "unassignedPrefixes": {}
