@@ -1,0 +1,36 @@
+version: 1
+id: add-enforcement-agreement-accept-change
+point: accept-change
+title: Close "add-enforcement-agreement" without delivery
+question: Close this change without delivering it, because Decision 047 removes its premise?
+options:
+  - id: accept
+    effect: The agent archives the change without specs and pushes to main.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The change stays open.
+evidence:
+  - Decision 047 (accepted December 14, 2026) says Cliewen never changes host rules and requires no host.
+  - The change was never approved and delivered no code; the proposal now carries a note that it is closed.
+risks:
+  - The idea of an enforcement agreement is not pursued. Reconsider it if a project asks.
+recommendation:
+  option: accept
+  reason: The change has no remaining purpose under the accepted decision.
+subject:
+  change: add-enforcement-agreement
+  base: aab62e54e57eb9052bd9111892ba49ffccf5bdbb
+  candidate: c9d6a9a39fad5b911cda14e4af3ab01c2d391845
+  tree: c9510e3af2f9d23aa714ced25ee06ec54aa5ad13ee89656dd92f4230d0cdfb6f
+requested:
+  by: claude-code
+  at: "2026-12-14T22:47:31.312Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, luk den
+  reason: "The owner answered ja to: Skal jeg lukke add-enforcement-agreement uden levering og skrive i changens egen beskrivelse, at Decision 047 er årsagen?"
+  at: "2026-12-14T22:47:36.903Z"
+  request: sha256:0c27bdbc973be5324e740674a83a209ee27a74131e3510d0e78db84886aea2d0
