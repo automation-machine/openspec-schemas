@@ -2,7 +2,7 @@
 
 ## Context
 
-[Decision 045](../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md) chose OpenSpec's operations guidance for Cliewen's apply and archive steps. Checking what each OpenSpec skill reads changed the apply half: `openspec instructions apply --json` already returns the schema's apply instruction (about 25 KB, including the acceptance text), while `openspec instructions archive --json` returns nothing from the schema.
+[Decision 045](../../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md) chose OpenSpec's operations guidance for Cliewen's apply and archive steps. Checking what each OpenSpec skill reads changed the apply half: `openspec instructions apply --json` already returns the schema's apply instruction (about 25 KB, including the acceptance text), while `openspec instructions archive --json` returns nothing from the schema.
 
 ## Approach and Alternatives
 

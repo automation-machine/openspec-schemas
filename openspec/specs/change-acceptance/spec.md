@@ -92,7 +92,7 @@ Test-type: Integration
 
 ### Requirement: Let the archive after acceptance pass
 
-The archive the agent makes after `accept` SHALL not need a new acceptance. The check SHALL find the accepted `tree` at a commit between the accepted `base` and the candidate, and pass when later commits change only `openspec/changes/`, `openspec/specs/` and `.cliewen-openspec/decisions/`. The accepted `base` SHALL be the check base or in its history.
+The archive the agent makes after `accept` SHALL not need a new acceptance. The check SHALL find the accepted `tree` at a commit between the accepted `base` and the candidate, and pass when later commits change only `openspec/changes/`, `openspec/specs/`, `.cliewen-openspec/decisions/` and `.cliewen-openspec/reviews/`. The accepted `base` SHALL be the check base or in its history.
 
 #### Scenario: The archive after acceptance passes [ACPT-021]
 Test-type: Integration
@@ -108,6 +108,11 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** two changes accepted in the same state are archived one per push
 - **THEN** the check passes both pushes, and an archive push that also changes a file outside `openspec/` still fails
+
+#### Scenario: A review record after acceptance passes [ACPT-026]
+Test-type: Integration
+- **WHEN** the archive commit also adds a file under `.cliewen-openspec/reviews/`, and another run adds a file under `.cliewen-openspec/` outside the decisions and reviews directories
+- **THEN** the first check exits 0 and the second exits 1 with the content changed after acceptance
 
 ### Requirement: Check a pushed range
 
