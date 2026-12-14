@@ -17,7 +17,7 @@ See [Experiments](investigation.md#experiments). One attempt per case with one m
 A separate `cliewen-delivery` change should:
 
 - write, update and remove `cliewen-*` actions and triggers, leaving other lifecycle entries untouched, and refuse to write into an invalid block;
-- require OpenSpec 2.3 or newer and tell the user when the `openspec` on the PATH is older, because older versions silently skip the actions;
+- keep OpenSpec 2 as the baseline and tell the user when the `openspec` it finds is older than 2.3, where the actions are ignored and only the schema text applies;
 - word the closure action to include integration (`acceptance.integration`), which the trial agent skipped;
 - carry the two open findings from [the plan approval and acceptance trial](../../../docs/testing/decision-guidance-agent-001.md): allow `.cliewen-openspec/reviews/` after acceptance, as the owner chose, and state in the proposal step that plan approval comes after `tasks.md`;
 - run an agent trial per hook from OpenSpec's own skills, as here.

@@ -19,12 +19,14 @@ Cliewen adds its judge steps and closure as lifecycle actions in `openspec/confi
 | `change.archive.before` | Archive only an accepted result; otherwise request acceptance and stop. |
 | `change.archive.completed` | Apply the closure guidance, including integration. |
 
-`init` and `update` own only actions and triggers whose IDs start with `cliewen-`, keep everything else in the block, and `uninstall` removes them. Cliewen requires OpenSpec 2.3 or newer for these actions.
+`init` and `update` own only actions and triggers whose IDs start with `cliewen-`, keep everything else in the block, and `uninstall` removes them.
+
+The baseline stays OpenSpec 2. The actions are an added layer: OpenSpec 2.0 to 2.2 ignore the `lifecycle` block without an error, and the judge steps then work through the schema text as before. From OpenSpec 2.3 the actions also hold in OpenSpec's own skills. Cliewen tells the user when the `openspec` it finds is older than 2.3, without refusing.
 
 Cliewen is not shipped as an OpenSpec preset. A preset must carry its schemas in its own collection, so the schemas would leave `openspec/schemas/` and installation would change, without a gain for the judge steps.
 
 ## Consequences
 
 - The judge steps hold whichever OpenSpec skill or router the user starts from.
-- An older `openspec` on the agent's PATH silently skips lifecycle actions, so the check and the guides must name the minimum version.
+- An `openspec` older than 2.3 on the agent's PATH skips lifecycle actions without a warning from OpenSpec, so Cliewen's guides and its version notice name 2.3 as the version that enables them.
 - A project's own lifecycle actions run alongside Cliewen's; a broken block stops OpenSpec's apply and archive until it is fixed.

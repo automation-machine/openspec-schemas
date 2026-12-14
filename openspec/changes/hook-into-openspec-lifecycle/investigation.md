@@ -56,6 +56,6 @@ Observed:
 - Without lifecycle actions, an agent that starts from OpenSpec's own apply and archive skills skips both judge steps.
 - With them, it takes both steps at the right point.
 
-The hooks only work when the `openspec` the agent runs is 2.3 or newer. An older global CLI on the PATH silently disables them, as the first H3 run showed.
+The hooks only work when the `openspec` the agent runs is 2.3 or newer. Older versions ignore them without an error: OpenSpec 2.0.0 and 2.2.0 ran `validate --all` and `instructions apply --json` on the hooked project as before, without a `lifecycle` field. The first H3 run hit this with a global 2.0.0 CLI, so a project on OpenSpec 2.0 to 2.2 keeps today's behavior.
 
 Recommendation: alternative B. It keeps the custom schemas and adds a small, removable block. Alternative C would move the schemas out of `openspec/schemas/` into a preset collection. That is a larger change to installation and updates, and it is not needed to get the hooks.
