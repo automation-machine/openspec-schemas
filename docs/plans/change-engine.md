@@ -14,7 +14,7 @@ One repository delivers an engine for changes that a person or a software-factor
 
 ## Riskiest assumption
 
-The engine can enforce decisions although OpenSpec has no hooks. Enforcement relies on the CLI plus a required CI check that rejects integration without a recorded decision. Milestone 2 tests this first and most cheaply: if a branch without a recorded acceptance decision can still reach `main` in this repository, the enforcement design must change before later milestones build on it.
+The engine guides agents inside OpenSpec's own flow and reports a missing acceptance with `decision check`; it does not block a push ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../decisions/047-report-and-guide-enforcement-is-the-projects.md)). A project that wants a failed check to stop an integration sets a rule on its own host.
 
 ## Milestones
 
@@ -66,8 +66,7 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - Ticket-system adapters for plans.
 - Adding a ruleset that requires `decision-check` on this repository's `main` is the owner's decision. Without it, the check detects an unaccepted push but does not stop it.
 - A new agent session cannot find the active plan on its own, or know that the next milestone should become an OpenSpec change. The next-work command in milestone 4b should solve this without requiring a pointer in `AGENTS.md`.
-- The enforcement agreement, moved out of milestone 2 by the owner on December 11, 2026: compare the protection a user wants with the host's rules, notice when those rules change, and change them only after a decision. Proposal: [`add-enforcement-agreement`](../../openspec/changes/add-enforcement-agreement/proposal.md).
-- Host adapters for GitLab and Bitbucket, so the enforcement agreement can read and change their rules.
+- Write the guide that explains how to run `decision check` in any CI, with one worked example, and say in the change flow guide that a host rule is optional. Teach agents to run the check as its own command and read its exit code ([Decision 047](../decisions/047-report-and-guide-enforcement-is-the-projects.md)).
 - Order change directories naturally with a number prefix that Cliewen allocates, as it does for acceptance criteria. The owner approved the number prefix on December 11, 2026. OpenSpec accepts lowercase names that start with a digit, such as `0012-add-auth`, and the archive adds its date in front. It applies to new changes; existing directories, including `add-candidate-bound-acceptance` and `add-enforcement-agreement`, keep their names, because renaming a change also changes the paths its approval is bound to.
 - Deliver `cliewen-openspec specs export`, its run by `uninstall`, the guide and the `check` warning ([Decision 046: Export accepted specs when a team leaves OpenSpec](../decisions/046-export-accepted-specs-when-leaving.md)). It serves [the goal that product knowledge outlives the tools](../goals/knowledge-outlives-the-tool.md).
 - Require several verification types per acceptance criterion. The [existing-project adoption analysis](../analysis/existing-project-adoption.md) shows that the current declaration rule blocks both complete and incomplete multi-type evidence. Its investigation was closed on December 13, 2026 without a delivery change.
