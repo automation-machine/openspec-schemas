@@ -14,12 +14,13 @@ export function allFiles(): Record<string, string> {
   ].map(artifact => {
     const shared = artifact.id === 'investigation' ? instruction('discovery/instructions/investigation.md')
       : artifact.id === 'specs' ? instruction('delivery/instructions/specs.md')
-      : artifact.id === 'tasks' ? [deliveryTestingInstruction('tasks'), decisionRequests].join(' ') : '';
+      : artifact.id === 'tasks' ? [deliveryTestingInstruction('tasks'), decisionRequests].join(' ')
+      : artifact.id === 'proposal' ? instruction('base/instructions/approval-timing.md') : '';
     return {...artifact, instruction: [routing, approval, instruction(`all/instructions/${artifact.id}.md`), shared].filter(Boolean).join(' ')};
   });
   return {
     [base + 'schema.yaml']: stringify({name: 'cliewen-all', version: 1, description: 'Investigation through delivery or explicit no-delivery closure in one change', artifacts,
-      apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, approval, instruction('all/instructions/apply.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ')}}),
+      apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, approval, instruction('all/instructions/apply.md'), instruction('base/instructions/plan-approval-check.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ')}}),
     [base + 'templates/proposal.md']: template('all/templates/proposal.md'),
     [base + 'templates/investigation.md']: template('discovery/templates/investigation.md'),
     [base + 'templates/decision.md']: template('all/templates/decision.md'),

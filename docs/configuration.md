@@ -536,7 +536,7 @@ Run [update](guide/updating.md) to refresh owned resources from a supported mani
 
 ## Optional archive-session guidance
 
-Version 0.2.0 installs `.cliewen-openspec/closure.md`. For repository-local projects, OpenSpec's project-owned `operations.archive.guidance` can point an archive session to that reference. See [closure setup and limits](guide/workflow.md#use-the-reference-from-a-separate-archive-session), including direct CLI use and removal of the optional entry after uninstall. Existing Cliewen feature and test-policy settings control the matching review responsibilities; there is no new configuration flag or automatic archive hook.
+Version 0.2.0 installs `.cliewen-openspec/closure.md`. `init` and `update` add one entry that starts with "Cliewen:" to OpenSpec's `operations.archive.guidance` in `openspec/config.yaml`, so an archive session finds the acceptance step and this reference; `uninstall` removes it. See [archiving from OpenSpec's own skill](guide/workflow.md#archive-from-openspecs-own-skill), including direct CLI use. Existing Cliewen feature and test-policy settings control the matching review responsibilities; there is no new configuration flag or automatic archive hook.
 
 ## Optional prototype guidance
 

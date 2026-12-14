@@ -25,3 +25,7 @@ Cliewen does not use lifecycle actions or ship as a preset for now. Lifecycle ac
 - The judge steps and closure hold whichever OpenSpec skill or router the user starts from, on every OpenSpec 2 version that delivers operations.
 - A project that already has its own operations guidance keeps it; Cliewen's entries sit beside it.
 - If a later Cliewen step needs `suggest` mode or a custom hook, lifecycle actions remain available from OpenSpec 2.3.
+
+## Amendment: apply uses the schema's instruction (December 14, 2026)
+
+Checking what each OpenSpec skill receives, [the change that adds archive operations guidance](../../openspec/changes/add-archive-operations-guidance/design.md) found that OpenSpec's apply skill already reads the schema's apply instruction, while its archive skill reads nothing from the schema. The apply step therefore needs no `operations.apply` entry: the plan approval check goes into the apply instruction of Delivery and Combined. Only the archive step is written under `operations.archive`, as one entry that starts with "Cliewen:". The rest of this decision stands.

@@ -259,7 +259,9 @@ artifacts:
       no integration authorization. Explain why, changes, new/modified
       capabilities and impact. Identify affected durable documents or explain
       why none change. Reference external tickets instead of duplicating their
-      status."
+      status. Plan approval is asked once, after tasks.md, when every planning
+      artifact exists. Writing this proposal does not need it, and a stop after
+      the proposal comes from OpenSpec's own flow, not from a Cliewen approval."
   - id: specs
     generates: specs/**/*.md
     description: Behavior deltas
@@ -1140,7 +1142,24 @@ artifacts:
       instructions with --json and read their contextFiles. Artifact-generation
       instructions do not replace apply instructions. If apply is blocked,
       resolve its prerequisites and retrieve it again before work; retain the
-      response when the project requires instruction records."
+      response when the project requires instruction records. When every
+      planning artifact of the change exists, after tasks.md, ask for approval
+      of the plan once by recording the question as a decision request instead
+      of asking only in conversation. Write a request body as YAML with title,
+      question, options (each with id and effect), evidence, risks,
+      recommendation (option and reason) and requestedBy; then run
+      cliewen-openspec decision request --point approve-proposal --subject
+      <change> --from <file>. Show the person the request's title, question,
+      options, evidence, risks and recommendation, and stop until they answer.
+      When the person answers in conversation, run cliewen-openspec decision
+      answer <id> --option <option> --by <their name> --via agent --reason
+      <reason> --statement \"<their own words>\". Do not answer on their behalf,
+      choose an option they did not give, or paraphrase their statement. If the
+      command is unavailable or fails, ask in conversation, say that the answer
+      was not recorded, and report the error. A recorded answer is a declared
+      record, not proof of who answered. It does not replace existing approval
+      boundaries, and it authorizes nothing beyond the chosen option's stated
+      effect."
 apply:
   requires:
     - tasks
@@ -1385,8 +1404,12 @@ apply:
     features.planning controls its planning-specific requests. For relevant
     integration/review work with ciInspection configured and enabled, read
     .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
-    no integration authorization. For delivery, complete the review under
-    \"Review delivery scope before implementation\" in
+    no integration authorization. Before you implement, run cliewen-openspec
+    decision list --json and find this change's approve-proposal decision. If
+    none is answered approve, do not implement: read the approval steps in
+    openspec instructions tasks --change <change>, ask for approval of the plan
+    once, and stop until the judge answers. For delivery, complete the review
+    under \"Review delivery scope before implementation\" in
     .cliewen-openspec/planning.md before starting implementation tasks. Apply
     the work-scoping review even when optional planning is disabled. Then follow
     \"Assess implementation readiness\" in the same reference. Read
@@ -1465,9 +1488,31 @@ apply:
     in a project-local ignored directory. After collection, any later commit,
     including documentation-only or metadata changes, makes earlier evidence
     stale. Recollect and rerun check after the last commit; report the tested
-    revision and actual final check result in the handoff. Archive requires its
-    own authorization; do not infer it from implementation approval or a passing
-    check. A successful traceability check does not establish assertion quality.
-    Never mark missing or stale evidence as passed. Before and after native
-    OpenSpec archive, read .cliewen-openspec/closure.md and apply its
-    outcome-appropriate guidance and existing feature settings."
+    revision and actual final check result in the handoff. Archive only after
+    the judge accepts the result; implementation approval and a passing check do
+    not authorize it. A successful traceability check does not establish
+    assertion quality. Never mark missing or stale evidence as passed. Before
+    and after native OpenSpec archive, read .cliewen-openspec/closure.md and
+    apply its outcome-appropriate guidance and existing feature settings. When
+    the result is implemented and verified, commit it and ask the judge to
+    accept it once by recording an accept-change decision request. Write a
+    request body with title, question, options accept, request-changes and
+    reject (each with id and effect), evidence, risks, recommendation and
+    requestedBy; then run cliewen-openspec decision request --point
+    accept-change --subject <change> --from <file>. The request binds the
+    committed result and the tip of the integration branch, so commit first and
+    merge that branch if the command asks you to. After the request, only the
+    change's own files may change until it is integrated: OpenSpec's archive,
+    the synced specs, decision files and test review records. Make other edits,
+    such as a plan entry or a guide, before you request acceptance, or as direct
+    work after integration. Show the request and stop until the judge answers.
+    Record the answer with cliewen-openspec decision answer, with the person's
+    own words in --statement when you relay them, and commit the decision file.
+    After request-changes, make the changes, verify them and ask for acceptance
+    again. After reject, stop the change. After accept, archive the change with
+    native OpenSpec and integrate it by acceptance.integration in
+    .cliewen-openspec/config.yaml (push to the integration branch, or open a
+    pull request) without asking again. Do not archive before accept. Before you
+    push tracked work or open its pull request, run cliewen-openspec decision
+    check. When it fails, request acceptance for the reported change and stop.
+    Never push tracked work to the integration branch while the check fails."

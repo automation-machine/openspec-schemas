@@ -38,7 +38,7 @@ For delivery, apply the existing coverage, assertion-effectiveness, lifecycle, a
 
 For discovery or a combined no-change/further-investigation outcome, retain actual findings, uncertainty, recommendation, decision status, and experiment cleanup results. Follow that workflow's native skip-specs contract. These findings do not establish unimplemented product behavior and require no synthetic product execution evidence. Existing outcome consistency and approval rules still apply.
 
-Obtain the required archive authorization without asking again when it was already given. Follow native OpenSpec synchronization and archive, using resolved paths and explicit user choices. Report pending synchronization honestly if the selected native route leaves specs unsynchronized. Do not infer acceptance, ticket completion, deployment, or Git integration from archive alone.
+Archive only after the judge accepted the result with accept-change, and do not ask again once accepted. Follow native OpenSpec synchronization and archive, using resolved paths and explicit user choices. Report pending synchronization honestly if the selected native route leaves specs unsynchronized. Do not infer acceptance, ticket completion, deployment, or Git integration from archive alone.
 
 ## After the native operation
 
@@ -51,6 +51,14 @@ Use existing authorized ticket tools when applicable. Distinguish read access, w
 For delivered behavior with evidence enabled, finish the tracked closure edits and commit the reviewed inputs. Once the permanent specs reflect the change, collect fresh evidence and run Cliewen check. For one affected capability, use --capability NAME on both the Node adapter and check. Use the whole-project scope when evidence must cover multiple capabilities together. Archive or any later commit makes earlier reports historical. Keep reports ignored and untracked. Report the tested revision and result, including pending verification. No-delivery outcomes retain their own review contract.
 
 Finish with a brief handoff: actual archive location, spec synchronization result, remaining work or pending updates, and relevant verification limits. Use existing records rather than a mandatory new artifact.
+
+## Acceptance
+
+When the result is implemented and verified, commit it and ask the judge to accept it once by recording an accept-change decision request. Write a request body with title, question, options accept, request-changes and reject (each with id and effect), evidence, risks, recommendation and requestedBy; then run cliewen-openspec decision request --point accept-change --subject <change> --from <file>. The request binds the committed result and the tip of the integration branch, so commit first and merge that branch if the command asks you to.
+After the request, only the change's own files may change until it is integrated: OpenSpec's archive, the synced specs, decision files and test review records. Make other edits, such as a plan entry or a guide, before you request acceptance, or as direct work after integration.
+Show the request and stop until the judge answers. Record the answer with cliewen-openspec decision answer, with the person's own words in --statement when you relay them, and commit the decision file.
+After request-changes, make the changes, verify them and ask for acceptance again. After reject, stop the change. After accept, archive the change with native OpenSpec and integrate it by acceptance.integration in .cliewen-openspec/config.yaml (push to the integration branch, or open a pull request) without asking again. Do not archive before accept.
+Before you push tracked work or open its pull request, run cliewen-openspec decision check. When it fails, request acceptance for the reported change and stop. Never push tracked work to the integration branch while the check fails.
 
 ## Writing policy
 

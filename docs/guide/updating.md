@@ -47,7 +47,7 @@ Review the preview's `writes` and `deletes` lists. `writes` includes templates/s
 npx --no-install cliewen-openspec update --json
 ```
 
-Update does not accept `--default`; it preserves `openspec/config.yaml` byte-for-byte. All commands accept `--root PATH` if you need to select a different project. An unchanged installation reports empty `writes` and `deletes` lists.
+Update does not accept `--default`. It keeps `openspec/config.yaml` as written except for Cliewen's own entry under `operations.archive.guidance`, which it adds or refreshes. All commands accept `--root PATH` if you need to select a different project. An unchanged installation reports empty `writes` and `deletes` lists.
 
 ### Apply an update from a restricted workspace
 

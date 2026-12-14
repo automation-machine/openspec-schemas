@@ -13,6 +13,7 @@ import { deliveryFiles } from './delivery.js';
 import { discoveryFiles } from './discovery.js';
 import { allFiles } from './all.js';
 import { template } from './schema-source.js';
+import { withArchiveEntry, withoutArchiveEntry } from './operations-guidance.js';
 import { validateRegistry } from './ac.js';
 import { qualityDefaults, configureQuality, checkQuality, type QualitySettings } from './quality.js';
 export { nextId, renamePrefix, capabilityForPrefix } from './ac.js';
@@ -232,7 +233,7 @@ function recoverState(root: string) {
   fs.unlinkSync(jp);
 }
 type Manifest = { version: string; files: Record<string, string> };
-function bundledFiles(): Record<string, string> { return {...deliveryFiles(), ...discoveryFiles(), ...allFiles(), [`${state}/templates/learning.md`]: template('base/templates/learning.md'), [`${state}/planning.md`]: template('base/instructions/planning.md') + '\n## Work scoping\n\n' + template('base/instructions/work-scoping.md'), [`${state}/closure.md`]: template('base/instructions/closure.md') + '\n## Writing policy\n\n' + template('base/instructions/humanizer.md'), [`${state}/prototyping.md`]: template('base/instructions/prototyping.md'), [`${state}/product-context.md`]: template('base/instructions/product-context.md'), [`${state}/context-selection.md`]: template('base/instructions/context-selection.md'), [`${state}/ci-inspection.md`]: template('base/instructions/ci-inspection.md')}; }
+function bundledFiles(): Record<string, string> { return {...deliveryFiles(), ...discoveryFiles(), ...allFiles(), [`${state}/templates/learning.md`]: template('base/templates/learning.md'), [`${state}/planning.md`]: template('base/instructions/planning.md') + '\n## Work scoping\n\n' + template('base/instructions/work-scoping.md'), [`${state}/closure.md`]: template('base/instructions/closure.md') + '\n## Acceptance\n\n' + template('base/instructions/acceptance.md') + '\n## Writing policy\n\n' + template('base/instructions/humanizer.md'), [`${state}/prototyping.md`]: template('base/instructions/prototyping.md'), [`${state}/product-context.md`]: template('base/instructions/product-context.md'), [`${state}/context-selection.md`]: template('base/instructions/context-selection.md'), [`${state}/ci-inspection.md`]: template('base/instructions/ci-inspection.md')}; }
 function manifestText(files: Record<string, string>): string {
   return JSON.stringify({version, files: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, hash(content)]))}, null, 2) + '\n';
 }
@@ -343,6 +344,8 @@ function planUninstall(root: string, dryRun: boolean, replacement?: string): {wr
     // Replace only the explicitly selected default; preserve unrelated YAML values and comments.
     changes[cfgPath] = doc.toString();
   }
+  const stripped = withoutArchiveEntry(changes[cfgPath] ?? original);
+  if (stripped !== null) changes[cfgPath] = stripped;
   changes[`${state}/manifest.json`] = null;
   transaction(root, changes, dryRun);
   return {writes: Object.keys(changes).filter(file => changes[file] !== null), deletes: Object.keys(changes).filter(file => changes[file] === null)};
@@ -376,6 +379,11 @@ function planUpdate(root: string): Record<string, string | null> {
       changes[file] = null;
     }
   }
+  const cfgPath = 'openspec/config.yaml';
+  if (fs.existsSync(local(root, cfgPath))) {
+    const updated = withArchiveEntry(read(local(root, cfgPath)));
+    if (updated !== null) changes[cfgPath] = updated;
+  }
   // Publish new ownership only after every content change; rollback includes the old manifest.
   const manifest = manifestText(files);
   if (read(mp) !== manifest) changes[manifestPath] = manifest;
@@ -405,6 +413,7 @@ function planInit(root: string, makeDefault: boolean): Record<string, string | n
   if (!fs.existsSync(local(root, ignore))) writes[ignore] = 'evidence.json\ntransaction.json\nreview-output/\n';
   const cfgPath = 'openspec/config.yaml';
   const original = fs.existsSync(local(root, cfgPath)) ? read(local(root, cfgPath)) : '';
+  let configText = original;
   if (makeDefault) {
     const doc = parseDocument(original || '{}'); if (doc.errors.length) throw Error(doc.errors[0].message);
     if (doc.contents !== null && !isMap(doc.contents)) throw Error('OpenSpec config must be a YAML mapping');
@@ -412,8 +421,11 @@ function planInit(root: string, makeDefault: boolean): Record<string, string | n
     doc.set('schema', 'cliewen-delivery');
     const after = {...doc.toJS()}; delete after.schema;
     if (!isDeepStrictEqual(before, after)) throw Error('Selecting the default would change other YAML values through shared anchors; resolve those aliases explicitly before init.');
-    const next = doc.toString(); if (next !== original) writes[cfgPath] = next;
+    configText = doc.toString();
   }
+  // OpenSpec's archive skill reads only the project's operations guidance, so Cliewen's acceptance guard lives there.
+  configText = withArchiveEntry(configText) ?? configText;
+  if (configText !== original) writes[cfgPath] = configText;
   const manifest = manifestText(files);
   if (!fs.existsSync(mp) || read(mp) !== manifest) writes[`${state}/manifest.json`] = manifest;
   return writes;

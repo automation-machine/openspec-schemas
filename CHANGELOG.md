@@ -15,6 +15,9 @@ Changes that matter to projects using Cliewen for OpenSpec.
 - `decision request --point accept-change` refuses to run on the tip of the integration branch, where it bound the same commit as base and candidate and the push check later failed. Commit the change on a branch and ask there.
 - Changes accepted together can be archived in separate pushes; `decision check` used to fail the second archive. [decision check](docs/guide/cli.md#decision-check)
 - The guides and tests now use OpenSpec 2.4.1, which needs Node 22.20 or newer. Cliewen's schemas are unchanged and still target OpenSpec 2. After upgrading OpenSpec, run `openspec update` in the project and again outside any project to refresh the skills OpenSpec installs for the whole machine. [Update OpenSpec](docs/guide/updating.md)
+- OpenSpec's own archive skill now reaches Cliewen's acceptance step. `init` and `update` add one entry that starts with "Cliewen:" to `operations.archive.guidance` in `openspec/config.yaml`; before this, asking an agent to "archive the change" skipped acceptance. Your other entries, keys and comments stay, `uninstall` removes only Cliewen's entry, and a config that cannot be edited safely is left unchanged with an error. This is the one change to `openspec/config.yaml` that `update` makes. [Archive from OpenSpec's own skill](docs/guide/workflow.md#archive-from-openspecs-own-skill)
+- Delivery and Combined now check plan approval at the start of apply, so "implement the change" in OpenSpec's apply skill stops until the plan is approved. The proposal step says that approval comes after `tasks.md`.
+- `decision check` also lets test review records under `.cliewen-openspec/reviews/` change after acceptance, so the closure review no longer needs a revert and a second push. [decision check](docs/guide/cli.md#decision-check)
 
 ## 0.8.2 (2026-11-30)
 

@@ -1,0 +1,1 @@
+Before you implement, run cliewen-openspec decision list --json and find this change's approve-proposal decision. If none is answered approve, do not implement: read the approval steps in openspec instructions tasks --change <change>, ask for approval of the plan once, and stop until the judge answers.

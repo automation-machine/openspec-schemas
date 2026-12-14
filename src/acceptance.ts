@@ -94,12 +94,13 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
 
 // The archive the agent makes after `accept` needs no new acceptance: the
 // accepted tree must be at a commit between the accepted base and the
-// candidate, and everything after it may touch only changes, synced specs and
-// decision files. Other changes there are checked on their own, so changes
+// candidate, and everything after it may touch only changes, synced specs,
+// decision files and test review records (closure writes one per capability). Other changes there are checked on their own, so changes
 // accepted together can be archived one push at a time. The accepted base must
 // be in the base's history, so one push still integrates one accepted state.
+const reviewsDirectory = '.cliewen-openspec/reviews/';
 function archivedAfterAcceptance(root: string, base: string, candidate: string, accepted: DecisionRecord[]): string | null {
-  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/');
+  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith(reviewsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/');
   for (const record of accepted) {
     if (!isTreeSubject(record.subject)) continue;
     const {tree, base: acceptedBase} = record.subject;

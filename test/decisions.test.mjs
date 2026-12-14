@@ -549,3 +549,32 @@ test('a summary joins no sentences and adds no "because" [DESQ-024] [Test-type: 
   assert.doesNotMatch(summary, /because/);
   assert.doesNotMatch(summary, /\.; /);
 });
+
+const applyCheck = /decision list --json[\s\S]*approve-proposal decision[\s\S]*do not implement[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
+const timing = /Plan approval is asked once, after tasks\.md/;
+
+test('the apply instruction checks plan approval before implementation [DESQ-025] [Test-type: Unit] [Case: apply-check] [Coverage: positive]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) assert.match(schema.apply.instruction, applyCheck, name);
+});
+
+test('the check sits only in the apply instruction and holds no request steps [DESQ-025] [Test-type: Unit] [Case: apply-only] [Coverage: negative]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    for (const artifact of schema.artifacts) assert.doesNotMatch(artifact.instruction, applyCheck, `${name} ${artifact.id}`);
+    assert.doesNotMatch(schema.apply.instruction, requestGuidance, name);
+  }
+});
+
+test('the proposal step says approval comes after tasks [DESQ-026] [Test-type: Unit] [Case: proposal-timing] [Coverage: positive]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) assert.match(schema.artifacts.find(artifact => artifact.id === 'proposal').instruction, timing, name);
+});
+
+test('only the proposal step carries the approval timing [DESQ-026] [Test-type: Unit] [Case: proposal-only] [Coverage: negative]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    for (const artifact of schema.artifacts.filter(artifact => artifact.id !== 'proposal')) assert.doesNotMatch(artifact.instruction, timing, `${name} ${artifact.id}`);
+    assert.doesNotMatch(schema.apply.instruction, timing, name);
+  }
+});

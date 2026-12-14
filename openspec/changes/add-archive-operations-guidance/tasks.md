@@ -4,13 +4,13 @@
 
 ## Work and completion checks
 
-- [ ] 1.1 Let `.cliewen-openspec/reviews/` change after acceptance in `src/acceptance.ts`. Tests (Integration): "A review record after acceptance passes", positive and negative. Check: `npm test`.
-- [ ] 1.2 Add the plan approval check to the apply instruction of Delivery and Combined, and the approval-timing sentence to their proposal instruction. Tests (Unit): "The apply instruction checks approval" and "The proposal step names the approval point", positive and negative. Check: `npm test`.
-- [ ] 1.3 Add the acceptance steps to the installed `.cliewen-openspec/closure.md`, built from `schemas/base/instructions/acceptance.md`, and add the sentence about review and decision records to that file. Tests (Unit): "The installed text carries the archive rules", positive and negative. Check: `npm test`.
-- [ ] 1.4 Write the "Cliewen:" entry in `init` and `update`, keeping other entries and comments, and refuse a file whose `operations` shape cannot be edited. Tests (Integration): "Install writes the entry beside the project's own", "A file that cannot be edited safely is refused" and "Update replaces only Cliewen's entry", positive and negative. Check: `npm test`.
-- [ ] 1.5 Remove the entry in `uninstall`, with its empty parents. Tests (Integration): "Uninstall leaves the project's guidance", positive and negative. Check: `npm test`.
-- [ ] 1.6 Replace this repository's hand-written `operations.archive` entry by running `update`, and add the Decision 045 amendment note. Check: `cliewen-openspec update --dry-run` reports no pending write, and `cliewen-openspec docs check` passes.
-- [ ] 1.7 Update `docs/guide/` (cli, updating, change flow), `docs/configuration.md` and `CHANGELOG.md`, and remove the delivered inbox item from the plan. Check: `cliewen-openspec docs check`.
+- [x] 1.1 Let `.cliewen-openspec/reviews/` change after acceptance in `src/acceptance.ts`. Tests (Integration): "A review record after acceptance passes", positive and negative. Check: `npm test`.
+- [x] 1.2 Add the plan approval check to the apply instruction of Delivery and Combined, and the approval-timing sentence to their proposal instruction. Tests (Unit): "The apply instruction checks approval" and "The proposal step names the approval point", positive and negative. Check: `npm test`.
+- [x] 1.3 Add the acceptance steps to the installed `.cliewen-openspec/closure.md`, built from `schemas/base/instructions/acceptance.md`, and add the sentence about review and decision records to that file. Tests (Unit): "The installed text carries the archive rules", positive and negative. Check: `npm test`.
+- [x] 1.4 Write the "Cliewen:" entry in `init` and `update`, keeping other entries and comments, and refuse a file whose `operations` shape cannot be edited. Tests (Integration): "Install writes the entry beside the project's own", "A file that cannot be edited safely is refused" and "Update replaces only Cliewen's entry", positive and negative. Check: `npm test`.
+- [x] 1.5 Remove the entry in `uninstall`, with its empty parents. Tests (Integration): "Uninstall leaves the project's guidance", positive and negative. Check: `npm test`.
+- [x] 1.6 Replace this repository's hand-written `operations.archive` entry by running `update`, and add the Decision 045 amendment note. Check: `cliewen-openspec update --dry-run` reports no pending write, and `cliewen-openspec docs check` passes.
+- [x] 1.7 Update `docs/guide/` (cli, updating, change flow), `docs/configuration.md` and `CHANGELOG.md`, and remove the delivered inbox item from the plan. Check: `cliewen-openspec docs check`.
 
 ## Final review
 

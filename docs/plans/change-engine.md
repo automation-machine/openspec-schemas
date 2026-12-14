@@ -64,7 +64,6 @@ This inventory comes from a read of both repositories on December 10, 2026. Rech
 - External reference repair.
 - Identifier allocation for artifact types beyond acceptance criteria and decisions.
 - Ticket-system adapters for plans.
-- Write Cliewen's plan approval, acceptance and closure guidance under `operations.apply` and `operations.archive` in `openspec/config.yaml` ([Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../decisions/045-attach-cliewen-steps-to-openspec-operations.md)). The delivery change also carries two findings from [the acceptance trial](../testing/decision-guidance-agent-001.md): allow `.cliewen-openspec/reviews/` after acceptance, and say that plan approval comes after `tasks.md`.
 - Adding a ruleset that requires `decision-check` on this repository's `main` is the owner's decision. Without it, the check detects an unaccepted push but does not stop it.
 - A new agent session cannot find the active plan on its own, or know that the next milestone should become an OpenSpec change. The next-work command in milestone 4b should solve this without requiring a pointer in `AGENTS.md`.
 - The enforcement agreement, moved out of milestone 2 by the owner on December 11, 2026: compare the protection a user wants with the host's rules, notice when those rules change, and change them only after a decision. Proposal: [`add-enforcement-agreement`](../../openspec/changes/add-enforcement-agreement/proposal.md).

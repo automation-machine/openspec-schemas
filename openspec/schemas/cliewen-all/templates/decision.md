@@ -15,6 +15,6 @@ outcome: further-investigation
 
 ## Approval and remaining uncertainty
 
-<!-- Record actual human agreement and its scope before accepted status. Until then preserve the AC registry/mappings and leave draft IDs unassigned. Implementation approval does not authorize archive, push, or an external PR. -->
+<!-- Record actual human agreement and its scope before accepted status. Implementation approval does not authorize archive, push, or a pull request; the judge's acceptance of the result does. -->
 
 ## Durable record and follow-up

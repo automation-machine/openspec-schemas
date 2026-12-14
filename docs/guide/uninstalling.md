@@ -49,6 +49,6 @@ Apply recovers a leftover valid transaction first, then checks conflicts and ref
 
 Review the resulting Git diff. `check` reports not-installed after removal; run `init` again if you want to restore the schemas. Reinstallation retains configuration and the AC high-water marks, rather than restarting numbering. Removing the npm dependency is a separate choice, performed after the resource command if desired.
 
-## Remove optional archive guidance
+## Remove the archive guidance
 
-If you added the [archive operation entry](workflow.md#use-the-reference-from-a-separate-archive-session) for the installed closure reference, remove that exact entry from `operations.archive.guidance` in `openspec/config.yaml` when uninstalling. Preserve other entries and settings. The installer preserves this project-owned configuration even though it removes its unchanged closure reference. A stale pointer does not disable native archive, but the agent must report that it cannot load the reference.
+Uninstall removes the [archive entry](workflow.md#archive-from-openspecs-own-skill) that starts with "Cliewen:" from `operations.archive.guidance` in `openspec/config.yaml`, and `guidance`, `archive` and `operations` when they become empty. Your other entries, keys and comments stay. If you copied the entry by hand under a different wording, remove it yourself: a stale pointer does not disable native archive, but the agent must report that it cannot load the reference.

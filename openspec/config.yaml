@@ -2,4 +2,9 @@ schema: cliewen-delivery
 operations:
   archive:
     guidance:
-      - For changes using cliewen-delivery, cliewen-discovery, or cliewen-all, read .cliewen-openspec/config.yaml and .cliewen-openspec/closure.md and apply the relevant closure guidance before and after archive.
+      - "Cliewen: For a change that uses cliewen-delivery, cliewen-discovery or
+        cliewen-all, archive only a result the judge accepted. Read
+        .cliewen-openspec/closure.md; when this change has no accept-change
+        decision answered accept, request acceptance as it describes and stop
+        before you sync specs or move the change. After the archive, apply the
+        closure guidance there, including integration."

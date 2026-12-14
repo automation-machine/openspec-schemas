@@ -257,18 +257,18 @@ artifacts:
       ciInspection configured and enabled, read
       .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
       no integration authorization. Until real human agreement is recorded as
-      status: accepted in decision.md, preserve product code, tests, permanent
-      specs, the AC registry, and capability mappings. Do not allocate new
-      acceptance IDs or register mappings, even for drafts; leave draft IDs
-      unassigned. If you allocate too early, report the error and stop; do not
-      reset counters or claim the stage passed. Implementation approval does not
-      authorize archive, push, or an external pull request. Use one proposal for
-      the whole change: state the question, motivation, scope, constraints,
+      status: accepted in decision.md, preserve product code, tests, and
+      permanent specs. Allocate acceptance IDs when you write specs, as in
+      Delivery. Implementation approval does not authorize archive, push, or a
+      pull request; the judge's acceptance of the result does. Use one proposal
+      for the whole change: state the question, motivation, scope, constraints,
       decision criteria, and investigation limits. Read existing specs and
       knowledge. Do not assume investigation will justify delivery. Update the
       same proposal's change/capability/impact sections after the
       recommendation; do not create a second proposal or duplicate investigation
-      findings."
+      findings. Plan approval is asked once, after tasks.md, when every planning
+      artifact exists. Writing this proposal does not need it, and a stop after
+      the proposal comes from OpenSpec's own flow, not from a Cliewen approval."
   - id: investigation
     generates: investigation.md
     description: Alternatives and observed evidence
@@ -525,12 +525,10 @@ artifacts:
       ciInspection configured and enabled, read
       .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
       no integration authorization. Until real human agreement is recorded as
-      status: accepted in decision.md, preserve product code, tests, permanent
-      specs, the AC registry, and capability mappings. Do not allocate new
-      acceptance IDs or register mappings, even for drafts; leave draft IDs
-      unassigned. If you allocate too early, report the error and stop; do not
-      reset counters or claim the stage passed. Implementation approval does not
-      authorize archive, push, or an external pull request. Keep findings in
+      status: accepted in decision.md, preserve product code, tests, and
+      permanent specs. Allocate acceptance IDs when you write specs, as in
+      Delivery. Implementation approval does not authorize archive, push, or a
+      pull request; the judge's acceptance of the result does. Keep findings in
       this change and link them from the decision. A separate discovery change
       or delivery handoff is unnecessary for this schema. Compare plausible
       alternatives, including keeping the existing system when relevant.
@@ -812,13 +810,11 @@ artifacts:
       ciInspection configured and enabled, read
       .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
       no integration authorization. Until real human agreement is recorded as
-      status: accepted in decision.md, preserve product code, tests, permanent
-      specs, the AC registry, and capability mappings. Do not allocate new
-      acceptance IDs or register mappings, even for drafts; leave draft IDs
-      unassigned. If you allocate too early, report the error and stop; do not
-      reset counters or claim the stage passed. Implementation approval does not
-      authorize archive, push, or an external pull request. Use decision.md for
-      both the outcome and chosen design, linking to investigation findings
+      status: accepted in decision.md, preserve product code, tests, and
+      permanent specs. Allocate acceptance IDs when you write specs, as in
+      Delivery. Implementation approval does not authorize archive, push, or a
+      pull request; the judge's acceptance of the result does. Use decision.md
+      for both the outcome and chosen design, linking to investigation findings
       instead of copying them. Do not create a separate design.md artifact.
       Frontmatter must include type: decision, status: proposed or accepted, and
       outcome: delivery, no-change, or further-investigation. Only human
@@ -1093,37 +1089,36 @@ artifacts:
       ciInspection configured and enabled, read
       .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
       no integration authorization. Until real human agreement is recorded as
-      status: accepted in decision.md, preserve product code, tests, permanent
-      specs, the AC registry, and capability mappings. Do not allocate new
-      acceptance IDs or register mappings, even for drafts; leave draft IDs
-      unassigned. If you allocate too early, report the error and stop; do not
-      reset counters or claim the stage passed. Implementation approval does not
-      authorize archive, push, or an external pull request. These product-spec
-      instructions apply only when decision.md declares outcome: delivery. Use
-      the chosen design in decision.md and do not reopen investigation
-      implicitly. For outcome: no-change or further-investigation, set native
-      skip_specs: true in .openspec.yaml; this artifact is skipped by OpenSpec.
-      Do not create placeholder specs or fake requirements. Use OpenSpec
-      ADDED/MODIFIED/REMOVED/RENAMED Requirements sections, ### Requirement and
-      #### Scenario headings with WHEN/THEN steps. When a user's situation helps
-      narrow an acceptance criterion, briefly describe the circumstance that
-      matters and express the expected outcome in the OpenSpec scenario. If the
-      criterion is already clear, skip the description without explanation. New
-      capabilities need a meaningful ## Purpose. MODIFIED must copy the entire
-      existing requirement and all scenarios. With evidence enabled, preserve
-      stable bracketed AC IDs and Test-type. Give each scenario one Test-type
-      line per required verification boundary. Use distinct names from
-      testing.types (defaults Unit, Integration, E2E). Configured names replace
-      the defaults. When several types are required, collect a passing result
-      for each. Use ac.capabilities in config to map the OpenSpec capability
-      name (its specs directory name) to a stable prefix, such as EXPORT or EXP.
-      Register new capability mappings before allocating with cliewen-openspec
-      ac next --capability NAME. Choose a recognizable abbreviation with the
-      user if it is not established; never silently assign an existing or
-      historical prefix to another capability. Use ac.padding (default 3).
-      Rename established prefixes only with cliewen-openspec ac rename-prefix
-      CAPABILITY PREFIX; the sequence continues and old IDs remain unchanged.
-      Changed meaning needs review and a new ID; do not renumber wording edits."
+      status: accepted in decision.md, preserve product code, tests, and
+      permanent specs. Allocate acceptance IDs when you write specs, as in
+      Delivery. Implementation approval does not authorize archive, push, or a
+      pull request; the judge's acceptance of the result does. These
+      product-spec instructions apply only when decision.md declares outcome:
+      delivery. Use the chosen design in decision.md and do not reopen
+      investigation implicitly. For outcome: no-change or further-investigation,
+      set native skip_specs: true in .openspec.yaml; this artifact is skipped by
+      OpenSpec. Do not create placeholder specs or fake requirements. Use
+      OpenSpec ADDED/MODIFIED/REMOVED/RENAMED Requirements sections, ###
+      Requirement and #### Scenario headings with WHEN/THEN steps. When a user's
+      situation helps narrow an acceptance criterion, briefly describe the
+      circumstance that matters and express the expected outcome in the OpenSpec
+      scenario. If the criterion is already clear, skip the description without
+      explanation. New capabilities need a meaningful ## Purpose. MODIFIED must
+      copy the entire existing requirement and all scenarios. With evidence
+      enabled, preserve stable bracketed AC IDs and Test-type. Give each
+      scenario one Test-type line per required verification boundary. Use
+      distinct names from testing.types (defaults Unit, Integration, E2E).
+      Configured names replace the defaults. When several types are required,
+      collect a passing result for each. Use ac.capabilities in config to map
+      the OpenSpec capability name (its specs directory name) to a stable
+      prefix, such as EXPORT or EXP. Register new capability mappings before
+      allocating with cliewen-openspec ac next --capability NAME. Choose a
+      recognizable abbreviation with the user if it is not established; never
+      silently assign an existing or historical prefix to another capability.
+      Use ac.padding (default 3). Rename established prefixes only with
+      cliewen-openspec ac rename-prefix CAPABILITY PREFIX; the sequence
+      continues and old IDs remain unchanged. Changed meaning needs review and a
+      new ID; do not renumber wording edits."
   - id: tasks
     generates: tasks.md
     description: Delivery tasks or genuine closure checks
@@ -1381,15 +1376,13 @@ artifacts:
       ciInspection configured and enabled, read
       .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
       no integration authorization. Until real human agreement is recorded as
-      status: accepted in decision.md, preserve product code, tests, permanent
-      specs, the AC registry, and capability mappings. Do not allocate new
-      acceptance IDs or register mappings, even for drafts; leave draft IDs
-      unassigned. If you allocate too early, report the error and stop; do not
-      reset counters or claim the stage passed. Implementation approval does not
-      authorize archive, push, or an external pull request. The implementation
-      and testing guidance that follows applies only to outcome: delivery in
-      decision.md. Link its chosen approach instead of writing design.md or
-      repeating investigation findings. For outcome: no-change or
+      status: accepted in decision.md, preserve product code, tests, and
+      permanent specs. Allocate acceptance IDs when you write specs, as in
+      Delivery. Implementation approval does not authorize archive, push, or a
+      pull request; the judge's acceptance of the result does. The
+      implementation and testing guidance that follows applies only to outcome:
+      delivery in decision.md. Link its chosen approach instead of writing
+      design.md or repeating investigation findings. For outcome: no-change or
       further-investigation, do not invent implementation or test tasks. Use
       tasks.md only for genuine closure work such as reviewing the
       recommendation, retaining useful knowledge, and cleaning isolated
@@ -1475,7 +1468,24 @@ artifacts:
       instructions with --json and read their contextFiles. Artifact-generation
       instructions do not replace apply instructions. If apply is blocked,
       resolve its prerequisites and retrieve it again before work; retain the
-      response when the project requires instruction records."
+      response when the project requires instruction records. When every
+      planning artifact of the change exists, after tasks.md, ask for approval
+      of the plan once by recording the question as a decision request instead
+      of asking only in conversation. Write a request body as YAML with title,
+      question, options (each with id and effect), evidence, risks,
+      recommendation (option and reason) and requestedBy; then run
+      cliewen-openspec decision request --point approve-proposal --subject
+      <change> --from <file>. Show the person the request's title, question,
+      options, evidence, risks and recommendation, and stop until they answer.
+      When the person answers in conversation, run cliewen-openspec decision
+      answer <id> --option <option> --by <their name> --via agent --reason
+      <reason> --statement \"<their own words>\". Do not answer on their behalf,
+      choose an option they did not give, or paraphrase their statement. If the
+      command is unavailable or fails, ask in conversation, say that the answer
+      was not recorded, and report the error. A recorded answer is a declared
+      record, not proof of who answered. It does not replace existing approval
+      boundaries, and it authorizes nothing beyond the chosen option's stated
+      effect."
 apply:
   requires:
     - tasks
@@ -1721,18 +1731,16 @@ apply:
     integration/review work with ciInspection configured and enabled, read
     .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
     no integration authorization. Until real human agreement is recorded as
-    status: accepted in decision.md, preserve product code, tests, permanent
-    specs, the AC registry, and capability mappings. Do not allocate new
-    acceptance IDs or register mappings, even for drafts; leave draft IDs
-    unassigned. If you allocate too early, report the error and stop; do not
-    reset counters or claim the stage passed. Implementation approval does not
-    authorize archive, push, or an external pull request. For this combined
-    schema, read decision.md first. Outcome-specific instructions here determine
-    whether the delivery guidance that follows applies. For outcome: delivery,
-    production implementation requires status: accepted following actual human
-    agreement. If status remains proposed, stop at that review boundary. Use
-    decision.md as the design source, run per-task tests as configured, collect
-    change-scoped evidence, and check before archive. For outcome: no-change or
+    status: accepted in decision.md, preserve product code, tests, and permanent
+    specs. Allocate acceptance IDs when you write specs, as in Delivery.
+    Implementation approval does not authorize archive, push, or a pull request;
+    the judge's acceptance of the result does. For this combined schema, read
+    decision.md first. Outcome-specific instructions here determine whether the
+    delivery guidance that follows applies. For outcome: delivery, production
+    implementation requires status: accepted following actual human agreement.
+    If status remains proposed, stop at that review boundary. Use decision.md as
+    the design source, run per-task tests as configured, collect change-scoped
+    evidence, and check before archive. For outcome: no-change or
     further-investigation, do not implement production code, allocate product AC
     IDs, or collect fake product evidence. Confirm native skip_specs: true,
     complete only genuine closure checks in tasks.md, and use check for outcome
@@ -1740,7 +1748,11 @@ apply:
     yourself, then archive with --skip-specs only when authorized. Completing
     artifact files or setting accepted text does not establish that human
     agreement occurred. Preserve the actual approval source and never claim it
-    without evidence. For delivery, complete the review under \"Review delivery
+    without evidence. Before you implement, run cliewen-openspec decision list
+    --json and find this change's approve-proposal decision. If none is answered
+    approve, do not implement: read the approval steps in openspec instructions
+    tasks --change <change>, ask for approval of the plan once, and stop until
+    the judge answers. For delivery, complete the review under \"Review delivery
     scope before implementation\" in .cliewen-openspec/planning.md before
     starting implementation tasks. Apply the work-scoping review even when
     optional planning is disabled. Then follow \"Assess implementation
@@ -1820,9 +1832,31 @@ apply:
     in a project-local ignored directory. After collection, any later commit,
     including documentation-only or metadata changes, makes earlier evidence
     stale. Recollect and rerun check after the last commit; report the tested
-    revision and actual final check result in the handoff. Archive requires its
-    own authorization; do not infer it from implementation approval or a passing
-    check. A successful traceability check does not establish assertion quality.
-    Never mark missing or stale evidence as passed. Before and after native
-    OpenSpec archive, read .cliewen-openspec/closure.md and apply its
-    outcome-appropriate guidance and existing feature settings."
+    revision and actual final check result in the handoff. Archive only after
+    the judge accepts the result; implementation approval and a passing check do
+    not authorize it. A successful traceability check does not establish
+    assertion quality. Never mark missing or stale evidence as passed. Before
+    and after native OpenSpec archive, read .cliewen-openspec/closure.md and
+    apply its outcome-appropriate guidance and existing feature settings. When
+    the result is implemented and verified, commit it and ask the judge to
+    accept it once by recording an accept-change decision request. Write a
+    request body with title, question, options accept, request-changes and
+    reject (each with id and effect), evidence, risks, recommendation and
+    requestedBy; then run cliewen-openspec decision request --point
+    accept-change --subject <change> --from <file>. The request binds the
+    committed result and the tip of the integration branch, so commit first and
+    merge that branch if the command asks you to. After the request, only the
+    change's own files may change until it is integrated: OpenSpec's archive,
+    the synced specs, decision files and test review records. Make other edits,
+    such as a plan entry or a guide, before you request acceptance, or as direct
+    work after integration. Show the request and stop until the judge answers.
+    Record the answer with cliewen-openspec decision answer, with the person's
+    own words in --statement when you relay them, and commit the decision file.
+    After request-changes, make the changes, verify them and ask for acceptance
+    again. After reject, stop the change. After accept, archive the change with
+    native OpenSpec and integrate it by acceptance.integration in
+    .cliewen-openspec/config.yaml (push to the integration branch, or open a
+    pull request) without asking again. Do not archive before accept. Before you
+    push tracked work or open its pull request, run cliewen-openspec decision
+    check. When it fails, request acceptance for the reported change and stop.
+    Never push tracked work to the integration branch while the check fails."

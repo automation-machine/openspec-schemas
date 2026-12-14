@@ -200,7 +200,7 @@ During delivery, the Delivery and Combined schemas guide the agent through two s
 | Missing requirement | The plan omits headers for an empty CSV export. | The export returns an empty file, or there is no evidence that it returns headers. |
 | Extra behavior | A task adds scheduled exports to a request for manual exports. | The diff adds a scheduler that the approved plan did not mention. |
 
-The agent can fix a clear omission within scope. The scope owner can accept an addition, remove it, or defer it. The agent records the choice in the change, so the archive review uses the agreed scope. A pending decision leaves the affected item open, and independent work can continue. Direct `openspec archive` needs a separate request to perform the agent review. [Archive session guidance](#use-the-reference-from-a-separate-archive-session)
+The agent can fix a clear omission within scope. The scope owner can accept an addition, remove it, or defer it. The agent records the choice in the change, so the archive review uses the agreed scope. A pending decision leaves the affected item open, and independent work can continue. Direct `openspec archive` needs a separate request to perform the agent review. [Archive session guidance](#archive-from-openspecs-own-skill)
 
 ## Assess implementation readiness
 
@@ -318,18 +318,21 @@ When the destination is unclear or notes are collected at release time, the agen
 
 This runs as part of agent-led closure. A direct `openspec archive` command does not run the review. To specify a destination or turn the review off, see [release note settings](../configuration.md#release-notes-at-change-closure).
 
-### Use the reference from a separate archive session
+### Archive from OpenSpec's own skill
 
-OpenSpec 1.15.0, 1.17.0, and 2.0.0 expose advisory archive inputs. For a repository-local Cliewen installation, add this entry to `openspec/config.yaml` if you want the archive skill to find the reference independently:
+OpenSpec's archive skill reads the schema's text for nothing. It reads only the project's `operations.archive.guidance` in `openspec/config.yaml`. Without a pointer there, an agent asked to "archive the change" skips Cliewen's acceptance step. [An agent trial](../testing/decision-guidance-agent-001.md) and [the lifecycle investigation](../../openspec/changes/archive/2026-12-14-hook-into-openspec-lifecycle/investigation.md) saw this.
+
+`init` and `update` therefore add one entry to that list. It starts with "Cliewen:" and applies to changes on `cliewen-delivery`, `cliewen-discovery` and `cliewen-all`. It tells the agent to archive only a result the judge accepted, to request acceptance and stop otherwise, and to read `.cliewen-openspec/closure.md` for the acceptance steps and for the work after the archive, including integration.
 
 ```yaml
 operations:
   archive:
     guidance:
-      - For changes using cliewen-delivery, cliewen-discovery, or cliewen-all, read .cliewen-openspec/config.yaml and .cliewen-openspec/closure.md and apply the relevant closure guidance before and after archive.
+      - Your own guidance stays here
+      - "Cliewen: For a change that uses cliewen-delivery, ..."
 ```
 
-Merge the entry into your existing `operations.archive.guidance` list. Keep other entries, `operations.apply`, rules, context, schema selection, and comments. Do not replace the whole configuration with this snippet. Cliewen installation leaves this project-owned setting untouched.
+Cliewen owns only entries that start with "Cliewen:". `update` replaces that entry when its wording changes, and `uninstall` removes it, together with `guidance`, `archive` and `operations` when they become empty. Your other entries, other keys and comments stay. If `operations` or `guidance` has a different shape than a mapping and a list, `init` and `update` stop and write nothing, so you can fix the file first.
 
 For an active change, inspect what OpenSpec returns:
 
@@ -337,9 +340,9 @@ For an active change, inspect what OpenSpec returns:
 npx --no-install openspec instructions archive --change add-csv-export --json
 ```
 
-The `operationGuidance` array should include the added entry and any previous guidance. The name must identify an existing active change; replace `add-csv-export` with your change. Native paths, archive steps, explicit choices, and project policy remain controlling. The entry applies to the three Cliewen schemas, so other workflows keep their own closure rules. Standalone-store layouts are outside this example's tested scope.
+The `operationGuidance` array should include the Cliewen entry and your own. The name must identify an existing active change; replace `add-csv-export` with your change. Native paths, archive steps, explicit choices, and project policy remain controlling. Standalone-store layouts are outside the tested scope.
 
-This reaches agents using an OpenSpec archive skill that reads operation inputs. Running `openspec archive` directly does not execute the reference. Request the review separately before and after that command. If operation inputs are unavailable in your tool setup, use the same manual path. Neither a missing reference nor an unavailable advisory lookup is a new archive blocker; report the limitation and use the applicable native workflow.
+This reaches agents that use an OpenSpec archive skill. Running `openspec archive` directly does not execute the reference, so request the review yourself before and after that command. For plan approval, the apply step needs no config entry: OpenSpec's apply skill already receives the schema's apply instruction, which checks the approval before implementation.
 
 ### Report what actually finished
 

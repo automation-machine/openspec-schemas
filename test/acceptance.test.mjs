@@ -522,6 +522,18 @@ function outsideEditProblems(page) {
   return problems;
 }
 
+test('a review record added with the archive passes [ACPT-026] [Test-type: Integration] [Case: review-record] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  accepted(w); archive(w, {'.cliewen-openspec/reviews/capability-demo.yaml': 'version: 1\n'});
+  assert.equal(check(w).result, 'pass');
+});
+
+test('another file under .cliewen-openspec after acceptance fails [ACPT-026] [Test-type: Integration] [Case: other-state-file] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w); archive(w, {'.cliewen-openspec/config-copy.yaml': 'docsRoot: docs\n'});
+  assert.match(check(w, [], 1).changes[0].reason, /^content changed/);
+});
+
 // Integrate demo, then a second accepted change, "other", on top of it.
 function twoIntegrations(t) {
   const w = approved(workspace(t));

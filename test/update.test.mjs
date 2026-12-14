@@ -43,7 +43,7 @@ test('update refreshes old owned content, adds bundles, retires files, and prese
   write(root, 'docs/decisions/adr-059-original.md', '# Keep this external address\n');
   write(root, 'openspec/changes/existing/tasks.md', '# Authored tasks\n');
   write(root, 'openspec/specs/csv-export/spec.md', '#### Scenario: Existing [EXP-001]\n');
-  const preserved = ['.cliewen-openspec/config.yaml', '.cliewen-openspec/ac-registry.json', 'openspec/config.yaml', 'docs/decisions/adr-059-original.md', 'openspec/changes/existing/tasks.md', 'openspec/specs/csv-export/spec.md', 'docs/README.md'];
+  const preserved = ['.cliewen-openspec/config.yaml', '.cliewen-openspec/ac-registry.json', 'docs/decisions/adr-059-original.md', 'openspec/changes/existing/tasks.md', 'openspec/specs/csv-export/spec.md', 'docs/README.md'];
   const originals = Object.fromEntries(preserved.map(file => [file, read(root, file)]));
   const before = snapshot(root); const preview = update(root, true);
   assert.deepEqual(snapshot(root), before);
@@ -51,6 +51,8 @@ test('update refreshes old owned content, adds bundles, retires files, and prese
   assert.deepEqual(preview.deletes, [retiredFile]);
   assert.deepEqual(update(root), preview);
   for (const [file, text] of Object.entries(originals)) assert.equal(read(root, file), text, file);
+  // Only Cliewen's archive guidance is added to OpenSpec's config; the rest stays as written.
+  assert.match(read(root, 'openspec/config.yaml'), /^# Existing default\nschema: cliewen-discovery\noperations:/);
   assert.equal(fs.existsSync(path.join(root, retiredFile)), false);
   assert.equal(check(root).some(f => f.severity === 'error'), false);
   assert.deepEqual(update(root), {writes: [], deletes: []});
