@@ -1,0 +1,32 @@
+version: 1
+id: record-product-decisions-accept-change
+point: accept-change
+title: Accept the result "Record product decisions"
+question: Accept the result, so the change can be archived and pushed to main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The change stays open.
+evidence:
+  - "Every artifact step, apply and the closure reference tell the agent which decisions to record: accepted for the user's words, also an answer to the agent's question; proposed for its own choice; inferred for one found in existing code. Quirks become learning notes, or an offer to turn them on."
+  - Learning notes are on by default; update turns them on once in older projects, records that in the manifest so a later false stays, changes only that word in the config and says so in notices.
+  - "Agent trial (docs/testing/decision-capture-agent-001.md): all nine cases passed, including a decision made in chat that was recorded when the work became a proposal."
+  - npm test passed 361 tests; docs check and openspec validate pass; 18 controlled faults were each caught by their tests.
+risks:
+  - "Changes after your approval: the one-time switch is recorded in the manifest instead of a version constant, which removes the risk named in the plan; the old learnings requirement was replaced by one with acceptance IDs, adding two scenarios (LEARN-004, LEARN-005); and the trial led to one correction: an answer to the agent's question becomes a record, and an approved plan is not edited for it."
+  - Four older tests that assumed learning notes were off were updated.
+  - In the trial, one agent waited for the user's answer instead of writing a proposed record for its own choice at once, and some record files had no number prefix.
+recommendation:
+  option: accept
+  reason: Every scenario has passing positive and negative tests that caught a controlled fault, the full suite is green, and the agent trial passed every case after the correction.
+subject:
+  change: record-product-decisions
+  base: 28199266c28bf3db9330ffee803f29354dde5634
+  candidate: 57adb9bf76277742158f810f8d324dbbff865159
+  tree: 49c4c8ede6778462d1a2102945ea97fa251792dc243af9ef684dd639c3adc4ae
+requested:
+  by: claude-code
+  at: "2026-12-16T19:01:30.232Z"
