@@ -1,0 +1,32 @@
+version: 1
+id: record-product-decisions-approve-proposal
+point: approve-proposal
+title: Approve the plan "Record product decisions"
+question: Approve this plan for implementation?
+options:
+  - id: approve
+    effect: Implementation starts with tasks 1.1 to 3.1.
+  - id: revise
+    effect: The agent changes the plan as you direct and asks again.
+evidence:
+  - "The plan delivers Decision 050: one instruction in every artifact step, apply and closure; the inferred status; learning notes on by default with a trace."
+  - The investigation showed the instruction works in six cases from OpenSpec own skills.
+risks:
+  - "Design choice: update turns learnings on once, in a project installed by an older release, so a later choice of false stays. Every update turning it on would override that choice."
+  - The release that ships this must set the version constant, or the one-time switch runs too early or not at all.
+  - The instruction makes every step longer.
+recommendation:
+  option: approve
+  reason: It is the smallest change that delivers Decision 050 and the owner's rules.
+subject:
+  name: record-product-decisions
+  baseline: 58b21688b5859e17bcb1dc1675f739df2d4438d3
+  paths:
+    openspec/changes/record-product-decisions/design.md: sha256:6c304577cff712df4b9be49a8211c1b9bb3e671de91d2e5bba222cf2354ccb38
+    openspec/changes/record-product-decisions/proposal.md: sha256:9fe98d2dc5574ad16f24f38d26c62a72039972e19f606f9493522b5e76863cf3
+    openspec/changes/record-product-decisions/specs/decision-capture/spec.md: sha256:80dba761d06eff79d418887787b5c5a2bc6bc9d0200bdf114b875f67aff88c77
+    openspec/changes/record-product-decisions/specs/project-learnings/spec.md: sha256:fc85fe3d8439a6fe293877e24be060c0ca376f93099be3d6ce566fdae130a545
+    openspec/changes/record-product-decisions/tasks.md: sha256:a82dba3bba423ec3073b210712666d7af722fa4ec3e7f50bee5732d4153c4f7a
+requested:
+  by: claude-code
+  at: "2026-12-16T18:30:26.855Z"
