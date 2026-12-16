@@ -5,8 +5,8 @@ baseline: 28199266c28bf3db9330ffee803f29354dde5634
 inputs:
   .cliewen-openspec/config.yaml: af21e7d51d4785f787858ec2495fbb45e8342915608b4c4c4d254f96b77b3828
   openspec/changes/record-product-decisions/specs/decision-capture/spec.md: 80dba761d06eff79d418887787b5c5a2bc6bc9d0200bdf114b875f67aff88c77
-  openspec/changes/record-product-decisions/specs/project-learnings/spec.md: fc85fe3d8439a6fe293877e24be060c0ca376f93099be3d6ce566fdae130a545
-  openspec/changes/record-product-decisions/tasks.md: 2751592d5c4cbb432590e74da12c6d4d56fa8d49758c645062c432b16630895c
+  openspec/changes/record-product-decisions/specs/project-learnings/spec.md: 7e54da4b69c41afe35ddb1c277b8b31becc2c6b907c3bb883c14b3233c522e59
+  openspec/changes/record-product-decisions/tasks.md: 10d27891df61a512f3bfaaba64c4fc5bb2e6b0614e5c64db8db686c1bc140695
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-acceptance/spec.md: 05d2949812bb6b941cd4197d322cb058273bc7ccb6b90a2e60013cbaf05365ed
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
@@ -30,11 +30,12 @@ inputs:
   openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
   openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
   schemas/base/instructions/decision-capture.md: 65855c20403e360cbb4c38113786f38d72dbc05a8d040c83ce77a1d07c60b247
+  schemas/base/instructions/learnings.md: 327f75a5172c25755496829e24cc48db4e0acef532d7297f9123548b4bf2135e
   schemas/base/templates/decision.md: 1b4173149c3b775cba9803f503b029bfeeda327ebe08f1fef9496d46441390aa
   schemas/base/templates/learning.md: 2d13340b39834a8ddbd644a14d9a072ee4278b2f0c69043573f216e6f129e470
   src/core.ts: 657d0afeeb100f976d25a09bf6b952becf14b6e91b7da084fe9941bfcd8f2bbb
   src/schema-source.ts: 9968b442b35f6cec53af398b2f0d0ce58e3e4396f5773feb17798fcfedbac73c
-  test/decision-capture.test.mjs: c28353978c9f53fad6a7dbb27c8e21c61af8a4ff606e842fabcdc43533484779
+  test/decision-capture.test.mjs: f376753349526295a2dd91f58251e18e4b4ae16ece2b6e72459d6609ce045ea1
 effectiveness:
   - scenario: DCAP-001
     cases:
@@ -234,6 +235,86 @@ effectiveness:
       - \[LEARN-001\]
       - test/decision-capture.test.mjs
     observation: The existing-choice case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-004
+    cases:
+      - index-first
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/learnings.md
+    method: controlled-fault
+    assertion: The guidance reads a lesson index before selected notes.
+    defect: Drop the rule against batching the collection.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-004\]
+      - test/decision-capture.test.mjs
+    observation: The index-first case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-004
+    cases:
+      - index-first-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: Guidance that batches the collection is reported.
+    defect: Stop checking for the batching rule.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-004\]
+      - test/decision-capture.test.mjs
+    observation: The index-first-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-005
+    cases:
+      - authority
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/learnings.md
+    method: controlled-fault
+    assertion: The guidance keeps current authority above lessons.
+    defect: Drop the authority rule.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-005\]
+      - test/decision-capture.test.mjs
+    observation: The authority case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-005
+    cases:
+      - authority-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: Guidance that lets lessons override authority is reported.
+    defect: Stop checking for the authority rule.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-005\]
+      - test/decision-capture.test.mjs
+    observation: The authority-missing case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
   - scenario: LEARN-002
