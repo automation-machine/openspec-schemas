@@ -45,6 +45,16 @@
       "prefix": "OPSG",
       "previousPrefixes": [],
       "highWater": 6
+    },
+    "decision-capture": {
+      "prefix": "DCAP",
+      "previousPrefixes": [],
+      "highWater": 4
+    },
+    "project-learnings": {
+      "prefix": "LEARN",
+      "previousPrefixes": [],
+      "highWater": 3
     }
   },
   "unassignedPrefixes": {}

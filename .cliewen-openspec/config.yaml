@@ -45,6 +45,8 @@ ac:
     change-acceptance: ACPT
     product-context: PCTX
     operations-guidance: OPSG
+    decision-capture: DCAP
+    project-learnings: LEARN
   padding: 3
 testing:
   quality:
