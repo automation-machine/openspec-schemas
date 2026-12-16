@@ -1,0 +1,320 @@
+version: 1
+scope:
+  change: record-product-decisions
+baseline: 28199266c28bf3db9330ffee803f29354dde5634
+inputs:
+  .cliewen-openspec/config.yaml: af21e7d51d4785f787858ec2495fbb45e8342915608b4c4c4d254f96b77b3828
+  openspec/changes/record-product-decisions/specs/decision-capture/spec.md: 80dba761d06eff79d418887787b5c5a2bc6bc9d0200bdf114b875f67aff88c77
+  openspec/changes/record-product-decisions/specs/project-learnings/spec.md: fc85fe3d8439a6fe293877e24be060c0ca376f93099be3d6ce566fdae130a545
+  openspec/changes/record-product-decisions/tasks.md: 2751592d5c4cbb432590e74da12c6d4d56fa8d49758c645062c432b16630895c
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: 05d2949812bb6b941cd4197d322cb058273bc7ccb6b90a2e60013cbaf05365ed
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-queue/spec.md: dcab948f9cb82b87425d8a6a27ea0f3ecc5715ecc76fadb2bfd12d3437f1b39a
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/operations-guidance/spec.md: e2bf0c4dc62c771090af2a20bc6cc75124285ffa248647dac99dba00cd6d3e0d
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: e73cdb8deb2d0c5bf207cf00bc328821694b67f077d3b4751132a76972a3d5f1
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: 924a15147396ac71bef873da4e6922460bf229fa9614f1a70b637108539096a2
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  schemas/base/instructions/decision-capture.md: 65855c20403e360cbb4c38113786f38d72dbc05a8d040c83ce77a1d07c60b247
+  schemas/base/templates/decision.md: 1b4173149c3b775cba9803f503b029bfeeda327ebe08f1fef9496d46441390aa
+  schemas/base/templates/learning.md: 2d13340b39834a8ddbd644a14d9a072ee4278b2f0c69043573f216e6f129e470
+  src/core.ts: 657d0afeeb100f976d25a09bf6b952becf14b6e91b7da084fe9941bfcd8f2bbb
+  src/schema-source.ts: 9968b442b35f6cec53af398b2f0d0ce58e3e4396f5773feb17798fcfedbac73c
+  test/decision-capture.test.mjs: c28353978c9f53fad6a7dbb27c8e21c61af8a4ff606e842fabcdc43533484779
+effectiveness:
+  - scenario: DCAP-001
+    cases:
+      - every-step
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - src/schema-source.ts
+    method: controlled-fault
+    assertion: Every artifact step, apply and the closure reference carry the decision guidance.
+    defect: Leave the guidance out of the shared routing.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-001\]
+      - test/decision-capture.test.mjs
+    observation: The every-step case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-001
+    cases:
+      - every-step-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: Guidance without the exclusion or the conversation review is reported.
+    defect: Make the checker report nothing.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-001\]
+      - test/decision-capture.test.mjs
+    observation: The every-step-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-002
+    cases:
+      - answered
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/decision-capture.md
+    method: controlled-fault
+    assertion: An answer to the agent's question is recorded as accepted.
+    defect: Drop answered questions from the accepted source.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-002\]
+      - test/decision-capture.test.mjs
+    observation: The answered case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-002
+    cases:
+      - answered-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: Guidance that leaves out answered questions is reported.
+    defect: Stop checking for answered questions.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-002\]
+      - test/decision-capture.test.mjs
+    observation: The answered-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-003
+    cases:
+      - inferred
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - schemas/base/templates/decision.md
+    method: controlled-fault
+    assertion: The decision template explains inferred records.
+    defect: Drop the inferred rule from the template.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-003\]
+      - test/decision-capture.test.mjs
+    observation: The inferred case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-003
+    cases:
+      - inferred-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: A template without the inferred rule is reported.
+    defect: Stop checking for the inferred rule.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-003\]
+      - test/decision-capture.test.mjs
+    observation: The inferred-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-004
+    cases:
+      - quirk
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - schemas/base/instructions/decision-capture.md
+    method: controlled-fault
+    assertion: The guidance offers learning notes when they are off.
+    defect: Drop the offer to turn learning notes on.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-004\]
+      - test/decision-capture.test.mjs
+    observation: The quirk case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: DCAP-004
+    cases:
+      - quirk-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: Guidance without the learnings offer is reported.
+    defect: Stop checking for the learnings offer.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[DCAP-004\]
+      - test/decision-capture.test.mjs
+    observation: The quirk-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-001
+    cases:
+      - new-project
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: A new project has learnings on.
+    defect: Keep learnings off by default.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-001\]
+      - test/decision-capture.test.mjs
+    observation: The new-project case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-001
+    cases:
+      - existing-choice
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: init keeps a project's own choice of learnings off.
+    defect: Overwrite the project configuration with defaults.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-001\]
+      - test/decision-capture.test.mjs
+    observation: The existing-choice case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-002
+    cases:
+      - once
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: update turns learnings on once in an older installation and says so.
+    defect: Never apply the one-time switch.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-002\]
+      - test/decision-capture.test.mjs
+    observation: The once case failed on an assertion; restoring the file made every test in the file pass again. later-choice also failed, because it starts from a switched setting.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-002
+    cases:
+      - later-choice
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: A later choice of learnings off stays through update.
+    defect: Forget that the switch was applied.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-002\]
+      - test/decision-capture.test.mjs
+    observation: The later-choice case failed on an assertion; restoring the file made every test in the file pass again. once also failed, because it checks that the manifest records the switch.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-003
+    cases:
+      - trace
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - schemas/base/templates/learning.md
+    method: controlled-fault
+    assertion: The learning template asks where a lesson was found.
+    defect: Drop the chance-finding form.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-003\]
+      - test/decision-capture.test.mjs
+    observation: The trace case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: LEARN-003
+    cases:
+      - trace-missing
+    testFiles:
+      - test/decision-capture.test.mjs
+    sourceFiles:
+      - test/decision-capture.test.mjs
+    method: controlled-fault
+    assertion: A template without the chance-finding form is reported.
+    defect: Stop checking for the chance-finding form.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[LEARN-003\]
+      - test/decision-capture.test.mjs
+    observation: The trace-missing case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []
