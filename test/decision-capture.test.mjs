@@ -18,7 +18,7 @@ const phrases = {
   sources: ['status accepted only when the user stated, chose or confirmed it, quoting their words', 'status proposed for a choice you made', 'status inferred for a decision you derived from the existing system, naming the evidence'],
   conversation: ['review the conversation since the last record'],
   handoff: ['list each decision record you wrote or updated with its status and path', 'ask the user to accept the proposed and inferred ones'],
-  answered: ['in answer to your question', 'A change\'s design links to these records instead of holding product decisions alone'],
+  answered: ['in answer to your question', 'not only into the change\'s design or tasks', 'a choice the user makes when you ask about a gap in the plan, which you record before you continue', 'After the plan is approved, do not edit the plan for it: the record names its change instead'],
   quirk: ['record it as a learning note and fill in where it was found', 'tell the user what you found and suggest setting learnings.enabled: true', 'If the product relies on the workaround, it is also a decision'],
 };
 const flat = text => text.replace(/\s+/g, ' ');

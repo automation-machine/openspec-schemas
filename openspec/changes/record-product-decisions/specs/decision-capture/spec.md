@@ -11,12 +11,12 @@ Test-type: Unit
 - **THEN** it names the significance test, the statuses accepted, proposed and inferred with their sources, the conversation review and the handoff line, and it excludes choices that are cheap to undo and process steps
 
 ### Requirement: Record an answered question as accepted
-The guidance SHALL record a decision the user makes in answer to the agent's question as accepted with the user's words, and the design step SHALL link to decision records instead of holding product decisions alone.
+The guidance SHALL record a decision the user makes in answer to the agent's question as an accepted decision record with the user's words, not only in the change's design or tasks. The design step SHALL link to decision records; after the plan is approved, the record SHALL name its change instead of the plan being edited.
 
 #### Scenario: The user answers the agent's question [DCAP-002]
 Test-type: Unit
 - **WHEN** an agent reads the decision guidance and the design step's instruction
-- **THEN** an answer to the agent's question is recorded as accepted with the user's words, and the design step links to the records
+- **THEN** an answer to the agent's question becomes an accepted record before the agent continues, the design step links to records, and after approval the record names its change instead of the plan being edited
 
 ### Requirement: Mark inferred decisions
 The decision record template SHALL accept the status `inferred` and SHALL say that an inferred decision names its evidence and becomes accepted when the user confirms it.
