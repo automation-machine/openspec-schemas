@@ -6,10 +6,14 @@
 
 When enabled and documentation guidance is active, the schemas SHALL guide agents to retrieve relevant indexed lessons before planning or editing, verify their applicability, and respect current specs and accepted decisions. Learning notes SHALL be enabled by default.
 
-#### Scenario: Default installation [LEARN-001]
-Test-type: Integration
+#### Scenario: Default installation
 - **WHEN** a project initializes without learnings settings
-- **THEN** its configuration has `learnings.enabled: true` and no learning collection is created until a first useful note exists
+- **THEN** learnings are enabled and no learning collection is created until a first useful note exists
+
+#### Scenario: A new project has learnings on [LEARN-001]
+Test-type: Integration
+- **WHEN** `init` writes the configuration of a new project
+- **THEN** it has `learnings.enabled: true`, and no learning directory or index exists yet
 
 #### Scenario: Relevant lesson in a custom documentation root
 - **WHEN** learnings are enabled under a custom docsRoot with an existing index
