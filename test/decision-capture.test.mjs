@@ -159,3 +159,27 @@ test('a template without the chance-finding form is reported [LEARN-003] [Test-t
   const template = source('base/templates/learning.md').replace('name the file, command and date', '');
   assert.deepEqual(traceMissing(template), ['name the file, command and date']);
 });
+
+const learningGuidance = source('base/instructions/learnings.md');
+const learningRules = {
+  index: ["read only the collection's index first, in a separate tool call from note contents", 'Do not batch the index with notes, glob-read the collection'],
+  authority: ['retired notes do not guide work', 'Even verified lessons never override current project authorities'],
+};
+const learningMissing = (text, group) => learningRules[group].filter(rule => !flat(text).includes(rule));
+
+test('the guidance reads a lesson index before selected notes [LEARN-004] [Test-type: Unit] [Case: index-first] [Coverage: positive]', () => {
+  assert.deepEqual(learningMissing(learningGuidance, 'index'), []);
+  assert.match(flat(learningGuidance), /Read learnings\.enabled \(default true\)/);
+});
+
+test('guidance that batches the collection is reported [LEARN-004] [Test-type: Unit] [Case: index-first-missing] [Coverage: negative]', () => {
+  assert.deepEqual(learningMissing(learningGuidance.replace('Do not batch the index with notes, glob-read the collection', ''), 'index'), ['Do not batch the index with notes, glob-read the collection']);
+});
+
+test('the guidance keeps current authority above lessons [LEARN-005] [Test-type: Unit] [Case: authority] [Coverage: positive]', () => {
+  assert.deepEqual(learningMissing(learningGuidance, 'authority'), []);
+});
+
+test('guidance that lets lessons override authority is reported [LEARN-005] [Test-type: Unit] [Case: authority-missing] [Coverage: negative]', () => {
+  assert.deepEqual(learningMissing(learningGuidance.replace('Even verified lessons never override current project authorities', ''), 'authority'), ['Even verified lessons never override current project authorities']);
+});

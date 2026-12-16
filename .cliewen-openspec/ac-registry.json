@@ -54,7 +54,7 @@
     "project-learnings": {
       "prefix": "LEARN",
       "previousPrefixes": [],
-      "highWater": 3
+      "highWater": 5
     }
   },
   "unassignedPrefixes": {}

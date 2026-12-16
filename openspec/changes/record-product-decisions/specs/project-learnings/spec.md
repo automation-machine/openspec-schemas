@@ -1,37 +1,32 @@
 # Spec Delta
 
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: Optional scoped learning retrieval
-
-When enabled and documentation guidance is active, the schemas SHALL guide agents to retrieve relevant indexed lessons before planning or editing, verify their applicability, and respect current specs and accepted decisions. Learning notes SHALL be enabled by default.
-
-#### Scenario: Default installation
-- **WHEN** a project initializes without learnings settings
-- **THEN** learnings are enabled and no learning collection is created until a first useful note exists
+### Requirement: Retrieve relevant lessons, on by default
+Learning notes SHALL be enabled by default. When enabled and documentation guidance is active, the schemas SHALL guide agents to retrieve relevant indexed lessons before planning or editing, verify their applicability, and respect current specs and accepted decisions.
 
 #### Scenario: A new project has learnings on [LEARN-001]
 Test-type: Integration
 - **WHEN** `init` writes the configuration of a new project
-- **THEN** it has `learnings.enabled: true`, and no learning directory or index exists yet
+- **THEN** it has `learnings.enabled: true`, and no learning directory or index exists until a first useful note does
 
-#### Scenario: Relevant lesson in a custom documentation root
+#### Scenario: Relevant lesson in a custom documentation root [LEARN-004]
+Test-type: Unit
 - **WHEN** learnings are enabled under a custom docsRoot with an existing index
-- **THEN** the agent reads the index in a separate tool call before opening selected relevant notes and excludes unselected notes from broad context reads and content searches
+- **THEN** the guidance tells the agent to read the index in a separate tool call before opening selected notes, and not to batch or glob-read the collection
 
-#### Scenario: Conflicting or retired guidance
+#### Scenario: Conflicting or retired guidance [LEARN-005]
+Test-type: Unit
 - **WHEN** a lesson conflicts with a current accepted decision or is retired
-- **THEN** the agent follows current authority and does not treat the lesson as an instruction
-
-## ADDED Requirements
+- **THEN** the guidance says that retired notes do not guide work and that even verified lessons never override current project authorities
 
 ### Requirement: Turn learnings on in existing projects once
-`update` SHALL set `learnings.enabled: true` in a project whose installation is older than the release that turned learnings on by default, keep the rest of `.cliewen-openspec/config.yaml` as written, and report the change. A project already on that release or later SHALL keep its setting.
+`update` SHALL set `learnings.enabled: true` in a project whose installation has not yet had this one-time switch, keep the rest of `.cliewen-openspec/config.yaml` as written, record the switch in the installation manifest, and report it. A later `false` SHALL stay.
 
 #### Scenario: Updating an older installation [LEARN-002]
 Test-type: Integration
 - **WHEN** `update` runs in a project installed by an earlier release with `learnings.enabled: false`, and again after the user sets it back to `false`
-- **THEN** the first run sets it to `true`, keeps comments and other settings, and reports it, and the second run leaves `false` in place
+- **THEN** the first run changes only that value to `true`, records the switch and reports it, and the second run leaves `false` in place
 
 ### Requirement: Trace where a lesson was found
 The learning note template SHALL ask where a lesson was found: the change, plan item or milestone, or the file, command and date when it was found by chance.
@@ -40,3 +35,9 @@ The learning note template SHALL ask where a lesson was found: the change, plan 
 Test-type: Unit
 - **WHEN** an agent writes a learning note from the installed template
 - **THEN** the template has a field for its source and explains both forms
+
+## REMOVED Requirements
+
+### Requirement: Optional scoped learning retrieval
+**Reason**: Learning notes are now on by default. The requirement returns as "Retrieve relevant lessons, on by default", with acceptance IDs on each scenario.
+**Migration**: None for projects. `update` turns learning notes on once in existing projects.
