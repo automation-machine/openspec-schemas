@@ -67,7 +67,7 @@ test('pre-change reference resolves learning policy before planning and the docu
   const text = read(root, reference);
   const early = text.slice(text.indexOf('## Before context collection'), text.indexOf('## Optional planning'));
   assert.ok(early.includes('independently of features.planning'));
-  assert.ok(early.includes('learnings.enabled (default false) and features.documentation'));
+  assert.ok(early.includes('learnings.enabled (default true) and features.documentation'));
   assert.ok(early.includes('README.md index in a separate tool call'));
   assert.ok(early.includes('open selected notes in a later call'));
   assert.ok(early.includes('skip the collection and preserve authored notes'));

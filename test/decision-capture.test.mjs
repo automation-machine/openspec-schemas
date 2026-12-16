@@ -125,8 +125,10 @@ function olderInstallation(t) {
 
 test('update turns learnings on once in an older installation and says so [LEARN-002] [Test-type: Integration] [Case: once] [Coverage: positive]', t => {
   const root = olderInstallation(t);
+  const before = read(root, '.cliewen-openspec/config.yaml');
   const result = lifecycle(root, 'update');
   const settings = read(root, '.cliewen-openspec/config.yaml');
+  assert.equal(settings, setLearnings(before, true), 'only the learnings value changes');
   assert.equal(parse(settings).learnings.enabled, true);
   assert.match(settings, /^# Keep this comment\n/);
   assert.match(result.notices.join(' '), /update set learnings\.enabled to true/);

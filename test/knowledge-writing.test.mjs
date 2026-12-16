@@ -20,7 +20,7 @@ function fixture(t) {
 test('knowledge and writing defaults preserve old configs and independent runtime choices',t=>{
   const {root,write}=fixture(t);
   write('.cliewen-openspec/config.yaml','{}\n');
-  assert.deepEqual(config(root).learnings,{enabled:false,directory:'learnings'});
+  assert.deepEqual(config(root).learnings,{enabled:true,directory:'learnings'});
   assert.deepEqual(config(root).writing,{humanizer:'auto'});
   for(const enabled of [false,true])for(const mode of ['auto','on','off']){
     write('.cliewen-openspec/config.yaml',`docsRoot: notes\nlearnings: {enabled: ${enabled}, directory: lessons}\nwriting: {humanizer: '${mode}'}\nfeatures: {documentation: false}\n`);
@@ -45,7 +45,7 @@ test('knowledge and writing reject malformed settings and paths before any write
   fs.symlinkSync(path.join(root,'real'),path.join(root,'notes/lessons'),process.platform==='win32'?'junction':'dir');
   write('.cliewen-openspec/config.yaml','docsRoot: notes\nlearnings: {enabled: true, directory: lessons}\n');
   assert.throws(()=>config(root),/Symlink/);
-  write('.cliewen-openspec/config.yaml','docsRoot: notes\nlearnings: {directory: lessons}\n');
+  write('.cliewen-openspec/config.yaml','docsRoot: notes\nlearnings: {enabled: false, directory: lessons}\n');
   assert.equal(config(root).learnings.enabled,false,'An unused user-owned knowledge alias does not break disabled learnings');
   write('.cliewen-openspec/config.yaml','docsRoot: notes\nlearnings: {enabled: true, directory: lessons}\nfeatures: {documentation: false}\n');
   assert.equal(config(root).features.documentation,false,'Suppressed documentation guidance does not access the learning collection');

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
-import { parse, parseDocument, stringify, isMap } from 'yaml';
+import { parse, parseDocument, stringify, isMap, isScalar } from 'yaml';
 import { deliveryFiles } from './delivery.js';
 import { discoveryFiles } from './discovery.js';
 import { allFiles } from './all.js';
@@ -392,8 +392,10 @@ function planUpdate(root: string): Record<string, string | null> {
   // installed before that; the manifest then records it, so a later false stays.
   const settingsPath = `${state}/config.yaml`;
   if (!(previous.migrations ?? []).includes('learnings-on') && fs.existsSync(local(root, settingsPath))) {
-    const doc = parseDocument(read(local(root, settingsPath)));
-    if (doc.getIn(['learnings', 'enabled']) === false) { doc.setIn(['learnings', 'enabled'], true); changes[settingsPath] = doc.toString(); }
+    // Replace only the word false, so the rest of the user's file stays as written.
+    const text = read(local(root, settingsPath));
+    const node = parseDocument(text).getIn(['learnings', 'enabled'], true);
+    if (isScalar(node) && node.value === false && node.range) changes[settingsPath] = text.slice(0, node.range[0]) + 'true' + text.slice(node.range[1]);
   }
   // Publish new ownership only after every content change; rollback includes the old manifest.
   const manifest = manifestText(files);
