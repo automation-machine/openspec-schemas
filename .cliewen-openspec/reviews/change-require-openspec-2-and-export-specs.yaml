@@ -1,0 +1,662 @@
+version: 1
+scope:
+  change: require-openspec-2-and-export-specs
+baseline: 802d87abd12322d52d86b989eb2ee5b7294f89eb
+inputs:
+  .cliewen-openspec/config.yaml: 1ee705506cfe0e7eb4d4980da60294fc470fec927ccbd1407bc2c2867e6a85c7
+  openspec/changes/require-openspec-2-and-export-specs/specs/installation-upgrades/spec.md: 986c7c26035c3b64cb2ab1d802c73866b478bb15c81f92cd664f653e900efddd
+  openspec/changes/require-openspec-2-and-export-specs/specs/spec-export/spec.md: ce86b0d50279022a2fbe662b850afc41a10fbcad96464eeca1c407e73b6e5ac3
+  openspec/changes/require-openspec-2-and-export-specs/tasks.md: 58e1aaaae39efba97b216f7a3337ac9e43fce3f8622490618ec96e46f374bd76
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: 05d2949812bb6b941cd4197d322cb058273bc7ccb6b90a2e60013cbaf05365ed
+  openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-capture/spec.md: e9b9ed3937d309a8a3f430beda7c4de6ac624aad9e816786e20118484d674cde
+  openspec/specs/decision-queue/spec.md: dcab948f9cb82b87425d8a6a27ea0f3ecc5715ecc76fadb2bfd12d3437f1b39a
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: cc9e3fe9a1ff7aa8d8db30a027eb1b5b7b14ff2a162b1b30ece88f018f164b13
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: a1443165686a9101f0840c04a234cdfaa31df3071ff44070472c7866e827db7c
+  openspec/specs/operations-guidance/spec.md: e2bf0c4dc62c771090af2a20bc6cc75124285ffa248647dac99dba00cd6d3e0d
+  openspec/specs/optional-humanizer/spec.md: 593af1de6bc9aef381ed3b0c8d74a224e37dda8603ebf06050c164ec0a064bbf
+  openspec/specs/product-context/spec.md: e73cdb8deb2d0c5bf207cf00bc328821694b67f077d3b4751132a76972a3d5f1
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: f7d062a42db1f8cfa4983340586a8bc126646b3049b6e0a50a712bc105f57e44
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: b80b4f9f317540113df469d760558ef21d2287457e9021cf8447d8546468ac57
+  openspec/specs/project-setup-profiles/spec.md: 00b682be9e81c1a7b7eb1c24a7b3fedb9268bdd9083b2f236e1387b61c36fe95
+  openspec/specs/prototype-experiments/spec.md: 425f14af7474e5a5016ccd15d0238b58a82658f8ed772f34a5c564670a8d8030
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: 863df6a52847c5df1b631f9b5de54bb7af130cb7453a651312a7d71e1f1ffe04
+  src/compatibility.ts: f1c2c02a860e98533aa684ca2c38e333239c950bd1c468caa06eedf71e4a12c7
+  src/core.ts: d81e9847346fd6b691d467dbb382fb3f8e26722705615fc4bde2a63394c3c2c1
+  src/release.ts: e8edbf8e4d639de07690c5696d4b1b62ed3f1b16884147773ce828a9c0a0c953
+  src/spec-export.ts: ca9f33b65bea7902758542cde00dfb4941eeb7f443f9413748a03780bc85d8aa
+  test/installation-upgrades.test.mjs: 20072bba1183ac74ec43985cd2f3a035995c43ebc8aebee49d6dbad16cb900e0
+  test/spec-export.test.mjs: b3fb2ebfe609e9f4072ff09a9049ec5d9ea6cc2fe9b8ba0ca5fd5d11e503af7e
+  test/upgrade-consumer.test.mjs: 830eec819c962e0506ece5e867362f978bfb5c0de99754756624e47a0342d359
+effectiveness:
+  - scenario: INST-001
+    cases:
+      - exact-minimums
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/compatibility.ts
+    method: controlled-fault
+    assertion: Node 22.12.0 and OpenSpec 2.0.0 proceed and report both minimums.
+    defect: Report the Node minimum as the OpenSpec minimum.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-001\]
+      - test/installation-upgrades.test.mjs
+    observation: The exact-minimums case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-001
+    cases:
+      - below-minimums
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: OpenSpec 1.99.99 is refused with the 2.0.0 minimum.
+    defect: Lower the OpenSpec minimum to 1.15.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-001\]
+      - test/installation-upgrades.test.mjs
+    observation: The below-minimums case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-002
+    cases:
+      - openspec-1
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/compatibility.ts
+    method: controlled-fault
+    assertion: OpenSpec 1.17.0 is refused with advice to upgrade OpenSpec first, and no file changes.
+    defect: Drop the advice to upgrade OpenSpec first.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-002\]
+      - test/installation-upgrades.test.mjs
+    observation: The openspec-1 case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-002
+    cases:
+      - openspec-2-later
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: OpenSpec 2.4.1 is accepted.
+    defect: Raise the minimum to 2.5.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-002\]
+      - test/installation-upgrades.test.mjs
+    observation: The openspec-2-later case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-003
+    cases:
+      - unsupported-local-tool
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: An unsupported local tool blocks writing, preview and recovery.
+    defect: Lower the OpenSpec minimum to 1.15.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-003\]
+      - test/installation-upgrades.test.mjs
+    observation: The unsupported-local-tool case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-003
+    cases:
+      - retried-probe
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: A retried probe still validates the reported version.
+    defect: Lower the OpenSpec minimum to 1.15.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-003\]
+      - test/installation-upgrades.test.mjs
+    observation: The retried-probe case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-004
+    cases:
+      - rechecked
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/compatibility.ts
+    method: controlled-fault
+    assertion: A tool changed to 1.17.0 after a successful init is refused.
+    defect: Cache the first compatibility result.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-004\]
+      - test/installation-upgrades.test.mjs
+    observation: The rechecked case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-004
+    cases:
+      - unchanged
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/compatibility.ts
+    method: controlled-fault
+    assertion: A supported tool keeps reporting its current version.
+    defect: Cache the first compatibility result.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-004\]
+      - test/installation-upgrades.test.mjs
+    observation: The unchanged case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-005
+    cases:
+      - old-node-pending-journal
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/compatibility.ts
+    method: controlled-fault
+    assertion: Node 20.19 and 22.11 stop before recovery with the journal unchanged.
+    defect: Skip the Node version check.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-005\]
+      - test/installation-upgrades.test.mjs
+    observation: The old-node-pending-journal case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-005
+    cases:
+      - supported-node-pending-journal
+    testFiles:
+      - test/installation-upgrades.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: A supported runtime recovers the pending journal.
+    defect: Skip recovery before update.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-005\]
+      - test/installation-upgrades.test.mjs
+    observation: The supported-node-pending-journal case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-006
+    cases:
+      - published-0.1.0-openspec-2.0.0
+    testFiles:
+      - test/upgrade-consumer.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: Published 0.1.0 resources upgrade on OpenSpec 2.0.0.
+    defect: Raise the minimum to 2.5.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-006\]
+      - test/upgrade-consumer.test.mjs
+    observation: The published-0.1.0-openspec-2.0.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-006
+    cases:
+      - published-0.2.0-openspec-2.0.0
+    testFiles:
+      - test/upgrade-consumer.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: Published 0.2.0 resources upgrade on OpenSpec 2.0.0.
+    defect: Raise the minimum to 2.5.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-006\]
+      - test/upgrade-consumer.test.mjs
+    observation: The published-0.2.0-openspec-2.0.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-006
+    cases:
+      - published-0.3.0-openspec-2.0.0
+    testFiles:
+      - test/upgrade-consumer.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: Published 0.3.0 resources upgrade on OpenSpec 2.0.0.
+    defect: Raise the minimum to 2.5.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-006\]
+      - test/upgrade-consumer.test.mjs
+    observation: The published-0.3.0-openspec-2.0.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-006
+    cases:
+      - published-0.1.0-openspec-1.17.0
+    testFiles:
+      - test/upgrade-consumer.test.mjs
+    sourceFiles:
+      - src/release.ts
+    method: controlled-fault
+    assertion: A published installation on OpenSpec 1.17.0 is refused and its files stay.
+    defect: Lower the OpenSpec minimum to 1.15.0.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[INST-006\]
+      - test/upgrade-consumer.test.mjs
+    observation: The published-0.1.0-openspec-1.17.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-001
+    cases:
+      - first-export
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: Nested copies carry the source frontmatter and note, and their links resolve.
+    defect: Stop rewriting relative links.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-001\]
+      - test/spec-export.test.mjs
+    observation: The first-export case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-001
+    cases:
+      - untouched-links
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: External links, anchors and code keep their text.
+    defect: Rewrite links inside inline code.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-001\]
+      - test/spec-export.test.mjs
+    observation: The untouched-links case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-001
+    cases:
+      - custom-docs-root
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Copies go under a custom docsRoot.
+    defect: Always export under docs.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-001\]
+      - test/spec-export.test.mjs
+    observation: The custom-docs-root case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-002
+    cases:
+      - no-tools
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: The export runs with no OpenSpec on PATH or in node_modules.
+    defect: Run the export as a preview only.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-002\]
+      - test/spec-export.test.mjs
+    observation: The no-tools case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-002
+    cases:
+      - no-specs
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: A project without specs exports nothing.
+    defect: Remove the source frontmatter and note.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-002\]
+      - test/spec-export.test.mjs
+    observation: The no-specs case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-003
+    cases:
+      - preview
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: A preview lists the copies and changes nothing.
+    defect: Ignore --dry-run.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-003\]
+      - test/spec-export.test.mjs
+    observation: The preview case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-003
+    cases:
+      - preview-conflict
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: A preview reports a conflict.
+    defect: Never report a conflict.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-003\]
+      - test/spec-export.test.mjs
+    observation: The preview-conflict case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-004
+    cases:
+      - again
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: A new export replaces changed copies, deletes removed ones, then writes nothing.
+    defect: Rewrite unchanged copies.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-004\]
+      - test/spec-export.test.mjs
+    observation: The again case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-004
+    cases:
+      - authored-neighbor
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: Authored files in the export folder stay.
+    defect: Delete every file without a source spec.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-004\]
+      - test/spec-export.test.mjs
+    observation: The authored-neighbor case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-005
+    cases:
+      - conflict
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: A file the export did not write stops the export with no change.
+    defect: Never report a conflict.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-005\]
+      - test/spec-export.test.mjs
+    observation: The conflict case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-005
+    cases:
+      - own-copy
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: An earlier export at the same path is replaced.
+    defect: Report every existing file as a conflict.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-005\]
+      - test/spec-export.test.mjs
+    observation: The own-copy case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-006
+    cases:
+      - uninstall-exports
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Uninstall previews and writes the copies while removing the resources.
+    defect: Leave the export out of uninstall.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-006\]
+      - test/spec-export.test.mjs
+    observation: The uninstall-exports case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-006
+    cases:
+      - uninstall-no-specs
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: Uninstall without specs writes no copies.
+    defect: Remove the source frontmatter and note.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-006\]
+      - test/spec-export.test.mjs
+    observation: The uninstall-no-specs case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-007
+    cases:
+      - uninstall-conflict
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: An export conflict stops uninstall with no change.
+    defect: Leave the export out of uninstall.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-007\]
+      - test/spec-export.test.mjs
+    observation: The uninstall-conflict case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-007
+    cases:
+      - uninstall-after-export
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/spec-export.ts
+    method: controlled-fault
+    assertion: An earlier export does not stop uninstall.
+    defect: Report every existing file as a conflict.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-007\]
+      - test/spec-export.test.mjs
+    observation: The uninstall-after-export case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-008
+    cases:
+      - warning
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: check reports specs-not-exported as a warning.
+    defect: Report the finding as an error.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-008\]
+      - test/spec-export.test.mjs
+    observation: The warning case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: SPEX-008
+    cases:
+      - quiet
+    testFiles:
+      - test/spec-export.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: check is quiet after an export and without specs, with the same ok value.
+    defect: Warn even when an export exists.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - \[SPEX-008\]
+      - test/spec-export.test.mjs
+    observation: The quiet case failed on an assertion; restoring the file made every test in the file pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []
