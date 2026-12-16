@@ -6,7 +6,7 @@ How should Cliewen notice a decision that matters for the product, record it as 
 
 A decision record tells later people and agents what was chosen and why. Decisions reach a project in two ways:
 
-- **In conversation.** The user and the agent agree on something, such as "Cliewen requires OpenSpec 2 or newer". In this repository, [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) and [Decision 048: Require OpenSpec 2 or newer](../../../docs/decisions/048-require-openspec-2.md) were written only because the owner asked whether they should be.
+- **In conversation.** The user and the agent agree on something, such as "Cliewen requires OpenSpec 2 or newer". In this repository, [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) and [Decision 048: Require OpenSpec 2 or newer](../../../../docs/decisions/048-require-openspec-2.md) were written only because the owner asked whether they should be.
 - **Implicitly, while the agent works.** The agent picks a library or framework, or deliberately does something one way for a reason, without seeing it as a decision. Examples from the change that added Cliewen's archive guidance: editing a user's `openspec/config.yaml` by text splices so the rest of the file stays byte for byte, treating an entry as Cliewen's when it starts with "Cliewen:", and leaving a config that selects an external store untouched. They are in that change's design and code, and no decision record names them.
 - **Inferred from an existing system.** In a brownfield project nobody wrote decisions down. During a change, a person or agent finds that something must hold, because an invisible decision lies behind it. Writing the inferred decision down prevents the next change from breaking it. The earlier Go version of Cliewen gave such records the status `inferred`.
 
@@ -30,7 +30,7 @@ Cliewen already asks for a decision record in two steps: the design step, for "f
 
 ## Scope and constraints
 
-- Stay inside OpenSpec's flow and use its extension points ([Decision 047](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md)). Cliewen guides and reports; it does not block.
+- Stay inside OpenSpec's flow and use its extension points ([Decision 047](../../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md)). Cliewen guides and reports; it does not block.
 - Decision records hold the project's choices, not process steps.
 - In scope:
   - the test an agent applies to decide whether a choice needs a record;
@@ -62,12 +62,12 @@ Limits proposed for the owner's approval:
 
 - Work in disposable projects with OpenSpec 2.4.1 and a packed Cliewen build, never in this repository's changes.
 - At most 12 agent calls with a budget of $3 each.
-- Run agents with `--setting-sources project,local`, as [Decision 041: Test the CLI contract on every commit and run agent trials for changed guidance](../../../docs/decisions/041-change-scoped-agent-trials.md) now says.
+- Run agents with `--setting-sources project,local`, as [Decision 041: Test the CLI contract on every commit and run agent trials for changed guidance](../../../../docs/decisions/041-change-scoped-agent-trials.md) now says.
 - Stop and report if the candidate guidance records fewer than half of the planted significant decisions and quirks, or records the trivial one.
 
 ## Existing knowledge
 
 - The design step's instruction, `schemas/delivery/instructions/design.md`, and the investigation decision step, `schemas/discovery/instructions/decision.md`, ask for records of future-shaping choices.
 - The decision record template, `.cliewen-openspec/templates/decision.md`, requires human agreement for an accepted record.
-- [Decision 036: Present every decision point as an explicit decision request](../../../docs/decisions/036-explicit-decision-requests.md) covers the decisions Cliewen records today: plan approval and acceptance.
-- [The change engine plan](../../../docs/plans/change-engine.md), milestone 9.
+- [Decision 036: Present every decision point as an explicit decision request](../../../../docs/decisions/036-explicit-decision-requests.md) covers the decisions Cliewen records today: plan approval and acceptance.
+- [The change engine plan](../../../../docs/plans/change-engine.md), milestone 9.

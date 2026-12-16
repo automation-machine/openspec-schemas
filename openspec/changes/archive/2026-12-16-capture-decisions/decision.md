@@ -29,4 +29,4 @@ A finding for the plan: a test review record needs plain hex digests while decis
 
 ## Durable record
 
-[Decision 050: Record product decisions as decision records](../../../docs/decisions/050-record-product-decisions.md), accepted by the owner on December 16, 2026.
+[Decision 050: Record product decisions as decision records](../../../../docs/decisions/050-record-product-decisions.md), accepted by the owner on December 16, 2026.
