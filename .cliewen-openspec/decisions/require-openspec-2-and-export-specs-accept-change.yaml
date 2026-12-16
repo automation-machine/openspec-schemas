@@ -1,0 +1,33 @@
+version: 1
+id: require-openspec-2-and-export-specs-accept-change
+point: accept-change
+title: Accept the result of "Require OpenSpec 2 and export specs"
+question: Accept this result for integration into main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes.
+  - id: request-changes
+    effect: The agent revises the result as you direct and asks again.
+  - id: reject
+    effect: The change is not integrated; the agent asks how to close it.
+evidence:
+  - init and update refuse OpenSpec below 2.0.0 with advice to upgrade OpenSpec first; tests use 2.0.0 and 2.4.1, and the 1.x routes are gone.
+  - specs export copies openspec/specs to <docsRoot>/specs with exportedFrom frontmatter and rewritten links; uninstall runs it in the same transaction; check warns specs-not-exported.
+  - "npm test: 379 of 379 pass. The change's 39 tests pass in the evidence report, and check passes for the change."
+  - 34 controlled faults across all 14 scenarios and every case were caught.
+  - openspec validate and docs check pass. New guide page docs/guide/leaving-openspec.md, plus CLI, uninstall, configuration, README and CHANGELOG updates.
+risks:
+  - This repository's own check now shows the specs-not-exported warning, as every project without an export will.
+  - The kept native-skills test now starts on OpenSpec 2.0.0; the OpenSpec 1.17-to-2.0 migration is no longer tested.
+  - Reference-style Markdown links in specs are not rewritten; the guide says so.
+recommendation:
+  option: accept
+  reason: The result delivers milestone 8 as planned, and every scenario has passing evidence and a caught fault.
+subject:
+  change: require-openspec-2-and-export-specs
+  base: 802d87abd12322d52d86b989eb2ee5b7294f89eb
+  candidate: 6b9b80b776e7b7b2a8bf402546685eff42281954
+  tree: 8ddac007b79b448675d7ca6371ef8ae062d91f570663ddc6f0667b4a874aab70
+requested:
+  by: claude-code
+  at: "2026-12-16T23:26:05.092Z"
