@@ -36,7 +36,7 @@ inputs:
   src/spec-export.ts: ca9f33b65bea7902758542cde00dfb4941eeb7f443f9413748a03780bc85d8aa
   test/installation-upgrades.test.mjs: 20072bba1183ac74ec43985cd2f3a035995c43ebc8aebee49d6dbad16cb900e0
   test/spec-export.test.mjs: b3fb2ebfe609e9f4072ff09a9049ec5d9ea6cc2fe9b8ba0ca5fd5d11e503af7e
-  test/upgrade-consumer.test.mjs: 830eec819c962e0506ece5e867362f978bfb5c0de99754756624e47a0342d359
+  test/upgrade-consumer.test.mjs: 2ebab448f8c0236efcbd139413923380f62f8818ca71e2e2624bcb88976952d0
 effectiveness:
   - scenario: INST-001
     cases:
@@ -240,7 +240,7 @@ effectiveness:
     status: reviewed
   - scenario: INST-006
     cases:
-      - published-0.1.0-openspec-2.0.0
+      - published-010-openspec-200
     testFiles:
       - test/upgrade-consumer.test.mjs
     sourceFiles:
@@ -255,12 +255,12 @@ effectiveness:
       - --test-name-pattern
       - \[INST-006\]
       - test/upgrade-consumer.test.mjs
-    observation: The published-0.1.0-openspec-2.0.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    observation: The published-010-openspec-200 case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
   - scenario: INST-006
     cases:
-      - published-0.2.0-openspec-2.0.0
+      - published-020-openspec-200
     testFiles:
       - test/upgrade-consumer.test.mjs
     sourceFiles:
@@ -275,12 +275,12 @@ effectiveness:
       - --test-name-pattern
       - \[INST-006\]
       - test/upgrade-consumer.test.mjs
-    observation: The published-0.2.0-openspec-2.0.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    observation: The published-020-openspec-200 case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
   - scenario: INST-006
     cases:
-      - published-0.3.0-openspec-2.0.0
+      - published-030-openspec-200
     testFiles:
       - test/upgrade-consumer.test.mjs
     sourceFiles:
@@ -295,12 +295,12 @@ effectiveness:
       - --test-name-pattern
       - \[INST-006\]
       - test/upgrade-consumer.test.mjs
-    observation: The published-0.3.0-openspec-2.0.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    observation: The published-030-openspec-200 case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
   - scenario: INST-006
     cases:
-      - published-0.1.0-openspec-1.17.0
+      - published-010-openspec-1170
     testFiles:
       - test/upgrade-consumer.test.mjs
     sourceFiles:
@@ -315,7 +315,7 @@ effectiveness:
       - --test-name-pattern
       - \[INST-006\]
       - test/upgrade-consumer.test.mjs
-    observation: The published-0.1.0-openspec-1.17.0 case failed on an assertion; restoring the file made every test in the file pass again.
+    observation: The published-010-openspec-1170 case failed on an assertion; restoring the file made every test in the file pass again.
     failureKind: behavior
     status: reviewed
   - scenario: SPEX-001
