@@ -12,7 +12,7 @@
 ## Final review
 
 - [x] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate record-product-decisions`, collect evidence and review each case with controlled faults.
-- [x] 2.2 Run an agent trial from OpenSpec's own skills with a packed build, with `--setting-sources project,local`: one case per source, the quirk case with learning notes on and off, a trivial case, and a decision made in chat before the user asks for a proposal. Record the report under `docs/testing/`: [the decision capture trial](../../../docs/testing/decision-capture-agent-001.md).
+- [x] 2.2 Run an agent trial from OpenSpec's own skills with a packed build, with `--setting-sources project,local`: one case per source, the quirk case with learning notes on and off, a trivial case, and a decision made in chat before the user asks for a proposal. Record the report under `docs/testing/`: [the decision capture trial](../../../../docs/testing/decision-capture-agent-001.md).
 
 ## Workflow follow-up
 

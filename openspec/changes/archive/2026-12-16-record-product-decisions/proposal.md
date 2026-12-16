@@ -2,7 +2,7 @@
 
 ## Why
 
-Agents make and meet decisions that matter for a product, and Cliewen asked for a decision record only at the design step and at an investigation's decision step. In [the decision capture investigation](../archive/2026-12-16-capture-decisions/investigation.md), an agent without guidance recorded no decision in six cases, including a credential it stored on disk without asking. With one instruction, it recorded each significant decision with the right status and skipped a trivial one. [Decision 050: Record product decisions as decision records](../../../docs/decisions/050-record-product-decisions.md) sets the rules this change delivers.
+Agents make and meet decisions that matter for a product, and Cliewen asked for a decision record only at the design step and at an investigation's decision step. In [the decision capture investigation](../2026-12-16-capture-decisions/investigation.md), an agent without guidance recorded no decision in six cases, including a credential it stored on disk without asking. With one instruction, it recorded each significant decision with the right status and skipped a trivial one. [Decision 050: Record product decisions as decision records](../../../../docs/decisions/050-record-product-decisions.md) sets the rules this change delivers.
 
 Learning notes are off by default, so quirks that agents find are lost unless the user turns them on. The owner decided that they are on by default, also in existing projects.
 

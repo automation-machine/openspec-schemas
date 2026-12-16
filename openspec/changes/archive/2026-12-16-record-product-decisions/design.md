@@ -2,7 +2,7 @@
 
 ## Context
 
-[The decision capture investigation](../archive/2026-12-16-capture-decisions/investigation.md) tested one instruction in the shared guidance and found it sufficient. [Decision 050: Record product decisions as decision records](../../../docs/decisions/050-record-product-decisions.md) adds the owner's rules on chat, learning notes and their trace.
+[The decision capture investigation](../2026-12-16-capture-decisions/investigation.md) tested one instruction in the shared guidance and found it sufficient. [Decision 050: Record product decisions as decision records](../../../../docs/decisions/050-record-product-decisions.md) adds the owner's rules on chat, learning notes and their trace.
 
 ## Approach and Alternatives
 
@@ -14,7 +14,7 @@
 
 ## Durable Decisions
 
-[Decision 050](../../../docs/decisions/050-record-product-decisions.md) covers the rules. The "once, by installed version" rule for existing projects is a design choice in this change.
+[Decision 050](../../../../docs/decisions/050-record-product-decisions.md) covers the rules. The "once, by installed version" rule for existing projects is a design choice in this change.
 
 ## Risks and Verification
 
