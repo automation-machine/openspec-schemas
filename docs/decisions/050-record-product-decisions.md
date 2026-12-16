@@ -7,7 +7,7 @@ status: accepted
 
 ## Context
 
-Cliewen asked for decision records only at the design step and at an investigation's decision step. Agents also make and meet decisions in conversation, while implementing, and in existing code that nobody documented. [The decision capture investigation](../../openspec/changes/capture-decisions/investigation.md) found that without guidance an agent recorded none of them, including a credential stored on disk.
+Cliewen asked for decision records only at the design step and at an investigation's decision step. Agents also make and meet decisions in conversation, while implementing, and in existing code that nobody documented. [The decision capture investigation](../../openspec/changes/archive/2026-12-16-capture-decisions/investigation.md) found that without guidance an agent recorded none of them, including a credential stored on disk.
 
 ## Decision
 
