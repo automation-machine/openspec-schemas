@@ -47,6 +47,8 @@ ac:
     operations-guidance: OPSG
     decision-capture: DCAP
     project-learnings: LEARN
+    installation-upgrades: INST
+    spec-export: SPEX
   padding: 3
 testing:
   quality:

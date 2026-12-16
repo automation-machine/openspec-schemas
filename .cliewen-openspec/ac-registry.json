@@ -55,6 +55,16 @@
       "prefix": "LEARN",
       "previousPrefixes": [],
       "highWater": 5
+    },
+    "installation-upgrades": {
+      "prefix": "INST",
+      "previousPrefixes": [],
+      "highWater": 6
+    },
+    "spec-export": {
+      "prefix": "SPEX",
+      "previousPrefixes": [],
+      "highWater": 8
     }
   },
   "unassignedPrefixes": {}
