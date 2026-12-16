@@ -1,0 +1,37 @@
+version: 1
+id: capture-decisions-accept-change
+point: accept-change
+title: Close the investigation "capture-decisions"
+question: Close the investigation with its recommendation (Decision 050) and plan the delivery change for milestone 9?
+options:
+  - id: accept
+    effect: The agent archives the investigation, pushes to main and plans the delivery change.
+  - id: request-changes
+    effect: The agent changes it as you direct and asks again.
+  - id: reject
+    effect: The investigation stays open.
+evidence:
+  - Without guidance an agent recorded no decision in six cases; with it, it recorded each significant decision with the intended status and skipped the trivial one.
+  - "The owner settled the open points: learning notes on by default, update turns them on, and a chat that leads to no change needs no record."
+  - Decision 050 is accepted.
+risks:
+  - One attempt per case with one model; no rate.
+recommendation:
+  option: accept
+  reason: The investigation answered its question and the owner settled every open point.
+subject:
+  change: capture-decisions
+  base: 41d750eea7f0d0298d869ed9d13984382c1570d0
+  candidate: 8b7e36e878b5351abaf47eb61bace7b96245e5a0
+  tree: b19e878ac0fa5a32e280b46a1190fc36f328f7a5169925c2e7bf15a0dec5ea88
+requested:
+  by: claude-code
+  at: "2026-12-16T18:28:21.576Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja
+  reason: "The owner answered ja to: Må jeg lukke undersøgelsen capture-decisions og planlægge delivery-changen for milepæl 9?"
+  at: "2026-12-16T18:28:21.940Z"
+  request: sha256:567cda9fef1fb027b2503d79b327a5475e217eb1588999c9d2d0a951ccb009d0
