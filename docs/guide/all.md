@@ -72,7 +72,7 @@ schema: cliewen-all
 skip_specs: true
 ```
 
-OpenSpec 1.15.0 marks the specs artifact skipped and unlocks tasks. Do not create fake specs or allocate product acceptance IDs for unanswered questions. The schema graph stays fixed; native metadata controls the skipped artifact, rather than Cliewen feature flags rewriting dependencies.
+OpenSpec marks the specs artifact skipped and unlocks tasks. Do not create fake specs or allocate product acceptance IDs for unanswered questions. The schema graph stays fixed; native metadata controls the skipped artifact, rather than Cliewen feature flags rewriting dependencies.
 
 `tasks.md` records only real closure work, for example:
 

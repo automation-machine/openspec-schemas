@@ -3,7 +3,7 @@ type: guide
 ---
 # Remove installed Cliewen resources
 
-`uninstall` removes unchanged installer-owned schemas, templates, and references plus their ownership manifest. It preserves authored docs, active/archived change files, permanent specs, project configuration, AC registry, evidence, and custom files. The npm package remains installed unless you remove it separately afterward.
+`uninstall` first exports the accepted specs to `<docsRoot>/specs/`, then removes unchanged installer-owned schemas, templates, and references plus their ownership manifest. It preserves authored docs, active/archived change files, permanent specs, project configuration, AC registry, evidence, and custom files. The npm package remains installed unless you remove it separately afterward.
 
 ## Preview first
 
@@ -29,7 +29,7 @@ If the schema value anchors other fields, replacement could change those fields 
 
 ## Apply the reviewed plan
 
-The JSON preview lists `writes` and `deletes`. The only possible config write is your explicit OpenSpec default replacement. Deletions are restricted to the validated ownership manifest and the files it owns. No dry-run recovery, writes, or deletions are performed.
+The JSON preview lists `writes` and `deletes`. The only possible config write is your explicit OpenSpec default replacement; the other writes are the spec copies. Deletions are restricted to the validated ownership manifest, the files it owns, and earlier spec copies whose spec no longer exists. No dry-run recovery, writes, or deletions are performed.
 
 For the default-replacement case:
 
@@ -42,6 +42,10 @@ Otherwise run the same command without `--default-schema spec-driven`. All comma
 Local edits to any owned file stop removal. There is no force option, and matching a newer package's content does not override a mismatch with the recorded ownership hash. Review useful edits and preserve them in project-owned files before deliberately restoring the installer-owned version. Missing owned files are tolerated. Unowned files are never adopted or recursively removed; empty directories and custom files can remain.
 
 Apply recovers a leftover valid transaction first, then checks conflicts and references before removing resources. Rollback restores deleted files, the manifest, and the original default if a write/delete fails. The manifest is removed last. A successful uninstall exits 0; invalid usage, unsupported ownership, active references, validation failures, or conflicts exit 2.
+
+## Keep the specs
+
+Uninstall includes [the spec export](leaving-openspec.md) in its transaction. Each `openspec/specs/<capability>/spec.md` is copied to `<docsRoot>/specs/<capability>/spec.md`, so the specs stay readable if you later delete `openspec/`. A file in `<docsRoot>/specs/` that an export did not write stops the uninstall with nothing changed.
 
 ## What remains
 

@@ -187,3 +187,14 @@ test('check is quiet after an export or without specs, with the same ok value [S
   fs.mkdirSync(path.join(empty, 'openspec/specs'));
   assert.equal(checkReport(empty).findings.some(f => f.code === 'specs-not-exported'), false);
 });
+
+test('the export follows a custom documentation root [SPEX-001] [Test-type: Integration] [Case: custom-docs-root] [Coverage: positive]', t => {
+  const root = project(t, {installed: true});
+  const configFile = '.cliewen-openspec/config.yaml';
+  write(root, configFile, read(root, configFile).replace(/^docsRoot: .*$/m, 'docsRoot: handbook'));
+  assert.match(read(root, configFile), /^docsRoot: handbook$/m);
+  write(root, 'handbook/decisions/pricing.md', '# Pricing\n');
+  assert.equal(run(root, ['specs', 'export']).status, 0);
+  assert.ok(exists(root, 'handbook/specs/billing/spec.md'));
+  assert.equal(exists(root, 'docs/specs'), false);
+});

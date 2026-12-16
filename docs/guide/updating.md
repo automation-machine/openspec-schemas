@@ -22,7 +22,7 @@ Choose a compatible version, then use the installation and preview steps below w
 
 ## Check the requirements
 
-Version 0.8.2 requires Node 22.12+ and OpenSpec 1.15.0+. Init and update check those requirements before changing project files or recovering a transaction. Upgrade Node before installing 0.8.2. [Version compatibility](../configuration.md#version-compatibility)
+The next version requires Node 22.12+ and OpenSpec 2.0.0+; 0.8.2 accepts OpenSpec 1.15.0+. Init and update check those requirements before changing project files or recovering a transaction. On OpenSpec 1.x, upgrade OpenSpec and run `openspec update` before you upgrade Cliewen. [Version compatibility](../configuration.md#version-compatibility)
 
 The check prefers the project's OpenSpec npm installation; otherwise it uses PATH. It runs the selected CLI and reports its source and version. A broken or incompatible local installation blocks the operation even if a newer global version exists. Resolve the reported installation before continuing. Cliewen does not install or upgrade OpenSpec for you.
 

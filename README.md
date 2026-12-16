@@ -34,7 +34,7 @@ Use Node.js 22.20 or newer for this repository's OpenSpec tool, then run `npm ci
 
 Use [CI requirement inspection](docs/configuration.md#ci-requirement-inspection-in-development-source) to see whether selected GitHub checks are required and what information is unavailable.
 
-The full workflow requires Node.js 22.12+, OpenSpec 1.15.0+, and Git. See [version compatibility](docs/configuration.md#version-compatibility).
+The full workflow requires Node.js 22.12+, OpenSpec 2.0.0+, and Git. See [version compatibility](docs/configuration.md#version-compatibility).
 
 In your project, install the packages and initialize OpenSpec:
 

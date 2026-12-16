@@ -27,7 +27,7 @@ It also installs `.cliewen-openspec/product-context.md` for optional product int
 
 Cliewen also installs `.cliewen-openspec/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits. Published 0.2.0 does not install this reference.
 
-Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Cliewen requires Node 22.12+ and stable OpenSpec 1.15.0+; published 0.2.0 retains Node 20.19+. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
+Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Cliewen requires Node 22.12+ and stable OpenSpec 2.0.0+; published versions keep their own minimums, such as Node 20.19+ for 0.2.0. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
 
 ## Choose or change a setup profile
 
@@ -124,9 +124,18 @@ cliewen-openspec uninstall --dry-run --default-schema spec-driven --json
 cliewen-openspec uninstall --default-schema spec-driven --json
 ```
 
-Removes only unchanged installer-owned resources and the ownership manifest, preserving authored files, config, registry, evidence, and custom resources. If the project default is not being removed, omit `--default-schema`; an unnecessary replacement flag is rejected. Otherwise an explicit replacement must validate through the public OpenSpec CLI. Active changes using removed schemas block uninstall, including inherited-default references. No change metadata is rewritten.
+Exports the accepted specs as [specs export](#specs-export) does, in the same transaction, then removes only unchanged installer-owned resources and the ownership manifest, preserving authored files, config, registry, evidence, and custom resources. If the project default is not being removed, omit `--default-schema`; an unnecessary replacement flag is rejected. Otherwise an explicit replacement must validate through the public OpenSpec CLI. Active changes using removed schemas block uninstall, including inherited-default references. No change metadata is rewritten.
 
 Output includes `dryRun`, `writes`, and `deletes`. Apply supports recovery and rollback. Missing owned files are tolerated. Edited owned files conflict. The candidate accepts the same manifest versions as [update](#update), and requires a manifest. Success exits 0. Usage, validation, conflict, or operation failures exit 2. See [the uninstall guide](uninstalling.md).
+
+## specs export
+
+```sh
+cliewen-openspec specs export --dry-run --json
+cliewen-openspec specs export --json
+```
+
+Copies each `openspec/specs/<capability>/spec.md` to `<docsRoot>/specs/<capability>/spec.md`, with frontmatter `exportedFrom` naming the source, a note under the title, and relative links rewritten for the new folder. A new run replaces changed copies, deletes copies whose spec is gone, and writes nothing when nothing changed. A file without `exportedFrom` at a copy's path stops the export with no files changed. The command reads files only and needs no OpenSpec. Output includes `dryRun`, `writes`, and `deletes`. Success exits 0; a conflict or another failure exits 2. See [Leave OpenSpec and keep your specs](leaving-openspec.md).
 
 ## ac next
 
@@ -214,7 +223,7 @@ cliewen-openspec check --change add-csv-export --fail-on-pending
 
 Use `--change` to check a pending delta, or `--capability` to check one permanent spec. With neither option, the check covers all permanent specs. Collect a matching report first. `--json` returns `ok` and findings. [Collect evidence for one capability](../testing/evidence.md#collect-evidence-for-one-capability)
 
-Installation and registry checks remain active when evidence is explicitly disabled. Evidence errors include missing reports, failed/skipped tests, missing/unknown/duplicate references, stale revisions, and dirty working trees. Pending with a reason is a warning unless `--fail-on-pending` is set. Manual verification is a warning. See [the report contract](../testing/evidence.md).
+While `openspec/specs/` holds specs and `<docsRoot>/specs/` has no export, check reports the warning `specs-not-exported`; run [specs export](#specs-export) before removing OpenSpec. Installation and registry checks remain active when evidence is explicitly disabled. Evidence errors include missing reports, failed/skipped tests, missing/unknown/duplicate references, stale revisions, and dirty working trees. Pending with a reason is a warning unless `--fail-on-pending` is set. Manual verification is a warning. See [the report contract](../testing/evidence.md).
 
 For a change whose OpenSpec metadata selects `cliewen-discovery`, check performs installation and registry checks only and reports `discovery-review-required` when evidence is enabled. It does not request a product test report or validate the investigation. See [discovery review](discovery.md#configuration-and-verification).
 
