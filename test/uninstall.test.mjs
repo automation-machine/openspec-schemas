@@ -46,9 +46,11 @@ test('uninstall previews and removes only owned resources, preserving history an
   assert.deepEqual(snapshot(root), before);
   const preview = uninstall(root, true, 'spec-driven');
   assert.deepEqual(snapshot(root), before);
-  assert.deepEqual(preview.writes, ['openspec/config.yaml']);
+  // Uninstall also exports the accepted specs into the documentation (Decision 046).
+  assert.deepEqual(preview.writes, ['openspec/config.yaml', 'docs/specs/export/spec.md']);
   assert.ok(preview.deletes.includes(manifestFile));
   assert.deepEqual(uninstall(root, false, 'spec-driven'), preview);
+  assert.match(read(root, 'docs/specs/export/spec.md'), /exportedFrom: openspec\/specs\/export\/spec\.md/);
   for (const file of owned) assert.equal(fs.existsSync(path.join(root, file)), false, file);
   for (const [file, bytes] of Object.entries(before)) {
     const relative = file.split(path.sep).join('/');

@@ -14,6 +14,7 @@ import { discoveryFiles } from './discovery.js';
 import { allFiles } from './all.js';
 import { template } from './schema-source.js';
 import { withArchiveEntry, withoutArchiveEntry } from './operations-guidance.js';
+import { planSpecExport, hasExport, hasSpecs } from './spec-export.js';
 import { validateRegistry } from './ac.js';
 import { qualityDefaults, configureQuality, checkQuality, type QualitySettings } from './quality.js';
 export { nextId, renamePrefix, capabilityForPrefix } from './ac.js';
@@ -194,6 +195,20 @@ export function configFrom(root: string, text: string): Config {
   local(root, c.evidence.report); return c;
 }
 type Journal = { files: Record<string, string | null> };
+// Reads only docsRoot, because uninstall must work with an invalid or missing Cliewen configuration;
+// without a usable value the default applies. Transactions still keep every path inside the project.
+function exportDocsRoot(root: string): string {
+  const file = local(root, `${state}/config.yaml`);
+  try {
+    const value = fs.existsSync(file) ? parse(read(file))?.docsRoot : undefined;
+    return typeof value === 'string' && value.trim() ? value : 'docs';
+  } catch { return 'docs'; }
+}
+export function exportSpecs(root: string, dryRun = false): {writes: string[]; deletes: string[]} {
+  const changes = planSpecExport(root, exportDocsRoot(root));
+  transaction(root, changes, dryRun);
+  return {writes: Object.keys(changes).filter(file => changes[file] !== null), deletes: Object.keys(changes).filter(file => changes[file] === null)};
+}
 export function transaction(root: string, writes: Record<string, string | null>, dryRun = false) {
   return dryRun ? transact(root, writes, true) : withStateLock(root, () => transact(root, writes, false));
 }
@@ -348,6 +363,8 @@ function planUninstall(root: string, dryRun: boolean, replacement?: string): {wr
     // Replace only the explicitly selected default; preserve unrelated YAML values and comments.
     changes[cfgPath] = doc.toString();
   }
+  // Decision 046: keep the specs. The export joins this transaction, so a conflict stops uninstall before anything changes.
+  Object.assign(changes, planSpecExport(root, exportDocsRoot(root)));
   const stripped = withoutArchiveEntry(changes[cfgPath] ?? original);
   if (stripped !== null) changes[cfgPath] = stripped;
   changes[`${state}/manifest.json`] = null;
@@ -664,6 +681,8 @@ function evaluateCheck(root: string, change?: string, failPending = false, capab
     }
   }
   try { validateRegistry(root, c); } catch (e) { add('invalid-ac-registry', e instanceof Error ? e.message : String(e)); }
+  // Decision 046: the export is what keeps specs readable if a team deletes openspec/; warn until one exists.
+  if (hasSpecs(root) && !hasExport(root, c.docsRoot)) add('specs-not-exported', `openspec/specs/ holds accepted specs and ${c.docsRoot}/specs/ has no export. Run \`cliewen-openspec specs export\` before you remove OpenSpec; see docs/guide/leaving-openspec.md.`, 'warning');
   if (change && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) {
     const metadata = local(root, `openspec/changes/${change}/.openspec.yaml`);
     const metadataValues = fs.existsSync(metadata) ? parse(read(metadata)) : undefined;
