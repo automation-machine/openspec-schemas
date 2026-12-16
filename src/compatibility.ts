@@ -108,6 +108,6 @@ export function compatibility(root: string): Compatibility {
   } catch {
     throw Error(`OpenSpec version probe failed or exceeded 5 seconds (${command.source}); requires OpenSpec ${requirements.openspec}+ runnable on Node ${node}. Repair the selected installation or its Node runtime and rerun init/update.`);
   }
-  if (!meetsMinimum(output, requirements.openspec)) throw Error(`OpenSpec version ${JSON.stringify(output)} is unsupported (${command.source}); requires stable OpenSpec ${requirements.openspec}+. Install a compatible version deliberately and rerun init/update; Cliewen does not upgrade OpenSpec.`);
+  if (!meetsMinimum(output, requirements.openspec)) throw Error(`OpenSpec version ${JSON.stringify(output)} is unsupported (${command.source}); requires stable OpenSpec ${requirements.openspec}+. Upgrade OpenSpec first, then rerun init/update; Cliewen does not upgrade OpenSpec.`);
   return {node: {version: node, minimum: requirements.node}, openspec: {version: output, minimum: requirements.openspec, source: command.source}};
 }

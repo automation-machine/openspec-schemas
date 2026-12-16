@@ -16,8 +16,9 @@ const publishedPackages={
 const write=(root,file,text)=>{fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),text);};
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-const routes=[['0.1.0','1.15.0'],['0.1.0','1.17.0'],['0.2.0','2.0.0'],['0.3.0','2.0.0']];
-for(const [publishedVersion,openspecVersion] of routes)test(`published ${publishedVersion} resources upgrade with OpenSpec ${openspecVersion}`,{timeout:180000},t=>{
+// Supported routes use the OpenSpec minimum; the 1.17 route shows that update refuses an OpenSpec 1.x project.
+const routes=[['0.1.0','2.0.0','positive'],['0.2.0','2.0.0','positive'],['0.3.0','2.0.0','positive'],['0.1.0','1.17.0','negative']];
+for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published ${publishedVersion} resources ${coverage==='positive'?'upgrade':'are not upgraded'} with OpenSpec ${openspecVersion} [INST-006] [Test-type: Integration] [Case: published-${publishedVersion}-openspec-${openspecVersion}] [Coverage: ${coverage}]`,{timeout:180000},t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-upgrade-consumer-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const npm=process.env.npm_execpath;assert.ok(npm,'Run through npm test');
@@ -53,6 +54,12 @@ for(const [publishedVersion,openspecVersion] of routes)test(`published ${publish
   for(const dir of fs.readdirSync(skills,{withFileTypes:true}))if(dir.isDirectory()&&fs.existsSync(path.join(skills,dir.name,'SKILL.md')))authored.push(`.agents/skills/${dir.name}/SKILL.md`);
   const before=Object.fromEntries(authored.map(f=>[f,hash(path.join(project,f))]));
   run([npm,'install','--ignore-scripts','--no-audit','--no-fund',path.join(candidate,newPack.filename)],project);
+  if(coverage==='negative'){
+    const refused=spawnSync(process.execPath,[cliewen,'update','--dry-run','--json'],{cwd:project,env,encoding:'utf8'});
+    assert.equal(refused.status,2);assert.match(refused.stdout+refused.stderr,/requires stable OpenSpec 2\.0\.0\+\. Upgrade OpenSpec first/);
+    for(const [file,digest]of Object.entries(before))assert.equal(hash(path.join(project,file)),digest,file);
+    return;
+  }
   const preview=cw('update','--dry-run');assert.equal(preview.installedVersion,publishedVersion);assert.equal(preview.targetVersion,newPack.version);
   assert.equal(preview.compatibility.openspec.version,openspecVersion);
   if (publishedVersion === '0.3.0') assert.ok(preview.replaces.includes('.cliewen-openspec/planning.md'));

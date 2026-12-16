@@ -46,7 +46,7 @@ test('shared prototype guidance retains selection, scope and feedback limits acr
   const entry=read(root,'.cliewen-openspec/planning.md');assert.ok(entry.indexOf('## Before context collection')<entry.indexOf(resource));
 });
 
-for(const version of ['1.15.0','1.17.0','2.0.0'])test(`packed native prototype handoff on OpenSpec ${version}`,{timeout:240000},t=>{
+for(const version of ['2.0.0'])test(`packed native prototype handoff on OpenSpec ${version}`,{timeout:240000},t=>{
   const root=temp(t),npm=process.env.npm_execpath;assert.ok(npm,'Run through npm test');
   const env={...process.env,OPENSPEC_TELEMETRY:'0',CI:'1'};delete env.NODE_TEST_CONTEXT;
   const run=(args,cwd=root)=>{const r=spawnSync(process.execPath,args,{cwd,env,encoding:'utf8',timeout:args[0]===npm&&args[1]==='install'?180000:60000});assert.equal(r.status,0,`${args.join(' ')}\n${r.stdout}\n${r.stderr}\n${r.error??''}`);return r.stdout.trim();};

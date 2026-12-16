@@ -19,8 +19,8 @@ function fixture(t) {
   for(const d of ['openspec/specs','openspec/changes'])fs.mkdirSync(path.join(root,d),{recursive:true});
   return root;
 }
-function localTool(root, script="console.log('1.17.0')") {
-  write(root,'node_modules/@fission-ai/openspec/package.json',JSON.stringify({name:'@fission-ai/openspec',version:'1.17.0',main:'index.cjs',bin:{openspec:'bin/openspec.cjs'}}));
+function localTool(root, script="console.log('2.0.0')") {
+  write(root,'node_modules/@fission-ai/openspec/package.json',JSON.stringify({name:'@fission-ai/openspec',version:'2.0.0',main:'index.cjs',bin:{openspec:'bin/openspec.cjs'}}));
   write(root,'node_modules/@fission-ai/openspec/index.cjs','');
   write(root,'node_modules/@fission-ai/openspec/bin/openspec.cjs',script);
 }
@@ -54,7 +54,7 @@ test('store layouts and malformed config fail before recovery while local preced
 });
 
 test('release minimums use numerical stable-version comparisons and declared source routes',()=>{
-  assert.deepEqual(requirements,{node:'22.12.0',openspec:'1.15.0'});
+  assert.deepEqual(requirements,{node:'22.12.0',openspec:'2.0.0'});
   assert.equal(JSON.parse(fs.readFileSync(path.join(source,'package.json'),'utf8')).engines.node,`>=${requirements.node}`);
   for(const [v,min,expected] of [['1.15.0','1.15.0',true],['1.9.0','1.15.0',false],['1.100.0','1.15.0',true],['20.18.99','20.19.0',false],['20.19.0','20.19.0',true],['1.15.0+build.7','1.15.0',true],['1.15.0-beta.1','1.15.0',false],['01.15.0','1.15.0',false],['garbage','1.15.0',false],['1.15','1.15.0',false]])assert.equal(meetsMinimum(v,min),expected,v);
   assert.equal(supportsInstallation('0.1.0'),true);
@@ -65,11 +65,11 @@ test('release minimums use numerical stable-version comparisons and declared sou
   for(const v of ['0.1.0-alpha.1',`${major}.${minor + 1}.0`,'9.0.0',null])assert.equal(supportsInstallation(v),false);
 });
 
-test('incompatible local tool wins over PATH and blocks writing, preview and recovery',t=>{
+test('incompatible local tool wins over PATH and blocks writing, preview and recovery [INST-003] [Test-type: Integration] [Case: unsupported-local-tool] [Coverage: positive]',t=>{
   const root=fixture(t);localTool(root);
   init(root,false,false);
   write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'restore me'}}));
-  for(const script of ["console.log('1.14.9')","console.log('1.15.0-beta.1')","console.log('not a version')","process.exit(1)"]){
+  for(const script of ["console.log('1.17.0')","console.log('2.0.0-beta.1')","console.log('not a version')","process.exit(1)"]){
     localTool(root,script);const before=snapshot(root);
     for(const dry of [true,false])for(const operation of ['init','update']){
       assert.throws(()=>lifecycle(root,operation,dry),/OpenSpec.*(unsupported|probe failed)/);
@@ -79,7 +79,7 @@ test('incompatible local tool wins over PATH and blocks writing, preview and rec
   localTool(root);
   assert.throws(()=>update(root,true),/run recover/);
   const result=lifecycle(root,'update');assert.equal(result.recoveredTransaction,true);assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'restore me');
-  localTool(root,"console.log('1.14.9')");assert.throws(()=>update(root,true),/unsupported/);
+  localTool(root,"console.log('1.17.0')");assert.throws(()=>update(root,true),/unsupported/);
   // Explicit recovery remains available even when the selected tool is unusable.
   write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'explicit recovery'}}));recover(root);
   assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'explicit recovery');
@@ -94,20 +94,20 @@ test('local tool probing is bounded and rejects broken selected packages',t=>{
   assert.throws(()=>compatibility(broken),/cannot be resolved/);
 });
 
-test('empty version output retries with a regular file and still validates the result', t => {
+test('empty version output retries with a regular file and still validates the result [INST-003] [Test-type: Integration] [Case: retried-probe] [Coverage: negative]', t => {
   const root = fixture(t);
   const versionOnlyToFile = body => `if (require('node:fs').fstatSync(1).isFile()) { ${body} }`;
-  localTool(root, versionOnlyToFile("console.log('1.17.0')"));
+  localTool(root, versionOnlyToFile("console.log('2.0.0')"));
   const before = snapshot(root);
-  assert.equal(lifecycle(root, 'init', true).compatibility.openspec.version, '1.17.0');
+  assert.equal(lifecycle(root, 'init', true).compatibility.openspec.version, '2.0.0');
   assert.deepEqual(snapshot(root), before);
 
   for (const [script, expected] of [
     ['', /unsupported/],
-    [versionOnlyToFile("console.log('1.14.9')"), /unsupported/],
-    [versionOnlyToFile("console.log('1.17.0'); process.exitCode = 1;"), /probe failed/],
-    [versionOnlyToFile("console.log(' '.repeat(65536) + '1.17.0')"), /probe failed/],
-    [`${versionOnlyToFile("console.log('1.17.0')")} else { console.log('invalid'); }`, /"invalid" is unsupported/],
+    [versionOnlyToFile("console.log('1.17.0')"), /unsupported/],
+    [versionOnlyToFile("console.log('2.0.0'); process.exitCode = 1;"), /probe failed/],
+    [versionOnlyToFile("console.log(' '.repeat(65536) + '2.0.0')"), /probe failed/],
+    [`${versionOnlyToFile("console.log('2.0.0')")} else { console.log('invalid'); }`, /"invalid" is unsupported/],
   ]) {
     localTool(root, script);
     const unchanged = snapshot(root);
@@ -118,10 +118,10 @@ test('empty version output retries with a regular file and still validates the r
 
 test('missing PATH tool is actionable and does not initialize the project',t=>{
   const root=fixture(t),before=snapshot(root);
-  withPath('',()=>assert.throws(()=>init(root,false,false),/OpenSpec not found.*1.15.0/));assert.deepEqual(snapshot(root),before);
+  withPath('',()=>assert.throws(()=>init(root,false,false),/OpenSpec not found.*2.0.0/));assert.deepEqual(snapshot(root),before);
 });
 
-test('an unsupported running Node stops before probing tools or changing project state',t=>{
+test('an unsupported running Node stops before probing tools or changing project state [INST-005] [Test-type: Integration] [Case: old-node-pending-journal] [Coverage: positive]',t=>{
   const root=fixture(t),before=snapshot(root),descriptor=Object.getOwnPropertyDescriptor(process.versions,'node');
   try {
     write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'must not recover'}}));
@@ -146,14 +146,14 @@ test('explicit default selection preserves unrelated YAML values or refuses shar
 test('PATH shim or executable in a path with spaces is probed without shell interpolation',t=>{
   const root=fixture(t),bin=path.join(root,'tool bin');fs.mkdirSync(bin);
   if(process.platform==='win32'){
-    write(bin,'tool.cjs',"console.log('1.16.0')");
+    write(bin,'tool.cjs',"console.log('2.1.0')");
     write(bin,'openspec.cmd','@echo off\r\n"%_prog%" "%dp0%\\tool.cjs" %*\r\n');
   }else{
-    write(bin,'openspec',`#!${process.execPath}\nconsole.log('1.16.0')\n`);fs.chmodSync(path.join(bin,'openspec'),0o755);
+    write(bin,'openspec',`#!${process.execPath}\nconsole.log('2.1.0')\n`);fs.chmodSync(path.join(bin,'openspec'),0o755);
   }
-  withPath(bin,()=>{const result=compatibility(root);assert.equal(result.openspec.version,'1.16.0');assert.match(result.openspec.source,/PATH/);});
+  withPath(bin,()=>{const result=compatibility(root);assert.equal(result.openspec.version,'2.1.0');assert.match(result.openspec.source,/PATH/);});
   if(process.platform==='win32'){
-    write(bin,'openspec.cmd','@echo off\r\necho 1.17.0\r\n');
+    write(bin,'openspec.cmd','@echo off\r\necho 2.0.0\r\n');
     withPath(bin,()=>assert.throws(()=>compatibility(root),/Cannot safely resolve/));
   }
 });
@@ -163,9 +163,9 @@ test('Windows standalone executable works without npm metadata',t=>{
   const compiler=path.join(process.env.WINDIR??'C:/Windows','Microsoft.NET/Framework64/v4.0.30319/csc.exe');
   if(!fs.existsSync(compiler)){t.skip('C# fixture compiler unavailable');return;}
   const root=fixture(t),bin=path.join(root,'standalone space');fs.mkdirSync(bin);
-  write(bin,'fixture.cs','class Fixture { static void Main() { System.Console.WriteLine("1.17.0"); } }');
+  write(bin,'fixture.cs','class Fixture { static void Main() { System.Console.WriteLine("2.0.0"); } }');
   const r=spawnSync(compiler,['/nologo',`/out:${path.join(bin,'openspec.exe')}`,path.join(bin,'fixture.cs')],{encoding:'utf8',timeout:30000});assert.equal(r.status,0,r.stdout+r.stderr);
-  withPath(bin,()=>assert.equal(compatibility(root).openspec.version,'1.17.0'));
+  withPath(bin,()=>assert.equal(compatibility(root).openspec.version,'2.0.0'));
 });
 
 test('preview metadata agrees with apply, preserves authored state and rechecks intervening edits',t=>{
@@ -180,4 +180,53 @@ test('preview metadata agrees with apply, preserves authored state and rechecks 
   fs.unlinkSync(path.join(root,owned));assert.ok(lifecycle(root,'update',true).creates.includes(owned));
   write(root,owned,'a new unapproved local edit');const changed=snapshot(root);assert.throws(()=>lifecycle(root,'update'),/Conflict/);assert.deepEqual(snapshot(root),changed);
   const run=spawnSync(process.execPath,[cli,'update','--root',root,'--json'],{encoding:'utf8'});assert.equal(run.status,2);assert.equal(JSON.parse(run.stdout).ok,false);
+});
+
+test('exact minimums proceed to planning and report the checked versions [INST-001] [Test-type: Integration] [Case: exact-minimums] [Coverage: positive]',t=>{
+  const root=fixture(t),descriptor=Object.getOwnPropertyDescriptor(process.versions,'node');localTool(root);
+  try {
+    Object.defineProperty(process.versions,'node',{...descriptor,value:'22.12.0'});
+    for(const operation of ['init','update']){
+      if(operation==='update')init(root,false,false);
+      const result=lifecycle(root,operation,true);
+      assert.deepEqual(result.compatibility.node,{version:'22.12.0',minimum:'22.12.0'});
+      assert.equal(result.compatibility.openspec.version,'2.0.0');assert.equal(result.compatibility.openspec.minimum,'2.0.0');
+    }
+  } finally { Object.defineProperty(process.versions,'node',descriptor); }
+});
+
+test('versions just below the minimums are refused [INST-001] [Test-type: Integration] [Case: below-minimums] [Coverage: negative]',t=>{
+  const root=fixture(t);localTool(root,"console.log('1.99.99')");const before=snapshot(root);
+  for(const operation of ['init','update'])assert.throws(()=>lifecycle(root,operation,true),/"1\.99\.99" is unsupported.*requires stable OpenSpec 2\.0\.0\+/);
+  assert.deepEqual(snapshot(root),before);
+});
+
+test('OpenSpec 1.17 is refused with advice to upgrade OpenSpec first [INST-002] [Test-type: Integration] [Case: openspec-1] [Coverage: positive]',t=>{
+  const root=fixture(t);localTool(root);init(root,false,false);
+  localTool(root,"console.log('1.17.0')");const before=snapshot(root);
+  for(const operation of ['init','update'])for(const dry of [true,false])assert.throws(()=>lifecycle(root,operation,dry),/"1\.17\.0" is unsupported.*requires stable OpenSpec 2\.0\.0\+\. Upgrade OpenSpec first/);
+  assert.deepEqual(snapshot(root),before);
+});
+
+test('a later OpenSpec 2 release is accepted [INST-002] [Test-type: Integration] [Case: openspec-2-later] [Coverage: negative]',t=>{
+  const root=fixture(t);localTool(root,"console.log('2.4.1')");
+  assert.equal(lifecycle(root,'init',false).compatibility.openspec.version,'2.4.1');
+});
+
+test('a changed tool is checked again after an earlier success [INST-004] [Test-type: Integration] [Case: rechecked] [Coverage: positive]',t=>{
+  const root=fixture(t);localTool(root);init(root,false,false);
+  localTool(root,"console.log('1.17.0')");assert.throws(()=>update(root,true),/unsupported/);
+});
+
+test('an unchanged supported tool keeps passing on later runs [INST-004] [Test-type: Integration] [Case: unchanged] [Coverage: negative]',t=>{
+  const root=fixture(t);localTool(root);init(root,false,false);
+  localTool(root,"console.log('2.4.1')");assert.equal(lifecycle(root,'update',true).compatibility.openspec.version,'2.4.1');
+  assert.equal(lifecycle(root,'update',true).compatibility.openspec.version,'2.4.1');
+});
+
+test('a supported runtime with a pending journal recovers it [INST-005] [Test-type: Integration] [Case: supported-node-pending-journal] [Coverage: negative]',t=>{
+  const root=fixture(t);localTool(root);init(root,false,false);
+  write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'recovered'}}));
+  assert.equal(lifecycle(root,'update').recoveredTransaction,true);
+  assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'recovered');
 });

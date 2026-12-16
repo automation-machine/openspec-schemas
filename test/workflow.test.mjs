@@ -26,7 +26,7 @@ test('packed installation → OpenSpec change → real test evidence → archive
   assert.deepEqual(packagedAdapters, ['adapters/node-test.mjs']);
   const tar=path.join(root,pack[0].filename);
   write('package.json',JSON.stringify({private:true,type:'module'}));
-  run(process.execPath,[npm,'install','--ignore-scripts','--no-audit','--no-fund',tar,'@fission-ai/openspec@1.17.0']);
+  run(process.execPath,[npm,'install','--ignore-scripts','--no-audit','--no-fund',tar,'@fission-ai/openspec@2.0.0']);
   fs.unlinkSync(tar);
   // Replace local tarball dependency path before committing the test fixture.
   write('package.json',JSON.stringify({private:true,type:'module'}));
