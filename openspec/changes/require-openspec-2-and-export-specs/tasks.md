@@ -11,7 +11,7 @@
 
 ## Final review
 
-- [ ] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate require-openspec-2-and-export-specs`, collect evidence and review each case with controlled faults.
+- [x] 2.1 Run `npm test`, `cliewen-openspec docs check` and `openspec validate require-openspec-2-and-export-specs`, collect evidence and review each case with controlled faults.
 
 ## Workflow follow-up
 
