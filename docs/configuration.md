@@ -250,7 +250,7 @@ readiness:
   threshold: 3
 docsRoot: docs
 learnings:
-  enabled: false
+  enabled: true
   directory: learnings
 writing:
   humanizer: auto
@@ -328,7 +328,7 @@ All paths must stay inside the project; absolute paths, parent traversal, and sy
 
 ## Project learnings
 
-Set `learnings.enabled: true` to ask the coding agent to retrieve and maintain reusable project lessons. `learnings.directory` is relative to `docsRoot`. For example:
+Learning notes are on by default: the coding agent retrieves and maintains reusable project lessons, including quirks, which are holes or surprising behavior in a framework, tool or workflow and their workaround. Set `learnings.enabled: false` to turn them off; the agent then tells you about a quirk it finds and offers to turn notes on. `learnings.directory` is relative to `docsRoot`. For example:
 
 ```yaml
 docsRoot: notes
@@ -339,7 +339,7 @@ learnings:
 
 This selects `notes/lessons/`. The installer does not create that directory or an empty index. When a useful lesson exists, the agent follows the existing collection's conventions or uses `.cliewen-openspec/templates/learning.md` and a short `README.md` index. The index lists titles, scope, status, and links. The agent reads the index first, then opens selected relevant notes in a later tool call. Broad content searches exclude unselected notes. Missing or unclear index information is a limitation to report, rather than a reason to load the whole collection.
 
-New notes distinguish `tentative`, `verified`, and `retired` guidance and record the situation, observation, evidence, correction, scope, and limits. Verified notes include a `lastVerified` date. Recheck applicability: a lesson never overrides current specs or accepted decisions. At closure, merge duplicates through links, retire stale notes in place, and promote recurring guidance into tests or durable rules where useful. Explicit maintenance may read affected historical notes selected from the index; ordinary work skips retired and unrelated contents. Routine work need not produce a lesson.
+New notes distinguish `tentative`, `verified`, and `retired` guidance and record the situation, observation, evidence, correction, scope, and limits. The `source` field says where the lesson was found: the change, plan item or milestone, or the file, command and date when it was found by chance. Verified notes include a `lastVerified` date. Recheck applicability: a lesson never overrides current specs or accepted decisions. At closure, merge duplicates through links, retire stale notes in place, and promote recurring guidance into tests or durable rules where useful. Explicit maintenance may read affected historical notes selected from the index; ordinary work skips retired and unrelated contents. Routine work need not produce a lesson.
 
 Disabling learnings stops retrieval and maintenance guidance while preserving authored content. `features.documentation: false` also suppresses this workflow, even if learnings are enabled. Update and uninstall preserve authored notes and indexes; the installed template remains an owned resource. Existing knowledge outside the selected directory can be referenced without copying or moving it. Absolute, escaping, and empty directory settings are rejected; symlinks in the collection path are rejected when learnings are active. Disabled learnings do not inspect an unused collection path.
 

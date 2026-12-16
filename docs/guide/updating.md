@@ -87,7 +87,7 @@ Use [`docs check`](cli.md#docs-check) to check selected documents after the upda
 
 Commit the intended inputs before collecting fresh evidence for a delivery change. An old report is not rewritten or removed by update; revision freshness and contract checks can require recollection. Discovery and combined no-delivery outcomes retain their documented review-only evidence behavior. The [evidence guide](../testing/evidence.md) explains collection and scope.
 
-The bundle includes an owned learning template and shared learnings/Humanizer instructions. Configuration can omit both settings; learnings default off and Humanizer defaults to auto. Update does not create a knowledge collection, rewrite notes, or install an external skill. See [the settings and host limits](../configuration.md#project-learnings) before opting in.
+The bundle includes an owned learning template and shared learnings/Humanizer instructions. Configuration can omit both settings; learnings default on and Humanizer defaults to auto. An update from a release that had learnings off by default turns them on once, sets `learnings.enabled: true` in `.cliewen-openspec/config.yaml`, and says so in `notices`; set it back to `false` to keep them off, and later updates leave that choice. Update does not create a knowledge collection, rewrite notes, or install an external skill. See [the settings and host limits](../configuration.md#project-learnings) before opting in.
 
 ## Move to OpenSpec 2
 

@@ -21,7 +21,7 @@ readiness:
   threshold: 3
 docsRoot: docs
 learnings:
-  enabled: false
+  enabled: true
   directory: learnings
 writing:
   humanizer: auto

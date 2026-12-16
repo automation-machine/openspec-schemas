@@ -46,7 +46,7 @@ const normalize = (s: string) => s.replace(/\r\n/g, '\n');
 const hash = (s: string) => createHash('sha256').update(normalize(s)).digest('hex');
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 export function defaults(): Config {
-  return { review: {maxRounds: 1}, decisionPoints: decisionDefaults(), acceptance: {branch: 'main', integration: 'push'}, ciInspection: ciDefaults(), documentationChecks: documentationDefaults(), contextSelection: {mode: 'guided', roots: [], exclude: [], maxFiles: 8}, readiness: {enabled: true, threshold: 3}, docsRoot: 'docs', learnings: {enabled: false, directory: 'learnings'}, writing: {humanizer: 'auto'}, releaseNotes: {mode: 'auto', path: null}, features: Object.fromEntries(features.map(f => [f, true])), evidence: { report: '.cliewen-openspec/evidence.json' }, ac: { capabilities: {}, padding: 3 }, testing: { ...qualityDefaults(), placement: 'per-task', types: {
+  return { review: {maxRounds: 1}, decisionPoints: decisionDefaults(), acceptance: {branch: 'main', integration: 'push'}, ciInspection: ciDefaults(), documentationChecks: documentationDefaults(), contextSelection: {mode: 'guided', roots: [], exclude: [], maxFiles: 8}, readiness: {enabled: true, threshold: 3}, docsRoot: 'docs', learnings: {enabled: true, directory: 'learnings'}, writing: {humanizer: 'auto'}, releaseNotes: {mode: 'auto', path: null}, features: Object.fromEntries(features.map(f => [f, true])), evidence: { report: '.cliewen-openspec/evidence.json' }, ac: { capabilities: {}, padding: 3 }, testing: { ...qualityDefaults(), placement: 'per-task', types: {
     Unit: { description: 'Isolated behavior without external dependencies' },
     Integration: { description: 'Interaction between components or dependencies' },
     E2E: { description: 'Complete user or system workflow' }
@@ -232,10 +232,13 @@ function recoverState(root: string) {
   }
   fs.unlinkSync(jp);
 }
-type Manifest = { version: string; files: Record<string, string> };
-function bundledFiles(): Record<string, string> { return {...deliveryFiles(), ...discoveryFiles(), ...allFiles(), [`${state}/templates/learning.md`]: template('base/templates/learning.md'), [`${state}/planning.md`]: template('base/instructions/planning.md') + '\n## Work scoping\n\n' + template('base/instructions/work-scoping.md'), [`${state}/closure.md`]: template('base/instructions/closure.md') + '\n## Acceptance\n\n' + template('base/instructions/acceptance.md') + '\n## Writing policy\n\n' + template('base/instructions/humanizer.md'), [`${state}/prototyping.md`]: template('base/instructions/prototyping.md'), [`${state}/product-context.md`]: template('base/instructions/product-context.md'), [`${state}/context-selection.md`]: template('base/instructions/context-selection.md'), [`${state}/ci-inspection.md`]: template('base/instructions/ci-inspection.md')}; }
+type Manifest = { version: string; files: Record<string, string>; migrations?: string[] };
+// One-time changes to a project's own settings that an update has applied. A
+// later update skips them, so a user's choice made afterwards stays.
+const migrations = ['learnings-on'];
+function bundledFiles(): Record<string, string> { return {...deliveryFiles(), ...discoveryFiles(), ...allFiles(), [`${state}/templates/learning.md`]: template('base/templates/learning.md'), [`${state}/planning.md`]: template('base/instructions/planning.md') + '\n## Work scoping\n\n' + template('base/instructions/work-scoping.md'), [`${state}/closure.md`]: template('base/instructions/closure.md') + '\n## Acceptance\n\n' + template('base/instructions/acceptance.md') + '\n## Product decisions\n\n' + template('base/instructions/decision-capture.md') + '\n## Writing policy\n\n' + template('base/instructions/humanizer.md'), [`${state}/prototyping.md`]: template('base/instructions/prototyping.md'), [`${state}/product-context.md`]: template('base/instructions/product-context.md'), [`${state}/context-selection.md`]: template('base/instructions/context-selection.md'), [`${state}/ci-inspection.md`]: template('base/instructions/ci-inspection.md')}; }
 function manifestText(files: Record<string, string>): string {
-  return JSON.stringify({version, files: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, hash(content)]))}, null, 2) + '\n';
+  return JSON.stringify({version, files: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, hash(content)])), migrations}, null, 2) + '\n';
 }
 
 function ownedManifest(root: string, operation: 'update' | 'uninstall'): Manifest {
@@ -244,7 +247,8 @@ function ownedManifest(root: string, operation: 'update' | 'uninstall'): Manifes
     ? 'No Cliewen installation manifest; run init first. Update does not adopt unowned files.'
     : 'No Cliewen installation manifest; no files removed. Uninstall requires recorded ownership.');
   const previous = JSON.parse(read(mp));
-  keys(previous, ['version', 'files'], 'manifest');
+  keys(previous, ['version', 'files', 'migrations'], 'manifest');
+  if (previous.migrations !== undefined && (!Array.isArray(previous.migrations) || previous.migrations.some((entry: unknown) => typeof entry !== 'string'))) throw Error('Manifest migrations must be a list of names');
   if (!supportsInstallation(previous.version)) throw Error(`Unsupported installed version: ${previous.version}; ${operation} supports ${supportedInstallations.join(', ')} manifests only. Install a compatible package; no automatic migration or downgrade is available.`);
   if (!previous.files || typeof previous.files !== 'object' || Array.isArray(previous.files) || !Object.keys(previous.files).length) throw Error('Manifest files must be a nonempty ownership mapping');
   for (const [file, digest] of Object.entries(previous.files)) {
@@ -384,6 +388,13 @@ function planUpdate(root: string): Record<string, string | null> {
     const updated = withArchiveEntry(read(local(root, cfgPath)));
     if (updated !== null) changes[cfgPath] = updated;
   }
+  // Learning notes became on by default. Turn them on once in a project
+  // installed before that; the manifest then records it, so a later false stays.
+  const settingsPath = `${state}/config.yaml`;
+  if (!(previous.migrations ?? []).includes('learnings-on') && fs.existsSync(local(root, settingsPath))) {
+    const doc = parseDocument(read(local(root, settingsPath)));
+    if (doc.getIn(['learnings', 'enabled']) === false) { doc.setIn(['learnings', 'enabled'], true); changes[settingsPath] = doc.toString(); }
+  }
   // Publish new ownership only after every content change; rollback includes the old manifest.
   const manifest = manifestText(files);
   if (read(mp) !== manifest) changes[manifestPath] = manifest;
@@ -431,7 +442,7 @@ function planInit(root: string, makeDefault: boolean): Record<string, string | n
   return writes;
 }
 
-export type LifecycleResult = {writes: string[]; deletes: string[]; creates: string[]; replaces: string[]; installedVersion: string | null; targetVersion: string; compatibility: Compatibility; recoveredTransaction: boolean};
+export type LifecycleResult = {writes: string[]; deletes: string[]; creates: string[]; replaces: string[]; installedVersion: string | null; targetVersion: string; compatibility: Compatibility; recoveredTransaction: boolean; notices: string[]};
 function requireLocalPlanning(root: string): void {
   const yaml = local(root, 'openspec/config.yaml');
   const file = fs.existsSync(yaml) ? yaml : local(root, 'openspec/config.yml');
@@ -519,7 +530,7 @@ function applyLifecycle(root: string, operation: 'init' | 'update', dryRun: bool
     const changes = operation === 'init' ? planInit(root, makeDefault) : planUpdate(root);
     if (profile) Object.assign(changes, profileWrites(root, profile));
     const writes = Object.keys(changes).filter(file => changes[file] !== null);
-    const result: LifecycleResult = {writes, deletes: Object.keys(changes).filter(file => changes[file] === null), creates: writes.filter(file => !fs.existsSync(local(root, file))), replaces: writes.filter(file => fs.existsSync(local(root, file))), installedVersion, targetVersion: version, compatibility: tools, recoveredTransaction: pending};
+    const result: LifecycleResult = {writes, deletes: Object.keys(changes).filter(file => changes[file] === null), creates: writes.filter(file => !fs.existsSync(local(root, file))), replaces: writes.filter(file => fs.existsSync(local(root, file))), installedVersion, targetVersion: version, compatibility: tools, recoveredTransaction: pending, notices: operation === 'update' && changes[`${state}/config.yaml`] ? ['Learning notes are now on by default: update set learnings.enabled to true in .cliewen-openspec/config.yaml. Set it to false to turn them off again.'] : []};
     transaction(root, changes, dryRun);
     return result;
   } catch (error) {

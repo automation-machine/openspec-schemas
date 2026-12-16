@@ -6,4 +6,5 @@ Never rename, move, or renumber existing document files to normalize naming, tit
 Only human agreement permits accepted status.
 Use configured docsRoot instead of docs when set.
 Link existing decisions instead of restating them.
+In Durable Decisions, link each product decision of this change to its decision record under docs/decisions instead of describing it only here.
 For simple changes state that no new design or DR is needed.

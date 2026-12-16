@@ -110,3 +110,21 @@ Later commits do not make an `accept-change` answer stale; `decision check` comp
 The Delivery and Combined workflows tell the agent to write an `approve-proposal` request once the plan is complete, after `tasks.md`, show it to you, and stop. When the result is verified, the agent writes one `accept-change` request and stops again. After `request-changes` it revises and asks again; after `accept` it archives the change and integrates it without asking. When you answer in the conversation, the agent records your answer with `decision answer --via agent` and your own words as the statement. If the command is unavailable, the agent asks in the conversation and says the answer was not recorded.
 
 A recorded answer does not replace the workflow's existing approval rules, and it authorizes nothing beyond the chosen option's effect. An `accept` answer to `accept-change` authorizes archive and integration; a release still needs its own authorization.
+
+## Decision records for product decisions
+
+Decision requests cover the plan and the result. A different record covers the product itself: a decision record under `docs/decisions/` (or your `docsRoot`) says what was chosen for the product and why, so the people and agents who come later know it.
+
+Every workflow step tells the agent to write one when a decision matters for the product: it shapes architecture, design, security, data, dependencies, interfaces or contracts, or it is hard to reverse. A choice that is cheap to undo, such as a name or the order of tasks, gets no record, and neither does a process step.
+
+| Where the decision comes from | Status of the record |
+|---|---|
+| You state it, in a request, earlier in the conversation or in answer to the agent's question | `accepted`, quoting your words |
+| The agent makes it while working, for example by choosing a library | `proposed`, and the agent asks you to accept it |
+| The agent finds it in the existing code, where nobody wrote it down, for example a convention every part of the code follows | `inferred`, naming the evidence, and the agent asks you to confirm it |
+
+At each step the agent also looks back over the conversation for decisions made there, so a decision from a chat is recorded when the work becomes a change. A conversation that leads to no change needs no record.
+
+A quirk, a hole or surprising behavior in a framework, tool or workflow and its workaround, becomes a learning note ([Project learnings](../configuration.md#project-learnings)). If you turned learning notes off, the agent tells you about the quirk and offers to turn them on. A workaround the product relies on is also a decision.
+
+The agent's handoff lists each record it wrote or updated, with its status and path. A change's `design.md` links to the records instead of repeating them.
