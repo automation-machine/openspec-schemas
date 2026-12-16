@@ -1,7 +1,7 @@
 ---
 type: decision
 category: product
-status: proposed
+status: accepted
 ---
 # Record product decisions as decision records
 
@@ -21,7 +21,7 @@ An agent records a decision when it matters for the product: it shapes architect
 
 At each OpenSpec step, the agent also reviews the conversation since the last record for decisions that were made there. A decision made in chat is then caught when the work becomes a change, and a requirement that embodies a decision is caught when the spec is written.
 
-A quirk, a hole or surprising behavior in a framework, tool or workflow and its workaround, is a learning note. Learning notes are on by default, as the owner decided on December 16, 2026. When a project has turned them off, the agent tells the user about the quirk and offers to turn them on. A learning note links to the change, plan item or milestone where it was found when there is one; otherwise it states where and how it was found, such as the file, command and date. A workaround the product relies on is also a decision.
+A quirk, a hole or surprising behavior in a framework, tool or workflow and its workaround, is a learning note. Learning notes are on by default, as the owner decided on December 16, 2026, and `update` turns them on in existing projects and says so. When a project has turned them off, the agent tells the user about the quirk and offers to turn them on. A learning note links to the change, plan item or milestone where it was found when there is one; otherwise it states where and how it was found, such as the file, command and date. A workaround the product relies on is also a decision.
 
 The agent's handoff names each record it wrote or updated, with its status and path.
 
@@ -29,5 +29,5 @@ The agent's handoff names each record it wrote or updated, with its status and p
 
 - Records reach people and agents who come later, also in brownfield projects.
 - A change's `design.md` links to records instead of holding product decisions alone.
-- A decision made in plain conversation that never becomes a change is not yet covered.
-- New projects get `learnings.enabled: true`.
+- A conversation that leads to no change needs no record. It may at most leave an idea or a to-do in the project's inbox for later.
+- New projects get `learnings.enabled: true`, and `update` sets it in existing projects.
