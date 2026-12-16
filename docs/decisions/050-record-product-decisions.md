@@ -1,0 +1,30 @@
+---
+type: decision
+category: product
+status: proposed
+---
+# Record product decisions as decision records
+
+## Context
+
+Cliewen asked for decision records only at the design step and at an investigation's decision step. Agents also make and meet decisions in conversation, while implementing, and in existing code that nobody documented. [The decision capture investigation](../../openspec/changes/capture-decisions/investigation.md) found that without guidance an agent recorded none of them, including a credential stored on disk.
+
+## Decision
+
+An agent records a decision when it matters for the product: it shapes architecture, design, security, data, dependencies, interfaces or contracts, or is hard to reverse and costly to change. Choices that can be undone cheaply with little effect, and process steps, are not recorded.
+
+| Source | Status of the record |
+|---|---|
+| The user states the decision, or answers the agent's question about it | `accepted`, quoting the user's words |
+| The agent makes the choice while working | `proposed`, and the user is asked to accept it |
+| The agent derives it from the existing system, where nobody wrote it down | `inferred`, naming the evidence, and the user is asked to confirm it |
+
+A quirk, a hole or surprising behavior in a framework, tool or workflow and its workaround, is a learning note when learning notes are on. When they are off, the agent tells the user and offers to turn them on. A workaround the product relies on is also a decision.
+
+The agent's handoff names each record it wrote or updated, with its status and path.
+
+## Consequences
+
+- Records reach people and agents who come later, also in brownfield projects.
+- A change's `design.md` links to records instead of holding product decisions alone.
+- Decisions made in plain conversation, outside OpenSpec's steps, are not yet covered.

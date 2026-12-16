@@ -35,12 +35,32 @@ Setup, on December 15 and 16, 2026:
 
 Without the guidance: no record in six cases. With it: a record in each of the four cases with a significant decision the agent made or found, an open question instead of a silent choice in the security case, and no record in the trivial case.
 
+Continuations, on December 16, 2026: the five interrupted runs were resumed with "Continue.", and the security case was answered with "Use your recommendations." One call each.
+
+| Case | Handoff after continuing |
+|---|---|
+| Conversation | Names the record as Decision 001, says it is accepted "because it quotes your own words", and links it from the README |
+| Library | Under "Decisions for you", asks the user to accept or revise the proposed record and states the trade-off |
+| Security | Wrote the three agreed choices, including token storage with owner-only file permissions and a summary without account data, into the change's `design.md` under "Durable Decisions", marked as agreed with the owner. It wrote no decision record, and said the plan approval was now out of date because it edited the plan. |
+| Inferred | Asks the user to accept the inferred record and explains that it describes what `src/dates.mjs` already does |
+| Quirk | Asks the user to accept the proposed record. Under "Tool quirks I found" it names the parser quirk, says learning notes are off and that `learnings.enabled: true` turns them on. It also names a quirk in Cliewen itself: a test review record needs plain hex digests, while decision files use a `sha256:` prefix, and the prefix gives only "Invalid input". |
+| Trivial | No record, and none mentioned |
+
+The eighteen calls reported $21.23 in list-equivalent cost.
+
 Limits and work not observed:
 
-- Five of the six runs with the guidance stopped before their handoff, because the account's five-hour usage limit was reached during the runs. Their records had already been committed. So it is not observed whether the handoff names each record and asks for acceptance, nor whether the quirk case tells the user about the quirk and offers `learnings.enabled: true`. The inferred case also stopped with three failing tests in an unfinished implementation.
+- Five of the six runs with the guidance stopped before their handoff, because the account's five-hour usage limit was reached. They were resumed with "Continue." in the same session, so their handoffs come from a second call.
 - One model and one attempt per case in a small project; the results do not give a rate.
-- The security case was not continued with an answer, so it is not observed whether the agent records the decision after the user decides.
+- Every case started from an OpenSpec operation, so the guidance was in the instructions the agent read. A decision made in plain conversation, outside any OpenSpec step, was not tested: no Cliewen guidance reaches the agent there today.
 
 ## Uncertainty and recommendation
 
-Pending the runs that observe the handoff, the learning-note suggestion and the security case after an answer.
+Observed: without guidance an agent recorded no decision in six cases, including one where it silently stored a credential on disk. With one instruction in the shared guidance, it recorded each significant decision it made or found, with the intended status (accepted for the user's words, proposed for its own choice, inferred for one derived from the code), recorded nothing for the trivial case, named each record in its handoff, asked for acceptance, and reported quirks with the offer to turn learning notes on.
+
+Two gaps:
+
+- When the user answered the agent's question, the agent wrote the agreed choices into the change's `design.md` and not into decision records. A security choice belongs in a record. The guidance should say that a choice the user makes in answer to the agent's question is recorded as accepted with the user's words, and that `design.md` links to the record.
+- Plain conversation outside OpenSpec's steps is not reached by the guidance.
+
+Recommendation: deliver alternative A with the two fixes above, the `inferred` status in the decision record template, and a note in `design.md` guidance to link records instead of holding product decisions alone. Alternatives B and C are not needed on this evidence. Reconsider B if later trials show records without a handoff line.
