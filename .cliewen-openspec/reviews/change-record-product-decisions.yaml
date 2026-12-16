@@ -6,7 +6,7 @@ inputs:
   .cliewen-openspec/config.yaml: af21e7d51d4785f787858ec2495fbb45e8342915608b4c4c4d254f96b77b3828
   openspec/changes/record-product-decisions/specs/decision-capture/spec.md: bc86b30333ac8cb7aa6678344b2101877ac6702417d86b3aefa34ce20a2ceae9
   openspec/changes/record-product-decisions/specs/project-learnings/spec.md: 7e54da4b69c41afe35ddb1c277b8b31becc2c6b907c3bb883c14b3233c522e59
-  openspec/changes/record-product-decisions/tasks.md: 7c01f32f580e4dd47bd6f7f3eccb6efca45c7e9f4fda6f9ac9f0a0c8fb6c67c9
+  openspec/changes/record-product-decisions/tasks.md: fa3e5d2e56d091a02b24fa600969578ceac8a3de09a966862e2df275c89169a6
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-acceptance/spec.md: 05d2949812bb6b941cd4197d322cb058273bc7ccb6b90a2e60013cbaf05365ed
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
