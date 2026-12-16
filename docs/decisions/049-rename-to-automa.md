@@ -13,7 +13,7 @@ The product is called Cliewen in its documentation, while its package, command, 
 
 The owner decided on December 16, 2026:
 
-- The product is named **Automa**.
+- The product is named **Automa**, short for *Automation Machine*: AutoMa. The owner chose it because the full name shortens to the product's name, and the same words name the GitHub organization `automation-machine` and the site `automation-machine.dev`.
 - Its repository is `https://github.com/automation-machine/openspec-schemas`.
 - Its GitHub Pages site is served from `automation-machine.dev`, which the owner has bought.
 - `cliewen.dev` will later point to `https://github.com/automation-machine/openspec-schemas`.
