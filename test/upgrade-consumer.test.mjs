@@ -18,7 +18,7 @@ const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex'
 
 // Supported routes use the OpenSpec minimum; the 1.17 route shows that update refuses an OpenSpec 1.x project.
 const routes=[['0.1.0','2.0.0','positive'],['0.2.0','2.0.0','positive'],['0.3.0','2.0.0','positive'],['0.1.0','1.17.0','negative']];
-for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published ${publishedVersion} resources ${coverage==='positive'?'upgrade':'are not upgraded'} with OpenSpec ${openspecVersion} [INST-006] [Test-type: Integration] [Case: published-${publishedVersion}-openspec-${openspecVersion}] [Coverage: ${coverage}]`,{timeout:180000},t=>{
+for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published ${publishedVersion} resources ${coverage==='positive'?'upgrade':'are not upgraded'} with OpenSpec ${openspecVersion} [INST-006] [Test-type: Integration] [Case: published-${publishedVersion.replaceAll('.','')}-openspec-${openspecVersion.replaceAll('.','')}] [Coverage: ${coverage}]`,{timeout:180000},t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-upgrade-consumer-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const npm=process.env.npm_execpath;assert.ok(npm,'Run through npm test');
