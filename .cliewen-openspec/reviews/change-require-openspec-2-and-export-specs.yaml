@@ -6,7 +6,7 @@ inputs:
   .cliewen-openspec/config.yaml: 1ee705506cfe0e7eb4d4980da60294fc470fec927ccbd1407bc2c2867e6a85c7
   openspec/changes/require-openspec-2-and-export-specs/specs/installation-upgrades/spec.md: 986c7c26035c3b64cb2ab1d802c73866b478bb15c81f92cd664f653e900efddd
   openspec/changes/require-openspec-2-and-export-specs/specs/spec-export/spec.md: ce86b0d50279022a2fbe662b850afc41a10fbcad96464eeca1c407e73b6e5ac3
-  openspec/changes/require-openspec-2-and-export-specs/tasks.md: 58e1aaaae39efba97b216f7a3337ac9e43fce3f8622490618ec96e46f374bd76
+  openspec/changes/require-openspec-2-and-export-specs/tasks.md: e74b29eda1ba28fb3d20dd8327686c63597a4ff8af2836c6ae6b17bcea1c53cf
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-acceptance/spec.md: 05d2949812bb6b941cd4197d322cb058273bc7ccb6b90a2e60013cbaf05365ed
   openspec/specs/change-closure/spec.md: 8d9b2ea6649ec25541b76b7c50a93697b8fdd55868d60381b837062f9e925a3c
