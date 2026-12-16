@@ -3,7 +3,7 @@ type: test-report
 ---
 # Recording product decisions from OpenSpec's own skills: one Claude attempt per case
 
-This trial checks the guidance that [the change that records product decisions](../../openspec/changes/record-product-decisions/proposal.md) installs, under [Decision 041: Test the CLI contract on every commit and run agent trials for changed guidance](../decisions/041-change-scoped-agent-trials.md). It follows [Decision 050: Record product decisions as decision records](../decisions/050-record-product-decisions.md). Every case **passed** after one correction to the guidance, which the second security run confirmed.
+This trial checks the guidance that [the change that records product decisions](../../openspec/changes/archive/2026-12-16-record-product-decisions/proposal.md) installs, under [Decision 041: Test the CLI contract on every commit and run agent trials for changed guidance](../decisions/041-change-scoped-agent-trials.md). It follows [Decision 050: Record product decisions as decision records](../decisions/050-record-product-decisions.md). Every case **passed** after one correction to the guidance, which the second security run confirmed.
 
 ## Setup
 
