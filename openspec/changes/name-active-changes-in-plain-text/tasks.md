@@ -10,8 +10,8 @@
 
 ## Final review
 
-- [ ] 2.1 Run `npm test`, `automa docs check` and `openspec validate name-active-changes-in-plain-text --strict`, collect evidence and review each case with controlled faults.
-- [ ] 2.2 Repeat the 0.9.0 agent trial on a candidate packed from this branch and have it reviewed independently.
+- [x] 2.1 Run `npm test`, `automa docs check` and `openspec validate name-active-changes-in-plain-text --strict`, collect evidence and review each case with controlled faults.
+- [x] 2.2 Repeat the 0.9.0 agent trial on a candidate packed from this branch and have it reviewed independently.
 
 ## Workflow follow-up
 

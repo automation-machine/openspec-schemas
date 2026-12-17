@@ -6,7 +6,7 @@ inputs:
   .automa/config.yaml: 8dca7abc77503b0cf55b0bd232ab0b0fbf8fcc98c5ca926357ffd28b328c0929
   openspec/changes/name-active-changes-in-plain-text/specs/change-closure/spec.md: a64d8939f47b6ea7067a6bf2dcad8d3c573ab47e9c57b68f69dbfa6cc57c57a1
   openspec/changes/name-active-changes-in-plain-text/specs/project-learnings/spec.md: 094fafa4d9d52d8dd7386b6c38f44a442d83df2d9e9acc21184d8a8fa3f98354
-  openspec/changes/name-active-changes-in-plain-text/tasks.md: 606bebadbb2dd8150f1156e530820084ce73e555f39e9d4f37eaaa23f590f648
+  openspec/changes/name-active-changes-in-plain-text/tasks.md: 8d6daabd162c6452d462f1a2ac82ead7df8c036c6da91f2c0e400a57cd58a109
   schemas/base/instructions/writing.md: a3651b627b5a4b4f3e963ec2a83e8b6c3ebb9a92d3dc0357046d65dbc1b3b42f
   schemas/base/instructions/closure.md: 1774dae47d2a3022ac16f7803becf33554f2271ef5937888f9def0b9a7e88e69
   schemas/base/templates/learning.md: 0d4fcdff573722435cea076a930323d866d4b298218ded7889c52c3f579537b6
