@@ -2,7 +2,7 @@
 
 ## Approach
 
-Remove the cause instead of widening the check, as [Decision 055: Name active changes in plain text](../../../docs/decisions/055-name-active-changes-in-plain-text.md) records.
+Remove the cause instead of widening the check, as [Decision 055: Name active changes in plain text](../../../../docs/decisions/055-name-active-changes-in-plain-text.md) records.
 
 - `writing.md` applies to every artifact and handoff. It gains one rule: outside `openspec/changes/`, name an active change in plain text and link to specs or decision records. A link to an archived change is stable and stays allowed.
 - `closure.md` replaces "repair affected moved-file links" with repairing links inside the archived change, and repeats the plain-text rule, because an archive session may read only the closure reference.

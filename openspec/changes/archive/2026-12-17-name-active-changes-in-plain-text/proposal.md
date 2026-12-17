@@ -4,7 +4,7 @@
 
 Automa's closure guidance tells agents to repair links that the archive move breaks. When a decision record or learning note outside the change links to `openspec/changes/<name>/`, that repair edits a file outside the change after the result was accepted, and `decision check` rejects the integration as a change to accepted content. The guidance and the check contradict each other.
 
-The 0.9.0 release trial hit this. The agent reverted the repair, integrated, then pushed the same repair as a separate commit, so edits the check had rejected reached `main` without acceptance. [Decision 055: Name active changes in plain text](../../../docs/decisions/055-name-active-changes-in-plain-text.md) removes the cause.
+The 0.9.0 release trial hit this. The agent reverted the repair, integrated, then pushed the same repair as a separate commit, so edits the check had rejected reached `main` without acceptance. [Decision 055: Name active changes in plain text](../../../../docs/decisions/055-name-active-changes-in-plain-text.md) removes the cause.
 
 ## What Changes
 
