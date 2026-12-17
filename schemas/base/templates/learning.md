@@ -9,7 +9,7 @@ source: null
 
 ## Situation and observation
 
-<!-- State the reusable mistake or finding and its scope, not a session transcript. In source, link the change, plan item or milestone where it was found, or, when it was found by chance, name the file, command and date. -->
+<!-- State the reusable mistake or finding and its scope, not a session transcript. In source, name the change, plan item or milestone where it was found, not a link to its folder, or, when it was found by chance, name the file, command and date. -->
 
 ## Evidence and correction
 

@@ -146,7 +146,7 @@ test('a later choice of learnings off stays through update [LEARN-002] [Test-typ
   assert.deepEqual(result.notices, []);
 });
 
-const traceRules = ['source: null', 'link the change, plan item or milestone where it was found', 'name the file, command and date'];
+const traceRules = ['source: null', 'name the change, plan item or milestone where it was found', 'name the file, command and date', 'not a link to its folder'];
 const traceMissing = text => traceRules.filter(rule => !text.includes(rule));
 
 test('the installed learning template asks where a lesson was found [LEARN-003] [Test-type: Unit] [Case: trace] [Coverage: positive]', t => {
@@ -158,6 +158,8 @@ test('the installed learning template asks where a lesson was found [LEARN-003] 
 test('a template without the chance-finding form is reported [LEARN-003] [Test-type: Unit] [Case: trace-missing] [Coverage: negative]', () => {
   const template = source('base/templates/learning.md').replace('name the file, command and date', '');
   assert.deepEqual(traceMissing(template), ['name the file, command and date']);
+  const linked = source('base/templates/learning.md').replace('name the change, plan item or milestone where it was found, not a link to its folder', 'link the change, plan item or milestone where it was found');
+  assert.deepEqual(traceMissing(linked), ['name the change, plan item or milestone where it was found', 'not a link to its folder']);
 });
 
 const learningGuidance = source('base/instructions/learnings.md');

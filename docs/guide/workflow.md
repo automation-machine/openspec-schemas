@@ -346,7 +346,7 @@ This reaches agents that use an OpenSpec archive skill. Running `openspec archiv
 
 ### Report what actually finished
 
-After successful archive, inspect its actual destination and spec synchronization result. Repair affected links after the move. With planning enabled, revisit affected future tickets or plan items against what was learned. Use the project's completion criteria: a ticket may still need deployment or a human check. If ticket access is missing, read-only, fails, or lacks authorization, give the concrete pending update alongside the archive result.
+After successful archive, inspect its actual destination and spec synchronization result. Repair links inside the archived change, which now sits one folder deeper. Documents outside the change name an active change in plain text, such as `add-csv-export`, instead of linking into its folder, so the move breaks nothing there and needs no edit after acceptance. With planning enabled, revisit affected future tickets or plan items against what was learned. Use the project's completion criteria: a ticket may still need deployment or a human check. If ticket access is missing, read-only, fails, or lacks authorization, give the concrete pending update alongside the archive result.
 
 If archive or synchronization fails, inspect the reported result and current files before retrying. Explain what changed and what remains. Preserve pending synchronization if the chosen native route leaves specs unsynchronized. Archive, ticket completion, and Git integration are separate facts.
 

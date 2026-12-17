@@ -248,3 +248,37 @@ test('review round budget and installed follow-up guidance [CLOSE-004] [Test-typ
     assert.ok(guidance.includes(phrase), phrase);
   }
 });
+
+// An edit outside the change after acceptance fails `decision check`, so documents name an
+// active change instead of linking its folder, and closure repairs links only inside the archive.
+const plainTextRules = {
+  writing: ['name an active change in plain text', 'do not link into its folder'],
+  closure: ['name an active change in plain text', 'repair links inside the archived change'],
+};
+export function changeLinkProblems(writing, closure) {
+  const flat = text => text.replace(/\s+/g, ' ');
+  const problems = [
+    ...plainTextRules.writing.filter(rule => !flat(writing).includes(rule)).map(rule => `writing: ${rule}`),
+    ...plainTextRules.closure.filter(rule => !flat(closure).includes(rule)).map(rule => `closure: ${rule}`),
+  ];
+  if (/moved-file links/.test(flat(closure))) problems.push('closure: repairs moved-file links outside the archived change');
+  return problems;
+}
+
+test('guidance names an active change instead of linking it [CLOSE-005] [Test-type: Unit] [Case: plain-text] [Coverage: positive]', t => {
+  const root = temporary(t);
+  for (const d of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, d), {recursive: true});
+  init(root, false, false);
+  for (const name of ['delivery', 'discovery', 'all']) {
+    const schema = parse(read(root, `openspec/schemas/automa-${name}/schema.yaml`));
+    assert.deepEqual(changeLinkProblems(schema.apply.instruction, read(root, reference)), [], name);
+  }
+});
+
+test('guidance that repairs moved links anywhere is reported [CLOSE-006] [Test-type: Unit] [Case: repair-anywhere] [Coverage: negative]', () => {
+  const writing = fs.readFileSync(path.join(project, 'schemas/base/instructions/writing.md'), 'utf8');
+  const closure = fs.readFileSync(path.join(project, 'schemas/base/instructions/closure.md'), 'utf8');
+  const repairAnywhere = closure.replace(/repair links inside the archived change/g, 'repair affected moved-file links');
+  assert.deepEqual(changeLinkProblems(writing, repairAnywhere), ['closure: repair links inside the archived change', 'closure: repairs moved-file links outside the archived change']);
+  assert.deepEqual(changeLinkProblems(writing.replace(/name an active change in plain text/g, 'link the change'), closure), ['writing: name an active change in plain text']);
+});

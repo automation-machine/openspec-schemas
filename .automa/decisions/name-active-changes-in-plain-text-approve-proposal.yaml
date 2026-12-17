@@ -1,0 +1,40 @@
+version: 1
+id: name-active-changes-in-plain-text-approve-proposal
+point: approve-proposal
+title: Approve the plan "Name active changes in plain text"
+question: Approve this plan for implementation?
+options:
+  - id: approve
+    effect: Implementation starts with tasks 1.1 to 3.1, including a repeated and independently reviewed 0.9.0 trial.
+  - id: revise
+    effect: The agent changes the plan as you direct and asks again.
+evidence:
+  - "The plan delivers Decision 055, which you chose: documents outside openspec/changes/ name an active change in plain text and link to specs and decisions; closure repairs links only inside the archived change."
+  - Only installed guidance changes (writing.md, closure.md, the learning template); decision check stays as it is, since it already allows edits under openspec/changes/ after acceptance.
+  - The change is valid in openspec validate --strict; its 3 scenarios have acceptance IDs and test types.
+risks:
+  - An agent may still link a change from a durable document. The check then rejects the integration as today, so the failure stays visible.
+  - The 0.9.0 trial runs again on the new candidate; if it fails, release waits.
+recommendation:
+  option: approve
+  reason: It removes the contradiction with text alone and keeps the acceptance check strict.
+subject:
+  name: name-active-changes-in-plain-text
+  baseline: 65d1d165698b96cd32cac66110c94bd38f7bb824
+  paths:
+    openspec/changes/name-active-changes-in-plain-text/design.md: sha256:b8d896821f4e33836bac63ef20ebb3d143a102a6cbc4cb92019cc289d24bb91f
+    openspec/changes/name-active-changes-in-plain-text/proposal.md: sha256:17394aa6d64bbf263ab0b3132a2ba474f3967667c9aca6b9f2b6c7b357c66d82
+    openspec/changes/name-active-changes-in-plain-text/specs/change-closure/spec.md: sha256:a64d8939f47b6ea7067a6bf2dcad8d3c573ab47e9c57b68f69dbfa6cc57c57a1
+    openspec/changes/name-active-changes-in-plain-text/specs/project-learnings/spec.md: sha256:094fafa4d9d52d8dd7386b6c38f44a442d83df2d9e9acc21184d8a8fa3f98354
+    openspec/changes/name-active-changes-in-plain-text/tasks.md: sha256:5620bf058641ae205feeaca86b9eabf3dcc22c8574501939a9001715df3d37ed
+requested:
+  by: claude-code
+  at: "2026-12-17T21:53:22.107Z"
+answer:
+  option: approve
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, godkendt
+  reason: The owner approved the plan.
+  at: "2026-12-17T21:59:27.215Z"
+  request: sha256:089c2fd963ccb0898928e8d9896342dc28b89ed36442bfb82a0cd86a2351ddd4

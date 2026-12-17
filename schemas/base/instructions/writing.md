@@ -14,6 +14,7 @@ Preserve code behavior, structured data, required syntax, and exact identifiers.
 Apply the same diagram guidance across these texts.
 For PR descriptions, include relevant validation and limitations.
 Before handing off authored or edited documents, resolve local Markdown links relative to each containing file, verify existing targets and any fragments with available link/render checks, and correct broken links. A proposal under openspec/changes/CHANGE/ reaches project-root docs/ with ../../../docs/, not ../../../../docs/. Describe planned files as planned paths until they exist instead of making broken links. Report the checks actually run and any unchecked link limits; passing tests alone does not validate document links.
+Outside openspec/changes/, name an active change in plain text, such as add-csv-export, and do not link into its folder: archive moves it. Link specs and decision records instead. A link to an already archived change is stable.
 Check documented defaults, allowed inputs, and examples against the implementation and accepted requirements. Exercise the examples and boundary values covered by a claim; correct contradictions before finishing.
 Distinguish the accepted contract from observed behavior on a particular runtime. Before claiming that an input cannot work based on an implementation detail, probe a relevant counterexample or state that the restriction is unverified.
 Describe values at the boundary actually checked: producing text does not establish its encoded bytes or downstream behavior.

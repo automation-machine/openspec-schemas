@@ -4,9 +4,9 @@
 
 ## Work and completion checks
 
-- [ ] 1.1 Add the plain-text rule to `schemas/base/instructions/writing.md` and `closure.md`, and limit closure's link repair to the archived change. Tests (Unit): "Guidance names the change instead of linking it" [CLOSE-005] and "Guidance that repairs moved links anywhere is reported" [CLOSE-006]. Check: `npm test`.
-- [ ] 1.2 Make `schemas/base/templates/learning.md` ask for the change's name. Tests (Unit): "A note found by chance" [LEARN-003], positive and negative. Check: `npm test`.
-- [ ] 1.3 Add the behavior to the 0.9.0 entry in `CHANGELOG.md` and check the guides for text that tells agents to link changes or repair moved links. Check: `automa docs check`.
+- [x] 1.1 Add the plain-text rule to `schemas/base/instructions/writing.md` and `closure.md`, and limit closure's link repair to the archived change. Tests (Unit): "Guidance names the change instead of linking it" [CLOSE-005] and "Guidance that repairs moved links anywhere is reported" [CLOSE-006]. Check: `npm test`.
+- [x] 1.2 Make `schemas/base/templates/learning.md` ask for the change's name. Tests (Unit): "A note found by chance" [LEARN-003], positive and negative. Check: `npm test`.
+- [x] 1.3 Add the behavior to the 0.9.0 entry in `CHANGELOG.md` and check the guides for text that tells agents to link changes or repair moved links. Check: `automa docs check`.
 
 ## Final review
 
