@@ -275,10 +275,19 @@ test('guidance names an active change instead of linking it [CLOSE-005] [Test-ty
   }
 });
 
+const sourceGuidance = () => ['writing', 'closure'].map(file => fs.readFileSync(path.join(project, `schemas/base/instructions/${file}.md`), 'utf8'));
+
+test('guidance that links an active change is reported [CLOSE-005] [Test-type: Unit] [Case: linked-change] [Coverage: negative]', () => {
+  const [writing, closure] = sourceGuidance();
+  assert.deepEqual(changeLinkProblems(writing.replace(/name an active change in plain text/g, 'link the change'), closure), ['writing: name an active change in plain text']);
+});
+
+test('guidance limited to the archived change passes the check [CLOSE-006] [Test-type: Unit] [Case: archive-only] [Coverage: positive]', () => {
+  assert.deepEqual(changeLinkProblems(...sourceGuidance()), []);
+});
+
 test('guidance that repairs moved links anywhere is reported [CLOSE-006] [Test-type: Unit] [Case: repair-anywhere] [Coverage: negative]', () => {
-  const writing = fs.readFileSync(path.join(project, 'schemas/base/instructions/writing.md'), 'utf8');
-  const closure = fs.readFileSync(path.join(project, 'schemas/base/instructions/closure.md'), 'utf8');
+  const [writing, closure] = sourceGuidance();
   const repairAnywhere = closure.replace(/repair links inside the archived change/g, 'repair affected moved-file links');
   assert.deepEqual(changeLinkProblems(writing, repairAnywhere), ['closure: repair links inside the archived change', 'closure: repairs moved-file links outside the archived change']);
-  assert.deepEqual(changeLinkProblems(writing.replace(/name an active change in plain text/g, 'link the change'), closure), ['writing: name an active change in plain text']);
 });

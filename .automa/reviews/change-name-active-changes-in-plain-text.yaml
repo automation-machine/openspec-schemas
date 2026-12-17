@@ -1,0 +1,179 @@
+version: 1
+scope:
+  change: name-active-changes-in-plain-text
+baseline: a2f9dd7338d41463548d20203ef94c149a9a318e
+inputs:
+  .automa/config.yaml: 8dca7abc77503b0cf55b0bd232ab0b0fbf8fcc98c5ca926357ffd28b328c0929
+  openspec/changes/name-active-changes-in-plain-text/specs/change-closure/spec.md: a64d8939f47b6ea7067a6bf2dcad8d3c573ab47e9c57b68f69dbfa6cc57c57a1
+  openspec/changes/name-active-changes-in-plain-text/specs/project-learnings/spec.md: 094fafa4d9d52d8dd7386b6c38f44a442d83df2d9e9acc21184d8a8fa3f98354
+  openspec/changes/name-active-changes-in-plain-text/tasks.md: 606bebadbb2dd8150f1156e530820084ce73e555f39e9d4f37eaaa23f590f648
+  schemas/base/instructions/writing.md: a3651b627b5a4b4f3e963ec2a83e8b6c3ebb9a92d3dc0357046d65dbc1b3b42f
+  schemas/base/instructions/closure.md: 1774dae47d2a3022ac16f7803becf33554f2271ef5937888f9def0b9a7e88e69
+  schemas/base/templates/learning.md: 0d4fcdff573722435cea076a930323d866d4b298218ded7889c52c3f579537b6
+  src/core.ts: 4ba2801ff8367ae449f3d6be28e3ab3355221b2cb1b6e0558258273b0596b613
+  test/closure.test.mjs: 9bd00dcf6c79eaedb9af0f7bebc94d66ba1d631a2edb5a4ad8860d8db15e0b6b
+  test/decision-capture.test.mjs: 5e6391d83f7c89941cb1431399637a5d185a06f790ebf24c8f1bebd857ee5d59
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: f60eb7860184eb815e5129a2f310b1b4c820729537f71db47c9aa7f06e202296
+  openspec/specs/change-closure/spec.md: 8f60f5741b72b9338d7d28b6ce74444d42489c1f91de337903c988f32b2c21ec
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-capture/spec.md: e9b9ed3937d309a8a3f430beda7c4de6ac624aad9e816786e20118484d674cde
+  openspec/specs/decision-queue/spec.md: 7f53cf407597ea02d237b05dbe569e482b62b8c1728d26f86331ecbca10e9343
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: 53d36a5061862e98de0099831c84c589034cd5bd9ed2baade3b1d5c872420d30
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: ba72eee08f7ed6558f74515de9e4b0aa6147787037d59d0ff06426437c2237c5
+  openspec/specs/operations-guidance/spec.md: 0c45ffcd325825dfc750fabdf81353d1f9bf7a4becbd892dfc4c8784966dff14
+  openspec/specs/optional-humanizer/spec.md: 4aacf5dd0733c3cd968fda8fad739d9eee688d30285f36280504c9a3a20f8222
+  openspec/specs/product-context/spec.md: 73510b375bd02e35b45536e6fd8ab17c72a4813b8ef20e32a3d5b1c54c4d23eb
+  openspec/specs/product-identity/spec.md: 685c9e50dd415d039bf3c19441e8bace8492d6ee4247e11afa982ac56c3cff3e
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: e07b305297f17e1824aaea65ed2810b76820ad76d1cb5af150ef436026995878
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: 5f0f9126c2338b748ae25126c76549e83737c828eefa01c511303abf38b6b502
+  openspec/specs/project-setup-profiles/spec.md: 30b127f8588fb2748c13300dd61536b86f002db69567217d8cb231e464b6273e
+  openspec/specs/prototype-experiments/spec.md: 3f34f9879f35b8cd3e352e94654569f304647b88ba53fc3a28ffb9ada8b2f9f3
+  openspec/specs/spec-export/spec.md: d47f421f679bb77873dd49e8d7324e15cef7789127ea023dc02e5c2c1015eaff
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: f7b0c88d290006350ea722ee42a2e4080cf32f4a3357d8aed9559e0ae0c7bae5
+effectiveness:
+- scenario: CLOSE-005
+  cases:
+  - plain-text
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - schemas/base/instructions/writing.md
+  method: controlled-fault
+  assertion: The installed apply instructions of all three schemas tell agents to name an active change in plain text.
+  defect: Replace the plain-text rule in writing.md with "link an active change where useful".
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLOSE-005\]
+  - test/closure.test.mjs
+  observation: The plain-text case failed on the writing rule; restoring writing.md made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLOSE-005
+  cases:
+  - plain-text
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - schemas/base/instructions/closure.md
+  method: controlled-fault
+  assertion: The installed closure reference repairs links only inside the archived change.
+  defect: Restore "repair affected moved-file links" in closure.md.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLOSE-005\]
+  - test/closure.test.mjs
+  observation: The plain-text case failed on the closure rules; restoring closure.md made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLOSE-005
+  cases:
+  - linked-change
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - test/closure.test.mjs
+  method: controlled-fault
+  assertion: Writing guidance without the plain-text rule is reported.
+  defect: Stop checking the writing rules in the problem check.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLOSE-005\]
+  - test/closure.test.mjs
+  observation: The linked-change case failed because no problem was reported; restoring the check made every test pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLOSE-006
+  cases:
+  - repair-anywhere
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - test/closure.test.mjs
+  method: controlled-fault
+  assertion: A closure reference that repairs moved-file links is reported.
+  defect: Stop checking for "moved-file links" in the problem check.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLOSE-006\]
+  - test/closure.test.mjs
+  observation: The repair-anywhere case failed because one expected problem was missing; restoring the check made every test pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLOSE-006
+  cases:
+  - archive-only
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - schemas/base/instructions/writing.md
+  method: controlled-fault
+  assertion: The source guidance passes the check without false problems.
+  defect: Replace the plain-text rule in writing.md.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLOSE-006\]
+  - test/closure.test.mjs
+  observation: The archive-only case failed with a reported writing problem; restoring writing.md made every test pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: LEARN-003
+  cases:
+  - trace
+  - trace-missing
+  testFiles:
+  - test/decision-capture.test.mjs
+  sourceFiles:
+  - schemas/base/templates/learning.md
+  method: controlled-fault
+  assertion: The learning template asks for the change name, not a link to its folder.
+  defect: Restore "link the change, plan item or milestone where it was found" in the template.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[LEARN-003\]
+  - test/decision-capture.test.mjs
+  observation: Both LEARN-003 cases failed on the missing name rule; restoring the template made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+lifecycle:
+- scenario: LEARN-003
+  change: modified
+  reason: The source field names the change instead of linking its folder, which archive moves.
+  status: reviewed
+  tests:
+  - file: test/decision-capture.test.mjs
+    test: 'the installed learning template asks where a lesson was found [LEARN-003] [Test-type: Unit] [Case: trace] [Coverage: positive]'
+    action: update
+    remainingScenarios:
+    - LEARN-003
+  - file: test/decision-capture.test.mjs
+    test: 'a template without the chance-finding form is reported [LEARN-003] [Test-type: Unit] [Case: trace-missing] [Coverage: negative]'
+    action: update
+    remainingScenarios:
+    - LEARN-003
+exceptions: []
