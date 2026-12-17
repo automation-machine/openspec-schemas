@@ -27,6 +27,10 @@ function cliewenProject(t) {
   manifest.files = Object.fromEntries(Object.entries(manifest.files).map(([f, d]) => [f.replace(/^\.automa\//, '.cliewen-openspec/').replace(/^openspec\/schemas\/automa-/, 'openspec/schemas/cliewen-'), d]));
   fs.writeFileSync(path.join(root, '.automa/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   fs.renameSync(path.join(root, '.automa'), path.join(root, '.cliewen-openspec'));
+  // Cliewen wrote its default report path into the project's config.
+  const settings = read(root, '.cliewen-openspec/config.yaml');
+  assert.match(settings, /report: \.automa\/evidence\.json/);
+  write(root, '.cliewen-openspec/config.yaml', settings.replace('report: .automa/evidence.json', 'report: .cliewen-openspec/evidence.json'));
   for (const w of ['delivery', 'discovery', 'all']) fs.renameSync(path.join(root, `openspec/schemas/automa-${w}`), path.join(root, `openspec/schemas/cliewen-${w}`));
   write(root, 'openspec/config.yaml', '# Team default\nschema: cliewen-delivery # chosen in 2026\noperations:\n  archive:\n    guidance:\n      - "Team: keep the changelog"\n      - "Cliewen: old pointer"\n');
   write(root, '.cliewen-openspec/decisions/demo-approve-proposal.yaml', 'version: 1\n');
@@ -52,6 +56,7 @@ test('update moves a Cliewen installation to Automa in one previewed step [INST-
   assert.equal(read(root, 'openspec/changes/demo/.openspec.yaml'), 'schema: automa-all\ncreated: 2026-12-01\n');
   assert.equal(read(root, 'openspec/changes/archive/2026-11-01-old/.openspec.yaml'), 'schema: automa-discovery\n');
   assert.equal(read(root, 'openspec/changes/demo/proposal.md'), '# Demo by Cliewen\n');
+  assert.match(read(root, '.automa/config.yaml'), /^  report: \.automa\/evidence\.json$/m);
   assert.equal(read(root, 'openspec/changes/archive/2026-11-01-old/proposal.md'), '# Old proposal with cliewen-discovery\n');
   assert.deepEqual(lifecycle(root, 'update', true).writes, []);
 });
@@ -86,10 +91,10 @@ test('a local edit to an old schema stops the move [INST-009] [Test-type: Integr
   assert.deepEqual(snapshot(root), before);
 });
 
-test('an edited project file in the old folder moves as it is [INST-009] [Test-type: Integration] [Case: edited-config] [Coverage: negative]', t => {
+test('an edited project file in the old folder moves with only its report path changed [INST-009] [Test-type: Integration] [Case: edited-config] [Coverage: negative]', t => {
   const root = cliewenProject(t);
-  fs.appendFileSync(path.join(root, '.cliewen-openspec/config.yaml'), '# our note\n');
-  const expected = read(root, '.cliewen-openspec/config.yaml');
+  fs.appendFileSync(path.join(root, '.cliewen-openspec/config.yaml'), '# our note about .cliewen-openspec/evidence.json\n');
+  const expected = read(root, '.cliewen-openspec/config.yaml').replace('  report: .cliewen-openspec/', '  report: .automa/');
   lifecycle(root, 'update');
   assert.equal(read(root, '.automa/config.yaml'), expected);
 });

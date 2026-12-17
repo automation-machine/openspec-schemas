@@ -104,7 +104,7 @@ The preview lists every file the move writes or deletes, and `notices` describes
 
 | Before | After |
 | --- | --- |
-| `.cliewen-openspec/` | `.automa/`. Your configuration, decisions, reviews and other files you added keep their content. Files Automa installed are written fresh. |
+| `.cliewen-openspec/` | `.automa/`. Your configuration, decisions, reviews and other files you added keep their content, except that an evidence report path such as `.cliewen-openspec/evidence.json` becomes `.automa/evidence.json`. Files Automa installed are written fresh. |
 | Schemas `cliewen-delivery`, `cliewen-discovery`, `cliewen-all` | `automa-delivery`, `automa-discovery`, `automa-all`. Update rewrites the `schema:` line in `openspec/config.yaml` and in every change's `.openspec.yaml`, archived changes included, and keeps quotes and comments. |
 | The archive guidance entry starting with "Cliewen:" | The same entry starting with "Automa:". |
 | Acceptance ID coordination on the Git branch `cliewen/ac-allocator` | `automa/ac-allocator`. The first allocation continues from the old branch's numbers. |

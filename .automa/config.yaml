@@ -33,7 +33,7 @@ features:
   review: true
   evidence: true
 evidence:
-  report: .cliewen-openspec/evidence.json
+  report: .automa/evidence.json
 ac:
   capabilities:
     documentation-consistency: DOCS

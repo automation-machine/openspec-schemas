@@ -260,6 +260,8 @@ function manifestText(files: Record<string, string>): string {
 const legacyState = '.cliewen-openspec';
 const legacyName = (file: string): string => file.replace(/^\.cliewen-openspec\//, `${state}/`).replace(/^openspec\/schemas\/cliewen-/, 'openspec/schemas/automa-');
 const legacySchema = /^(\s*schema:\s*["']?)cliewen-(delivery|discovery|all)(["']?\s*(?:#.*)?)$/m;
+// Cliewen wrote its default evidence report path into each project's config.yaml.
+const legacyReport = /^(\s*report:\s*["']?)\.cliewen-openspec\//m;
 
 // After the move, .cliewen-openspec/ holds only empty folders; remove them. A folder that
 // still holds a file is left alone.
@@ -298,7 +300,9 @@ function planLegacyMove(root: string): {changes: Record<string, string | null>; 
       if (entry.isSymbolicLink()) throw Error(`Symlink not supported: ${file}`);
       if (entry.isDirectory()) { visit(file); continue; }
       changes[file] = null;
-      if (file !== `${legacyState}/manifest.json` && !Object.hasOwn(raw.files, file)) changes[legacyName(file)] = read(local(root, file));
+      if (file === `${legacyState}/manifest.json` || Object.hasOwn(raw.files, file)) continue;
+      const text = read(local(root, file));
+      changes[legacyName(file)] = file === `${legacyState}/config.yaml` ? text.replace(legacyReport, `$1${state}/`) : text;
     }
   };
   visit(legacyState);
@@ -317,12 +321,12 @@ function planLegacyMove(root: string): {changes: Record<string, string | null>; 
     }
   };
   changeFolders('openspec/changes');
-  const settingsFile = local(root, `${legacyState}/config.yaml`);
+  const settingsText = changes[`${state}/config.yaml`];
   const registryFile = local(root, `${legacyState}/ac-registry.json`);
   return {
     changes,
     previous: {...(raw as Manifest), files: Object.fromEntries(Object.entries(raw.files as Record<string, string>).map(([file, digest]) => [legacyName(file), digest]))},
-    settings: configFrom(root, fs.existsSync(settingsFile) ? read(settingsFile) : ''),
+    settings: configFrom(root, settingsText ?? ''),
     registry: fs.existsSync(registryFile) ? JSON.parse(read(registryFile)) : {},
   };
 }
