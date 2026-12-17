@@ -36,6 +36,11 @@ The owner decided on December 17, 2026:
 - Every package of the family is published under the npm organization `@automation-machine`, including future packages that are not part of Automa.
 - The rename happens now, before the remaining feature milestones, so new work uses the final names and projects moved in the migration milestone change their folder only once.
 
+- The repository moves by GitHub's transfer and rename, which keeps issues and history and redirects the old addresses.
+- The guide site is built by an organization site repository, `automation-machine/automation-machine.github.io`, as it is today for `cliewen-openspec`, leaving room for a shared site for the whole family.
+- The first release of `@automation-machine/automa` is 0.9.0, following `cliewen-openspec` 0.8.2.
+- `cliewen-openspec` is deprecated on npm with a message that points to the new package; no version is removed.
+
 How existing projects move is designed in the rename change.
 
 ## Consequences
