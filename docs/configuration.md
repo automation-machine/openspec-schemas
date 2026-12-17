@@ -9,7 +9,7 @@ This reference describes Automa `0.8.2`. For an older package, consult the refer
 
 ## Version compatibility
 
-This version of Automa requires **Node.js 22.12 or newer** and **OpenSpec 2.0.0 or newer**. A project on OpenSpec 1.x upgrades OpenSpec before it upgrades Automa; published Automa versions up to 0.8.2 accept OpenSpec 1.15.0 or newer. Git remains necessary for identity coordination and revision-bound evidence. The documentation checker runs independently of Git and OpenSpec. Versions 0.1.0 and 0.2.0 retain their Node 20.19+ requirements. The worked guide uses OpenSpec 2.4.1.
+This version of Automa requires **Node.js 22.12 or newer** and **OpenSpec 2.0.0 or newer**. A project on OpenSpec 1.x upgrades OpenSpec before it installs Automa. Git remains necessary for identity coordination and revision-bound evidence. The documentation checker runs independently of Git and OpenSpec. The worked guide uses OpenSpec 2.4.1.
 
 Automa supports repository-local OpenSpec 2 workflows and is tested with OpenSpec 2.4.1. External stores and multi-repo evidence remain unsupported. Init and update reject standalone stores and declared external planning layouts before recovery or writes. Local specs and changes take precedence when both exist.
 
@@ -18,7 +18,6 @@ OpenSpec has its own installation requirements:
 | Installation | Node requirement |
 |---|---|
 | Automa 0.8.2 | Node 22.12+ |
-| Published Automa 0.1.0 and 0.2.0 | Node 20.19+ |
 | OpenSpec 2.0.0 via npm | Node 22.12+ |
 | OpenSpec 2.1.1 to 2.4.1 via npm | Node 22.20+ |
 | OpenSpec standalone binary | No Node runtime for OpenSpec itself; Automa still needs Node |

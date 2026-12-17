@@ -6,7 +6,7 @@ status: active
 
 The owner confirmed the direction on December 11, 2026 in [Decision 035: Consolidate Cliewen into this repository as a change engine](../decisions/035-consolidate-into-one-change-engine-repository.md) and approved this plan the same day. The plan orders the work and may change until it is complete.
 
-This plan is the project's selected planning authority under the shared planning guidance in [`.cliewen-openspec/planning.md`](../../.cliewen-openspec/planning.md). Milestones become OpenSpec changes under `openspec/changes/` when they become actionable; each change links back here, and this plan does not repeat their status.
+This plan is the project's selected planning authority under the shared planning guidance in [`.automa/planning.md`](../../.automa/planning.md). Milestones become OpenSpec changes under `openspec/changes/` when they become actionable; each change links back here, and this plan does not repeat their status.
 
 ## Goal
 

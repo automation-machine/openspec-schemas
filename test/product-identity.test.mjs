@@ -21,10 +21,12 @@ function project(t) {
   return root;
 }
 const files = dir => fs.readdirSync(dir, {recursive: true, withFileTypes: true}).filter(e => e.isFile()).map(e => path.join(e.parentPath ?? e.path, e.name));
-// Text that explains the move from Cliewen, or names the branch used before the rename, may keep the old name.
-const allowed = line => /legacy|before the rename|from Cliewen|cliewen-openspec`|\.cliewen-openspec|cliewen-\*|cliewen-\$\{|Cliewen installation/i.test(line);
-export function oldNames(text) { return text.split('\n').filter(line => /cliewen/i.test(line) && !allowed(line)); }
-const messages = () => files(path.join(source, 'src')).filter(f => f.endsWith('.ts')).flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/(?:Error|console\.(?:log|error)|stderr\.write)\(([`'"])(.*?)\1/g)].map(m => `${path.basename(f)}: ${m[2]}`));
+export const oldNames = text => text.split('\n').filter(line => /cliewen/i.test(line));
+// Only the move from a Cliewen installation and the coordination fallback may name Cliewen in
+// src/; each allowed line is listed by a fragment it must contain. Comments are not user text.
+const allowedSource = ["legacyAuthorityRef = 'refs/heads/cliewen/ac-allocator'", "legacySettingsFile = '.cliewen-openspec/config.yaml'", "legacyState = '.cliewen-openspec'", 'const legacyName = ', 'const legacySchema = ', 'const legacyReport = ', "legacyDecisionsDirectory = '.cliewen-openspec/decisions/'", "startsWith('Cliewen:')", 'run recover with the cliewen-openspec package first', 'renamed the schemas from cliewen-* to automa-*'];
+export const unexpectedSource = lines => lines.filter(line => /cliewen/i.test(line) && !/^(?:[\w.-]+\.ts: )?\s*\/\//.test(line) && !allowedSource.some(fragment => line.includes(fragment)));
+const sourceLines = () => files(path.join(source, 'src')).filter(f => f.endsWith('.ts')).flatMap(f => fs.readFileSync(f, 'utf8').split('\n').map(line => `${path.basename(f)}: ${line.trim()}`));
 
 test('a new installation uses the Automa names [IDNT-001] [Test-type: Integration] [Case: new-installation] [Coverage: positive]', t => {
   const pkg = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
@@ -48,7 +50,7 @@ test('help, messages and installed instructions name Automa [IDNT-004] [Test-typ
   const help = spawnSync(process.execPath, [cli, '--help'], {encoding: 'utf8'}).stdout;
   assert.match(help, /^automa\n/);
   assert.deepEqual(oldNames(help), []);
-  assert.deepEqual(messages().filter(m => oldNames(m).length), []);
+  assert.deepEqual(unexpectedSource(sourceLines()), []);
   const root = project(t); init(root, false, true);
   const installed = [...files(path.join(root, 'openspec/schemas')), ...files(path.join(root, '.automa'))];
   assert.deepEqual(installed.flatMap(f => oldNames(fs.readFileSync(f, 'utf8')).map(line => `${path.relative(root, f)}: ${line}`)), []);
@@ -57,4 +59,6 @@ test('help, messages and installed instructions name Automa [IDNT-004] [Test-typ
 test('the scan reports the old name in user text [IDNT-004] [Test-type: Unit] [Case: scan-detects] [Coverage: negative]', () => {
   assert.deepEqual(oldNames('Run cliewen-openspec check\nAutoma checks the change'), ['Run cliewen-openspec check']);
   assert.deepEqual(oldNames('Cliewen extends OpenSpec'), ['Cliewen extends OpenSpec']);
+  const message = "throw Error(operation === 'update' ? 'No Cliewen installation manifest; run init first.' : 'No manifest');";
+  assert.deepEqual(unexpectedSource([message, '// Cliewen kept decisions here.', "const legacyState = '.cliewen-openspec';"]), [message]);
 });
