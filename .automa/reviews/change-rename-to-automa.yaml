@@ -38,7 +38,7 @@ inputs:
   src/core.ts: 4ba2801ff8367ae449f3d6be28e3ab3355221b2cb1b6e0558258273b0596b613
   test/ac-coordination.test.mjs: 8bd69194c3c558336bc394d63ec8b4c704f0dcec62166e8e82604eee7d5b7cc6
   test/acceptance.test.mjs: b4da72f406dafb1b8d7bcc0b6f08222666dee886c57061b1cdecca6b9c36aa58
-  test/product-identity.test.mjs: 6e4cef48a92b68c067b5921964cccd5d4610264d82a952b1a4ed8f3794664c51
+  test/product-identity.test.mjs: 8d30d08dc556cda9c6b66c4c1939d78b13eb89334802a1f17cfd079e02c33ee2
   test/rename-migration.test.mjs: a49b1ad7983a0f325acb8e2905d1bb5b02e832d9550bf9a5867985518b50965b
 effectiveness:
   - scenario: IDNT-001
@@ -189,8 +189,8 @@ effectiveness:
     sourceFiles:
       - test/product-identity.test.mjs
     method: controlled-fault
-    assertion: The scan reports user text that names Cliewen.
-    defect: Allow every line that names Cliewen.
+    assertion: The scan reports user text and source lines that name Cliewen outside the move and coordination fallback.
+    defect: Let every source line that names Cliewen pass.
     command:
       - node
       - --test
@@ -199,6 +199,26 @@ effectiveness:
       - "Case: scan-detects\\]"
       - test/product-identity.test.mjs
     observation: The scan-detects case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-004
+    cases:
+      - user-text
+    testFiles:
+      - test/product-identity.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Help, CLI messages and installed instructions name Automa only.
+    defect: Name Cliewen in a conditional error message.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: user-text\\]"
+      - test/product-identity.test.mjs
+    observation: The user-text case failed on an assertion; restoring the file made every test in the four test files pass again.
     failureKind: behavior
     status: reviewed
   - scenario: INST-007
