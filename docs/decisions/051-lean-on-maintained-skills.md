@@ -13,7 +13,7 @@ Cliewen carries its own instructions for work that external agent skills also do
 
 Cliewen uses external skills for tasks they do better, and keeps a fixed baseline of its own instructions that works without any of them.
 
-- Every external skill is optional. Cliewen detects the skills the agent host exposes, tells the user where each would be used, and asks before enabling it.
+- Every external skill is optional. Cliewen detects the skills the agent host exposes, tells the user where each would be used, and asks before enabling it. The user turns each skill on or off in the configuration ([Decision 052: Make every part of Cliewen configurable](052-everything-is-configurable.md)).
 - Where an enabled skill covers a task, Cliewen's instructions point to the skill instead of repeating it, and recommend the skill to the user.
 - Cliewen checks at intervals whether an enabled skill has a newer version. It tells the user and asks before installing it; it never installs or updates a skill on its own.
 - The baseline stays in Cliewen: the workflow, specs and acceptance IDs, evidence, decisions and acceptance, and enough writing and testing guidance to work when no skill is installed.
