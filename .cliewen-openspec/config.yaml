@@ -49,6 +49,7 @@ ac:
     project-learnings: LEARN
     installation-upgrades: INST
     spec-export: SPEX
+    product-identity: IDNT
   padding: 3
 testing:
   quality:

@@ -1,0 +1,20 @@
+# Tasks
+
+<!-- Testing placement is per-task: each task adds its tests, runs `npm test`, and fixes failures before the next task starts. -->
+
+## Work and completion checks
+
+- [ ] 1.1 Rename the package, command, project folder and schemas in source, schemas, tests, adapters and scripts, keeping the shared names. Tests (Integration and Unit): "A new installation", "No old name in what users read" and "Coordination after the rename", positive and negative. Check: `npm test`.
+- [ ] 1.2 Move a Cliewen installation in `update`. Tests (Integration): "A published installation moves", "Both folders exist" and "An old schema file has local edits", positive and negative. Check: `npm test`.
+- [ ] 1.3 Make `decision check` read the base from either folder and allow both prefixes after acceptance. Tests (Integration): "The move is accepted", positive and negative. Check: `npm test`.
+- [ ] 1.4 Rename the product in the guides, README, configuration reference, `AGENTS.md`, the permanent specs and the site, add a `CHANGELOG.md` entry about the move, and leave history documents unchanged. Check: `automa docs check`.
+- [ ] 1.5 Move this repository's own `.cliewen-openspec/` with the new `update`, and review the result.
+- [ ] 1.6 Create `automation-machine/automation-machine.github.io` with the site workflow and the custom domain, make `cliewen-openspec.github.io` redirect, and tell the owner which DNS records to set.
+
+## Final review
+
+- [ ] 2.1 Run `npm test`, `automa docs check` and `openspec validate rename-to-automa`, collect evidence and review each case with controlled faults.
+
+## Workflow follow-up
+
+- [ ] 3.1 When the result is verified, request `accept-change` once from this branch; after `accept`, archive, merge to `main` and push.
