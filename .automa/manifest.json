@@ -1,0 +1,31 @@
+{
+  "version": "0.8.2",
+  "files": {
+    ".automa/templates/decision.md": "1b4173149c3b775cba9803f503b029bfeeda327ebe08f1fef9496d46441390aa",
+    "openspec/schemas/automa-delivery/schema.yaml": "37691d9ef225acbbaedc09167e1f183c0ffe81f6504874ae6a7897de341e6946",
+    "openspec/schemas/automa-delivery/templates/proposal.md": "399e6fd1656176052a0af3f6cf0aca7cad1061e54ccc4e77d600f3c371009a7f",
+    "openspec/schemas/automa-delivery/templates/spec.md": "690c90c3c0172bcbf0b835215624081029b5dda389ef632e956690cbbc844a44",
+    "openspec/schemas/automa-delivery/templates/design.md": "ea33a57e7971f7e09325afc000fad90c1f757709616d6a8e6fc05754b8b3e0af",
+    "openspec/schemas/automa-delivery/templates/tasks.md": "8564f6bd4d1ba9c4b708655d77cce1f4a3eb29f7881a3bd89795a7e6542be60e",
+    "openspec/schemas/automa-discovery/schema.yaml": "889081d92372f2c90e8e69d084e88a2b1b66e5afa833399cec273dad83cb0d86",
+    "openspec/schemas/automa-discovery/templates/proposal.md": "914427e23c1934f9840b13446319790c0eceaa5c9a56c2be33df96c6d51021d6",
+    "openspec/schemas/automa-discovery/templates/investigation.md": "062a7842bfb90f03c6ff6137207179fe66ca45889b4d2c185b2a711f3902bdc7",
+    "openspec/schemas/automa-discovery/templates/decision.md": "d89118b3a1b3d9a1c1b0df76f0f6176abd8d51785adcd677e68a28b226c4a914",
+    "openspec/schemas/automa-all/schema.yaml": "37982d640f1f6759c225bbb892d75c80b1ab75c532e778bfc4cf02fb7795727b",
+    "openspec/schemas/automa-all/templates/proposal.md": "924d0b9831ca680be5e488146d5b7c0ef1deaa4aa48c73debaaacbabbd00b0a4",
+    "openspec/schemas/automa-all/templates/investigation.md": "062a7842bfb90f03c6ff6137207179fe66ca45889b4d2c185b2a711f3902bdc7",
+    "openspec/schemas/automa-all/templates/decision.md": "881d31a1ffbe8aa657f8a702833d797d652c17309b20fde09d6300ca13682eb2",
+    "openspec/schemas/automa-all/templates/spec.md": "690c90c3c0172bcbf0b835215624081029b5dda389ef632e956690cbbc844a44",
+    "openspec/schemas/automa-all/templates/tasks.md": "3f67ac5e81d3bf086d5b7b6ea71e3913f9fd6b8d4183dda75c8a40f16f78d54b",
+    ".automa/templates/learning.md": "2d13340b39834a8ddbd644a14d9a072ee4278b2f0c69043573f216e6f129e470",
+    ".automa/planning.md": "afd8ea2acd11f23afcbe55543414d82ae513eca8c384053fa69f76941cc3372e",
+    ".automa/closure.md": "51b177a9337f4ae8233a75d152722853a410fcd190983617fdf9a825aa380359",
+    ".automa/prototyping.md": "2559073c4b3bf5d416c0676a8c3a7de42eaaac52743ddd687bb8cf1ae126db23",
+    ".automa/product-context.md": "74ef940b5beb330fffe6225c5e230854f500ea999e5b458860ad713f7f8228d2",
+    ".automa/context-selection.md": "872bafd6e3239e7665c57268863dac1e1fbc59e766a09b7ce0a2ad44cfcf4440",
+    ".automa/ci-inspection.md": "81383fb446d4babae1fcdc942f5f5eebfae0d6a894c15269e991c9801a2c9a3f"
+  },
+  "migrations": [
+    "learnings-on"
+  ]
+}

@@ -1,6 +1,6 @@
 # Select relevant project knowledge
 
-Read contextSelection in .cliewen-openspec/config.yaml. Defaults: mode guided, roots [], exclude [], maxFiles 8. Off requests no additional pass or handoff; existing required spec reading and learning policy still apply. This reference supplies advisory agent instructions, not a retrieval engine or access-control boundary.
+Read contextSelection in .automa/config.yaml. Defaults: mode guided, roots [], exclude [], maxFiles 8. Off requests no additional pass or handoff; existing required spec reading and learning policy still apply. This reference supplies advisory agent instructions, not a retrieval engine or access-control boundary.
 
 ## Resolve policy first
 

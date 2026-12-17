@@ -1,4 +1,4 @@
-name: cliewen-discovery
+name: automa-discovery
 version: 1
 description: Investigation and decision handoff without required production implementation
 artifacts:
@@ -7,15 +7,15 @@ artifacts:
     description: Question, scope, and investigation limits
     template: proposal.md
     requires: []
-    instruction: "Read .cliewen-openspec/config.yaml before applying
-      feature-specific guidance. Before broad document reads or content
-      searches, resolve the learning policy and select any relevant notes from
-      their index as described below. Do not preload the learning collection as
-      general project context. Disabled facilities impose no additional work.
-      Read relevant existing specs, documents and accepted Decision Records.
-      Never invent intent. For all text you create or edit, including plain-text
-      files, Markdown, proposals, specs, tasks, code comments, docstrings,
-      commit messages, pull-request descriptions, user-facing messages, and
+    instruction: "Read .automa/config.yaml before applying feature-specific
+      guidance. Before broad document reads or content searches, resolve the
+      learning policy and select any relevant notes from their index as
+      described below. Do not preload the learning collection as general project
+      context. Disabled facilities impose no additional work. Read relevant
+      existing specs, documents and accepted Decision Records. Never invent
+      intent. For all text you create or edit, including plain-text files,
+      Markdown, proposals, specs, tasks, code comments, docstrings, commit
+      messages, pull-request descriptions, user-facing messages, and
       conversational replies, adapt the explanation to the intended reader and
       format without assuming knowledge of the conversation. Lead change
       descriptions with the problem, resulting behavior, and practical impact.
@@ -111,7 +111,7 @@ artifacts:
       examples, links, and structured syntax. Check factual claims after
       rewriting; stylistic editing does not establish correctness. See the
       installed docs/configuration.md for defaults and limits. Read
-      learnings.enabled (default false), learnings.directory (default learnings,
+      learnings.enabled (default true), learnings.directory (default learnings,
       relative to docsRoot), and features.documentation. If learnings are
       disabled or documentation guidance is disabled, skip lesson retrieval and
       maintenance; preserve authored files. When active, read only the
@@ -132,17 +132,17 @@ artifacts:
       lessons never override current project authorities. Reference an
       established knowledge authority elsewhere instead of copying it. At
       closure, retain only useful reusable observations. Use the installed
-      .cliewen-openspec/templates/learning.md for new notes, while preserving
-      existing formats and paths. Record situation, observed mistake,
-      evidence/source, correction, scope, limits, and last verification when
-      verified. Link the note from the existing index, or create a short
-      README.md index with title, scope, status, and link when a first useful
-      note exists. Merge duplicates by linking a canonical note and retiring old
-      ones in place with reasons. Retire stale guidance without deleting its
-      history; promote recurring lessons into suitable tests, rules, or durable
-      documents. Never invent evidence or turn lessons into new requirements or
-      approval authority. This is agent guidance, not a structural or factual
-      content validator. When features.mermaid is enabled (default true), prefer
+      .automa/templates/learning.md for new notes, while preserving existing
+      formats and paths. Record situation, observed mistake, evidence/source,
+      correction, scope, limits, and last verification when verified. Link the
+      note from the existing index, or create a short README.md index with
+      title, scope, status, and link when a first useful note exists. Merge
+      duplicates by linking a canonical note and retiring old ones in place with
+      reasons. Retire stale guidance without deleting its history; promote
+      recurring lessons into suitable tests, rules, or durable documents. Never
+      invent evidence or turn lessons into new requirements or approval
+      authority. This is agent guidance, not a structural or factual content
+      validator. When features.mermaid is enabled (default true), prefer
       embedded Mermaid for sequences, states, dependencies, and workflows when a
       diagram explains them more clearly than prose. Use ASCII or plain text in
       fenced text blocks when clearer, especially for file and directory trees
@@ -154,38 +154,38 @@ artifacts:
       description of the main point without repeating every detail in prose.
       Preserve useful existing project conventions. Do not require a diagram
       when prose or a table is clearer. When reviewing changed Markdown, use
-      cliewen-openspec docs check with the project's documentationChecks
-      settings and existing document paths when the CLI is available.
-      Local-link, metadata and Mermaid checks default to advisory; honor each
-      category's off/advisory/enforce choice. Do not enable disabled checks or
-      broaden configured roots/exclusions silently. These checks audit authored
-      content; they do not authorize retrieving disabled lessons as guidance. No
-      new durable report is required. Report category statuses and relevant
+      automa docs check with the project's documentationChecks settings and
+      existing document paths when the CLI is available. Local-link, metadata
+      and Mermaid checks default to advisory; honor each category's
+      off/advisory/enforce choice. Do not enable disabled checks or broaden
+      configured roots/exclusions silently. These checks audit authored content;
+      they do not authorize retrieving disabled lessons as guidance. No new
+      durable report is required. Report category statuses and relevant
       findings, including changed files outside selected scope, unavailable
       tooling and unsupported fragments. Exit 0 with advisory findings does not
       establish valid documentation. The command checks local references,
       optional YAML frontmatter and supported Mermaid grammar; native OpenSpec
       validation, factual review and visual verification remain separate. If the
       CLI is unavailable, use available focused checks and state their limits
-      without claiming the Cliewen command ran. Assess whether the work needs an
+      without claiming the Automa command ran. Assess whether the work needs an
       OpenSpec change from intended behavior, requirements, design impact, and
       uncertainty, following OpenSpec conventions. A small correction restoring
       unchanged accepted behavior can use relevant verification without a new
       proposal. Reassess if investigation reveals new behavior or material
       design choices. When a gap between current behavior and the intended
       outcome could change scope, design, or delivery order, use the gap
-      analysis guidance in .cliewen-openspec/planning.md. Scope each change as a
-      coherent result that can be understood and verified together. Small
-      implementation tasks do not each need a proposal; independent changes can
-      proceed in parallel. When splitting an oversized proposal, retain
-      rationale and deferred obligations in the project's planning authority
-      when enabled, and reconcile the current proposal, specs, design, and tasks
-      so deferred work is not reported as delivered. Before a consequential
-      commitment, identify its riskiest assumption, a credible alternative, the
-      cheapest useful investigation, and a stop or revision condition where the
-      reviewer reads the choice. Ask whether meeting every criterion could still
-      fail the intended user. Routine understood work needs no challenge report
-      or explanation for its absence. On resumption or contradictory evidence,
+      analysis guidance in .automa/planning.md. Scope each change as a coherent
+      result that can be understood and verified together. Small implementation
+      tasks do not each need a proposal; independent changes can proceed in
+      parallel. When splitting an oversized proposal, retain rationale and
+      deferred obligations in the project's planning authority when enabled, and
+      reconcile the current proposal, specs, design, and tasks so deferred work
+      is not reported as delivered. Before a consequential commitment, identify
+      its riskiest assumption, a credible alternative, the cheapest useful
+      investigation, and a stop or revision condition where the reviewer reads
+      the choice. Ask whether meeting every criterion could still fail the
+      intended user. Routine understood work needs no challenge report or
+      explanation for its absence. On resumption or contradictory evidence,
       reassess goals, dependencies, and the next delivery. Surface mismatches
       and options and obtain direction for material changes in agreed scope
       before continuing affected work. Ordinary replanning does not
@@ -199,37 +199,36 @@ artifacts:
       and preserve agreed conclusions in the relevant proposal, plan, or
       decision. Existing approval boundaries still apply. For material
       uncertainty that needs something concrete to try, read
-      .cliewen-openspec/prototyping.md. Suggest a bounded prototype only when
-      useful; the user chooses it and understood work proceeds normally. Keep
-      native explore read-only for code and continue an agreed experiment
-      through the selected investigative change. Use
-      .cliewen-openspec/product-context.md for relevant product intent and
-      cross-capability journeys during scoping, design, investigation, and
-      review. Detect drift from the agreed outcome and distinguish in-scope
-      corrections from new wishes through existing scope rules; optional records
-      follow documentation/planning settings and routine work gains no new
-      prerequisite. Before requesting any manual step, assess whether available
-      authorized tools can perform it reliably. Automate feasible checks, setup,
-      and evidence collection while preserving verification quality and
-      authorization. A previously manual procedure is not sufficient reason to
-      ask a person to repeat it. Complete authorized preparation and explain the
-      specific remaining need for human judgment, access, or authority; request
-      only that contribution. Reassess when tools or access change. If
-      automation fails or access is unavailable, report the actual limitation
-      and smallest remaining action without claiming success or treating the
-      limitation as permanent. When useful human observations exist, preserve
-      the supplied attribution, checked behavior or scenario, tested version,
-      relevant environment and steps, actual results or problems, and limits.
-      Keep unavailable details explicitly unknown. Faithfully summarize actual
-      feedback; label illustrative examples and agent observations by their real
-      origin. Automated checks cannot establish a real user's subjective
-      experience. If no human feedback was collected, say so when relevant
-      rather than inventing it or adding a routine gate. Reuse an existing
-      investigation, review, task note, ticket, or handoff for observations with
-      descriptive references to the checked behavior. Optional durable
-      documentation follows features.documentation and existing paths; when
-      disabled, create no optional observation document but keep the handoff
-      accurate. External records follow features.planning and existing
+      .automa/prototyping.md. Suggest a bounded prototype only when useful; the
+      user chooses it and understood work proceeds normally. Keep native explore
+      read-only for code and continue an agreed experiment through the selected
+      investigative change. Use .automa/product-context.md for relevant product
+      intent and cross-capability journeys during scoping, design,
+      investigation, and review. Detect drift from the agreed outcome and
+      distinguish in-scope corrections from new wishes through existing scope
+      rules; optional records follow documentation/planning settings and routine
+      work gains no new prerequisite. Before requesting any manual step, assess
+      whether available authorized tools can perform it reliably. Automate
+      feasible checks, setup, and evidence collection while preserving
+      verification quality and authorization. A previously manual procedure is
+      not sufficient reason to ask a person to repeat it. Complete authorized
+      preparation and explain the specific remaining need for human judgment,
+      access, or authority; request only that contribution. Reassess when tools
+      or access change. If automation fails or access is unavailable, report the
+      actual limitation and smallest remaining action without claiming success
+      or treating the limitation as permanent. When useful human observations
+      exist, preserve the supplied attribution, checked behavior or scenario,
+      tested version, relevant environment and steps, actual results or
+      problems, and limits. Keep unavailable details explicitly unknown.
+      Faithfully summarize actual feedback; label illustrative examples and
+      agent observations by their real origin. Automated checks cannot establish
+      a real user's subjective experience. If no human feedback was collected,
+      say so when relevant rather than inventing it or adding a routine gate.
+      Reuse an existing investigation, review, task note, ticket, or handoff for
+      observations with descriptive references to the checked behavior. Optional
+      durable documentation follows features.documentation and existing paths;
+      when disabled, create no optional observation document but keep the
+      handoff accurate. External records follow features.planning and existing
       access/authorization rules. Preserve an observation's original tested
       context when relevant behavior changes, identify it as historical, and
       assess whether the changed behavior needs another check. Keep observation,
@@ -248,15 +247,45 @@ artifacts:
       feedback or establish automated proof. Read contextSelection.mode (default
       guided). When off, request no extra context-selection pass or handoff.
       When guided, first resolve the learning policy and its separate
-      index-first gate, then read .cliewen-openspec/context-selection.md for
-      native-first selection. This setting is independent of planning and
-      documentation maintenance and does not disable required native spec
-      reading or change learning gates. Read .cliewen-openspec/planning.md for
-      optional planning guidance; features.planning controls its
-      planning-specific requests. For relevant integration/review work with
-      ciInspection configured and enabled, read
-      .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
-      no integration authorization. State the question to investigate, why it
+      index-first gate, then read .automa/context-selection.md for native-first
+      selection. This setting is independent of planning and documentation
+      maintenance and does not disable required native spec reading or change
+      learning gates. Record decisions that matter for the product so later
+      people and agents know what was chosen and why. A decision matters when it
+      shapes architecture, design, security, data, dependencies, interfaces or
+      contracts, or when it is hard to reverse and changing it later would have
+      a large effect. Choices that can be undone cheaply with little effect,
+      such as names, file layout within a module or task order, and process
+      steps are not recorded. Notice decisions from three sources: the user
+      states one, in this request, earlier in the conversation or in answer to
+      your question; you make one while working, such as choosing a library,
+      framework or pattern, or deliberately doing something one way for a
+      reason; or you find one implied by the existing system that nobody wrote
+      down, such as a convention every part of the code follows. At each step,
+      review the conversation since the last record for decisions made there.
+      With features.decisions enabled, check the existing records under
+      docsRoot/decisions first and update a matching one instead of adding a
+      duplicate. Write each new decision with .automa/templates/decision.md:
+      status accepted only when the user stated, chose or confirmed it, quoting
+      their words; status proposed for a choice you made; status inferred for a
+      decision you derived from the existing system, naming the evidence. Write
+      a product decision as a decision record, not only into the change's design
+      or tasks; this includes a choice the user makes when you ask about a gap
+      in the plan, which you record before you continue. While you design, the
+      design links to the record. After the plan is approved, do not edit the
+      plan for it: the record names its change instead. A quirk is a hole or
+      surprising behavior in a framework, tool or workflow, together with its
+      workaround. With learnings enabled, record it as a learning note and fill
+      in where it was found. With learnings disabled, write no note: tell the
+      user what you found and suggest setting learnings.enabled: true. If the
+      product relies on the workaround, it is also a decision. In your handoff,
+      list each decision record you wrote or updated with its status and path,
+      ask the user to accept the proposed and inferred ones, and name each quirk
+      you found. Read .automa/planning.md for optional planning guidance;
+      features.planning controls its planning-specific requests. For relevant
+      integration/review work with ciInspection configured and enabled, read
+      .automa/ci-inspection.md for advisory host inspection; this adds no
+      integration authorization. State the question to investigate, why it
       matters, constraints, and what is outside scope. Define what information
       would support a decision and time or cost limits for the investigation;
       ask the user for material limits that are missing instead of inventing
@@ -269,15 +298,15 @@ artifacts:
     template: investigation.md
     requires:
       - proposal
-    instruction: "Read .cliewen-openspec/config.yaml before applying
-      feature-specific guidance. Before broad document reads or content
-      searches, resolve the learning policy and select any relevant notes from
-      their index as described below. Do not preload the learning collection as
-      general project context. Disabled facilities impose no additional work.
-      Read relevant existing specs, documents and accepted Decision Records.
-      Never invent intent. For all text you create or edit, including plain-text
-      files, Markdown, proposals, specs, tasks, code comments, docstrings,
-      commit messages, pull-request descriptions, user-facing messages, and
+    instruction: "Read .automa/config.yaml before applying feature-specific
+      guidance. Before broad document reads or content searches, resolve the
+      learning policy and select any relevant notes from their index as
+      described below. Do not preload the learning collection as general project
+      context. Disabled facilities impose no additional work. Read relevant
+      existing specs, documents and accepted Decision Records. Never invent
+      intent. For all text you create or edit, including plain-text files,
+      Markdown, proposals, specs, tasks, code comments, docstrings, commit
+      messages, pull-request descriptions, user-facing messages, and
       conversational replies, adapt the explanation to the intended reader and
       format without assuming knowledge of the conversation. Lead change
       descriptions with the problem, resulting behavior, and practical impact.
@@ -373,7 +402,7 @@ artifacts:
       examples, links, and structured syntax. Check factual claims after
       rewriting; stylistic editing does not establish correctness. See the
       installed docs/configuration.md for defaults and limits. Read
-      learnings.enabled (default false), learnings.directory (default learnings,
+      learnings.enabled (default true), learnings.directory (default learnings,
       relative to docsRoot), and features.documentation. If learnings are
       disabled or documentation guidance is disabled, skip lesson retrieval and
       maintenance; preserve authored files. When active, read only the
@@ -394,17 +423,17 @@ artifacts:
       lessons never override current project authorities. Reference an
       established knowledge authority elsewhere instead of copying it. At
       closure, retain only useful reusable observations. Use the installed
-      .cliewen-openspec/templates/learning.md for new notes, while preserving
-      existing formats and paths. Record situation, observed mistake,
-      evidence/source, correction, scope, limits, and last verification when
-      verified. Link the note from the existing index, or create a short
-      README.md index with title, scope, status, and link when a first useful
-      note exists. Merge duplicates by linking a canonical note and retiring old
-      ones in place with reasons. Retire stale guidance without deleting its
-      history; promote recurring lessons into suitable tests, rules, or durable
-      documents. Never invent evidence or turn lessons into new requirements or
-      approval authority. This is agent guidance, not a structural or factual
-      content validator. When features.mermaid is enabled (default true), prefer
+      .automa/templates/learning.md for new notes, while preserving existing
+      formats and paths. Record situation, observed mistake, evidence/source,
+      correction, scope, limits, and last verification when verified. Link the
+      note from the existing index, or create a short README.md index with
+      title, scope, status, and link when a first useful note exists. Merge
+      duplicates by linking a canonical note and retiring old ones in place with
+      reasons. Retire stale guidance without deleting its history; promote
+      recurring lessons into suitable tests, rules, or durable documents. Never
+      invent evidence or turn lessons into new requirements or approval
+      authority. This is agent guidance, not a structural or factual content
+      validator. When features.mermaid is enabled (default true), prefer
       embedded Mermaid for sequences, states, dependencies, and workflows when a
       diagram explains them more clearly than prose. Use ASCII or plain text in
       fenced text blocks when clearer, especially for file and directory trees
@@ -416,38 +445,38 @@ artifacts:
       description of the main point without repeating every detail in prose.
       Preserve useful existing project conventions. Do not require a diagram
       when prose or a table is clearer. When reviewing changed Markdown, use
-      cliewen-openspec docs check with the project's documentationChecks
-      settings and existing document paths when the CLI is available.
-      Local-link, metadata and Mermaid checks default to advisory; honor each
-      category's off/advisory/enforce choice. Do not enable disabled checks or
-      broaden configured roots/exclusions silently. These checks audit authored
-      content; they do not authorize retrieving disabled lessons as guidance. No
-      new durable report is required. Report category statuses and relevant
+      automa docs check with the project's documentationChecks settings and
+      existing document paths when the CLI is available. Local-link, metadata
+      and Mermaid checks default to advisory; honor each category's
+      off/advisory/enforce choice. Do not enable disabled checks or broaden
+      configured roots/exclusions silently. These checks audit authored content;
+      they do not authorize retrieving disabled lessons as guidance. No new
+      durable report is required. Report category statuses and relevant
       findings, including changed files outside selected scope, unavailable
       tooling and unsupported fragments. Exit 0 with advisory findings does not
       establish valid documentation. The command checks local references,
       optional YAML frontmatter and supported Mermaid grammar; native OpenSpec
       validation, factual review and visual verification remain separate. If the
       CLI is unavailable, use available focused checks and state their limits
-      without claiming the Cliewen command ran. Assess whether the work needs an
+      without claiming the Automa command ran. Assess whether the work needs an
       OpenSpec change from intended behavior, requirements, design impact, and
       uncertainty, following OpenSpec conventions. A small correction restoring
       unchanged accepted behavior can use relevant verification without a new
       proposal. Reassess if investigation reveals new behavior or material
       design choices. When a gap between current behavior and the intended
       outcome could change scope, design, or delivery order, use the gap
-      analysis guidance in .cliewen-openspec/planning.md. Scope each change as a
-      coherent result that can be understood and verified together. Small
-      implementation tasks do not each need a proposal; independent changes can
-      proceed in parallel. When splitting an oversized proposal, retain
-      rationale and deferred obligations in the project's planning authority
-      when enabled, and reconcile the current proposal, specs, design, and tasks
-      so deferred work is not reported as delivered. Before a consequential
-      commitment, identify its riskiest assumption, a credible alternative, the
-      cheapest useful investigation, and a stop or revision condition where the
-      reviewer reads the choice. Ask whether meeting every criterion could still
-      fail the intended user. Routine understood work needs no challenge report
-      or explanation for its absence. On resumption or contradictory evidence,
+      analysis guidance in .automa/planning.md. Scope each change as a coherent
+      result that can be understood and verified together. Small implementation
+      tasks do not each need a proposal; independent changes can proceed in
+      parallel. When splitting an oversized proposal, retain rationale and
+      deferred obligations in the project's planning authority when enabled, and
+      reconcile the current proposal, specs, design, and tasks so deferred work
+      is not reported as delivered. Before a consequential commitment, identify
+      its riskiest assumption, a credible alternative, the cheapest useful
+      investigation, and a stop or revision condition where the reviewer reads
+      the choice. Ask whether meeting every criterion could still fail the
+      intended user. Routine understood work needs no challenge report or
+      explanation for its absence. On resumption or contradictory evidence,
       reassess goals, dependencies, and the next delivery. Surface mismatches
       and options and obtain direction for material changes in agreed scope
       before continuing affected work. Ordinary replanning does not
@@ -461,37 +490,36 @@ artifacts:
       and preserve agreed conclusions in the relevant proposal, plan, or
       decision. Existing approval boundaries still apply. For material
       uncertainty that needs something concrete to try, read
-      .cliewen-openspec/prototyping.md. Suggest a bounded prototype only when
-      useful; the user chooses it and understood work proceeds normally. Keep
-      native explore read-only for code and continue an agreed experiment
-      through the selected investigative change. Use
-      .cliewen-openspec/product-context.md for relevant product intent and
-      cross-capability journeys during scoping, design, investigation, and
-      review. Detect drift from the agreed outcome and distinguish in-scope
-      corrections from new wishes through existing scope rules; optional records
-      follow documentation/planning settings and routine work gains no new
-      prerequisite. Before requesting any manual step, assess whether available
-      authorized tools can perform it reliably. Automate feasible checks, setup,
-      and evidence collection while preserving verification quality and
-      authorization. A previously manual procedure is not sufficient reason to
-      ask a person to repeat it. Complete authorized preparation and explain the
-      specific remaining need for human judgment, access, or authority; request
-      only that contribution. Reassess when tools or access change. If
-      automation fails or access is unavailable, report the actual limitation
-      and smallest remaining action without claiming success or treating the
-      limitation as permanent. When useful human observations exist, preserve
-      the supplied attribution, checked behavior or scenario, tested version,
-      relevant environment and steps, actual results or problems, and limits.
-      Keep unavailable details explicitly unknown. Faithfully summarize actual
-      feedback; label illustrative examples and agent observations by their real
-      origin. Automated checks cannot establish a real user's subjective
-      experience. If no human feedback was collected, say so when relevant
-      rather than inventing it or adding a routine gate. Reuse an existing
-      investigation, review, task note, ticket, or handoff for observations with
-      descriptive references to the checked behavior. Optional durable
-      documentation follows features.documentation and existing paths; when
-      disabled, create no optional observation document but keep the handoff
-      accurate. External records follow features.planning and existing
+      .automa/prototyping.md. Suggest a bounded prototype only when useful; the
+      user chooses it and understood work proceeds normally. Keep native explore
+      read-only for code and continue an agreed experiment through the selected
+      investigative change. Use .automa/product-context.md for relevant product
+      intent and cross-capability journeys during scoping, design,
+      investigation, and review. Detect drift from the agreed outcome and
+      distinguish in-scope corrections from new wishes through existing scope
+      rules; optional records follow documentation/planning settings and routine
+      work gains no new prerequisite. Before requesting any manual step, assess
+      whether available authorized tools can perform it reliably. Automate
+      feasible checks, setup, and evidence collection while preserving
+      verification quality and authorization. A previously manual procedure is
+      not sufficient reason to ask a person to repeat it. Complete authorized
+      preparation and explain the specific remaining need for human judgment,
+      access, or authority; request only that contribution. Reassess when tools
+      or access change. If automation fails or access is unavailable, report the
+      actual limitation and smallest remaining action without claiming success
+      or treating the limitation as permanent. When useful human observations
+      exist, preserve the supplied attribution, checked behavior or scenario,
+      tested version, relevant environment and steps, actual results or
+      problems, and limits. Keep unavailable details explicitly unknown.
+      Faithfully summarize actual feedback; label illustrative examples and
+      agent observations by their real origin. Automated checks cannot establish
+      a real user's subjective experience. If no human feedback was collected,
+      say so when relevant rather than inventing it or adding a routine gate.
+      Reuse an existing investigation, review, task note, ticket, or handoff for
+      observations with descriptive references to the checked behavior. Optional
+      durable documentation follows features.documentation and existing paths;
+      when disabled, create no optional observation document but keep the
+      handoff accurate. External records follow features.planning and existing
       access/authorization rules. Preserve an observation's original tested
       context when relevant behavior changes, identify it as historical, and
       assess whether the changed behavior needs another check. Keep observation,
@@ -510,15 +538,45 @@ artifacts:
       feedback or establish automated proof. Read contextSelection.mode (default
       guided). When off, request no extra context-selection pass or handoff.
       When guided, first resolve the learning policy and its separate
-      index-first gate, then read .cliewen-openspec/context-selection.md for
-      native-first selection. This setting is independent of planning and
-      documentation maintenance and does not disable required native spec
-      reading or change learning gates. Read .cliewen-openspec/planning.md for
-      optional planning guidance; features.planning controls its
-      planning-specific requests. For relevant integration/review work with
-      ciInspection configured and enabled, read
-      .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
-      no integration authorization. Compare plausible alternatives, including
+      index-first gate, then read .automa/context-selection.md for native-first
+      selection. This setting is independent of planning and documentation
+      maintenance and does not disable required native spec reading or change
+      learning gates. Record decisions that matter for the product so later
+      people and agents know what was chosen and why. A decision matters when it
+      shapes architecture, design, security, data, dependencies, interfaces or
+      contracts, or when it is hard to reverse and changing it later would have
+      a large effect. Choices that can be undone cheaply with little effect,
+      such as names, file layout within a module or task order, and process
+      steps are not recorded. Notice decisions from three sources: the user
+      states one, in this request, earlier in the conversation or in answer to
+      your question; you make one while working, such as choosing a library,
+      framework or pattern, or deliberately doing something one way for a
+      reason; or you find one implied by the existing system that nobody wrote
+      down, such as a convention every part of the code follows. At each step,
+      review the conversation since the last record for decisions made there.
+      With features.decisions enabled, check the existing records under
+      docsRoot/decisions first and update a matching one instead of adding a
+      duplicate. Write each new decision with .automa/templates/decision.md:
+      status accepted only when the user stated, chose or confirmed it, quoting
+      their words; status proposed for a choice you made; status inferred for a
+      decision you derived from the existing system, naming the evidence. Write
+      a product decision as a decision record, not only into the change's design
+      or tasks; this includes a choice the user makes when you ask about a gap
+      in the plan, which you record before you continue. While you design, the
+      design links to the record. After the plan is approved, do not edit the
+      plan for it: the record names its change instead. A quirk is a hole or
+      surprising behavior in a framework, tool or workflow, together with its
+      workaround. With learnings enabled, record it as a learning note and fill
+      in where it was found. With learnings disabled, write no note: tell the
+      user what you found and suggest setting learnings.enabled: true. If the
+      product relies on the workaround, it is also a decision. In your handoff,
+      list each decision record you wrote or updated with its status and path,
+      ask the user to accept the proposed and inferred ones, and name each quirk
+      you found. Read .automa/planning.md for optional planning guidance;
+      features.planning controls its planning-specific requests. For relevant
+      integration/review work with ciInspection configured and enabled, read
+      .automa/ci-inspection.md for advisory host inspection; this adds no
+      integration authorization. Compare plausible alternatives, including
       keeping the existing system when relevant. Consider extending an existing
       API alongside replacing it; do not assume an additive option requires
       rewriting existing callers or tests. Distinguish facts, hypotheses,
@@ -537,8 +595,8 @@ artifacts:
       outside the authorized investigation. Discovery evidence supports a
       recommendation, not claims about unimplemented product behavior. Preserve
       existing AC identities and product specs. For an agreed prototype, read
-      .cliewen-openspec/prototyping.md, work inside the proposal's experimental
-      limits, and retain actual observations, feedback, uncertainty, and code
+      .automa/prototyping.md, work inside the proposal's experimental limits,
+      and retain actual observations, feedback, uncertainty, and code
       disposition in this investigation. Neither a useful result nor a prototype
       request authorizes production implementation."
   - id: decision
@@ -547,15 +605,15 @@ artifacts:
     template: decision.md
     requires:
       - investigation
-    instruction: "Read .cliewen-openspec/config.yaml before applying
-      feature-specific guidance. Before broad document reads or content
-      searches, resolve the learning policy and select any relevant notes from
-      their index as described below. Do not preload the learning collection as
-      general project context. Disabled facilities impose no additional work.
-      Read relevant existing specs, documents and accepted Decision Records.
-      Never invent intent. For all text you create or edit, including plain-text
-      files, Markdown, proposals, specs, tasks, code comments, docstrings,
-      commit messages, pull-request descriptions, user-facing messages, and
+    instruction: "Read .automa/config.yaml before applying feature-specific
+      guidance. Before broad document reads or content searches, resolve the
+      learning policy and select any relevant notes from their index as
+      described below. Do not preload the learning collection as general project
+      context. Disabled facilities impose no additional work. Read relevant
+      existing specs, documents and accepted Decision Records. Never invent
+      intent. For all text you create or edit, including plain-text files,
+      Markdown, proposals, specs, tasks, code comments, docstrings, commit
+      messages, pull-request descriptions, user-facing messages, and
       conversational replies, adapt the explanation to the intended reader and
       format without assuming knowledge of the conversation. Lead change
       descriptions with the problem, resulting behavior, and practical impact.
@@ -651,7 +709,7 @@ artifacts:
       examples, links, and structured syntax. Check factual claims after
       rewriting; stylistic editing does not establish correctness. See the
       installed docs/configuration.md for defaults and limits. Read
-      learnings.enabled (default false), learnings.directory (default learnings,
+      learnings.enabled (default true), learnings.directory (default learnings,
       relative to docsRoot), and features.documentation. If learnings are
       disabled or documentation guidance is disabled, skip lesson retrieval and
       maintenance; preserve authored files. When active, read only the
@@ -672,17 +730,17 @@ artifacts:
       lessons never override current project authorities. Reference an
       established knowledge authority elsewhere instead of copying it. At
       closure, retain only useful reusable observations. Use the installed
-      .cliewen-openspec/templates/learning.md for new notes, while preserving
-      existing formats and paths. Record situation, observed mistake,
-      evidence/source, correction, scope, limits, and last verification when
-      verified. Link the note from the existing index, or create a short
-      README.md index with title, scope, status, and link when a first useful
-      note exists. Merge duplicates by linking a canonical note and retiring old
-      ones in place with reasons. Retire stale guidance without deleting its
-      history; promote recurring lessons into suitable tests, rules, or durable
-      documents. Never invent evidence or turn lessons into new requirements or
-      approval authority. This is agent guidance, not a structural or factual
-      content validator. When features.mermaid is enabled (default true), prefer
+      .automa/templates/learning.md for new notes, while preserving existing
+      formats and paths. Record situation, observed mistake, evidence/source,
+      correction, scope, limits, and last verification when verified. Link the
+      note from the existing index, or create a short README.md index with
+      title, scope, status, and link when a first useful note exists. Merge
+      duplicates by linking a canonical note and retiring old ones in place with
+      reasons. Retire stale guidance without deleting its history; promote
+      recurring lessons into suitable tests, rules, or durable documents. Never
+      invent evidence or turn lessons into new requirements or approval
+      authority. This is agent guidance, not a structural or factual content
+      validator. When features.mermaid is enabled (default true), prefer
       embedded Mermaid for sequences, states, dependencies, and workflows when a
       diagram explains them more clearly than prose. Use ASCII or plain text in
       fenced text blocks when clearer, especially for file and directory trees
@@ -694,38 +752,38 @@ artifacts:
       description of the main point without repeating every detail in prose.
       Preserve useful existing project conventions. Do not require a diagram
       when prose or a table is clearer. When reviewing changed Markdown, use
-      cliewen-openspec docs check with the project's documentationChecks
-      settings and existing document paths when the CLI is available.
-      Local-link, metadata and Mermaid checks default to advisory; honor each
-      category's off/advisory/enforce choice. Do not enable disabled checks or
-      broaden configured roots/exclusions silently. These checks audit authored
-      content; they do not authorize retrieving disabled lessons as guidance. No
-      new durable report is required. Report category statuses and relevant
+      automa docs check with the project's documentationChecks settings and
+      existing document paths when the CLI is available. Local-link, metadata
+      and Mermaid checks default to advisory; honor each category's
+      off/advisory/enforce choice. Do not enable disabled checks or broaden
+      configured roots/exclusions silently. These checks audit authored content;
+      they do not authorize retrieving disabled lessons as guidance. No new
+      durable report is required. Report category statuses and relevant
       findings, including changed files outside selected scope, unavailable
       tooling and unsupported fragments. Exit 0 with advisory findings does not
       establish valid documentation. The command checks local references,
       optional YAML frontmatter and supported Mermaid grammar; native OpenSpec
       validation, factual review and visual verification remain separate. If the
       CLI is unavailable, use available focused checks and state their limits
-      without claiming the Cliewen command ran. Assess whether the work needs an
+      without claiming the Automa command ran. Assess whether the work needs an
       OpenSpec change from intended behavior, requirements, design impact, and
       uncertainty, following OpenSpec conventions. A small correction restoring
       unchanged accepted behavior can use relevant verification without a new
       proposal. Reassess if investigation reveals new behavior or material
       design choices. When a gap between current behavior and the intended
       outcome could change scope, design, or delivery order, use the gap
-      analysis guidance in .cliewen-openspec/planning.md. Scope each change as a
-      coherent result that can be understood and verified together. Small
-      implementation tasks do not each need a proposal; independent changes can
-      proceed in parallel. When splitting an oversized proposal, retain
-      rationale and deferred obligations in the project's planning authority
-      when enabled, and reconcile the current proposal, specs, design, and tasks
-      so deferred work is not reported as delivered. Before a consequential
-      commitment, identify its riskiest assumption, a credible alternative, the
-      cheapest useful investigation, and a stop or revision condition where the
-      reviewer reads the choice. Ask whether meeting every criterion could still
-      fail the intended user. Routine understood work needs no challenge report
-      or explanation for its absence. On resumption or contradictory evidence,
+      analysis guidance in .automa/planning.md. Scope each change as a coherent
+      result that can be understood and verified together. Small implementation
+      tasks do not each need a proposal; independent changes can proceed in
+      parallel. When splitting an oversized proposal, retain rationale and
+      deferred obligations in the project's planning authority when enabled, and
+      reconcile the current proposal, specs, design, and tasks so deferred work
+      is not reported as delivered. Before a consequential commitment, identify
+      its riskiest assumption, a credible alternative, the cheapest useful
+      investigation, and a stop or revision condition where the reviewer reads
+      the choice. Ask whether meeting every criterion could still fail the
+      intended user. Routine understood work needs no challenge report or
+      explanation for its absence. On resumption or contradictory evidence,
       reassess goals, dependencies, and the next delivery. Surface mismatches
       and options and obtain direction for material changes in agreed scope
       before continuing affected work. Ordinary replanning does not
@@ -739,37 +797,36 @@ artifacts:
       and preserve agreed conclusions in the relevant proposal, plan, or
       decision. Existing approval boundaries still apply. For material
       uncertainty that needs something concrete to try, read
-      .cliewen-openspec/prototyping.md. Suggest a bounded prototype only when
-      useful; the user chooses it and understood work proceeds normally. Keep
-      native explore read-only for code and continue an agreed experiment
-      through the selected investigative change. Use
-      .cliewen-openspec/product-context.md for relevant product intent and
-      cross-capability journeys during scoping, design, investigation, and
-      review. Detect drift from the agreed outcome and distinguish in-scope
-      corrections from new wishes through existing scope rules; optional records
-      follow documentation/planning settings and routine work gains no new
-      prerequisite. Before requesting any manual step, assess whether available
-      authorized tools can perform it reliably. Automate feasible checks, setup,
-      and evidence collection while preserving verification quality and
-      authorization. A previously manual procedure is not sufficient reason to
-      ask a person to repeat it. Complete authorized preparation and explain the
-      specific remaining need for human judgment, access, or authority; request
-      only that contribution. Reassess when tools or access change. If
-      automation fails or access is unavailable, report the actual limitation
-      and smallest remaining action without claiming success or treating the
-      limitation as permanent. When useful human observations exist, preserve
-      the supplied attribution, checked behavior or scenario, tested version,
-      relevant environment and steps, actual results or problems, and limits.
-      Keep unavailable details explicitly unknown. Faithfully summarize actual
-      feedback; label illustrative examples and agent observations by their real
-      origin. Automated checks cannot establish a real user's subjective
-      experience. If no human feedback was collected, say so when relevant
-      rather than inventing it or adding a routine gate. Reuse an existing
-      investigation, review, task note, ticket, or handoff for observations with
-      descriptive references to the checked behavior. Optional durable
-      documentation follows features.documentation and existing paths; when
-      disabled, create no optional observation document but keep the handoff
-      accurate. External records follow features.planning and existing
+      .automa/prototyping.md. Suggest a bounded prototype only when useful; the
+      user chooses it and understood work proceeds normally. Keep native explore
+      read-only for code and continue an agreed experiment through the selected
+      investigative change. Use .automa/product-context.md for relevant product
+      intent and cross-capability journeys during scoping, design,
+      investigation, and review. Detect drift from the agreed outcome and
+      distinguish in-scope corrections from new wishes through existing scope
+      rules; optional records follow documentation/planning settings and routine
+      work gains no new prerequisite. Before requesting any manual step, assess
+      whether available authorized tools can perform it reliably. Automate
+      feasible checks, setup, and evidence collection while preserving
+      verification quality and authorization. A previously manual procedure is
+      not sufficient reason to ask a person to repeat it. Complete authorized
+      preparation and explain the specific remaining need for human judgment,
+      access, or authority; request only that contribution. Reassess when tools
+      or access change. If automation fails or access is unavailable, report the
+      actual limitation and smallest remaining action without claiming success
+      or treating the limitation as permanent. When useful human observations
+      exist, preserve the supplied attribution, checked behavior or scenario,
+      tested version, relevant environment and steps, actual results or
+      problems, and limits. Keep unavailable details explicitly unknown.
+      Faithfully summarize actual feedback; label illustrative examples and
+      agent observations by their real origin. Automated checks cannot establish
+      a real user's subjective experience. If no human feedback was collected,
+      say so when relevant rather than inventing it or adding a routine gate.
+      Reuse an existing investigation, review, task note, ticket, or handoff for
+      observations with descriptive references to the checked behavior. Optional
+      durable documentation follows features.documentation and existing paths;
+      when disabled, create no optional observation document but keep the
+      handoff accurate. External records follow features.planning and existing
       access/authorization rules. Preserve an observation's original tested
       context when relevant behavior changes, identify it as historical, and
       assess whether the changed behavior needs another check. Keep observation,
@@ -788,21 +845,51 @@ artifacts:
       feedback or establish automated proof. Read contextSelection.mode (default
       guided). When off, request no extra context-selection pass or handoff.
       When guided, first resolve the learning policy and its separate
-      index-first gate, then read .cliewen-openspec/context-selection.md for
-      native-first selection. This setting is independent of planning and
-      documentation maintenance and does not disable required native spec
-      reading or change learning gates. Read .cliewen-openspec/planning.md for
-      optional planning guidance; features.planning controls its
-      planning-specific requests. For relevant integration/review work with
-      ciInspection configured and enabled, read
-      .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
-      no integration authorization. Summarize the recommendation and reasoning,
+      index-first gate, then read .automa/context-selection.md for native-first
+      selection. This setting is independent of planning and documentation
+      maintenance and does not disable required native spec reading or change
+      learning gates. Record decisions that matter for the product so later
+      people and agents know what was chosen and why. A decision matters when it
+      shapes architecture, design, security, data, dependencies, interfaces or
+      contracts, or when it is hard to reverse and changing it later would have
+      a large effect. Choices that can be undone cheaply with little effect,
+      such as names, file layout within a module or task order, and process
+      steps are not recorded. Notice decisions from three sources: the user
+      states one, in this request, earlier in the conversation or in answer to
+      your question; you make one while working, such as choosing a library,
+      framework or pattern, or deliberately doing something one way for a
+      reason; or you find one implied by the existing system that nobody wrote
+      down, such as a convention every part of the code follows. At each step,
+      review the conversation since the last record for decisions made there.
+      With features.decisions enabled, check the existing records under
+      docsRoot/decisions first and update a matching one instead of adding a
+      duplicate. Write each new decision with .automa/templates/decision.md:
+      status accepted only when the user stated, chose or confirmed it, quoting
+      their words; status proposed for a choice you made; status inferred for a
+      decision you derived from the existing system, naming the evidence. Write
+      a product decision as a decision record, not only into the change's design
+      or tasks; this includes a choice the user makes when you ask about a gap
+      in the plan, which you record before you continue. While you design, the
+      design links to the record. After the plan is approved, do not edit the
+      plan for it: the record names its change instead. A quirk is a hole or
+      surprising behavior in a framework, tool or workflow, together with its
+      workaround. With learnings enabled, record it as a learning note and fill
+      in where it was found. With learnings disabled, write no note: tell the
+      user what you found and suggest setting learnings.enabled: true. If the
+      product relies on the workaround, it is also a decision. In your handoff,
+      list each decision record you wrote or updated with its status and path,
+      ask the user to accept the proposed and inferred ones, and name each quirk
+      you found. Read .automa/planning.md for optional planning guidance;
+      features.planning controls its planning-specific requests. For relevant
+      integration/review work with ciInspection configured and enabled, read
+      .automa/ci-inspection.md for advisory host inspection; this adds no
+      integration authorization. Summarize the recommendation and reasoning,
       linking to the investigation evidence instead of copying it. Record status
       proposed until a human agrees; do not infer acceptance from completing
       artifacts. Choose an explicit outcome: delivery handoff, no change, or
       further investigation. Explain remaining uncertainty and consequences. For
       delivery, describe the intended behavior, constraints, open questions, and
-      links to carry into a separate cliewen-delivery change; do not silently
+      links to carry into a separate automa-delivery change; do not silently
       change this change's schema or invent an implementation plan. For no
       change, explain why the current system is sufficient and any condition
       that would reopen the question. When decisions are enabled and the choice
@@ -817,38 +904,38 @@ apply:
   requires:
     - decision
   tracks: null
-  instruction: "Read .cliewen-openspec/config.yaml before applying
-    feature-specific guidance. Before broad document reads or content searches,
-    resolve the learning policy and select any relevant notes from their index
-    as described below. Do not preload the learning collection as general
-    project context. Disabled facilities impose no additional work. Read
-    relevant existing specs, documents and accepted Decision Records. Never
-    invent intent. For all text you create or edit, including plain-text files,
-    Markdown, proposals, specs, tasks, code comments, docstrings, commit
-    messages, pull-request descriptions, user-facing messages, and
-    conversational replies, adapt the explanation to the intended reader and
-    format without assuming knowledge of the conversation. Lead change
-    descriptions with the problem, resulting behavior, and practical impact. Use
-    plain language, concrete examples, and only details needed to understand
-    behavior, constraints, risks, or tradeoffs. Write natural prose using the
-    fewest words that preserve meaning and required detail, whether or not a
-    writing skill is available. Explain unfamiliar terms. Link references with
-    their ID and descriptive title, and explain their relevance when needed;
-    avoid unexplained IDs. For example, write \"Decision 002: Distinguish the
-    shared base from selectable workflows\", not just \"Decision 002\"; preserve
-    exact IDs in machine-readable fields. State each fact once and link to
-    supporting detail. Remove filler and repetition without losing requirements,
-    acceptance criteria, important exceptions, or required artifact sections.
-    Code comments explain intent, constraints, or surprising behavior instead of
-    restating code. Commit messages summarize the concrete change, adding
-    rationale or consequences in the body when useful. Use diagrams only where
-    the format supports them and they improve understanding. Preserve code
-    behavior, structured data, required syntax, and exact identifiers. Apply the
-    same diagram guidance across these texts. For PR descriptions, include
-    relevant validation and limitations. Before handing off authored or edited
-    documents, resolve local Markdown links relative to each containing file,
-    verify existing targets and any fragments with available link/render checks,
-    and correct broken links. A proposal under openspec/changes/CHANGE/ reaches
+  instruction: "Read .automa/config.yaml before applying feature-specific
+    guidance. Before broad document reads or content searches, resolve the
+    learning policy and select any relevant notes from their index as described
+    below. Do not preload the learning collection as general project context.
+    Disabled facilities impose no additional work. Read relevant existing specs,
+    documents and accepted Decision Records. Never invent intent. For all text
+    you create or edit, including plain-text files, Markdown, proposals, specs,
+    tasks, code comments, docstrings, commit messages, pull-request
+    descriptions, user-facing messages, and conversational replies, adapt the
+    explanation to the intended reader and format without assuming knowledge of
+    the conversation. Lead change descriptions with the problem, resulting
+    behavior, and practical impact. Use plain language, concrete examples, and
+    only details needed to understand behavior, constraints, risks, or
+    tradeoffs. Write natural prose using the fewest words that preserve meaning
+    and required detail, whether or not a writing skill is available. Explain
+    unfamiliar terms. Link references with their ID and descriptive title, and
+    explain their relevance when needed; avoid unexplained IDs. For example,
+    write \"Decision 002: Distinguish the shared base from selectable
+    workflows\", not just \"Decision 002\"; preserve exact IDs in
+    machine-readable fields. State each fact once and link to supporting detail.
+    Remove filler and repetition without losing requirements, acceptance
+    criteria, important exceptions, or required artifact sections. Code comments
+    explain intent, constraints, or surprising behavior instead of restating
+    code. Commit messages summarize the concrete change, adding rationale or
+    consequences in the body when useful. Use diagrams only where the format
+    supports them and they improve understanding. Preserve code behavior,
+    structured data, required syntax, and exact identifiers. Apply the same
+    diagram guidance across these texts. For PR descriptions, include relevant
+    validation and limitations. Before handing off authored or edited documents,
+    resolve local Markdown links relative to each containing file, verify
+    existing targets and any fragments with available link/render checks, and
+    correct broken links. A proposal under openspec/changes/CHANGE/ reaches
     project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
     planned files as planned paths until they exist instead of making broken
     links. Report the checks actually run and any unchecked link limits; passing
@@ -918,7 +1005,7 @@ apply:
     links, and structured syntax. Check factual claims after rewriting;
     stylistic editing does not establish correctness. See the installed
     docs/configuration.md for defaults and limits. Read learnings.enabled
-    (default false), learnings.directory (default learnings, relative to
+    (default true), learnings.directory (default learnings, relative to
     docsRoot), and features.documentation. If learnings are disabled or
     documentation guidance is disabled, skip lesson retrieval and maintenance;
     preserve authored files. When active, read only the collection's index
@@ -938,52 +1025,52 @@ apply:
     verified lessons never override current project authorities. Reference an
     established knowledge authority elsewhere instead of copying it. At closure,
     retain only useful reusable observations. Use the installed
-    .cliewen-openspec/templates/learning.md for new notes, while preserving
-    existing formats and paths. Record situation, observed mistake,
-    evidence/source, correction, scope, limits, and last verification when
-    verified. Link the note from the existing index, or create a short README.md
-    index with title, scope, status, and link when a first useful note exists.
-    Merge duplicates by linking a canonical note and retiring old ones in place
-    with reasons. Retire stale guidance without deleting its history; promote
-    recurring lessons into suitable tests, rules, or durable documents. Never
-    invent evidence or turn lessons into new requirements or approval authority.
-    This is agent guidance, not a structural or factual content validator. When
-    features.mermaid is enabled (default true), prefer embedded Mermaid for
-    sequences, states, dependencies, and workflows when a diagram explains them
-    more clearly than prose. Use ASCII or plain text in fenced text blocks when
-    clearer, especially for file and directory trees and small sketches, or when
-    Mermaid cannot render. Plain text remains available when Mermaid guidance is
+    .automa/templates/learning.md for new notes, while preserving existing
+    formats and paths. Record situation, observed mistake, evidence/source,
+    correction, scope, limits, and last verification when verified. Link the
+    note from the existing index, or create a short README.md index with title,
+    scope, status, and link when a first useful note exists. Merge duplicates by
+    linking a canonical note and retiring old ones in place with reasons. Retire
+    stale guidance without deleting its history; promote recurring lessons into
+    suitable tests, rules, or durable documents. Never invent evidence or turn
+    lessons into new requirements or approval authority. This is agent guidance,
+    not a structural or factual content validator. When features.mermaid is
+    enabled (default true), prefer embedded Mermaid for sequences, states,
+    dependencies, and workflows when a diagram explains them more clearly than
+    prose. Use ASCII or plain text in fenced text blocks when clearer,
+    especially for file and directory trees and small sketches, or when Mermaid
+    cannot render. Plain text remains available when Mermaid guidance is
     disabled. Keep a short explanation beside diagrams and maintain one
     authoritative representation with the surrounding text. Prefer informative
     illustrations or diagrams when they replace a longer explanation; include a
     concise caption or accessible description of the main point without
     repeating every detail in prose. Preserve useful existing project
     conventions. Do not require a diagram when prose or a table is clearer. When
-    reviewing changed Markdown, use cliewen-openspec docs check with the
-    project's documentationChecks settings and existing document paths when the
-    CLI is available. Local-link, metadata and Mermaid checks default to
-    advisory; honor each category's off/advisory/enforce choice. Do not enable
-    disabled checks or broaden configured roots/exclusions silently. These
-    checks audit authored content; they do not authorize retrieving disabled
-    lessons as guidance. No new durable report is required. Report category
-    statuses and relevant findings, including changed files outside selected
-    scope, unavailable tooling and unsupported fragments. Exit 0 with advisory
-    findings does not establish valid documentation. The command checks local
-    references, optional YAML frontmatter and supported Mermaid grammar; native
-    OpenSpec validation, factual review and visual verification remain separate.
-    If the CLI is unavailable, use available focused checks and state their
-    limits without claiming the Cliewen command ran. Assess whether the work
-    needs an OpenSpec change from intended behavior, requirements, design
-    impact, and uncertainty, following OpenSpec conventions. A small correction
-    restoring unchanged accepted behavior can use relevant verification without
-    a new proposal. Reassess if investigation reveals new behavior or material
-    design choices. When a gap between current behavior and the intended outcome
-    could change scope, design, or delivery order, use the gap analysis guidance
-    in .cliewen-openspec/planning.md. Scope each change as a coherent result
-    that can be understood and verified together. Small implementation tasks do
-    not each need a proposal; independent changes can proceed in parallel. When
-    splitting an oversized proposal, retain rationale and deferred obligations
-    in the project's planning authority when enabled, and reconcile the current
+    reviewing changed Markdown, use automa docs check with the project's
+    documentationChecks settings and existing document paths when the CLI is
+    available. Local-link, metadata and Mermaid checks default to advisory;
+    honor each category's off/advisory/enforce choice. Do not enable disabled
+    checks or broaden configured roots/exclusions silently. These checks audit
+    authored content; they do not authorize retrieving disabled lessons as
+    guidance. No new durable report is required. Report category statuses and
+    relevant findings, including changed files outside selected scope,
+    unavailable tooling and unsupported fragments. Exit 0 with advisory findings
+    does not establish valid documentation. The command checks local references,
+    optional YAML frontmatter and supported Mermaid grammar; native OpenSpec
+    validation, factual review and visual verification remain separate. If the
+    CLI is unavailable, use available focused checks and state their limits
+    without claiming the Automa command ran. Assess whether the work needs an
+    OpenSpec change from intended behavior, requirements, design impact, and
+    uncertainty, following OpenSpec conventions. A small correction restoring
+    unchanged accepted behavior can use relevant verification without a new
+    proposal. Reassess if investigation reveals new behavior or material design
+    choices. When a gap between current behavior and the intended outcome could
+    change scope, design, or delivery order, use the gap analysis guidance in
+    .automa/planning.md. Scope each change as a coherent result that can be
+    understood and verified together. Small implementation tasks do not each
+    need a proposal; independent changes can proceed in parallel. When splitting
+    an oversized proposal, retain rationale and deferred obligations in the
+    project's planning authority when enabled, and reconcile the current
     proposal, specs, design, and tasks so deferred work is not reported as
     delivered. Before a consequential commitment, identify its riskiest
     assumption, a credible alternative, the cheapest useful investigation, and a
@@ -1002,72 +1089,102 @@ apply:
     automatically. Confirm shared understanding before acting and preserve
     agreed conclusions in the relevant proposal, plan, or decision. Existing
     approval boundaries still apply. For material uncertainty that needs
-    something concrete to try, read .cliewen-openspec/prototyping.md. Suggest a
-    bounded prototype only when useful; the user chooses it and understood work
-    proceeds normally. Keep native explore read-only for code and continue an
-    agreed experiment through the selected investigative change. Use
-    .cliewen-openspec/product-context.md for relevant product intent and
-    cross-capability journeys during scoping, design, investigation, and review.
-    Detect drift from the agreed outcome and distinguish in-scope corrections
-    from new wishes through existing scope rules; optional records follow
-    documentation/planning settings and routine work gains no new prerequisite.
-    Before requesting any manual step, assess whether available authorized tools
-    can perform it reliably. Automate feasible checks, setup, and evidence
-    collection while preserving verification quality and authorization. A
-    previously manual procedure is not sufficient reason to ask a person to
-    repeat it. Complete authorized preparation and explain the specific
-    remaining need for human judgment, access, or authority; request only that
-    contribution. Reassess when tools or access change. If automation fails or
-    access is unavailable, report the actual limitation and smallest remaining
-    action without claiming success or treating the limitation as permanent.
-    When useful human observations exist, preserve the supplied attribution,
-    checked behavior or scenario, tested version, relevant environment and
-    steps, actual results or problems, and limits. Keep unavailable details
-    explicitly unknown. Faithfully summarize actual feedback; label illustrative
-    examples and agent observations by their real origin. Automated checks
-    cannot establish a real user's subjective experience. If no human feedback
-    was collected, say so when relevant rather than inventing it or adding a
-    routine gate. Reuse an existing investigation, review, task note, ticket, or
-    handoff for observations with descriptive references to the checked
-    behavior. Optional durable documentation follows features.documentation and
-    existing paths; when disabled, create no optional observation document but
-    keep the handoff accurate. External records follow features.planning and
-    existing access/authorization rules. Preserve an observation's original
-    tested context when relevant behavior changes, identify it as historical,
-    and assess whether the changed behavior needs another check. Keep
-    observation, change approval, and release authorization distinct. Positive
-    feedback does not authorize unrelated scope or publication. Human
-    involvement follows concrete verification needs and project policy; routine
-    sufficiently verified authorized work proceeds independently. Discovery
-    findings use existing investigation records without fabricated product ACs
-    or execution evidence. For existing manual execution results, reason can
-    contain a concise observation or descriptive reference. Preserve the
-    version-1 report contract: scenario identities, configured test types,
-    scope, revision freshness, and manual-verification warnings still apply. A
-    durable historical observation does not satisfy current revision-bound
-    evidence. Never replace automated failures with a manual claim or report an
+    something concrete to try, read .automa/prototyping.md. Suggest a bounded
+    prototype only when useful; the user chooses it and understood work proceeds
+    normally. Keep native explore read-only for code and continue an agreed
+    experiment through the selected investigative change. Use
+    .automa/product-context.md for relevant product intent and cross-capability
+    journeys during scoping, design, investigation, and review. Detect drift
+    from the agreed outcome and distinguish in-scope corrections from new wishes
+    through existing scope rules; optional records follow documentation/planning
+    settings and routine work gains no new prerequisite. Before requesting any
+    manual step, assess whether available authorized tools can perform it
+    reliably. Automate feasible checks, setup, and evidence collection while
+    preserving verification quality and authorization. A previously manual
+    procedure is not sufficient reason to ask a person to repeat it. Complete
+    authorized preparation and explain the specific remaining need for human
+    judgment, access, or authority; request only that contribution. Reassess
+    when tools or access change. If automation fails or access is unavailable,
+    report the actual limitation and smallest remaining action without claiming
+    success or treating the limitation as permanent. When useful human
+    observations exist, preserve the supplied attribution, checked behavior or
+    scenario, tested version, relevant environment and steps, actual results or
+    problems, and limits. Keep unavailable details explicitly unknown.
+    Faithfully summarize actual feedback; label illustrative examples and agent
+    observations by their real origin. Automated checks cannot establish a real
+    user's subjective experience. If no human feedback was collected, say so
+    when relevant rather than inventing it or adding a routine gate. Reuse an
+    existing investigation, review, task note, ticket, or handoff for
+    observations with descriptive references to the checked behavior. Optional
+    durable documentation follows features.documentation and existing paths;
+    when disabled, create no optional observation document but keep the handoff
+    accurate. External records follow features.planning and existing
+    access/authorization rules. Preserve an observation's original tested
+    context when relevant behavior changes, identify it as historical, and
+    assess whether the changed behavior needs another check. Keep observation,
+    change approval, and release authorization distinct. Positive feedback does
+    not authorize unrelated scope or publication. Human involvement follows
+    concrete verification needs and project policy; routine sufficiently
+    verified authorized work proceeds independently. Discovery findings use
+    existing investigation records without fabricated product ACs or execution
+    evidence. For existing manual execution results, reason can contain a
+    concise observation or descriptive reference. Preserve the version-1 report
+    contract: scenario identities, configured test types, scope, revision
+    freshness, and manual-verification warnings still apply. A durable
+    historical observation does not satisfy current revision-bound evidence.
+    Never replace automated failures with a manual claim or report an
     unperformed check as passed. These instructions cannot authenticate feedback
     or establish automated proof. Read contextSelection.mode (default guided).
     When off, request no extra context-selection pass or handoff. When guided,
     first resolve the learning policy and its separate index-first gate, then
-    read .cliewen-openspec/context-selection.md for native-first selection. This
-    setting is independent of planning and documentation maintenance and does
-    not disable required native spec reading or change learning gates. Read
-    .cliewen-openspec/planning.md for optional planning guidance;
-    features.planning controls its planning-specific requests. For relevant
-    integration/review work with ciInspection configured and enabled, read
-    .cliewen-openspec/ci-inspection.md for advisory host inspection; this adds
-    no integration authorization. Review and close the investigation or prepare
-    its handoff. This workflow does not authorize production implementation.
-    Review sources, actual experiment observations, unresolved uncertainty,
-    recommendation, and human decision status. Preserve proposed status until a
-    human agrees. It is valid to end with no code change. If delivery is agreed,
-    create a separate cliewen-delivery change and link the investigation and
-    decision. Before archive, preserve useful durable knowledge and resolve any
-    temporary experiment cleanup. Use OpenSpec archive with --skip-specs after
-    human review when no product spec deltas are intended. Cliewen check
-    --change on a discovery change checks installation and registry health only
-    and reports discovery-review-required; it does not validate investigation
-    completeness or product test evidence. Before and after native OpenSpec
-    archive, read .cliewen-openspec/closure.md and apply its investigation
-    guidance and existing feature settings."
+    read .automa/context-selection.md for native-first selection. This setting
+    is independent of planning and documentation maintenance and does not
+    disable required native spec reading or change learning gates. Record
+    decisions that matter for the product so later people and agents know what
+    was chosen and why. A decision matters when it shapes architecture, design,
+    security, data, dependencies, interfaces or contracts, or when it is hard to
+    reverse and changing it later would have a large effect. Choices that can be
+    undone cheaply with little effect, such as names, file layout within a
+    module or task order, and process steps are not recorded. Notice decisions
+    from three sources: the user states one, in this request, earlier in the
+    conversation or in answer to your question; you make one while working, such
+    as choosing a library, framework or pattern, or deliberately doing something
+    one way for a reason; or you find one implied by the existing system that
+    nobody wrote down, such as a convention every part of the code follows. At
+    each step, review the conversation since the last record for decisions made
+    there. With features.decisions enabled, check the existing records under
+    docsRoot/decisions first and update a matching one instead of adding a
+    duplicate. Write each new decision with .automa/templates/decision.md:
+    status accepted only when the user stated, chose or confirmed it, quoting
+    their words; status proposed for a choice you made; status inferred for a
+    decision you derived from the existing system, naming the evidence. Write a
+    product decision as a decision record, not only into the change's design or
+    tasks; this includes a choice the user makes when you ask about a gap in the
+    plan, which you record before you continue. While you design, the design
+    links to the record. After the plan is approved, do not edit the plan for
+    it: the record names its change instead. A quirk is a hole or surprising
+    behavior in a framework, tool or workflow, together with its workaround.
+    With learnings enabled, record it as a learning note and fill in where it
+    was found. With learnings disabled, write no note: tell the user what you
+    found and suggest setting learnings.enabled: true. If the product relies on
+    the workaround, it is also a decision. In your handoff, list each decision
+    record you wrote or updated with its status and path, ask the user to accept
+    the proposed and inferred ones, and name each quirk you found. Read
+    .automa/planning.md for optional planning guidance; features.planning
+    controls its planning-specific requests. For relevant integration/review
+    work with ciInspection configured and enabled, read .automa/ci-inspection.md
+    for advisory host inspection; this adds no integration authorization. Review
+    and close the investigation or prepare its handoff. This workflow does not
+    authorize production implementation. Review sources, actual experiment
+    observations, unresolved uncertainty, recommendation, and human decision
+    status. Preserve proposed status until a human agrees. It is valid to end
+    with no code change. If delivery is agreed, create a separate
+    automa-delivery change and link the investigation and decision. Before
+    archive, preserve useful durable knowledge and resolve any temporary
+    experiment cleanup. Use OpenSpec archive with --skip-specs after human
+    review when no product spec deltas are intended. Automa check --change on a
+    discovery change checks installation and registry health only and reports
+    discovery-review-required; it does not validate investigation completeness
+    or product test evidence. Before and after native OpenSpec archive, read
+    .automa/closure.md and apply its investigation guidance and existing feature
+    settings."
