@@ -24,4 +24,6 @@ The interview clarifies decisions but writes no project files. Confirm shared un
 
 On November 10, 2026, grill-me and grilling were installed from upstream revision `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` into the maintainer's Codex and Claude Code user skill directories. Humanizer was already present in Codex. These installations are outside the repository and are not installed by the Cliewen package.
 
+On December 17, 2026, Humanizer, grill-me and grilling moved to the shared user directory `~/.agents/skills`, where the OpenSpec skills and pr-review already were. Codex reads that directory itself, so its separate copies were removed; Claude Code reaches each skill through a symbolic link in `~/.claude/skills`.
+
 Files and dependency presence can be checked locally; interactive invocation in either host remains unverified. Refresh the host's skill inventory or start a new session if newly installed skills are not visible.
