@@ -2,9 +2,9 @@
 
 ## Why
 
-Cliewen still accepts OpenSpec 1.15.0, but everything built since OpenSpec 2 targets version 2, and nothing observed on 1.x covers it. [Decision 048: Require OpenSpec 2 or newer](../../../docs/decisions/048-require-openspec-2.md) raises the minimum to 2.0.0.
+Cliewen still accepts OpenSpec 1.15.0, but everything built since OpenSpec 2 targets version 2, and nothing observed on 1.x covers it. [Decision 048: Require OpenSpec 2 or newer](../../../../docs/decisions/048-require-openspec-2.md) raises the minimum to 2.0.0.
 
-OpenSpec keeps accepted specs only in `openspec/specs/`. A team that removes OpenSpec and deletes `openspec/` loses its specs, apart from Git history. [Decision 046: Export accepted specs when a team leaves OpenSpec](../../../docs/decisions/046-export-accepted-specs-when-leaving.md) adds a one-way export to the project's documentation, run by `uninstall`, so product knowledge outlives the tools.
+OpenSpec keeps accepted specs only in `openspec/specs/`. A team that removes OpenSpec and deletes `openspec/` loses its specs, apart from Git history. [Decision 046: Export accepted specs when a team leaves OpenSpec](../../../../docs/decisions/046-export-accepted-specs-when-leaving.md) adds a one-way export to the project's documentation, run by `uninstall`, so product knowledge outlives the tools.
 
 ## What Changes
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-[Decision 048: Require OpenSpec 2 or newer](../../../docs/decisions/048-require-openspec-2.md) sets the minimum. [Decision 046: Export accepted specs when a team leaves OpenSpec](../../../docs/decisions/046-export-accepted-specs-when-leaving.md) sets the export, its run by `uninstall`, the guide and the `check` warning. This design covers how.
+[Decision 048: Require OpenSpec 2 or newer](../../../../docs/decisions/048-require-openspec-2.md) sets the minimum. [Decision 046: Export accepted specs when a team leaves OpenSpec](../../../../docs/decisions/046-export-accepted-specs-when-leaving.md) sets the export, its run by `uninstall`, the guide and the `check` warning. This design covers how.
 
 ```mermaid
 flowchart LR

@@ -39,5 +39,5 @@ Test-type: Integration
 ## REMOVED Requirements
 
 ### Requirement: Check release compatibility before installation changes
-**Reason**: The OpenSpec minimum moves from 1.15.0 to 2.0.0 ([Decision 048: Require OpenSpec 2 or newer](../../../../../docs/decisions/048-require-openspec-2.md)). The requirement returns as "Require OpenSpec 2 before installation changes", with acceptance IDs on each scenario.
+**Reason**: The OpenSpec minimum moves from 1.15.0 to 2.0.0 ([Decision 048: Require OpenSpec 2 or newer](../../../../../../docs/decisions/048-require-openspec-2.md)). The requirement returns as "Require OpenSpec 2 before installation changes", with acceptance IDs on each scenario.
 **Migration**: A project on OpenSpec 1.x upgrades OpenSpec before it upgrades Cliewen.
