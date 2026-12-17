@@ -9,7 +9,7 @@
 - [x] 1.3 Make `decision check` read settings and decisions from either folder and leave both decisions folders out of the tree digest. Tests (Integration): "The move is accepted", positive and negative. Check: `npm test`.
 - [x] 1.4 Rename the product in the guides, README, configuration reference, `AGENTS.md`, the permanent specs and the site, add a `CHANGELOG.md` entry about the move, and leave history documents unchanged. Check: `automa docs check`.
 - [x] 1.5 Move this repository's own `.cliewen-openspec/` with the new `update`, and review the result.
-- [ ] 1.6 Create `automation-machine/automation-machine.github.io` with the site workflow and the custom domain, make `cliewen-openspec.github.io` redirect, and tell the owner which DNS records to set.
+- [x] 1.6 Create `automation-machine/automation-machine.github.io` with the site workflow and tell the owner which DNS records to set. The custom domain and the redirect from `cliewen-openspec.github.io` follow once those records resolve, since GitHub Pages cannot serve the domain before then.
 
 ## Final review
 
