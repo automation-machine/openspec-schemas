@@ -3,33 +3,33 @@ type: reference
 ---
 # Project configuration
 
-Cliewen reads project settings from `.cliewen-openspec/config.yaml`.
+Automa reads project settings from `.automa/config.yaml`.
 
-This reference describes Cliewen `0.8.2`. For an older package, consult the reference bundled with that version.
+This reference describes Automa `0.8.2`. For an older package, consult the reference bundled with that version.
 
 ## Version compatibility
 
-This version of Cliewen requires **Node.js 22.12 or newer** and **OpenSpec 2.0.0 or newer**. A project on OpenSpec 1.x upgrades OpenSpec before it upgrades Cliewen; published Cliewen versions up to 0.8.2 accept OpenSpec 1.15.0 or newer. Git remains necessary for identity coordination and revision-bound evidence. The documentation checker runs independently of Git and OpenSpec. Versions 0.1.0 and 0.2.0 retain their Node 20.19+ requirements. The worked guide uses OpenSpec 2.4.1.
+This version of Automa requires **Node.js 22.12 or newer** and **OpenSpec 2.0.0 or newer**. A project on OpenSpec 1.x upgrades OpenSpec before it upgrades Automa; published Automa versions up to 0.8.2 accept OpenSpec 1.15.0 or newer. Git remains necessary for identity coordination and revision-bound evidence. The documentation checker runs independently of Git and OpenSpec. Versions 0.1.0 and 0.2.0 retain their Node 20.19+ requirements. The worked guide uses OpenSpec 2.4.1.
 
-Cliewen supports repository-local OpenSpec 2 workflows and is tested with OpenSpec 2.4.1. External stores and multi-repo evidence remain unsupported. Init and update reject standalone stores and declared external planning layouts before recovery or writes. Local specs and changes take precedence when both exist.
+Automa supports repository-local OpenSpec 2 workflows and is tested with OpenSpec 2.4.1. External stores and multi-repo evidence remain unsupported. Init and update reject standalone stores and declared external planning layouts before recovery or writes. Local specs and changes take precedence when both exist.
 
 OpenSpec has its own installation requirements:
 
 | Installation | Node requirement |
 |---|---|
-| Cliewen 0.8.2 | Node 22.12+ |
-| Published Cliewen 0.1.0 and 0.2.0 | Node 20.19+ |
+| Automa 0.8.2 | Node 22.12+ |
+| Published Automa 0.1.0 and 0.2.0 | Node 20.19+ |
 | OpenSpec 2.0.0 via npm | Node 22.12+ |
 | OpenSpec 2.1.1 to 2.4.1 via npm | Node 22.20+ |
-| OpenSpec standalone binary | No Node runtime for OpenSpec itself; Cliewen still needs Node |
+| OpenSpec standalone binary | No Node runtime for OpenSpec itself; Automa still needs Node |
 
 Use Node 22.20+ for the worked guide. See [OpenSpec's release notes](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) for its own runtime requirements.
 
-The minimum is a compatibility floor, not proof that every newer release has been tested. A future Cliewen release may raise its OpenSpec or Node minimum. Review that release's requirements before upgrading.
+The minimum is a compatibility floor, not proof that every newer release has been tested. A future Automa release may raise its OpenSpec or Node minimum. Review that release's requirements before upgrading.
 
 Init/update check the target package's minimums, including previews, before recovery or installation writes. Version 0.2.0 checks its original Node 20.19+ floor. Published 0.1.0 does not perform these checks. No persistent success cache is used. Documentation checks independently reject unsupported Node; explicit `recover` remains available to restore an interrupted transaction.
 
-The check uses the project's resolvable OpenSpec npm installation first, otherwise the CLI on PATH, including a standalone executable. It runs that installation's public `--version`; an incompatible or broken selected local installation does not fall back to a global version. Output identifies the source and detected versions. Missing tools, invalid/prerelease versions, execution failure, or a probe exceeding five seconds stop init/update with an actionable error. Cliewen neither downloads nor upgrades OpenSpec during this check.
+The check uses the project's resolvable OpenSpec npm installation first, otherwise the CLI on PATH, including a standalone executable. It runs that installation's public `--version`; an incompatible or broken selected local installation does not fall back to a global version. Output identifies the source and detected versions. Missing tools, invalid/prerelease versions, execution failure, or a probe exceeding five seconds stop init/update with an actionable error. Automa neither downloads nor upgrades OpenSpec during this check.
 
 Version 0.8.2 accepts ownership manifests from 0.1.0 through 0.8.2. Alpha manifests, unknown formats, and downgrades are rejected. See [updating an installation](guide/updating.md) for preview and apply examples.
 
@@ -37,7 +37,7 @@ Version 0.8.2 accepts ownership manifests from 0.1.0 through 0.8.2. Alpha manife
 
 ## Documentation checks
 
-The standard installation includes the Mermaid parser. By default, `cliewen-openspec docs check` checks selected Markdown files offline. Add `--external-links` to check public URLs.
+The standard installation includes the Mermaid parser. By default, `automa docs check` checks selected Markdown files offline. Add `--external-links` to check public URLs.
 
 ```yaml
 documentationChecks:
@@ -113,7 +113,7 @@ These settings guide the agent; they do not enforce file access, measure actual 
 
 When a gap analysis will guide scope, design, or delivery order, the agent compares the current state with the intended outcome and records options in the change. With `features.documentation` enabled, reusable analyses can live under `docsRoot/analysis`. Existing analysis and design paths take precedence. Decision records follow `features.decisions` and the project approval process.
 
-Version 0.2.0 installs `.cliewen-openspec/product-context.md` for product intent, useful cross-capability journeys, and detection of drift or scope creep. Published 0.1.0 does not contain this reference. There is no new configuration field or required artifact. `features.documentation` controls optional records under `docsRoot` or existing project paths; `features.planning` independently controls planning authority and ticket access. Disabled facilities add no corresponding work and preserve authored content. Existing supplied context still informs normal scoping. Agents read an optional `vision.md` and `goals/` under `docsRoot` before proposing work; installation creates neither. See [product intent and journeys](guide/workflow.md#keep-the-users-outcome-in-view) for an illustrative example and limits.
+Version 0.2.0 installs `.automa/product-context.md` for product intent, useful cross-capability journeys, and detection of drift or scope creep. Published 0.1.0 does not contain this reference. There is no new configuration field or required artifact. `features.documentation` controls optional records under `docsRoot` or existing project paths; `features.planning` independently controls planning authority and ticket access. Disabled facilities add no corresponding work and preserve authored content. Existing supplied context still informs normal scoping. Agents read an optional `vision.md` and `goals/` under `docsRoot` before proposing work; installation creates neither. See [product intent and journeys](guide/workflow.md#keep-the-users-outcome-in-view) for an illustrative example and limits.
 
 <a id="ci-requirement-inspection-in-development-source"></a>
 
@@ -143,7 +143,7 @@ Replace the example repository, exact check names and optional app ID with your 
 | `branch` | `null` | Resolve the selected repository's current default branch; otherwise inspect this exact branch |
 | `requiredChecks` | `[]` | Unique exact `context` names, each optionally bound to a positive integer `appId` |
 
-Run `cliewen-openspec ci inspect`, optionally with `--json`. Missing repository or an empty check list reports `not-configured` without a host request. Init, update and ordinary `check` do not invoke inspection. Existing config bytes are preserved; these settings are independent of evidence, documentation and planning switches.
+Run `automa ci inspect`, optionally with `--json`. Missing repository or an empty check list reports `not-configured` without a host request. Init, update and ordinary `check` do not invoke inspection. Existing config bytes are preserved; these settings are independent of evidence, documentation and planning switches.
 
 Each expected check is `observed`, `missing` or `unknown`. Missing requires complete supported policy coverage; an unavailable source cannot prove absence. Active classic protection and effective rules, including inherited rules, supply requirements. A configured app ID needs an explicit matching host binding. Bypass visibility is separate: `possible`, `none-observed` or `unknown`. A hidden list is unknown, and a visible exception does not establish that someone bypassed the combined policy.
 
@@ -157,7 +157,7 @@ The CLI offers optional solo and team profiles. A new project starts with local 
 
 The solo profile asks whether multiple clones or worktrees allocate IDs at the same time. The team profile uses the same concurrency question and can suggest enabling review guidance when the team reviews changes together. Both start with the same effective settings. Settings only change when you select a recommendation.
 
-The selected profile is stored in the project-owned `.cliewen-openspec/setup-profile.json`. Init, update, and uninstall preserve it when you make no new profile selection. [Switch an existing project from solo to team](guide/cli.md#choose-or-change-a-setup-profile)
+The selected profile is stored in the project-owned `.automa/setup-profile.json`. Init, update, and uninstall preserve it when you make no new profile selection. [Switch an existing project from solo to team](guide/cli.md#choose-or-change-a-setup-profile)
 
 ## Implementation readiness
 
@@ -185,7 +185,7 @@ decisionPoints:
 
 `approve-proposal` asks the judge to approve the plan; `accept-change` asks the judge to accept the verified result before it is archived and integrated. [The change flow](guide/change-flow.md)
 
-`auto` lets Cliewen decide when conditions it defines hold, and still writes a record. No current point defines such conditions, so `auto` is refused for every point today, as are unknown points and values. Requests and answers are data and live in `.cliewen-openspec/decisions/`, not in this file. [Decision requests](guide/decisions.md)
+`auto` lets Automa decide when conditions it defines hold, and still writes a record. No current point defines such conditions, so `auto` is refused for every point today, as are unknown points and values. Requests and answers are data and live in `.automa/decisions/`, not in this file. [Decision requests](guide/decisions.md)
 
 ## Acceptance and integration
 
@@ -197,7 +197,7 @@ acceptance:
   integration: push
 ```
 
-`branch` is the integration branch that `accept-change` requests and `decision check` compare against. `integration` tells the agent what to do after the judge accepts: `push` merges and pushes to the branch, `pull-request` opens a pull request instead. Cliewen does not change any host rule; see [the change flow](guide/change-flow.md#what-ci-checks) for what happens with and without a required check.
+`branch` is the integration branch that `accept-change` requests and `decision check` compare against. `integration` tells the agent what to do after the judge accepts: `push` merges and pushes to the branch, `pull-request` opens a pull request instead. Automa does not change any host rule; see [the change flow](guide/change-flow.md#what-ci-checks) for what happens with and without a required check.
 
 ## Release notes at change closure
 
@@ -264,7 +264,7 @@ features:
   review: true
   evidence: true
 evidence:
-  report: .cliewen-openspec/evidence.json
+  report: .automa/evidence.json
 ac:
   capabilities: {}
   padding: 3
@@ -321,9 +321,9 @@ This requires two positive and one negative case per scenario. It does not count
 | `review.maxRounds` | `1` | Maximum review rounds, including the first. Use a positive whole number. |
 | `features.review` | `true` | Uses a suitable host review command or skill when available, with direct diff review as the fallback. A separate reviewer remains optional |
 | `features.evidence` | `true` | Scenario-ID and execution-report checks |
-| `evidence.report` | `.cliewen-openspec/evidence.json` | Repository-local path to the execution report |
+| `evidence.report` | `.automa/evidence.json` | Repository-local path to the execution report |
 
-All paths must stay inside the project; absolute paths, parent traversal, and symlink components are rejected. A custom evidence report path must be Git-ignored and untracked before the reference adapter can write it. New installations ignore the default `evidence.json` report, `transaction.json`, and local `tdd/` history in `.cliewen-openspec/.gitignore`. Existing ignore files are preserved.
+All paths must stay inside the project; absolute paths, parent traversal, and symlink components are rejected. A custom evidence report path must be Git-ignored and untracked before the reference adapter can write it. New installations ignore the default `evidence.json` report, `transaction.json`, and local `tdd/` history in `.automa/.gitignore`. Existing ignore files are preserved.
 
 ## Project learnings
 
@@ -336,7 +336,7 @@ learnings:
   directory: lessons
 ```
 
-This selects `notes/lessons/`. The installer does not create that directory or an empty index. When a useful lesson exists, the agent follows the existing collection's conventions or uses `.cliewen-openspec/templates/learning.md` and a short `README.md` index. The index lists titles, scope, status, and links. The agent reads the index first, then opens selected relevant notes in a later tool call. Broad content searches exclude unselected notes. Missing or unclear index information is a limitation to report, rather than a reason to load the whole collection.
+This selects `notes/lessons/`. The installer does not create that directory or an empty index. When a useful lesson exists, the agent follows the existing collection's conventions or uses `.automa/templates/learning.md` and a short `README.md` index. The index lists titles, scope, status, and links. The agent reads the index first, then opens selected relevant notes in a later tool call. Broad content searches exclude unselected notes. Missing or unclear index information is a limitation to report, rather than a reason to load the whole collection.
 
 New notes distinguish `tentative`, `verified`, and `retired` guidance and record the situation, observation, evidence, correction, scope, and limits. The `source` field says where the lesson was found: the change, plan item or milestone, or the file, command and date when it was found by chance. Verified notes include a `lastVerified` date. Recheck applicability: a lesson never overrides current specs or accepted decisions. At closure, merge duplicates through links, retire stale notes in place, and promote recurring guidance into tests or durable rules where useful. Explicit maintenance may read affected historical notes selected from the index; ordinary work skips retired and unrelated contents. Routine work need not produce a lesson.
 
@@ -344,10 +344,10 @@ Disabling learnings stops retrieval and maintenance guidance while preserving au
 
 ### Instructions before context collection
 
-Some agents gather project context before requesting OpenSpec instructions. Schema guidance becomes available when those instructions are read; it cannot prevent earlier reads. For installations containing `.cliewen-openspec/planning.md`, add this rule to the project's existing agent instruction file, such as `AGENTS.md` or the host's equivalent:
+Some agents gather project context before requesting OpenSpec instructions. Schema guidance becomes available when those instructions are read; it cannot prevent earlier reads. For installations containing `.automa/planning.md`, add this rule to the project's existing agent instruction file, such as `AGENTS.md` or the host's equivalent:
 
 ```text
-Before creating or resuming an OpenSpec change, first read only .cliewen-openspec/config.yaml and .cliewen-openspec/planning.md, without batching project documents or lesson contents into that tool call. Follow the reference's learning-policy and index-first instructions before broad reads or searches, independently of features.planning. Apply its work-scoping guidance and enable planning-specific requests only when features.planning is enabled. Retrieve the selected native OpenSpec artifact or apply instructions before executing the workflow.
+Before creating or resuming an OpenSpec change, first read only .automa/config.yaml and .automa/planning.md, without batching project documents or lesson contents into that tool call. Follow the reference's learning-policy and index-first instructions before broad reads or searches, independently of features.planning. Apply its work-scoping guidance and enable planning-specific requests only when features.planning is enabled. Retrieve the selected native OpenSpec artifact or apply instructions before executing the workflow.
 ```
 
 The installer does not add or replace this project-owned rule. It requests an order; agent behavior still needs review. A trace that shows an unwanted read takes precedence over an agent's claim that it skipped the file.
@@ -366,7 +366,7 @@ Baseline writing guidance applies in every mode. Agents should distinguish the a
 |---|---|
 | `auto` (default) | Inspect the host's exposed inventory and use a usable Humanizer skill when available |
 | `"on"` | Explicitly request use, with the same nonblocking fallback when unavailable |
-| `"off"` | Skip Cliewen's discovery, use, status messages, and installation suggestions |
+| `"off"` | Skip Automa's discovery, use, status messages, and installation suggestions |
 
 For example, to disable this integration independently of learnings:
 
@@ -377,13 +377,13 @@ writing:
 
 In auto/on mode, the agent gives one short status per session: used, detected but inaccessible, confirmed absent, or availability unknown. It claims use only after reading and applying the skill's instructions. It does not repeat the status in each artifact or PR description. If absence is confirmed, it may combine the status with one installation suggestion, respecting a refusal. An unavailable inventory is reported as unknown, not as a missing skill.
 
-Cliewen does not scan global skill directories, install software, enable plugins, or cache availability across sessions. Installation is a deliberate user action using [Humanizer's current host-specific instructions](https://github.com/blader/humanizer#installation). Availability depends on the host's inventory and permissions; finding a file does not prove the agent can invoke it. No universal detection command or cross-host success guarantee is provided.
+Automa does not scan global skill directories, install software, enable plugins, or cache availability across sessions. Installation is a deliberate user action using [Humanizer's current host-specific instructions](https://github.com/blader/humanizer#installation). Availability depends on the host's inventory and permissions; finding a file does not prove the agent can invoke it. No universal detection command or cross-host success guarantee is provided.
 
 A failed attempt to load a skill by name does not establish that the host detected it. When inventory is unavailable, report availability as unknown and describe the failed invocation separately. Reserve "detected but inaccessible" for a skill the host actually identifies.
 
 The skill applies to prose across proposals, specs, tasks, guides, comments, docstrings, commits, PR descriptions, messages, and replies. Preserve technical meaning, code behavior, commands, identifiers, and structured data; verify factual claims after rewriting. Baseline clear-writing rules apply in every mode and when the skill is absent. Disabling documentation guidance does not disable these writing rules or Humanizer. Independent repository or host requirements still apply.
 
-Shared writing guidance also asks the agent to check local document links before handoff, using each containing file's directory as the base. For example, a proposal at `openspec/changes/example/proposal.md` reaches `docs/` through `../../../docs/`. Verify targets and fragments with the project's available link or rendering checks. Describe future files as planned paths until they exist. This is agent guidance; Cliewen's `check` command does not validate every Markdown link or authenticate the agent's validation claims.
+Shared writing guidance also asks the agent to check local document links before handoff, using each containing file's directory as the base. For example, a proposal at `openspec/changes/example/proposal.md` reaches `docs/` through `../../../docs/`. Verify targets and fragments with the project's available link or rendering checks. Describe future files as planned paths until they exist. This is agent guidance; Automa's `check` command does not validate every Markdown link or authenticate the agent's validation claims.
 
 ## Test types
 
@@ -404,7 +404,7 @@ Declare one `Test-type: NAME` line for each required boundary. Give each mapped 
 
 For existing projects, add types to scenarios and test titles, commit the inputs, then regenerate evidence. Older reports without `testType` fail the check and are not automatically upgraded. Evidence opt-out skips these checks. Testing types do not change per-task placement or verification quality.
 
-Guidance on using one backlog lives in the installed `.cliewen-openspec/planning.md` reference. These additions are not in published 0.1.0. See [change scoping and optional pre-change setup](guide/workflow.md#choose-the-next-delivery).
+Guidance on using one backlog lives in the installed `.automa/planning.md` reference. These additions are not in published 0.1.0. See [change scoping and optional pre-change setup](guide/workflow.md#choose-the-next-delivery).
 
 The candidate supplies guidance for documentation, decisions, Mermaid, planning, and review. It does not structurally validate those documents or independently enforce agent behavior. Disabling a facility preserves authored files. Evidence opt-out skips product evidence checks; installation and registry checks still run.
 
@@ -450,23 +450,23 @@ ac:
 
 Capability names match their directories under `openspec/specs/` or the change's `specs/`. A new capability can be registered before its spec directory exists. There is no global prefix or automatic prefix selection.
 
-Choose a short, recognizable capability or domain name with your team. `EXPORT` and `EXP` are equally valid; Cliewen does not infer either from the change title. Reuse the chosen prefix for that capability across changes. The prefix must start with an uppercase letter and contain only uppercase letters and digits.
+Choose a short, recognizable capability or domain name with your team. `EXPORT` and `EXP` are equally valid; Automa does not infer either from the change title. Reuse the chosen prefix for that capability across changes. The prefix must start with an uppercase letter and contain only uppercase letters and digits.
 
 ```sh
-cliewen-openspec ac next --capability csv-export  # EXP-001 initially
-cliewen-openspec ac next --capability support     # SUP-001 initially
-cliewen-openspec ac next EXP                      # Same registered sequence as csv-export
+automa ac next --capability csv-export  # EXP-001 initially
+automa ac next --capability support     # SUP-001 initially
+automa ac next EXP                      # Same registered sequence as csv-export
 ```
 
 `padding` is the minimum number of digits, from 1 to 12. For example, 1 produces `EXP-1`, 3 produces `EXP-001`, and 4 produces `EXP-0001`. Numbers grow beyond the minimum width without truncation. The separator is always a hyphen; arbitrary ID templates are not supported.
 
-Each capability owns one numeric sequence. The allocator consults the committed `.cliewen-openspec/ac-registry.json` and existing OpenSpec Markdown, including active and archived changes. It never reclaims allocated numbers. Changing padding continues the same sequence and does not rewrite existing IDs. Commit the registry together with config and specs. Published 0.2.0 supports sequential local allocation; independent branches can collide.
+Each capability owns one numeric sequence. The allocator consults the committed `.automa/ac-registry.json` and existing OpenSpec Markdown, including active and archived changes. It never reclaims allocated numbers. Changing padding continues the same sequence and does not rewrite existing IDs. Commit the registry together with config and specs. Published 0.2.0 supports sequential local allocation; independent branches can collide.
 
 <a id="optional-coordination-in-development-source"></a>
 
 ### Optional coordination
 
-Cliewen serializes local allocations within one worktree. Enable Git coordination to reserve IDs across clones. Missing `.cliewen-openspec/ac-coordination.json` means local mode, with no network access for allocation. The file is project-owned and independent of `features` settings.
+Automa serializes local allocations within one worktree. Enable Git coordination to reserve IDs across clones. Missing `.automa/ac-coordination.json` means local mode, with no network access for allocation. The file is project-owned and independent of `features` settings.
 
 ```json
 {"version":1,"mode":"local"}
@@ -481,8 +481,8 @@ Choose by concurrency, not team size. One person running concurrent agents can n
 Use the command rather than editing an established mapping directly:
 
 ```sh
-cliewen-openspec ac rename-prefix csv-export EXPORT
-cliewen-openspec ac next --capability csv-export
+automa ac rename-prefix csv-export EXPORT
+automa ac next --capability csv-export
 ```
 
 If the highest allocated number was `EXP-017`, the next ID is `EXPORT-018`. Existing scenarios and tests keep their `EXP-...` references. The command updates config and registry in one recoverable transaction, preserving YAML comments. Config and registry mismatches block allocation and are reported by `check`, including when evidence is disabled. Restore the registered prefix in config before running the rename command if you edited it manually.
@@ -535,8 +535,8 @@ Run [update](guide/updating.md) to refresh owned resources from a supported mani
 
 ## Optional archive-session guidance
 
-Version 0.2.0 installs `.cliewen-openspec/closure.md`. `init` and `update` add one entry that starts with "Cliewen:" to OpenSpec's `operations.archive.guidance` in `openspec/config.yaml`, so an archive session finds the acceptance step and this reference; `uninstall` removes it. See [archiving from OpenSpec's own skill](guide/workflow.md#archive-from-openspecs-own-skill), including direct CLI use. Existing Cliewen feature and test-policy settings control the matching review responsibilities; there is no new configuration flag or automatic archive hook.
+Version 0.2.0 installs `.automa/closure.md`. `init` and `update` add one entry that starts with "Automa:" to OpenSpec's `operations.archive.guidance` in `openspec/config.yaml`, so an archive session finds the acceptance step and this reference; `uninstall` removes it. See [archiving from OpenSpec's own skill](guide/workflow.md#archive-from-openspecs-own-skill), including direct CLI use. Existing Automa feature and test-policy settings control the matching review responsibilities; there is no new configuration flag or automatic archive hook.
 
 ## Optional prototype guidance
 
-Version 0.2.0 installs `.cliewen-openspec/prototyping.md` for [bounded user-selected experiments](guide/workflow.md#try-a-prototype-when-it-can-answer-a-question). Prototype selection is per task and adds no configuration flag. Planning controls ticket/plan maintenance; learnings and documentation settings control optional lesson maintenance. Native investigation artifacts retain actual findings even when those facilities are disabled. The existing installation lifecycle owns only the reference, not prototype files or user records.
+Version 0.2.0 installs `.automa/prototyping.md` for [bounded user-selected experiments](guide/workflow.md#try-a-prototype-when-it-can-answer-a-question). Prototype selection is per task and adds no configuration flag. Planning controls ticket/plan maintenance; learnings and documentation settings control optional lesson maintenance. Native investigation artifacts retain actual findings even when those facilities are disabled. The existing installation lifecycle owns only the reference, not prototype files or user records.

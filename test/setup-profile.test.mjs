@@ -8,11 +8,11 @@ import {fileURLToPath} from 'node:url';
 import {applyProfile, profileSnapshot} from '../dist/core.js';
 
 const cli = new URL('../dist/cli.js', import.meta.url);
-const config = '.cliewen-openspec/config.yaml';
-const profile = '.cliewen-openspec/setup-profile.json';
+const config = '.automa/config.yaml';
+const profile = '.automa/setup-profile.json';
 
 function project(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-profile-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-profile-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -49,7 +49,7 @@ test('scripts can opt in, preview, and selectively switch to team without changi
   assert.deepEqual(applied.settings, preview.settings.map(setting => ({...setting, selected: true})));
   assert.equal(JSON.parse(f.read(profile)).profile, 'team');
   assert.equal(f.read(config), custom.replace('review: false', 'review: true'));
-  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/ac-coordination.json')), false);
+  assert.equal(fs.existsSync(path.join(f.root, '.automa/ac-coordination.json')), false);
   assert.equal(f.run('update').writes.length, 0);
   f.run('uninstall');
   assert.equal(JSON.parse(f.read(profile)).profile, 'team');

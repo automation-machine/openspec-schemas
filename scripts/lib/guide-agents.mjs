@@ -7,16 +7,16 @@ export function guideInvocation(profile, phase, prompt, session, folder) {
   const global = process.env.APPDATA ? path.join(process.env.APPDATA, 'npm/node_modules') : undefined;
   let cli, args, stdin, context;
   if (profile.agent === 'Claude Code') {
-    cli = process.env.CLIEWEN_CLAUDE_CLI ?? path.join(os.homedir(), '.local/bin', process.platform === 'win32' ? 'claude.exe' : 'claude');
+    cli = process.env.AUTOMA_CLAUDE_CLI ?? path.join(os.homedir(), '.local/bin', process.platform === 'win32' ? 'claude.exe' : 'claude');
     args = ['-p', prompt, '--model', profile.model, '--effort', profile.effort, '--output-format', 'stream-json', '--verbose', '--safe-mode', '--permission-mode', 'dontAsk', '--allowedTools', 'Read,Edit,Write,Bash,PowerShell,Glob,Grep', '--disallowedTools', 'Agent,Task,WebFetch,WebSearch', '--max-budget-usd', String(profile.budgets.reportedCostUSD), ...(phase === 'review' ? ['--resume', session] : ['--session-id', session])];
     context = phase === 'review' ? 'resume-trial-session' : 'fresh-session';
   } else if (profile.agent === 'Codex CLI') {
-    cli = process.env.CLIEWEN_CODEX_CLI ?? (global ? path.join(global, '@openai/codex/bin/codex.js') : 'codex');
+    cli = process.env.AUTOMA_CODEX_CLI ?? (global ? path.join(global, '@openai/codex/bin/codex.js') : 'codex');
     args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check', '--json', '--sandbox', 'danger-full-access', '-c', 'approval_policy="never"', '-c', 'model_provider="openai"', '-c', `model_reasoning_effort="${profile.effort}"`, '--disable', 'multi_agent', '--model', profile.model, '-'];
     stdin = prompt;
     context = phase === 'review' ? 'fresh-session-with-trial-observations' : 'fresh-ephemeral-session';
   } else if (profile.agent === 'OpenCode' && profile.agentVersion.startsWith('2.')) {
-    cli = process.env.CLIEWEN_OPENCODE_CLI ?? (global ? path.join(global, '@opencode/cli/bin/opencode.exe') : 'opencode');
+    cli = process.env.AUTOMA_OPENCODE_CLI ?? (global ? path.join(global, '@opencode/cli/bin/opencode.exe') : 'opencode');
     args = ['run', '--standalone', '--format', 'json', '--model', `${profile.model}#${profile.effort}`, prompt];
     const denied = ['external_directory', 'subagent', 'question', 'skill', 'webfetch', 'websearch'];
     env.OPENCODE_CONFIG_DIR = path.join(folder, 'config');

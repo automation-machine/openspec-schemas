@@ -8,9 +8,12 @@ import {config, local, recover, transaction, type Config} from './core.js';
 import {parseRegistry, validateRegistry, maximum, type Registry} from './ac.js';
 import {runtimeDirectory, withStateLock} from './state-lock.js';
 
-export const authorityRef = 'refs/heads/cliewen/ac-allocator';
-const settingsPath = '.cliewen-openspec/ac-coordination.json';
-const registryPath = '.cliewen-openspec/ac-registry.json';
+export const authorityRef = 'refs/heads/automa/ac-allocator';
+// Before the rename to Automa the authority lived here. A remote that has only this branch
+// continues from it, so numbering carries on; the first publication creates the new branch.
+export const legacyAuthorityRef = 'refs/heads/cliewen/ac-allocator';
+const settingsPath = '.automa/ac-coordination.json';
+const registryPath = '.automa/ac-registry.json';
 type Settings = {version:1; mode:'git'; remote:string; authority:string};
 type Request = {id:string; kind:'next'|'rename'; capability:string; prefix?:string};
 type Authority = {version:1; id:string; registry:Registry; requests:Record<string,{signature:string; result:string|null}>};
@@ -29,7 +32,7 @@ function requireCompletedSetup(root:string) {
 }
 
 function git(root:string,args:string[],input?:string):string {
-  return execFileSync('git', args, {cwd:root,input,encoding:'utf8',timeout:10000,maxBuffer:16*1024*1024,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_AUTHOR_NAME:'Cliewen AC allocator',GIT_AUTHOR_EMAIL:'allocator@example.invalid',GIT_COMMITTER_NAME:'Cliewen AC allocator',GIT_COMMITTER_EMAIL:'allocator@example.invalid'}}).trim();
+  return execFileSync('git', args, {cwd:root,input,encoding:'utf8',timeout:10000,maxBuffer:16*1024*1024,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_AUTHOR_NAME:'Automa AC allocator',GIT_AUTHOR_EMAIL:'allocator@example.invalid',GIT_COMMITTER_NAME:'Automa AC allocator',GIT_COMMITTER_EMAIL:'allocator@example.invalid'}}).trim();
 }
 function repository(root:string,remote:string) {
   if (!validRemote(remote)) throw Error('Use a configured Git remote name for AC coordination.');
@@ -50,8 +53,9 @@ export function coordinationSettings(root:string):Settings|undefined {
   if(!validRemote(raw.remote)||!uuid(raw.authority)||Object.keys(raw).some(k=>!['version','mode','remote','authority'].includes(k)))throw Error('Invalid Git AC coordination settings.');
   return raw;
 }
-function readAuthority(root:string,remote:string,c:Config):{tip:string; value:Authority}|undefined {
-  const line=git(root,['ls-remote','--refs',remote,authorityRef]);
+function readAuthority(root:string,remote:string,c:Config):{tip:string; lease:string; value:Authority}|undefined {
+  let line=git(root,['ls-remote','--refs',remote,authorityRef]),legacy=false;
+  if(!line){line=git(root,['ls-remote','--refs',remote,legacyAuthorityRef]);legacy=true;}
   if(!line)return;
   const tip=line.split(/\s+/)[0];
   if(!/^[a-f0-9]{40,64}$/.test(tip))throw Error('Invalid AC authority tip.');
@@ -71,14 +75,14 @@ function readAuthority(root:string,remote:string,c:Config):{tip:string; value:Au
       if(claims.has(claim))throw Error('Duplicate AC reservation result.');claims.add(claim);
     } else if(v.result!==null||![record.prefix,...record.previousPrefixes].includes(request.prefix))throw Error('Invalid AC prefix reservation result.');
   }
-  return {tip,value:raw};
+  return {tip,lease:legacy?'':tip,value:raw};
 }
-function publish(root:string,remote:string,tip:string|undefined,value:Authority):void {
+function publish(root:string,remote:string,tip:string|undefined,value:Authority,lease=tip):void {
   const blob=git(root,['hash-object','-w','--stdin'],json(value));
   const tree=git(root,['mktree'],`100644 blob ${blob}\tclaims.json\n`);
   const commit=git(root,['commit-tree',tree,...(tip?['-p',tip]:[]),'-m','Reserve acceptance identities']);
   // Every update is constructed as a descendant; the exact lease also rejects deletion or a changed tip.
-  git(root,['push','--porcelain',`--force-with-lease=${authorityRef}:${tip??''}`,remote,`${commit}:${authorityRef}`]);
+  git(root,['push','--porcelain',`--force-with-lease=${authorityRef}:${lease??''}`,remote,`${commit}:${authorityRef}`]);
 }
 function writeSetup(file:string,remote:string,authority:string,rejectedCreation=false) {
   const temp=file+'.'+randomUUID()+'.tmp';
@@ -112,12 +116,12 @@ function merge(root:string,c:Config,remote:Registry,own:Registry):Registry {
   return parseRegistry(r,{...c,ac:{...c.ac,capabilities:{}}});
 }
 function persist(root:string,r:Registry,settings?:Settings) {
-  const doc=parseDocument(fs.readFileSync(local(root,'.cliewen-openspec/config.yaml'),'utf8'));
+  const doc=parseDocument(fs.readFileSync(local(root,'.automa/config.yaml'),'utf8'));
   if(doc.errors.length)throw Error(doc.errors[0].message);
   const c=config(root),expected=structuredClone(doc.toJS());let changed=false;
   for(const name of Object.keys(c.ac.capabilities))if(Object.hasOwn(r.capabilities,name)&&c.ac.capabilities[name]!==r.capabilities[name].prefix){doc.setIn(['ac','capabilities',name],r.capabilities[name].prefix);expected.ac.capabilities[name]=r.capabilities[name].prefix;changed=true;}
   if(!isDeepStrictEqual(doc.toJS(),expected))throw Error('Prefix synchronization would change unrelated YAML values through shared aliases; reconcile those aliases first.');
-  transaction(root,{[registryPath]:json(r),...(changed?{'.cliewen-openspec/config.yaml':doc.toString()}:{}),...(settings?{[settingsPath]:json(settings)}:{})});
+  transaction(root,{[registryPath]:json(r),...(changed?{'.automa/config.yaml':doc.toString()}:{}),...(settings?{[settingsPath]:json(settings)}:{})});
 }
 export function coordinate(root:string,remote:string,apply=false) {
   const action=()=>{
@@ -135,7 +139,7 @@ export function coordinate(root:string,remote:string,apply=false) {
     let value:Authority=found?.value??{version:1,id:pending?.authority??randomUUID(),registry:r,requests:{}};
     writeSetup(setupFile,remote,value.id);
     value.registry=r;
-    try { publish(root,remote,found?.tip,value); }
+    try { publish(root,remote,found?.tip,value,found?.lease); }
     catch(error) {
       if(!found&&!settings&&rejectedCreation(error)) {
         writeSetup(setupFile,remote,value.id,true);
@@ -194,7 +198,7 @@ export function reserve(root:string,kind:'next'|'rename',capability:string,prefi
     }
     value.registry=r;value.requests[request.id]={signature,result};
     if(!fs.existsSync(file)){const temp=file+'.'+randomUUID()+'.tmp';fs.writeFileSync(temp,json(request),{flag:'wx'});fs.renameSync(temp,file);}
-    try {publish(root,settings.remote,found.tip,value);} catch(error){lastError=error;continue;}
+    try {publish(root,settings.remote,found.tip,value,found.lease);} catch(error){lastError=error;continue;}
     // Re-read the remote even after an apparently successful push to reconcile the durable request.
   }
   const final=readAuthority(root,settings.remote,c);

@@ -5,13 +5,13 @@ type: architecture
 
 ## Technology and OpenSpec integration
 
-Cliewen follows OpenSpec's toolchain so projects can use the same runtime and package manager. The CLI is written in TypeScript, runs on Node.js and ships through npm. The compatibility target is the platforms OpenSpec supports, subject to [Decision 032 – Require Node 22.12+ and include the Mermaid parser](../decisions/032-node-22-minimum-and-bundled-diagram-checks.md).
+Automa follows OpenSpec's toolchain so projects can use the same runtime and package manager. The CLI is written in TypeScript, runs on Node.js and ships through npm. The compatibility target is the platforms OpenSpec supports, subject to [Decision 032 – Require Node 22.12+ and include the Mermaid parser](../decisions/032-node-22-minimum-and-bundled-diagram-checks.md).
 
 Custom schemas define which artifacts a change produces, their order and the instructions for preparing them. The CLI handles checks and decisions that require more than artifact instructions. [Decision 037 – Let OpenSpec own the format and the engine own decisions](../decisions/037-openspec-owns-format-engine-owns-decisions.md) describes the intended boundary, including the [decision requests defined in Decision 036](../decisions/036-explicit-decision-requests.md).
 
 ## Architecture guidance for adopting projects
 
-Cliewen recommends the first two levels of the C4 model when they help explain a system. A system context diagram shows who uses the system and which external systems it depends on. A container diagram shows the applications and data stores inside it and how they communicate. Both are optional. Keep faster-changing component and code details close to the implementation.
+Automa recommends the first two levels of the C4 model when they help explain a system. A system context diagram shows who uses the system and which external systems it depends on. A container diagram shows the applications and data stores inside it and how they communicate. Both are optional. Keep faster-changing component and code details close to the implementation.
 
 ## Implementation and evidence flow
 
@@ -19,13 +19,13 @@ The executable delegates to repository operations in `src/core.ts`. `src/deliver
 
 ```mermaid
 flowchart LR
-    CLI[Cliewen CLI] --> Installer[Transactional installer]
+    CLI[Automa CLI] --> Installer[Transactional installer]
     Installer --> Schema[Delivery schema and templates]
     Schema --> Change[OpenSpec change]
     Change --> Tests[Repository tests]
     Tests --> Adapter[Node reference adapter]
     Adapter --> Report[Revision-bound evidence report]
-    Report --> Check[Cliewen check]
+    Report --> Check[Automa check]
     Check --> Review[Human or agent assertion review]
     Review --> Archive[OpenSpec archive]
 ```

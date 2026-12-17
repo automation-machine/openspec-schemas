@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 if (args.length > 1 || (args[0] && !path.isAbsolute(args[0]))) throw Error('Use npm run trial:all -- [ABSOLUTE_NEW_DIRECTORY]');
-const trial = args[0] ?? path.join(os.tmpdir(), `cliewen-csv-all-${Date.now()}`);
+const trial = args[0] ?? path.join(os.tmpdir(), `automa-csv-all-${Date.now()}`);
 const setup = spawnSync(process.execPath, [path.join(source, 'scripts/prepare-csv-bom-trial.mjs'), trial], {cwd: source, env: process.env, encoding: 'utf8', timeout: 180000});
 if (setup.status !== 0) throw Error(`${setup.stdout}\n${setup.stderr}`);
 const prepared = JSON.parse(setup.stdout);
@@ -18,7 +18,7 @@ const git = (...argv) => {
   if (r.status !== 0) throw Error(r.stderr);
   return r.stdout.trim();
 };
-fs.writeFileSync(path.join(root, 'AGENTS.md'), 'Write project text in US English. Read .cliewen-openspec/config.yaml and use the installed cliewen-all schema through OpenSpec instructions for each artifact and review. Preserve existing behavior, AC identities, and document paths. Do not implement production changes before actual human approval of the decision.\n');
+fs.writeFileSync(path.join(root, 'AGENTS.md'), 'Write project text in US English. Read .automa/config.yaml and use the installed automa-all schema through OpenSpec instructions for each artifact and review. Preserve existing behavior, AC identities, and document paths. Do not implement production changes before actual human approval of the decision.\n');
 git('add', 'AGENTS.md');
 git('commit', '-m', 'Prepare combined CSV investigation baseline');
 const baseline = git('rev-parse', 'HEAD');

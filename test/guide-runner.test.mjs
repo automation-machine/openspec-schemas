@@ -11,7 +11,7 @@ import {expandDocumentation} from '../scripts/lib/doc-includes.mjs';
 const source = fileURLToPath(new URL('../', import.meta.url));
 const profiles = parse(fs.readFileSync(path.join(source, 'docs/testing/agent-evaluation.yaml'), 'utf8')).profiles;
 function fixture(t, id, options = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-guide-runner-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-guide-runner-test-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const trial = path.join(root, 'trial'), fake = path.join(root, 'fake.mjs');
   const inheritedConfig = path.join(root, 'parent-opencode-config');
@@ -29,7 +29,7 @@ if(agent==='Claude Code'){const option=args.includes('--resume')?'--resume':'--s
 else if(agent==='Codex CLI'){console.log(JSON.stringify({type:'thread.started',thread_id:'fixture-thread'}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:10,output_tokens:4}}));}
 else{console.log(JSON.stringify({type:'text',sessionID:'fixture-session',model,part:{text:'fixture'}}));console.log(JSON.stringify({type:'step_finish',sessionID:'fixture-session',part:{cost:Number(process.env.FAKE_COST||0.01),tokens:{input:10,output:4}}}));}
 });`);
-  const env = {...process.env, OPENCODE_CONFIG_DIR: inheritedConfig, CLIEWEN_CLAUDE_CLI: fake, CLIEWEN_CODEX_CLI: fake, CLIEWEN_OPENCODE_CLI: fake, FAKE_AGENT: profile.agent, FAKE_VERSION: options.version ?? (profile.agent === 'OpenCode' ? `opencode v${profile.agentVersion}` : profile.agentVersion), FAKE_MODEL: options.model ?? profile.model, FAKE_FAIL: options.fail ? '1' : '', FAKE_EDIT_REPORT: options.editReport ? '1' : '', FAKE_COST: options.cost ?? '', FAKE_PRIVATE_TOKEN: 'never-serialize-this'};
+  const env = {...process.env, OPENCODE_CONFIG_DIR: inheritedConfig, AUTOMA_CLAUDE_CLI: fake, AUTOMA_CODEX_CLI: fake, AUTOMA_OPENCODE_CLI: fake, FAKE_AGENT: profile.agent, FAKE_VERSION: options.version ?? (profile.agent === 'OpenCode' ? `opencode v${profile.agentVersion}` : profile.agentVersion), FAKE_MODEL: options.model ?? profile.model, FAKE_FAIL: options.fail ? '1' : '', FAKE_EDIT_REPORT: options.editReport ? '1' : '', FAKE_COST: options.cost ?? '', FAKE_PRIVATE_TOKEN: 'never-serialize-this'};
   if (options.clockAdvance) {
     const clock = path.join(root, 'clock.mjs');
     fs.writeFileSync(clock, `if(process.argv[1]?.endsWith('run-guide-walkthrough.mjs')&&process.argv[2]==='walkthrough'){const now=Date.now;let calls=0;Date.now=()=>now()+(calls++?601000:0);}`);

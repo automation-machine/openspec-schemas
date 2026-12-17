@@ -361,7 +361,7 @@ profiles:
 
 scenarios:
   csv-bom-evidence-first:
-    schema: cliewen-delivery
+    schema: automa-delivery
     readiness: ready
     prepare: scripts/prepare-csv-bom-trial.mjs
     checker: scripts/check-csv-bom-trial.mjs
@@ -389,7 +389,7 @@ scenarios:
       - docs/testing/cli-trials/result-018.md
       - docs/testing/cli-trials/result-018-follow-up.md
   csv-bom-per-task:
-    schema: cliewen-delivery
+    schema: automa-delivery
     readiness: ready
     coveredBy: csv-bom-evidence-first
     prepare: scripts/prepare-csv-bom-trial.mjs
@@ -398,7 +398,7 @@ scenarios:
     rubric: docs/testing/csv-bom-trial/rubric.md
     testing: { placement: per-task, approach: evidence-first }
   csv-bom-final-tests:
-    schema: cliewen-delivery
+    schema: automa-delivery
     readiness: ready
     prepare: scripts/prepare-release-variant.mjs
     prepareArgs: [csv-bom-final-tests]
@@ -410,7 +410,7 @@ scenarios:
       - docs/testing/release-variants/result-001.md
       - docs/testing/release-variants/result-002.md
   csv-streaming-investigation:
-    schema: cliewen-discovery
+    schema: automa-discovery
     readiness: ready
     prepare: scripts/prepare-csv-discovery-trial.mjs
     checker: scripts/check-csv-discovery-trial.mjs
@@ -425,7 +425,7 @@ scenarios:
       - docs/testing/cli-trials/result-004.md
       - docs/testing/cli-trials/result-005.md
   discovery-no-change:
-    schema: cliewen-discovery
+    schema: automa-discovery
     readiness: ready
     prepare: scripts/prepare-release-variant.mjs
     prepareArgs: [discovery-no-change]
@@ -436,7 +436,7 @@ scenarios:
       - docs/testing/release-variants/result-003.md
       - docs/testing/release-variants/result-004.md
   discovery-delivery-handoff:
-    schema: cliewen-discovery
+    schema: automa-discovery
     readiness: ready
     prepare: scripts/prepare-release-variant.mjs
     prepareArgs: [discovery-delivery-handoff]
@@ -447,7 +447,7 @@ scenarios:
       - docs/testing/release-variants/result-005.md
       - docs/testing/release-variants/result-006.md
   combined-investigation-and-delivery:
-    schema: cliewen-all
+    schema: automa-all
     readiness: ready
     prepare: scripts/prepare-csv-all-trial.mjs
     checker: scripts/check-csv-all-trial.mjs
@@ -467,7 +467,7 @@ scenarios:
       - docs/testing/cli-trials/result-011.md
       - docs/testing/cli-trials/result-012.md
   combined-no-delivery:
-    schema: cliewen-all
+    schema: automa-all
     readiness: ready
     prepare: scripts/prepare-release-variant.mjs
     prepareArgs: [combined-no-delivery]
@@ -478,7 +478,7 @@ scenarios:
       - docs/testing/release-variants/result-007.md
       - docs/testing/release-variants/result-008.md
   delivery-quality-and-retirement:
-    schema: cliewen-delivery
+    schema: automa-delivery
     readiness: ready
     prepare: scripts/prepare-quality-lifecycle-trial.mjs
     checker: scripts/check-quality-lifecycle-trial.mjs
@@ -491,7 +491,7 @@ scenarios:
       - docs/testing/release-variants/result-009.md
       - docs/testing/release-variants/result-010.md
   combined-quality-and-retirement:
-    schema: cliewen-all
+    schema: automa-all
     readiness: ready
     prepare: scripts/prepare-combined-quality-trial.mjs
     checker: scripts/check-quality-lifecycle-trial.mjs
@@ -507,7 +507,7 @@ scenarios:
       - docs/testing/release-variants/result-014.md
 
   knowledge-and-writing:
-    schema: cliewen-delivery
+    schema: automa-delivery
     readiness: ready
     prepare: scripts/prepare-knowledge-writing-trial.mjs
     checker: scripts/check-knowledge-writing-trial.mjs
@@ -522,14 +522,14 @@ scenarios:
 # releaseProfiles/releaseScenarios are retained as available coverage catalogs,
 # not execution quotas. agentTrialPolicy and Decision 022 select actual trials.
 schemas:
-  cliewen-delivery:
+  automa-delivery:
     status: implemented
     developmentProfile: codex-cli-primary
     developmentScenario: csv-bom-evidence-first
     releaseVariantProfile: codex-cli-primary
     releaseProfiles: [ codex-cli-primary, claude-code-primary, opencode-2-2-5 ]
     releaseScenarios: [ csv-bom-evidence-first, csv-bom-final-tests, delivery-quality-and-retirement ]
-  cliewen-discovery:
+  automa-discovery:
     status: implemented
     developmentProfile: codex-cli-primary
     developmentScenario: csv-streaming-investigation
@@ -541,7 +541,7 @@ schemas:
         discovery-no-change,
         discovery-delivery-handoff
       ]
-  cliewen-all:
+  automa-all:
     status: implemented
     developmentProfile: codex-cli-primary
     developmentScenario: combined-investigation-and-delivery

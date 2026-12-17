@@ -75,7 +75,7 @@ function probeVersion(command: Command, root: string): string {
 
   // In some sandboxes Node exits successfully without writing to captured
   // stdout. A regular file lets the same CLI emit its version synchronously.
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-openspec-version-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-version-'));
   const capture = path.join(directory, 'stdout');
   try {
     const file = fs.openSync(capture, 'wx+', 0o600);
@@ -108,6 +108,6 @@ export function compatibility(root: string): Compatibility {
   } catch {
     throw Error(`OpenSpec version probe failed or exceeded 5 seconds (${command.source}); requires OpenSpec ${requirements.openspec}+ runnable on Node ${node}. Repair the selected installation or its Node runtime and rerun init/update.`);
   }
-  if (!meetsMinimum(output, requirements.openspec)) throw Error(`OpenSpec version ${JSON.stringify(output)} is unsupported (${command.source}); requires stable OpenSpec ${requirements.openspec}+. Upgrade OpenSpec first, then rerun init/update; Cliewen does not upgrade OpenSpec.`);
+  if (!meetsMinimum(output, requirements.openspec)) throw Error(`OpenSpec version ${JSON.stringify(output)} is unsupported (${command.source}); requires stable OpenSpec ${requirements.openspec}+. Upgrade OpenSpec first, then rerun init/update; Automa does not upgrade OpenSpec.`);
   return {node: {version: node, minimum: requirements.node}, openspec: {version: output, minimum: requirements.openspec, source: command.source}};
 }

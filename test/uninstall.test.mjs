@@ -8,12 +8,12 @@ import {fileURLToPath} from 'node:url';
 import {parse} from 'yaml';
 import {init, uninstall, nextId} from '../dist/core.js';
 
-const manifestFile = '.cliewen-openspec/manifest.json';
+const manifestFile = '.automa/manifest.json';
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 const write = (root, file, content) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), content); };
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
-function fixture(t, defaultSchema = 'cliewen-delivery') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-uninstall-'));
+function fixture(t, defaultSchema = 'automa-delivery') {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-uninstall-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
   init(root, false, false);
@@ -28,17 +28,17 @@ function snapshot(root) {
 
 test('uninstall previews and removes only owned resources, preserving history and authored state', t => {
   const root = fixture(t);
-  write(root, '.cliewen-openspec/config.yaml', '# Project config\nac:\n  capabilities:\n    export: EXP\n');
+  write(root, '.automa/config.yaml', '# Project config\nac:\n  capabilities:\n    export: EXP\n');
   assert.equal(nextId(root, 'export'), 'EXP-001');
-  write(root, '.cliewen-openspec/evidence.json', '{"historical":"report"}\n');
+  write(root, '.automa/evidence.json', '{"historical":"report"}\n');
   write(root, 'docs/decisions/adr-059-stable-link.md', '# Authored decision\n');
-  write(root, 'openspec/changes/archive/old/.openspec.yaml', 'schema: cliewen-delivery\n');
+  write(root, 'openspec/changes/archive/old/.openspec.yaml', 'schema: automa-delivery\n');
   write(root, 'openspec/changes/archive/old/proposal.md', '# Historical change\n');
   write(root, 'openspec/changes/other/.openspec.yaml', 'schema: spec-driven\n');
   write(root, 'openspec/changes/other/tasks.md', '# Active unrelated work\n');
   write(root, 'openspec/specs/export/spec.md', '# Permanent spec\n');
   write(root, 'openspec/schemas/custom/schema.yaml', 'name: custom\n');
-  write(root, 'openspec/schemas/cliewen-delivery/templates/my-project-note.md', '# Unowned customization\n');
+  write(root, 'openspec/schemas/automa-delivery/templates/my-project-note.md', '# Unowned customization\n');
   const manifest = JSON.parse(read(root, manifestFile));
   const owned = Object.keys(manifest.files);
   const before = snapshot(root);
@@ -65,15 +65,15 @@ test('uninstall previews and removes only owned resources, preserving history an
   assert.equal(nextId(root, 'export'), 'EXP-002', 'reinstall retains identity high-water mark');
 });
 
-test('uninstall preserves an unrelated default byte-for-byte and does not require valid Cliewen config', t => {
+test('uninstall preserves an unrelated default byte-for-byte and does not require valid Automa config', t => {
   const root = fixture(t, 'spec-driven');
-  write(root, '.cliewen-openspec/config.yaml', 'legacy: unsupported-but-preserved\n');
+  write(root, '.automa/config.yaml', 'legacy: unsupported-but-preserved\n');
   const cfg = read(root, 'openspec/config.yaml');
   assert.throws(() => uninstall(root, true, 'spec-driven'), /only supported when/);
   const result = uninstall(root);
   assert.deepEqual(result.writes, []);
   assert.equal(read(root, 'openspec/config.yaml'), cfg);
-  assert.equal(read(root, '.cliewen-openspec/config.yaml'), 'legacy: unsupported-but-preserved\n');
+  assert.equal(read(root, '.automa/config.yaml'), 'legacy: unsupported-but-preserved\n');
 });
 
 test('uninstall blocks active explicit, inherited, and nested schema references', t => {
@@ -81,7 +81,7 @@ test('uninstall blocks active explicit, inherited, and nested schema references'
     const root = fixture(t);
     const base = reference === 'nested' ? 'openspec/changes/group/active' : 'openspec/changes/active';
     write(root, `${base}/proposal.md`, '# Work in progress\n');
-    if (reference !== 'inherited') write(root, `${base}/.openspec.yaml`, `schema: ${reference === 'extension-alias' ? 'CLIEWEN-DELIVERY.yml' : 'cliewen-delivery'}\n`);
+    if (reference !== 'inherited') write(root, `${base}/.openspec.yaml`, `schema: ${reference === 'extension-alias' ? 'AUTOMA-DELIVERY.yml' : 'automa-delivery'}\n`);
     const before = snapshot(root);
     assert.throws(() => uninstall(root, false, 'spec-driven'), /Active change/);
     assert.deepEqual(snapshot(root), before);
@@ -90,7 +90,7 @@ test('uninstall blocks active explicit, inherited, and nested schema references'
 
 test('uninstall validates replacements through public OpenSpec CLI before mutation', t => {
   const root = fixture(t);
-  for (const schema of ['cliewen-all', '../outside', 'missing-schema']) {
+  for (const schema of ['automa-all', '../outside', 'missing-schema']) {
     const before = snapshot(root);
     assert.throws(() => uninstall(root, false, schema));
     assert.deepEqual(snapshot(root), before);
@@ -106,15 +106,15 @@ test('uninstall validates replacements through public OpenSpec CLI before mutati
 
 test('uninstall resolves an aliased default while preserving its unrelated anchor uses', t => {
   const root = fixture(t);
-  write(root, 'openspec/config.yaml', '# Anchored project choices\nworkflow: &workflow cliewen-delivery\nschema: *workflow\nother: *workflow\n');
+  write(root, 'openspec/config.yaml', '# Anchored project choices\nworkflow: &workflow automa-delivery\nschema: *workflow\nother: *workflow\n');
   assert.throws(() => uninstall(root, true), /--default-schema/);
   uninstall(root, false, 'spec-driven');
   const current = parse(read(root, 'openspec/config.yaml'));
-  assert.deepEqual(current, {workflow: 'cliewen-delivery', schema: 'spec-driven', other: 'cliewen-delivery'});
+  assert.deepEqual(current, {workflow: 'automa-delivery', schema: 'spec-driven', other: 'automa-delivery'});
   assert.match(read(root, 'openspec/config.yaml'), /&workflow/);
   assert.match(read(root, 'openspec/config.yaml'), /other: \*workflow/);
   const shared = fixture(t);
-  write(shared, 'openspec/config.yaml', 'schema: &workflow cliewen-delivery\nother: *workflow\n');
+  write(shared, 'openspec/config.yaml', 'schema: &workflow automa-delivery\nother: *workflow\n');
   const before = snapshot(shared);
   assert.throws(() => uninstall(shared, false, 'spec-driven'), /other YAML values through shared anchors/);
   assert.deepEqual(snapshot(shared), before);
@@ -165,7 +165,7 @@ test('uninstall CLI handles dry-run, recovery, and option boundaries', t => {
   };
   const before = snapshot(root);
   assert.equal(run(['uninstall', '--dry-run']).dryRun, true); assert.deepEqual(snapshot(root), before);
-  write(root, '.cliewen-openspec/transaction.json', JSON.stringify({files: {'docs/interrupted.md': null}}));
+  write(root, '.automa/transaction.json', JSON.stringify({files: {'docs/interrupted.md': null}}));
   write(root, 'docs/interrupted.md', 'partial\n');
   const interrupted = snapshot(root);
   run(['uninstall', '--dry-run'], 2); assert.deepEqual(snapshot(root), interrupted);

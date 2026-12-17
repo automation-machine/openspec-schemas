@@ -3,7 +3,7 @@ type: guide
 ---
 # Triage bugs and ideas
 
-This guide is for maintainers of Cliewen for OpenSpec. Contributors can use the [bug form](../.github/ISSUE_TEMPLATE/bug_report.yml), [idea form](../.github/ISSUE_TEMPLATE/idea.yml), or a blank issue. A use case or a small reproduction is enough; a patch or complete design is optional.
+This guide is for maintainers of Automa for OpenSpec. Contributors can use the [bug form](../.github/ISSUE_TEMPLATE/bug_report.yml), [idea form](../.github/ISSUE_TEMPLATE/idea.yml), or a blank issue. A use case or a small reproduction is enough; a patch or complete design is optional.
 
 ## Understand the report
 
@@ -33,4 +33,4 @@ Close resolved work with a link to the implementing change, PR, or commit and a 
 
 Keep an issue open, or link a follow-up, when part of the reported problem remains. For duplicates, link the issue that tracks the work. Revisit deferred proposals when their stated blocker changes; do not promise a schedule without an agreed commitment.
 
-These are maintainer practices under [Decision 016: Serve user projects with a clear boundary for maintainer tooling](decisions/016-user-projects-and-maintainer-tooling.md). Adopting projects do not need this repository's triage process to use Cliewen.
+These are maintainer practices under [Decision 016: Serve user projects with a clear boundary for maintainer tooling](decisions/016-user-projects-and-maintainer-tooling.md). Adopting projects do not need this repository's triage process to use Automa.

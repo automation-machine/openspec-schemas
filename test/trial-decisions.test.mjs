@@ -6,7 +6,7 @@ import path from 'node:path';
 import {readAcceptedCombinedDecision} from '../scripts/lib/trial-decisions.mjs';
 
 test('archived combined authority needs accepted delivery, without requiring a duplicate decision directory', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-authority-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-decision-authority-'));
   t.after(() => {
     const relative = path.relative(os.tmpdir(), root);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));

@@ -3,12 +3,12 @@ type: guide
 ---
 # Investigate before choosing a change
 
-Use `cliewen-discovery` when you need to understand a problem or compare alternatives before committing to implementation. It produces a proposal, an investigation, and a recommendation. A useful outcome can be to keep the current system.
+Use `automa-discovery` when you need to understand a problem or compare alternatives before committing to implementation. It produces a proposal, an investigation, and a recommendation. A useful outcome can be to keep the current system.
 
 `init` installs discovery alongside delivery. Delivery remains the default selected by `init --default`; choose discovery explicitly for a new investigation:
 
 ```sh
-npx --no-install openspec new change investigate-cache --schema cliewen-discovery
+npx --no-install openspec new change investigate-cache --schema automa-discovery
 npx --no-install openspec instructions proposal --change investigate-cache --json
 ```
 
@@ -45,16 +45,16 @@ Do not allocate product acceptance IDs for unanswered research questions or crea
 
 ## Configuration and verification
 
-Discovery reads the same `.cliewen-openspec/config.yaml` as delivery, including `docsRoot` and the feature flags. Writing and diagram guidance is shared. With decisions enabled, create a durable Decision Record only when the choice matters beyond the investigation, then link to that record. With decisions disabled, the change's recommendation artifact still exists; the flag removes the extra durable-record work. Feature flags do not change artifact dependencies.
+Discovery reads the same `.automa/config.yaml` as delivery, including `docsRoot` and the feature flags. Writing and diagram guidance is shared. With decisions enabled, create a durable Decision Record only when the choice matters beyond the investigation, then link to that record. With decisions disabled, the change's recommendation artifact still exists; the flag removes the extra durable-record work. Feature flags do not change artifact dependencies.
 
 Discovery does not create implementation tasks. The per-task testing, test-type, and Node evidence settings govern delivery tests; they do not turn research observations into product test results. Evidence guidance in discovery asks for sources and actual experiment observations, including work not performed.
 
 ```sh
-npx --no-install openspec schema validate cliewen-discovery
-npx --no-install cliewen-openspec check --change investigate-cache --json
+npx --no-install openspec schema validate automa-discovery
+npx --no-install automa check --change investigate-cache --json
 ```
 
-Schema validation checks the installed schema definition. OpenSpec status checks whether artifact files exist. Cliewen checks installation and registry health and returns `discovery-review-required` when evidence is enabled. An `ok: true` result here does not certify the investigation, its conclusions, decision acceptance, or product behavior. Review those yourself. Discovery document structure and evidence sufficiency are not automatically validated. Native OpenSpec behavior-delta validation is intended for product specs; do not add fictitious deltas to satisfy it.
+Schema validation checks the installed schema definition. OpenSpec status checks whether artifact files exist. Automa checks installation and registry health and returns `discovery-review-required` when evidence is enabled. An `ok: true` result here does not certify the investigation, its conclusions, decision acceptance, or product behavior. Review those yourself. Discovery document structure and evidence sufficiency are not automatically validated. Native OpenSpec behavior-delta validation is intended for product specs; do not add fictitious deltas to satisfy it.
 
 ## Close or hand off
 
@@ -67,7 +67,7 @@ npx --no-install openspec archive investigate-cache --skip-specs --yes
 To implement an agreed change, create a separate delivery change and link it to the archived or active investigation and its decision:
 
 ```sh
-npx --no-install openspec new change add-cache --schema cliewen-delivery
+npx --no-install openspec new change add-cache --schema automa-delivery
 ```
 
 This does not convert or overwrite the discovery change. Specify the agreed behavior and constraints in the delivery proposal, then follow the [delivery workflow](workflow.md). The discovery apply instructions cover review and handoff, and do not authorize production implementation. OpenSpec completion records that files exist; it cannot determine whether a person accepted the recommendation.

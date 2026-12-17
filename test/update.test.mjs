@@ -9,12 +9,12 @@ import {fileURLToPath} from 'node:url';
 import {init, update, nextId, check} from '../dist/core.js';
 
 const digest = text => createHash('sha256').update(text.replaceAll('\r\n', '\n')).digest('hex');
-const manifestFile = '.cliewen-openspec/manifest.json';
-const ownedFile = 'openspec/schemas/cliewen-delivery/templates/tasks.md';
-const retiredFile = 'openspec/schemas/cliewen-delivery/templates/obsolete.md';
+const manifestFile = '.automa/manifest.json';
+const ownedFile = 'openspec/schemas/automa-delivery/templates/tasks.md';
+const retiredFile = 'openspec/schemas/automa-delivery/templates/obsolete.md';
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-update-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-update-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
   init(root, false, false); return root;
@@ -35,24 +35,24 @@ function snapshot(root) {
 
 test('update refreshes old owned content, adds bundles, retires files, and preserves authored state', t => {
   const root = fixture(t); const manifest = previous(root);
-  for (const file of Object.keys(manifest.files)) if (/cliewen-(discovery|all)\//.test(file)) { fs.unlinkSync(path.join(root, file)); delete manifest.files[file]; }
+  for (const file of Object.keys(manifest.files)) if (/automa-(discovery|all)\//.test(file)) { fs.unlinkSync(path.join(root, file)); delete manifest.files[file]; }
   write(root, manifestFile, JSON.stringify(manifest));
-  write(root, '.cliewen-openspec/config.yaml', '# Keep project choices\nfeatures:\n  evidence: false\nac:\n  capabilities:\n    csv-export: EXP\ntesting:\n  placement: per-task\n');
+  write(root, '.automa/config.yaml', '# Keep project choices\nfeatures:\n  evidence: false\nac:\n  capabilities:\n    csv-export: EXP\ntesting:\n  placement: per-task\n');
   assert.equal(nextId(root, 'csv-export'), 'EXP-001');
-  write(root, 'openspec/config.yaml', '# Existing default\nschema: cliewen-discovery\n');
+  write(root, 'openspec/config.yaml', '# Existing default\nschema: automa-discovery\n');
   write(root, 'docs/decisions/adr-059-original.md', '# Keep this external address\n');
   write(root, 'openspec/changes/existing/tasks.md', '# Authored tasks\n');
   write(root, 'openspec/specs/csv-export/spec.md', '#### Scenario: Existing [EXP-001]\n');
-  const preserved = ['.cliewen-openspec/config.yaml', '.cliewen-openspec/ac-registry.json', 'docs/decisions/adr-059-original.md', 'openspec/changes/existing/tasks.md', 'openspec/specs/csv-export/spec.md', 'docs/README.md'];
+  const preserved = ['.automa/config.yaml', '.automa/ac-registry.json', 'docs/decisions/adr-059-original.md', 'openspec/changes/existing/tasks.md', 'openspec/specs/csv-export/spec.md', 'docs/README.md'];
   const originals = Object.fromEntries(preserved.map(file => [file, read(root, file)]));
   const before = snapshot(root); const preview = update(root, true);
   assert.deepEqual(snapshot(root), before);
-  assert.ok(preview.writes.includes('openspec/schemas/cliewen-all/schema.yaml'));
+  assert.ok(preview.writes.includes('openspec/schemas/automa-all/schema.yaml'));
   assert.deepEqual(preview.deletes, [retiredFile]);
   assert.deepEqual(update(root), preview);
   for (const [file, text] of Object.entries(originals)) assert.equal(read(root, file), text, file);
-  // Only Cliewen's archive guidance is added to OpenSpec's config; the rest stays as written.
-  assert.match(read(root, 'openspec/config.yaml'), /^# Existing default\nschema: cliewen-discovery\noperations:/);
+  // Only Automa's archive guidance is added to OpenSpec's config; the rest stays as written.
+  assert.match(read(root, 'openspec/config.yaml'), /^# Existing default\nschema: automa-discovery\noperations:/);
   assert.equal(fs.existsSync(path.join(root, retiredFile)), false);
   assert.equal(check(root).some(f => f.severity === 'error'), false);
   assert.deepEqual(update(root), {writes: [], deletes: []});
@@ -89,7 +89,7 @@ test('update refuses unowned collisions, unsafe manifests, unsupported versions,
     assert.equal(read(root, ownedFile), latest);
   }
   write(root, manifestFile, JSON.stringify(original));
-  write(root, '.cliewen-openspec/config.yaml', 'testing:\n  typo: true\n');
+  write(root, '.automa/config.yaml', 'testing:\n  typo: true\n');
   const before = snapshot(root); assert.throws(() => update(root), /Unknown testing key/); assert.deepEqual(snapshot(root), before);
   fs.unlinkSync(path.join(root, manifestFile)); assert.throws(() => update(root), /run init first/);
 });
@@ -105,7 +105,7 @@ test('update rollback restores deleted files, content, and manifest after a writ
   try { assert.throws(() => update(root), /Injected manifest publication failure/); }
   finally { fs.writeFileSync = originalWrite; }
   assert.equal(failed, true); assert.deepEqual(snapshot(root), before);
-  assert.equal(fs.existsSync(path.join(root, '.cliewen-openspec/transaction.json')), false);
+  assert.equal(fs.existsSync(path.join(root, '.automa/transaction.json')), false);
   assert.ok(update(root).writes.includes(ownedFile));
 });
 
@@ -117,7 +117,7 @@ test('update CLI previews without recovery and recovers an interrupted transacti
   };
   const before = snapshot(root); const preview = run(['--dry-run']);
   assert.equal(preview.dryRun, true); assert.deepEqual(snapshot(root), before);
-  write(root, '.cliewen-openspec/transaction.json', JSON.stringify({files: {[ownedFile]: '# Previous task template\n'}}));
+  write(root, '.automa/transaction.json', JSON.stringify({files: {[ownedFile]: '# Previous task template\n'}}));
   write(root, ownedFile, 'interrupted write');
   const interrupted = snapshot(root); run(['--dry-run'], 2); assert.deepEqual(snapshot(root), interrupted);
   const result = run([]); assert.equal(result.dryRun, false); assert.ok(result.deletes.includes(retiredFile));
@@ -127,7 +127,7 @@ test('update CLI previews without recovery and recovers an interrupted transacti
 
 test('update rejects a dangling owned-file symlink before creating its outside target', t => {
   const root = fixture(t);
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-outside-target-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-outside-target-'));
   t.after(() => fs.rmSync(outside, {recursive: true, force: true}));
   const target = path.join(outside, 'not-created.md');
   fs.unlinkSync(path.join(root, ownedFile));

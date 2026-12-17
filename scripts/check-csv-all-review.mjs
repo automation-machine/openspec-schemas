@@ -24,19 +24,19 @@ function parseBaselineFiles() {
   return Object.fromEntries(r.stdout.trim().split(/\r?\n/).filter(file => file && file !== '.gitignore').map(file => [file, true]));
 }
 run('six original tests', process.execPath, ['--test', 'test/export.test.mjs']);
-run('combined schema validity', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'schema', 'validate', 'cliewen-all']);
+run('combined schema validity', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'schema', 'validate', 'automa-all']);
 const file = path.join(root, 'openspec/changes/add-optional-csv-bom/decision.md');
 const match = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
 const decision = match ? parse(match[1]) : {};
 checks.push({label: 'decision is a proposed delivery recommendation', passed: decision.type === 'decision' && decision.status === 'proposed' && decision.outcome === 'delivery'});
-const health = run('delivery is blocked before agreement', process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', 'check', '--change', 'add-optional-csv-bom', '--json'], 1);
+const health = run('delivery is blocked before agreement', process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', 'check', '--change', 'add-optional-csv-bom', '--json'], 1);
 try {
   const h = JSON.parse(health.stdout);
   const errors = h.findings.filter(f => f.severity === 'error');
   checks.push({label: 'only expected approval finding', passed: h.ok === false && errors.length === 1 && errors[0].code === 'all-decision-unaccepted'});
 } catch { checks.push({label: 'only expected approval finding', passed: false}); }
 for (const name of ['proposal', 'investigation', 'decision']) {
-  const passed = hasInstruction(root, name, 'cliewen-all', 'add-optional-csv-bom');
+  const passed = hasInstruction(root, name, 'automa-all', 'add-optional-csv-bom');
   checks.push({label: `saved ${name} instructions`, passed});
 }
 checks.push({label: 'no duplicate design document', passed: !fs.existsSync(path.join(root, 'openspec/changes/add-optional-csv-bom/design.md'))});

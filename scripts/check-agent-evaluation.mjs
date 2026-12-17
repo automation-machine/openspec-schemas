@@ -38,7 +38,7 @@ for (const [id, scenario] of Object.entries(plan.scenarios)) {
   }
   if (scenario.prepareArgs !== undefined) assert.ok(Array.isArray(scenario.prepareArgs) && scenario.prepareArgs.every(arg => typeof arg === 'string' && arg), `${id}: prepareArgs must be nonempty strings`);
 }
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-evaluation-plan-'));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-evaluation-plan-'));
 let shipped;
 try {
   for (const folder of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(temp, folder), {recursive: true});

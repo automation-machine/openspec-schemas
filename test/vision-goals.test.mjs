@@ -88,7 +88,7 @@ test('guidance that records the conflict is reported [PCTX-006] [Test-type: Unit
 });
 
 function project(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-vision-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-vision-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
   fs.writeFileSync(path.join(root, 'openspec/config.yaml'), 'schema: spec-driven\n');
@@ -101,7 +101,7 @@ test('installation creates no vision, no goals and no artifact for them [PCTX-00
   assert.equal(fs.existsSync(path.join(root, 'docs/vision.md')), false);
   assert.equal(fs.existsSync(path.join(root, 'docs/goals')), false);
   for (const workflow of ['delivery', 'discovery', 'all']) {
-    const schema = parse(fs.readFileSync(path.join(root, `openspec/schemas/cliewen-${workflow}/schema.yaml`), 'utf8'));
+    const schema = parse(fs.readFileSync(path.join(root, `openspec/schemas/automa-${workflow}/schema.yaml`), 'utf8'));
     assert.ok(!schema.artifacts.some(artifact => /vision|goal/.test(artifact.id)), workflow);
   }
 });

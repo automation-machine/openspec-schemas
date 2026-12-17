@@ -4,7 +4,7 @@
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 
-export const decisionsDirectory = '.cliewen-openspec/decisions/';
+export const decisionsDirectory = '.automa/decisions/';
 
 function git(root: string, args: string[]): {status: number, stdout: string, stderr: string} {
   const result = spawnSync('git', args, {cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: {...process.env, GIT_TERMINAL_PROMPT: '0'}});

@@ -10,10 +10,10 @@ import {config, init, update, uninstall} from '../dist/core.js';
 import {archiveEntry} from '../dist/operations-guidance.js';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
-const reference = '.cliewen-openspec/closure.md';
+const reference = '.automa/closure.md';
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
 function temporary(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-closure-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-closure-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   return root;
 }
@@ -34,7 +34,7 @@ test('closure reference has exact ownership and safe install/update/uninstall se
   init(root, false, false);
   const original = read(root, reference);
   assert.deepEqual(init(root, false, false), []);
-  const manifestFile = '.cliewen-openspec/manifest.json';
+  const manifestFile = '.automa/manifest.json';
   const manifest = read(root, manifestFile);
   assert.ok(JSON.parse(manifest).files[reference]);
   write(root, reference, original + '\nUser edit');
@@ -43,7 +43,7 @@ test('closure reference has exact ownership and safe install/update/uninstall se
   assert.throws(() => uninstall(root), /Conflict/);
   write(root, reference, original);
   const forged = JSON.parse(manifest);
-  forged.files['.cliewen-openspec/other.md'] = forged.files[reference];
+  forged.files['.automa/other.md'] = forged.files[reference];
   write(root, manifestFile, JSON.stringify(forged));
   assert.throws(() => update(root), /Invalid owned-file entry/);
   write(root, manifestFile, manifest);
@@ -68,7 +68,7 @@ test('closure reference has exact ownership and safe install/update/uninstall se
 test('release note defaults and explicit targets preserve project files [NOTE-001] [Test-type: Unit] [Case: configure] [Coverage: positive]', t => {
   const root = temporary(t);
   for (const d of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, d), {recursive: true});
-  const settings = '.cliewen-openspec/config.yaml';
+  const settings = '.automa/config.yaml';
   const legacy = '# Existing settings\nfeatures: {review: false}\n';
   write(root, settings, legacy);
   write(root, 'VERSIONS.md', 'Next version\n');
@@ -95,11 +95,11 @@ test('release note defaults and explicit targets preserve project files [NOTE-00
 
 test('release note configuration rejects ambiguous or unsafe paths [NOTE-001] [Test-type: Unit] [Case: invalid-settings] [Coverage: negative]', t => {
   const root = temporary(t);
-  const settings = '.cliewen-openspec/config.yaml';
+  const settings = '.automa/config.yaml';
   const unsafe = [
     'null', '[]', '{mode: always}', '{file: VERSIONS.md}', '{path: 4}', '{path: "."}',
     '{path: "../VERSIONS.md"}', '{path: "/VERSIONS.md"}', '{path: "C:VERSIONS.md"}',
-    '{path: "docs/*"}', '{path: ".git/config"}', '{path: ".cliewen-openspec/closure.md"}',
+    '{path: "docs/*"}', '{path: ".git/config"}', '{path: ".automa/closure.md"}',
   ];
   for (const value of unsafe) {
     const yaml = 'releaseNotes: ' + value;
@@ -114,17 +114,17 @@ test('all apply branches expose shared closure guidance [CLOSE-001] [Test-type: 
   for (const d of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, d), {recursive: true});
   init(root, false, false);
   const text = read(root, reference);
-  const planning = read(root, '.cliewen-openspec/planning.md');
+  const planning = read(root, '.automa/planning.md');
   for (const phrase of ['what actually changed for users', 'use releaseNotes.path when set', 'File names and formats vary', 'without asking again', 'Check for an existing entry before writing', 'preserve surrounding entries']) {
     assert.ok(text.toLowerCase().includes(phrase.toLowerCase()), phrase);
   }
   for (const phrase of ['Assess implementation readiness', 'Use the lower score', 'retry only missing updates']) assert.ok(planning.includes(phrase), phrase);
-  for (const phrase of ['exact repository-relative paths to .cliewen-openspec/planning.md and .cliewen-openspec/config.yaml', 'without asking again or posting it back', 'Update only the outcomes, constraints, and verification that the answer settles']) assert.ok(planning.includes(phrase), phrase);
+  for (const phrase of ['exact repository-relative paths to .automa/planning.md and .automa/config.yaml', 'without asking again or posting it back', 'Update only the outcomes, constraints, and verification that the answer settles']) assert.ok(planning.includes(phrase), phrase);
   for (const phrase of ['original request and accepted amendments', 'materially changed plan', 'In either delivery review', 'Keep unresolved items open']) assert.ok(planning.includes(phrase), phrase);
   for (const phrase of ['actual diff, tests, and affected documentation', 'missing behavior from missing or unavailable evidence', 'Preserve the review outcome']) assert.ok(text.includes(phrase), phrase);
   for (const phrase of ['For other schemas, continue their native workflow', 'features.documentation', 'features.decisions', 'learnings.enabled', 'With planning disabled, skip ticket access', 'Off skips its matching policy', 'shared active assertions', 'explicit accepted retirement', 'no synthetic product execution evidence', 'before retrying', '--capability NAME on both the Node adapter and check', 'whole-project scope', 'concrete pending update']) assert.ok(text.includes(phrase), phrase);
   for (const name of ['delivery', 'discovery', 'all']) {
-    const schema = parse(read(root, `openspec/schemas/cliewen-${name}/schema.yaml`));
+    const schema = parse(read(root, `openspec/schemas/automa-${name}/schema.yaml`));
     assert.ok(schema.apply.instruction.includes(reference));
     assert.ok(!schema.artifacts.some(a => a.id === 'closure'));
     const scopeReview = schema.apply.instruction.indexOf('Review delivery scope before implementation');
@@ -164,7 +164,7 @@ for (const version of ['2.0.0']) test(`packed closure guidance and native archiv
   const pack = JSON.parse(run(process.execPath, [npm, 'pack', '--ignore-scripts', '--json', '--pack-destination', root], project))[0];
   write(root, 'package.json', '{"private":true}');
   run(process.execPath, [npm, 'install', '--ignore-scripts', '--no-audit', '--no-fund', path.join(root, pack.filename), `@fission-ai/openspec@${version}`]);
-  const cli = path.join(root, 'node_modules/cliewen-openspec/dist/cli.js');
+  const cli = path.join(root, 'node_modules/@automation-machine/automa/dist/cli.js');
   const ospec = (...args) => run(process.execPath, [path.join(root, 'node_modules/@fission-ai/openspec/bin/openspec.js'), ...args]);
   assert.equal(ospec('--version'), version);
   ospec('init', '--tools', 'none', '--no-animation');
@@ -172,11 +172,11 @@ for (const version of ['2.0.0']) test(`packed closure guidance and native archiv
   const config = `# Project policy\nschema: spec-driven\ncontext: Existing context\nrules:\n  proposal: [Keep project rules]\noperations:\n  apply:\n    guidance: [Keep apply guidance]\n  archive:\n    guidance:\n      - Keep archive guidance\n      - ${JSON.stringify(entry)}\n`;
   write(root, 'openspec/config.yaml', config);
   run(process.execPath, [cli, 'init']);
-  // init adds only Cliewen's entry after the project's own; everything already in the file stays as written.
+  // init adds only Automa's entry after the project's own; everything already in the file stays as written.
   const installed = read(root, 'openspec/config.yaml');
   assert.ok(installed.startsWith(config.trimEnd()), 'the authored text is kept');
   assert.ok(read(root, reference).includes('After the native operation'));
-  for (const [name, schema] of [['deliver-example', 'cliewen-delivery'], ['investigate-example', 'cliewen-discovery']]) {
+  for (const [name, schema] of [['deliver-example', 'automa-delivery'], ['investigate-example', 'automa-discovery']]) {
     ospec('new', 'change', name, '--schema', schema);
     const inputs = JSON.parse(ospec('instructions', 'archive', '--change', name, '--json'));
     assert.equal(inputs.context, 'Existing context');
@@ -184,7 +184,7 @@ for (const version of ['2.0.0']) test(`packed closure guidance and native archiv
     assert.ok(parse(read(root, 'openspec/config.yaml')).operations.apply.guidance.includes('Keep apply guidance'));
     const base = `openspec/changes/${name}`;
     write(root, `${base}/proposal.md`, '# Proposal\n\n## Why\nCheck closure.\n\n## What Changes\n- Fixture change.\n\n## Capabilities\n### New Capabilities\n- example: fixture behavior\n\n## Impact\nTest fixture only.\n');
-    if (schema === 'cliewen-delivery') {
+    if (schema === 'automa-delivery') {
       write(root, `${base}/design.md`, '# Design\nFixture behavior.\n');
       write(root, `${base}/tasks.md`, '# Tasks\n- [ ] Check fixture.\n');
       write(root, `${base}/specs/example/spec.md`, '## Purpose\nProvide an example capability for checking native archive behavior.\n\n## ADDED Requirements\n\n### Requirement: Example\nThe system SHALL preserve an example requirement.\n\n#### Scenario: Example result\n- **WHEN** the example is requested\n- **THEN** it is returned\n');
@@ -232,7 +232,7 @@ test('review round budget and installed follow-up guidance [CLOSE-004] [Test-typ
   write(root, 'openspec/config.yaml', 'schema: spec-driven\n');
   init(root, false, false);
   assert.equal(config(root).review.maxRounds, 1);
-  const settings = '.cliewen-openspec/config.yaml';
+  const settings = '.automa/config.yaml';
   for (const text of ['{}', 'review: {}']) {
     write(root, settings, text);
     assert.equal(config(root).review.maxRounds, 1);

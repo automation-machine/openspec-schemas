@@ -16,12 +16,12 @@ const cli = path.join(source, 'dist/cli.js');
 const write = (root, file, text) => {fs.mkdirSync(path.dirname(path.join(root,file)), {recursive:true}); fs.writeFileSync(path.join(root,file),text);};
 const modes = {links:'off', metadata:'off', mermaid:'off'};
 function fixture(t, settings={}) {
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen docs space '));
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa docs space '));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   settingsAt(root,settings);
   return root;
 }
-function settingsAt(root, settings, other={}) {write(root,'.cliewen-openspec/config.yaml',stringify({...other,documentationChecks:{...modes,...settings}}));}
+function settingsAt(root, settings, other={}) {write(root,'.automa/config.yaml',stringify({...other,documentationChecks:{...modes,...settings}}));}
 const codes = r => r.findings.map(f=>f.code);
 function snapshot(root) {
   const result={};
@@ -32,12 +32,12 @@ function snapshot(root) {
 test('documentation defaults preserve config and independent feature choices',async t=>{
   const root=fixture(t);
   const text='features: {documentation: false, mermaid: false, evidence: false, planning: false}\nlearnings: {enabled: false}\ndocumentationChecks: {links: off}\n';
-  write(root,'.cliewen-openspec/config.yaml',text);write(root,'docs/valid.md','# Valid\n');
+  write(root,'.automa/config.yaml',text);write(root,'docs/valid.md','# Valid\n');
   const c=config(root);assert.equal(c.documentationChecks.metadata,'advisory');assert.equal(c.documentationChecks.mermaid,'advisory');
   const result=await checkDocumentation(root);
   assert.equal(result.exitCode,0);assert.equal(result.categories.links.status,'off');assert.equal(result.categories.metadata.status,'passed');
-  assert.equal(fs.readFileSync(path.join(root,'.cliewen-openspec/config.yaml'),'utf8'),text);
-  write(root,'.cliewen-openspec/config.yaml','{}\n');
+  assert.equal(fs.readFileSync(path.join(root,'.automa/config.yaml'),'utf8'),text);
+  write(root,'.automa/config.yaml','{}\n');
   const defaults=config(root).documentationChecks;
   for(const category of ['links','metadata','mermaid'])assert.equal(defaults[category],'advisory');
 });
@@ -45,7 +45,7 @@ test('documentation defaults preserve config and independent feature choices',as
 test('documentation configuration rejects unsupported settings before content reads',async t=>{
   const root=fixture(t);write(root,'docs/record.md','# Existing\n');
   for(const settings of [null,[],{links:true},{mermaid:'on'},{unknown:1},{roots:'docs'},{roots:['../outside']},{roots:['C:\\outside']},{exclude:['/outside']},{roots:['docs/**']},{exclude:[' docs']},{roots:['docs\0x']},{metadataRules:{}},{metadataRules:[{path:'docs',unknown:1}]},{metadataRules:[{path:'../x'}]},{metadataRules:[{path:'docs',values:{status:[]}}]},{metadataRules:[{path:'docs',required:['']}]},{metadataRules:[{path:'docs',values:{status:[1]}}]}]) {
-    write(root,'.cliewen-openspec/config.yaml',stringify({documentationChecks:settings}));
+    write(root,'.automa/config.yaml',stringify({documentationChecks:settings}));
     const before=snapshot(root);await assert.rejects(checkDocumentation(root),/documentationChecks/);assert.deepEqual(snapshot(root),before);
   }
 });
@@ -213,7 +213,7 @@ test('packed documentation command includes its parsers in production-only insta
   write(root,'package.json','{"private":true,"type":"module"}\n');
   run([npm,'install','--omit=dev','--ignore-scripts','--no-audit','--no-fund',path.join(root,pack.filename)]);
   write(root,'docs/README.md','---\ntype: overview\n---\n# Overview\n\n[Heading](#overview)\n\n```mermaid\nflowchart LR\n A --> B\n```\n');
-  const before=snapshot(root),result=JSON.parse(run(['node_modules/cliewen-openspec/dist/cli.js','docs','check','--json']));
+  const before=snapshot(root),result=JSON.parse(run(['node_modules/@automation-machine/automa/dist/cli.js','docs','check','--json']));
   assert.equal(result.mermaidParserVersion,'12.2.0');for(const value of Object.values(result.categories))assert.equal(value.status,'passed');
   for(const name of ['@fission-ai/openspec','vitepress','playwright'])assert.equal(fs.existsSync(path.join(root,'node_modules',name)),false,name);
   assert.equal(fs.existsSync(path.join(root,'.git')),false);assert.deepEqual(snapshot(root),before);

@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 
 const digest = text => createHash('sha256').update(text).digest('hex');
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-quality-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-quality-'));
 const output = path.resolve('.tmp', `test-quality-${Date.now()}.json`);
 const result = {kind: 'maintainer-design-trial', node: process.version, platform: process.platform, root, output, executions: [], policyChecks: []};
 const original = `export function count(value) {

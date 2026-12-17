@@ -3,61 +3,61 @@ type: reference
 ---
 # Command reference
 
-Run commands from the project root. All commands accept `--root PATH` to select another project. For example, `npx --no-install cliewen-openspec check --root ../my-project --json`. The examples below omit `npx --no-install` for readability.
+Run commands from the project root. All commands accept `--root PATH` to select another project. For example, `npx --no-install automa check --root ../my-project --json`. The examples below omit `npx --no-install` for readability.
 
-This reference covers Cliewen 0.8.2. Use the bundled reference for an older package.
+This reference covers Automa 0.8.2. Use the bundled reference for an older package.
 
 ## init
 
 ```sh
-cliewen-openspec init --dry-run
-cliewen-openspec init
-cliewen-openspec init --default
+automa init --dry-run
+automa init
+automa init --default
 ```
 
-Requires OpenSpec's `specs` and `changes` directories. Installs `cliewen-delivery`, `cliewen-discovery`, `cliewen-all`, Decision Record and learning templates, default project config, a docs entry point if missing, a local ignore file, and an owned-file manifest. Repeating an unchanged installation produces an empty writes list. Conflicting owned files or another manifest version stop installation.
+Requires OpenSpec's `specs` and `changes` directories. Installs `automa-delivery`, `automa-discovery`, `automa-all`, Decision Record and learning templates, default project config, a docs entry point if missing, a local ignore file, and an owned-file manifest. Repeating an unchanged installation produces an empty writes list. Conflicting owned files or another manifest version stop installation.
 
-`--default` selects `cliewen-delivery` as the default schema in `openspec/config.yaml`; without it the current selection is preserved. Select discovery explicitly when creating a change with OpenSpec. `--dry-run` lists writes without applying them. Init prints its writes as JSON; `--json` also requests JSON errors. `--default` is supported only for init. Dry-run also works with update.
+`--default` selects `automa-delivery` as the default schema in `openspec/config.yaml`; without it the current selection is preserved. Select discovery explicitly when creating a change with OpenSpec. `--dry-run` lists writes without applying them. Init prints its writes as JSON; `--json` also requests JSON errors. `--default` is supported only for init. Dry-run also works with update.
 
 Installing a different package does not automatically refresh an existing installed schema. Use update for supported ownership manifests; do not delete project configuration or the registry to work around conflicts.
 
-Version 0.2.0 also installs manifest-owned planning, closure, and prototype references. `init` and `update` also add one "Cliewen:" entry to `operations.archive.guidance` in `openspec/config.yaml`, which points an [archive session](workflow.md#archive-from-openspecs-own-skill) to the closure reference and the acceptance step. It leaves your other entries, keys and comments alone, and stops without writing when `operations` has an unexpected shape.
+Version 0.2.0 also installs manifest-owned planning, closure, and prototype references. `init` and `update` also add one "Automa:" entry to `operations.archive.guidance` in `openspec/config.yaml`, which points an [archive session](workflow.md#archive-from-openspecs-own-skill) to the closure reference and the acceptance step. It leaves your other entries, keys and comments alone, and stops without writing when `operations` has an unexpected shape.
 
-It also installs `.cliewen-openspec/product-context.md` for optional product intent and journeys. It creates no project goal or journey documents; existing records, configuration, and OpenSpec integrations retain their ownership. See [the workflow example](workflow.md#keep-the-users-outcome-in-view).
+It also installs `.automa/product-context.md` for optional product intent and journeys. It creates no project goal or journey documents; existing records, configuration, and OpenSpec integrations retain their ownership. See [the workflow example](workflow.md#keep-the-users-outcome-in-view).
 
-Cliewen also installs `.cliewen-openspec/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits. Published 0.2.0 does not install this reference.
+Automa also installs `.automa/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits. Published 0.2.0 does not install this reference.
 
-Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Cliewen requires Node 22.12+ and stable OpenSpec 2.0.0+; published versions keep their own minimums, such as Node 20.19+ for 0.2.0. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
+Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Automa requires Node 22.12+ and stable OpenSpec 2.0.0+; published versions keep their own minimums, such as Node 20.19+ for 0.2.0. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
 
 ## Choose or change a setup profile
 
 Interactive `init` asks how you work on the project. Choose **Solo**, **Team**, or **Choose later**. For a script, pass the profile explicitly or omit it to keep the ordinary setup. Previews and JSON mode run without prompts.
 
 ```sh
-cliewen-openspec init --profile solo --json
+automa init --profile solo --json
 ```
 
 When a teammate joins a project where you had turned off review guidance, preview the switch and ask for recommendations for shared review:
 
 ```sh
-cliewen-openspec profile team --shared-review --json
+automa profile team --shared-review --json
 ```
 
 The preview shows the profile change and recommends enabling `features.review`. Apply just those two choices with the command below. [Requirements for switching profiles](../../openspec/specs/project-setup-profiles/spec.md#requirement-change-profiles-in-an-existing-project)
 
 ```sh
-cliewen-openspec profile team --shared-review --apply --enable-review --json
+automa profile team --shared-review --apply --enable-review --json
 ```
 
-To save just the profile in a script, run `cliewen-openspec profile team --apply --json`. To select settings interactively, run `cliewen-openspec profile team --apply` in a terminal. If separate clones or worktrees allocate IDs concurrently, answer yes when asked or pass `--concurrent` to see how to preview Git coordination. [Profile defaults and storage](../configuration.md#setup-profiles) Â· [Requirements for reserving IDs across clones](../../openspec/specs/acceptance-id-coordination/spec.md#requirement-durable-atomic-reservations)
+To save just the profile in a script, run `automa profile team --apply --json`. To select settings interactively, run `automa profile team --apply` in a terminal. If separate clones or worktrees allocate IDs concurrently, answer yes when asked or pass `--concurrent` to see how to preview Git coordination. [Profile defaults and storage](../configuration.md#setup-profiles) Â· [Requirements for reserving IDs across clones](../../openspec/specs/acceptance-id-coordination/spec.md#requirement-durable-atomic-reservations)
 
 ## ci inspect
 
-Available in Cliewen 0.3.0 and later.
+Available in Automa 0.3.0 and later.
 
 ```sh
-cliewen-openspec ci inspect
-cliewen-openspec ci inspect --json
+automa ci inspect
+automa ci inspect --json
 ```
 
 Reads configured GitHub.com branch policy and reports whether your selected CI checks are required. It changes no project files or host settings. Requires Node 22.12+ and an installed GitHub CLI with existing repository access. It does not install tools or start login.
@@ -70,14 +70,14 @@ Init, update and ordinary `check` do not query GitHub for this feature. JSON con
 
 ## docs check
 
-Available in Cliewen 0.3.0 and later.
+Available in Automa 0.3.0 and later.
 
 ```sh
-cliewen-openspec docs check
-cliewen-openspec docs check --json
+automa docs check
+automa docs check --json
 ```
 
-Reads the project's Cliewen configuration and selected Markdown, reports findings, and changes no files. Requires Node 22.12+; Git, an evidence report and an OpenSpec subprocess are unnecessary. Standard installation supplies the Mermaid parser.
+Reads the project's Automa configuration and selected Markdown, reports findings, and changes no files. Requires Node 22.12+; Git, an evidence report and an OpenSpec subprocess are unnecessary. Standard installation supplies the Mermaid parser.
 
 Local links, optional frontmatter and Mermaid syntax default to advisory checks. Set each category to `enforce` to block or `off` to skip it. The default scope is `docsRoot`; select root documents or active OpenSpec changes explicitly when needed. See [configuration, rules and limits](../configuration.md#documentation-checks-in-development-source).
 
@@ -94,8 +94,8 @@ Inspect `categories` and `findings` in JSON. Status distinguishes `passed`, `iss
 Use `--external-links` to check public HTTP and HTTPS destinations from the same selected Markdown files. Run it when reviewing or maintaining external links:
 
 ```sh
-cliewen-openspec docs check --external-links
-cliewen-openspec docs check --external-links --json
+automa docs check --external-links
+automa docs check --external-links --json
 ```
 
 The report lists each destination once with its source files and lines. A successful response is reachable. A redirect is reported without following it. HTTP 404 and 410 mean missing, while 401, 403, and 451 mean restricted. Rate limits, server errors, and connection failures are inconclusive. The check skips credential-bearing URLs, non-default ports, and destinations without an eligible public address.
@@ -107,8 +107,8 @@ External results are advisory. The existing local checks still determine the exi
 ## update
 
 ```sh
-cliewen-openspec update --dry-run --json
-cliewen-openspec update --json
+automa update --dry-run --json
+automa update --json
 ```
 
 Refreshes or repairs owned schema files and templates using the installed package. Output contains `dryRun`, `writes`, and `deletes`. It adds new bundle files, replaces unchanged owned content, and deletes unchanged retired owned files. Edited files conflict unless they already match the new package. See [the update guide](updating.md).
@@ -120,8 +120,8 @@ Update output includes `installedVersion` (null before first installation), `tar
 ## uninstall
 
 ```sh
-cliewen-openspec uninstall --dry-run --default-schema spec-driven --json
-cliewen-openspec uninstall --default-schema spec-driven --json
+automa uninstall --dry-run --default-schema spec-driven --json
+automa uninstall --default-schema spec-driven --json
 ```
 
 Exports the accepted specs as [specs export](#specs-export) does, in the same transaction, then removes only unchanged installer-owned resources and the ownership manifest, preserving authored files, config, registry, evidence, and custom resources. If the project default is not being removed, omit `--default-schema`; an unnecessary replacement flag is rejected. Otherwise an explicit replacement must validate through the public OpenSpec CLI. Active changes using removed schemas block uninstall, including inherited-default references. No change metadata is rewritten.
@@ -131,8 +131,8 @@ Output includes `dryRun`, `writes`, and `deletes`. Apply supports recovery and r
 ## specs export
 
 ```sh
-cliewen-openspec specs export --dry-run --json
-cliewen-openspec specs export --json
+automa specs export --dry-run --json
+automa specs export --json
 ```
 
 Copies each `openspec/specs/<capability>/spec.md` to `<docsRoot>/specs/<capability>/spec.md`, with frontmatter `exportedFrom` naming the source, a note under the title, and relative links rewritten for the new folder. A new run replaces changed copies, deletes copies whose spec is gone, and writes nothing when nothing changed. A file without `exportedFrom` at a copy's path stops the export with no files changed. The command reads files only and needs no OpenSpec. Output includes `dryRun`, `writes`, and `deletes`. Success exits 0; a conflict or another failure exits 2. See [Leave OpenSpec and keep your specs](leaving-openspec.md).
@@ -140,8 +140,8 @@ Copies each `openspec/specs/<capability>/spec.md` to `<docsRoot>/specs/<capabili
 ## ac next
 
 ```sh
-cliewen-openspec ac next --capability csv-export
-cliewen-openspec ac next EXP
+automa ac next --capability csv-export
+automa ac next EXP
 ```
 
 Allocates one ID and writes the registry. The capability must be registered in `ac.capabilities`. The positional form accepts only a registered active prefix. There is no implicit global prefix. This command has no dry-run or JSON option.
@@ -151,7 +151,7 @@ The allocator considers the stored high-water mark and bracketed IDs in OpenSpec
 ## ac rename-prefix
 
 ```sh
-cliewen-openspec ac rename-prefix csv-export EXPORT
+automa ac rename-prefix csv-export EXPORT
 ```
 
 Updates config and registry together. It preserves existing IDs and continues the capability's number sequence. The old prefix stays reserved and cannot allocate new IDs. The command rejects prefixes owned by another capability, historical prefixes, and target prefixes already present in OpenSpec documents. It has no dry-run or JSON option.
@@ -161,13 +161,13 @@ Updates config and registry together. It preserves existing IDs and continues th
 Local allocation remains the default. Choose coordination for concurrent agents or contributors, including solo projects using several clones or worktrees.
 
 ```sh
-cliewen-openspec ac coordinate origin
-cliewen-openspec ac coordinate origin --apply
-cliewen-openspec ac sync
-cliewen-openspec ac next --capability csv-export
+automa ac coordinate origin
+automa ac coordinate origin --apply
+automa ac sync
+automa ac next --capability csv-export
 ```
 
-The first command previews the shared ref and starting counters. It reads the selected remote and may populate Git's object cache, but changes no project files or remote reservations. `--apply` publishes the seed to `refs/heads/cliewen/ac-allocator` and selects that authority in `.cliewen-openspec/ac-coordination.json`. Commit this settings file and the registry. Setup and allocation use the same single fetch/push destination; they never push your integration branch.
+The first command previews the shared ref and starting counters. It reads the selected remote and may populate Git's object cache, but changes no project files or remote reservations. `--apply` publishes the seed to `refs/heads/automa/ac-allocator` and selects that authority in `.automa/ac-coordination.json`. Commit this settings file and the registry. Setup and allocation use the same single fetch/push destination; they never push your integration branch.
 
 Run setup from a reconciled project baseline before parallel work. Upgrade all participating clients to a version containing these commands. Old clients ignore coordination settings and cannot guarantee unique reservations. Teammates pull the settings and registry, then run `ac sync`. Sync reads the authority and refreshes local counters and compatible prefix mappings; it does not allocate. If local reservations exceed the authority, preview and apply setup again to seed them before parallel use.
 
@@ -176,13 +176,13 @@ Normal `ac next` and `ac rename-prefix` now use the shared authority. Allocation
 If another clone wins first-time setup, Git's explicit creation rejection is retained so repeating setup can join that winner. An uncertain push outcome does not allow joining a different authority automatically. Git discovery errors also stop allocation; repair Git access rather than changing or removing recovery state.
 
 ```sh
-cliewen-openspec ac resume
-cliewen-openspec ac abandon
+automa ac resume
+automa ac abandon
 ```
 
 After an interrupted request, `resume` reconciles its existing result before requesting anything new. A published reservation stays reserved even if the local write failed. `abandon` explicitly clears the pending request after checking the authority; any published number remains consumed. These commands use local Git metadata to retain the request and require the selected authority to be reachable. They have no dry-run or `--json` flag.
 
-State writes hold an exclusive local lock. After a crash, a leftover lock blocks new writers rather than being stolen automatically. The error gives its path. Stop all Cliewen writers for that worktree before removing only that stale lock, then resume the request. Git projects keep runtime files under Git metadata; non-Git local projects use a machine-temporary directory identified by the error.
+State writes hold an exclusive local lock. After a crash, a leftover lock blocks new writers rather than being stolen automatically. The error gives its path. Stop all Automa writers for that worktree before removing only that stale lock, then resume the request. Git projects keep runtime files under Git metadata; non-Git local projects use a machine-temporary directory identified by the error.
 
 To return to local allocation, finish or abandon pending requests, run `ac sync`, and change the project-owned coordination file to `{"version":1,"mode":"local"}`. Commit that choice. This ends cross-clone uniqueness protection; serialize subsequent work. Ordinary init, update and uninstall preserve this file and do not change the shared ref.
 
@@ -193,20 +193,20 @@ Use `evidence compose REPORT REPORT [...] [--json]` to write the configured evid
 ## decision
 
 ```sh
-cliewen-openspec decision request --point approve-proposal --subject add-csv-export --from request.yaml
-cliewen-openspec decision list --pending --json
-cliewen-openspec decision show add-csv-export-approve-proposal
-cliewen-openspec decision answer add-csv-export-approve-proposal --option approve --by "A. Maintainer" --via agent --reason "Scope and tests match." --statement "Yes, go ahead."
-cliewen-openspec decision withdraw add-csv-export-approve-proposal --reason "The plan was revised."
-cliewen-openspec decision request --point accept-change --subject add-csv-export --from accept.yaml
-cliewen-openspec decision check --json
+automa decision request --point approve-proposal --subject add-csv-export --from request.yaml
+automa decision list --pending --json
+automa decision show add-csv-export-approve-proposal
+automa decision answer add-csv-export-approve-proposal --option approve --by "A. Maintainer" --via agent --reason "Scope and tests match." --statement "Yes, go ahead."
+automa decision withdraw add-csv-export-approve-proposal --reason "The plan was revised."
+automa decision request --point accept-change --subject add-csv-export --from accept.yaml
+automa decision check --json
 ```
 
-`decision request` writes a pending request to `.cliewen-openspec/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `outdated`, `answered` or `stale`; `--pending` lists only requests that wait for an answer and still match their files. `decision withdraw` deletes a pending or outdated request and refuses an answered one. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. An `accept-change` request is bound to the committed result and the tip of the integration branch instead of to files; see [accept the result](decisions.md#accept-the-result). Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
+`decision request` writes a pending request to `.automa/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `outdated`, `answered` or `stale`; `--pending` lists only requests that wait for an answer and still match their files. `decision withdraw` deletes a pending or outdated request and refuses an answered one. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. An `accept-change` request is bound to the committed result and the tip of the integration branch instead of to files; see [accept the result](decisions.md#accept-the-result). Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
 
 ### decision check
 
-`decision check [--candidate REV] [--base REV] [--json]` decides whether an integration may land. It looks at the changes whose files differ between the base and the candidate. A change needs acceptance when its plan was approved (`approve-proposal` answered `approve`) or it is archived; drafts and unapproved proposals pass. A change that needs acceptance passes when an `accept` answer names this base and this content, or when the accepted content is a commit between the accepted base and the candidate and only `openspec/changes/`, `openspec/specs/`, decision files and test review records under `.cliewen-openspec/reviews/` changed after it. That second rule lets the archive made after acceptance through, also when changes accepted together are archived one push at a time. Each other change under `openspec/changes/` is checked on its own.
+`decision check [--candidate REV] [--base REV] [--json]` decides whether an integration may land. It looks at the changes whose files differ between the base and the candidate. A change needs acceptance when its plan was approved (`approve-proposal` answered `approve`) or it is archived; drafts and unapproved proposals pass. A change that needs acceptance passes when an `accept` answer names this base and this content, or when the accepted content is a commit between the accepted base and the candidate and only `openspec/changes/`, `openspec/specs/`, decision files and test review records under `.automa/reviews/` changed after it. That second rule lets the archive made after acceptance through, also when changes accepted together are archived one push at a time. Each other change under `openspec/changes/` is checked on its own.
 
 The candidate defaults to `HEAD`. The base defaults to the tip of `acceptance.branch` (`main` by default). The command reads the configuration from the base commit and the decisions from the candidate commit, so neither can be changed by editing the working tree. Each failing change gets a reason: `no request`, `not answered`, `answered with another option`, `base moved` or `content changed`. When the base is not in the candidate's history, for example after a force push, the range cannot be assessed and the check fails.
 
@@ -215,19 +215,19 @@ The exit code is 0 when the check passes, 1 when it fails and 2 on an error. Wit
 ## check
 
 ```sh
-cliewen-openspec check --change add-csv-export --json
-cliewen-openspec check --capability export --json
-cliewen-openspec check --json
-cliewen-openspec check --change add-csv-export --fail-on-pending
+automa check --change add-csv-export --json
+automa check --capability export --json
+automa check --json
+automa check --change add-csv-export --fail-on-pending
 ```
 
 Use `--change` to check a pending delta, or `--capability` to check one permanent spec. With neither option, the check covers all permanent specs. Collect a matching report first. `--json` returns `ok` and findings. [Collect evidence for one capability](../testing/evidence.md#collect-evidence-for-one-capability)
 
 While `openspec/specs/` holds specs and `<docsRoot>/specs/` has no export, check reports the warning `specs-not-exported`; run [specs export](#specs-export) before removing OpenSpec. Installation and registry checks remain active when evidence is explicitly disabled. Evidence errors include missing reports, failed/skipped tests, missing/unknown/duplicate references, stale revisions, and dirty working trees. Pending with a reason is a warning unless `--fail-on-pending` is set. Manual verification is a warning. See [the report contract](../testing/evidence.md).
 
-For a change whose OpenSpec metadata selects `cliewen-discovery`, check performs installation and registry checks only and reports `discovery-review-required` when evidence is enabled. It does not request a product test report or validate the investigation. See [discovery review](discovery.md#configuration-and-verification).
+For a change whose OpenSpec metadata selects `automa-discovery`, check performs installation and registry checks only and reports `discovery-review-required` when evidence is enabled. It does not request a product test report or validate the investigation. See [discovery review](discovery.md#configuration-and-verification).
 
-For `cliewen-all`, check requires valid decision outcome/status fields. Delivery requires accepted status, unskipped product specs, and ordinary evidence when enabled. No-delivery outcomes require native `skip_specs: true` and no Markdown product deltas, and return `discovery-review-required`. Findings include `all-decision-required`, `all-decision-unaccepted`, and `all-outcome-conflict`. These outcome checks remain active with evidence disabled; actual human agreement and research sufficiency require review. See [the combined workflow](all.md).
+For `automa-all`, check requires valid decision outcome/status fields. Delivery requires accepted status, unskipped product specs, and ordinary evidence when enabled. No-delivery outcomes require native `skip_specs: true` and no Markdown product deltas, and return `discovery-review-required`. Findings include `all-decision-required`, `all-decision-unaccepted`, and `all-outcome-conflict`. These outcome checks remain active with evidence disabled; actual human agreement and research sufficiency require review. See [the combined workflow](all.md).
 
 | Exit code | Meaning |
 |---|---|
@@ -245,7 +245,7 @@ The JSON result includes an `assessment` object alongside `ok` and `findings`. I
 ## recover
 
 ```sh
-cliewen-openspec recover
+automa recover
 ```
 
 Restores originals and removes new files recorded in an interrupted transaction journal. With no journal, there is nothing to restore. Use it when check reports `interrupted-transaction`; review the restored files afterward.
@@ -253,8 +253,8 @@ Restores originals and removes new files recorded in an interrupted transaction 
 ## Version and help
 
 ```sh
-cliewen-openspec --version
-cliewen-openspec --help
+automa --version
+automa --help
 ```
 
 OpenSpec commands such as `new change`, `validate`, and `archive` belong to OpenSpec, not this CLI.

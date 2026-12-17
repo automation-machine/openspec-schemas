@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {init, check, config} from '../dist/core.js';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-quality-compat-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-quality-compat-'));
 const observations = [];
 const output = path.resolve('.tmp', `quality-compatibility-${Date.now()}.json`);
 const write = (name, content) => {
@@ -19,7 +19,7 @@ function observe(name, action) {
   const value = action(); observations.push({name, value}); return value;
 }
 function evaluate(name, report, expected = []) {
-  write('.cliewen-openspec/evidence.json', JSON.stringify(report));
+  write('.automa/evidence.json', JSON.stringify(report));
   const errors = check(root).filter(f => f.severity === 'error').map(f => f.code).sort();
   observe(name, () => errors);
   assert.deepEqual(errors, [...expected].sort(), name);
@@ -42,15 +42,15 @@ try {
   evaluate('stale report still rejected', {...report, revision: '0'.repeat(40)}, ['stale-evidence']);
   const invalidType = {...row}; delete invalidType.testType;
   evaluate('legacy missing test type remains invalid', {...report, results: [invalidType]}, ['missing-test-type']);
-  write('.cliewen-openspec/evidence.json', JSON.stringify({...report, version: 2}));
+  write('.automa/evidence.json', JSON.stringify({...report, version: 2}));
   assert.throws(() => check(root), /Invalid evidence report/);
   observe('version 2 rejected by current parser', () => true);
-  write('.cliewen-openspec/config.yaml', 'testing:\n  quality:\n    coverage:\n      mode: off\n');
+  write('.automa/config.yaml', 'testing:\n  quality:\n    coverage:\n      mode: off\n');
   assert.equal(config(root).testing.quality.coverage.mode, 'off');
   observe('development parser accepts policy opt-out configuration', () => true);
-  write('.cliewen-openspec/config.yaml', 'features:\n  evidence: false\n');
+  write('.automa/config.yaml', 'features:\n  evidence: false\n');
   git('add', '.'); git('commit', '-m', 'Disable evidence for opt-out check');
-  fs.unlinkSync(path.join(root, '.cliewen-openspec/evidence.json'));
+  fs.unlinkSync(path.join(root, '.automa/evidence.json'));
   const findings = check(root);
   assert.equal(findings.some(f => f.severity === 'error'), false);
   assert.ok(findings.some(f => f.code === 'evidence-disabled'));

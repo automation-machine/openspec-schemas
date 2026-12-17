@@ -6,8 +6,8 @@ import { config, local, markdowns, recover, transaction, type Config } from './c
 
 export type Sequence = { prefix: string; previousPrefixes: string[]; highWater: number };
 export type Registry = { version: 2; capabilities: Record<string, Sequence>; unassignedPrefixes: Record<string, number> };
-const registryPath = '.cliewen-openspec/ac-registry.json';
-const configPath = '.cliewen-openspec/config.yaml';
+const registryPath = '.automa/ac-registry.json';
+const configPath = '.automa/config.yaml';
 const validPrefix = (s: string) => /^[A-Z][A-Z0-9]*$/.test(s);
 const counter = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0;
 const read = (p: string) => fs.readFileSync(p, 'utf8');

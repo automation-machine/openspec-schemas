@@ -1,5 +1,5 @@
 {
-  "name": "cliewen-checkout-verification-example",
+  "name": "automa-checkout-verification-example",
   "private": true,
   "devDependencies": {
     "jsdom": "26.1.0"

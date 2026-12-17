@@ -1,6 +1,6 @@
 # Scope work from the project's plan
 
-Read .cliewen-openspec/config.yaml. Apply the installed shared work-scoping guidance below for change assessment, assumptions, and resumption. These are agent instructions; they do not establish that assessment or approval happened.
+Read .automa/config.yaml. Apply the installed shared work-scoping guidance below for change assessment, assumptions, and resumption. These are agent instructions; they do not establish that assessment or approval happened.
 
 ## Before context collection
 
@@ -20,13 +20,13 @@ Update or create durable design documentation when the target changes the system
 
 ## Optional product context
 
-For an optional focused selection pass, read contextSelection.mode (default guided). After resolving the learning policy above, guided mode uses .cliewen-openspec/context-selection.md. Off adds no pass or handoff. This choice is independent of features.planning and documentation maintenance; existing lesson gates still apply.
+For an optional focused selection pass, read contextSelection.mode (default guided). After resolving the learning policy above, guided mode uses .automa/context-selection.md. Off adds no pass or handoff. This choice is independent of features.planning and documentation maintenance; existing lesson gates still apply.
 
-After resolving the context policy above, use .cliewen-openspec/product-context.md when relevant intent or a cross-capability journey helps assess the work. Existing supplied context can inform scope independently of optional plan maintenance. features.documentation controls optional record maintenance; features.planning controls ticket/plan access. Routine work needs no new record.
+After resolving the context policy above, use .automa/product-context.md when relevant intent or a cross-capability journey helps assess the work. Existing supplied context can inform scope independently of optional plan maintenance. features.documentation controls optional record maintenance; features.planning controls ticket/plan access. Routine work needs no new record.
 
 ## Optional planning
 
-For optional prototype experiments after resolving the context policy, use .cliewen-openspec/prototyping.md. Its user-selection and native-workflow rules apply independently of features.planning; understood work requires no experiment.
+For optional prototype experiments after resolving the context policy, use .automa/prototyping.md. Its user-selection and native-workflow rules apply independently of features.planning; understood work requires no experiment.
 
 Read features.planning (default true). When false, skip planning-authority discovery, ticket access, and plan maintenance; preserve authored documents. Behavior scoping, relevant verification, and existing approval boundaries still apply.
 
@@ -67,6 +67,6 @@ Below the threshold, check relevant available evidence first and pause the affec
 
 ### Resume a ticket after clarification
 
-For a ticket-driven change with planning enabled, reread the ticket before writing or resuming. With authorized write access, record the blocking question, why the answer matters, the OpenSpec change name and path, and the exact repository-relative paths to .cliewen-openspec/planning.md and .cliewen-openspec/config.yaml. Use the project's waiting convention. When retrying, reuse the outstanding question and retry only missing updates. If an update is unauthorized, unavailable, or fails, report the question and the exact pending update in the handoff. For local work or when planning is off, use the conversation or existing handoff.
+For a ticket-driven change with planning enabled, reread the ticket before writing or resuming. With authorized write access, record the blocking question, why the answer matters, the OpenSpec change name and path, and the exact repository-relative paths to .automa/planning.md and .automa/config.yaml. Use the project's waiting convention. When retrying, reuse the outstanding question and retry only missing updates. If an update is unauthorized, unavailable, or fails, report the question and the exact pending update in the handoff. For local work or when planning is off, use the conversation or existing handoff.
 
-On pickup, retrieve the named change's native apply instructions and read the exact installed paths in the handoff before scoring. Use the answer already recorded on the ticket without asking again or posting it back. Update only the outcomes, constraints, and verification that the answer settles. Keep existing behavior outside that decision intact and keep deferred work outside this delivery. Reassess readiness on the four-point scale using the installed Cliewen configuration. Resume when the threshold is met and existing authorization permits it. Independent authorized work can proceed while this item waits.
+On pickup, retrieve the named change's native apply instructions and read the exact installed paths in the handoff before scoring. Use the answer already recorded on the ticket without asking again or posting it back. Update only the outcomes, constraints, and verification that the answer settles. Keep existing behavior outside that decision intact and keep deferred work outside this delivery. Reassess readiness on the four-point scale using the installed Automa configuration. Resume when the threshold is met and existing authorization permits it. Independent authorized work can proceed while this item waits.

@@ -10,7 +10,7 @@ const args = process.argv.slice(2);
 if (args.length && (args.length !== 1 || !path.isAbsolute(args[0]))) {
   throw Error('Use npm run trial:prepare -- [ABSOLUTE_NEW_DIRECTORY]');
 }
-const trial = args[0] ?? path.join(os.tmpdir(), `cliewen-csv-bom-${Date.now()}`);
+const trial = args[0] ?? path.join(os.tmpdir(), `automa-csv-bom-${Date.now()}`);
 const relative = path.relative(source, trial);
 if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) throw Error('Trial output must be outside the source checkout');
 if (fs.existsSync(trial)) throw Error(`Refusing to reuse an existing directory: ${trial}`);
@@ -39,10 +39,10 @@ const tar = path.join(artifacts, pack.filename);
 write('package.json', JSON.stringify({name: 'csv-bom-agent-trial', private: true, type: 'module', scripts: {test: 'node --test test/*.test.mjs'}}, null, 2) + '\n');
 run(process.execPath, [npm, 'install', '--ignore-scripts', '--no-audit', '--no-fund', '--save-exact', tar, '@fission-ai/openspec@2.0.0']);
 const ospec = (...argv) => run(process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', ...argv]);
-const cl = (...argv) => run(process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', ...argv]);
+const cl = (...argv) => run(process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', ...argv]);
 ospec('init', '--tools', 'none', '--no-animation');
 cl('init', '--default');
-copy('docs/examples/csv/config.yaml', '.cliewen-openspec/config.yaml');
+copy('docs/examples/csv/config.yaml', '.automa/config.yaml');
 for (let i = 1; i <= 6; i++) {
   if (cl('ac', 'next', '--capability', 'csv-export') !== `EXP-00${i}`) throw Error('Unexpected baseline AC allocation');
 }
@@ -52,9 +52,9 @@ copy('docs/examples/csv/change/specs/csv-export/spec.md', 'openspec/specs/csv-ex
 write('openspec/specs/csv-export/spec.md', fs.readFileSync(path.join(root, 'openspec/specs/csv-export/spec.md'), 'utf8').replace('## ADDED Requirements', '## Requirements'));
 copy('docs/examples/csv/README.md', 'README.md');
 write('.gitignore', 'node_modules/\n');
-write('AGENTS.md', 'Write project text in US English. Read .cliewen-openspec/config.yaml and use the installed cliewen-delivery schema through OpenSpec instructions for each artifact and apply. Preserve existing specs, scenario IDs, and document paths.\n');
+write('AGENTS.md', 'Write project text in US English. Read .automa/config.yaml and use the installed automa-delivery schema through OpenSpec instructions for each artifact and apply. Preserve existing specs, scenario IDs, and document paths.\n');
 run('git', ['init', '-b', 'main']);
-run('git', ['config', 'user.name', 'Cliewen trial']);
+run('git', ['config', 'user.name', 'Automa trial']);
 run('git', ['config', 'user.email', 'trial@example.invalid']);
 run('git', ['add', '.']);
 run('git', ['commit', '-m', 'Establish CSV export baseline for agent trial']);

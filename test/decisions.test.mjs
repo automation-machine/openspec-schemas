@@ -23,7 +23,7 @@ const body = {
 };
 
 function fixture(t, {settings = 'docsRoot: docs\n'} = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decisions-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-decisions-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), text); };
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -33,11 +33,11 @@ function fixture(t, {settings = 'docsRoot: docs\n'} = {}) {
     return result;
   };
   const git = (...args) => run('git', args).stdout.trim();
-  const cliewen = (args, options) => run(process.execPath, [cli, ...args], options);
-  const json = (args, options) => JSON.parse(cliewen([...args, '--json'], options).stdout);
+  const automa = (args, options) => run(process.execPath, [cli, ...args], options);
+  const json = (args, options) => JSON.parse(automa([...args, '--json'], options).stdout);
   git('init', '-q', '-b', 'main');
   git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid'); git('config', 'core.autocrlf', 'false');
-  write('.cliewen-openspec/config.yaml', settings);
+  write('.automa/config.yaml', settings);
   write(`${change}/proposal.md`, '# Proposal\n\nDo the thing.\n');
   write(`${change}/decision.md`, '# Decision\n');
   write(`${change}/specs/demo/spec.md`, '# Spec\n');
@@ -47,14 +47,14 @@ function fixture(t, {settings = 'docsRoot: docs\n'} = {}) {
   write('request.yaml', JSON.stringify(body));
   const request = (extra = {}) => json(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], extra).decision;
   const answer = (id, extra = [], options) => json(['decision', 'answer', id, '--option', 'approve', '--by', 'A. Maintainer', '--via', 'agent', '--reason', 'Choices answered.', ...extra], options);
-  return {root, write, read, run, git, cliewen, json, request, answer};
+  return {root, write, read, run, git, automa, json, request, answer};
 }
 
 test('a valid request is written with its bound subject [DESQ-001] [Test-type: Integration] [Case: write] [Coverage: positive]', t => {
   const f = fixture(t);
   const decision = f.request();
   assert.equal(decision.id, 'demo-approve-proposal');
-  assert.equal(decision.path, '.cliewen-openspec/decisions/demo-approve-proposal.yaml');
+  assert.equal(decision.path, '.automa/decisions/demo-approve-proposal.yaml');
   assert.equal(decision.state, 'pending');
   const stored = parse(f.read(decision.path));
   assert.equal(stored.version, 1);
@@ -82,9 +82,9 @@ test('a repeated request gets the next suffix and leaves the first unchanged [DE
 
 test('a request for a missing change or undefined point writes nothing [DESQ-002] [Test-type: Integration] [Case: bad-subject] [Coverage: negative]', t => {
   const f = fixture(t);
-  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'missing', '--from', 'request.yaml'], {expected: 2}).stderr, /No proposal found for change missing/);
-  assert.match(f.cliewen(['decision', 'request', '--point', 'merge-now', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /Unknown decision point: merge-now/);
-  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/decisions')), false);
+  assert.match(f.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', 'missing', '--from', 'request.yaml'], {expected: 2}).stderr, /No proposal found for change missing/);
+  assert.match(f.automa(['decision', 'request', '--point', 'merge-now', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /Unknown decision point: merge-now/);
+  assert.equal(fs.existsSync(path.join(f.root, '.automa/decisions')), false);
 });
 
 test('invalid request bodies are refused in plain language [DESQ-003] [Test-type: Unit] [Case: validation] [Coverage: negative]', () => {
@@ -110,8 +110,8 @@ test('a complete request body is accepted as written [DESQ-003] [Test-type: Unit
 test('the CLI refuses an invalid body and writes nothing [DESQ-003] [Test-type: Integration] [Case: cli-validation] [Coverage: negative]', t => {
   const f = fixture(t);
   f.write('request.yaml', JSON.stringify({...body, recommendation: {option: 'merge', reason: 'x'}}));
-  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /not one of the listed options/);
-  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/decisions')), false);
+  assert.match(f.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /not one of the listed options/);
+  assert.equal(fs.existsSync(path.join(f.root, '.automa/decisions')), false);
 });
 
 test('line endings alone do not make an answer stale [DESQ-004] [Test-type: Integration] [Case: crlf] [Coverage: positive]', t => {
@@ -129,7 +129,7 @@ test('decision files are never bound [DESQ-004] [Test-type: Integration] [Case: 
   const first = f.request();
   f.answer(first.id);
   const second = f.request();
-  assert.equal(Object.keys(second.subject.paths).some(file => file.startsWith('.cliewen-openspec/decisions/')), false);
+  assert.equal(Object.keys(second.subject.paths).some(file => file.startsWith('.automa/decisions/')), false);
   assert.throws(() => contentDigest(f.root, first.path), /Decision files cannot be bound/);
 });
 
@@ -145,13 +145,13 @@ test('an agent finds exactly the pending requests [DESQ-005] [Test-type: Integra
   assert.deepEqual(listed[0].changedPaths, []);
   assert.deepEqual(listed.map(d => d.id), [pending.id]);
   for (const key of ['id', 'point', 'title', 'question', 'options', 'evidence', 'risks', 'recommendation', 'state', 'path']) assert.ok(key in listed[0], key);
-  assert.match(f.cliewen(['decision', 'list', '--pending']).stdout, /Approve the proposal "Demo"[\s\S]*approve: Implementation may start\. \(recommended\)/);
+  assert.match(f.automa(['decision', 'list', '--pending']).stdout, /Approve the proposal "Demo"[\s\S]*approve: Implementation may start\. \(recommended\)/);
 });
 
 test('an empty queue reports no pending decisions [DESQ-005] [Test-type: Integration] [Case: empty] [Coverage: boundary]', t => {
   const f = fixture(t);
   assert.deepEqual(f.json(['decision', 'list', '--pending']).decisions, []);
-  assert.match(f.cliewen(['decision', 'list', '--pending']).stdout, /No pending decisions\./);
+  assert.match(f.automa(['decision', 'list', '--pending']).stdout, /No pending decisions\./);
 });
 
 test('bound content changes after the answer make it stale [DESQ-006] [Test-type: Integration] [Case: content-edit] [Coverage: negative]', t => {
@@ -202,14 +202,14 @@ test('a person\'s answer is recorded through an agent with the trust limit [DESQ
   const stored = parse(f.read(decision.path));
   assert.deepEqual({...stored.answer, at: undefined, request: undefined}, {option: 'approve', by: 'A. Maintainer', via: 'agent', statement: 'Ja, jeg godkender proposalen', reason: 'Choices answered.', at: undefined, request: undefined});
   assert.match(stored.answer.request, /^sha256:[0-9a-f]{64}$/);
-  assert.match(f.cliewen(['decision', 'show', decision.id]).stdout, /answer: approve by A\. Maintainer via agent/);
+  assert.match(f.automa(['decision', 'show', decision.id]).stdout, /answer: approve by A\. Maintainer via agent/);
 });
 
 test('invalid answers change nothing and explain why [DESQ-010] [Test-type: Integration] [Case: refusals] [Coverage: negative]', t => {
   const f = fixture(t);
   const decision = f.request();
   const before = f.read(decision.path);
-  const refuse = (args, pattern) => assert.match(f.cliewen(['decision', 'answer', decision.id, ...args], {expected: 2}).stderr, pattern);
+  const refuse = (args, pattern) => assert.match(f.automa(['decision', 'answer', decision.id, ...args], {expected: 2}).stderr, pattern);
   refuse(['--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], /Option merge is not listed; choose one of approve, revise/);
   refuse(['--option', 'approve', '--by', 'A', '--via', 'email', '--reason', 'r'], /--via must be one of terminal, agent, factory/);
   refuse(['--option', 'approve', '--via', 'agent', '--reason', 'r'], /requires --by/);
@@ -220,7 +220,7 @@ test('invalid answers change nothing and explain why [DESQ-010] [Test-type: Inte
   f.write(`${change}/proposal.md`, '# Proposal\n\nDo the thing.\n');
   f.answer(decision.id);
   refuse(['--option', 'revise', '--by', 'A', '--via', 'agent', '--reason', 'r'], /already answered[\s\S]*write a new request/);
-  assert.match(f.cliewen(['decision', 'answer', 'nothing-here', '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /Unknown decision: nothing-here/);
+  assert.match(f.automa(['decision', 'answer', 'nothing-here', '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /Unknown decision: nothing-here/);
 });
 
 test('every defined point uses ask without configuration [DESQ-011] [Test-type: Unit] [Case: defaults] [Coverage: positive]', () => {
@@ -239,7 +239,7 @@ test('auto, unknown points and unknown values are refused [DESQ-012] [Test-type:
 
 test('decision commands refuse a configuration with auto [DESQ-012] [Test-type: Integration] [Case: cli-policy] [Coverage: negative]', t => {
   const f = fixture(t, {settings: 'decisionPoints:\n  approve-proposal:\n    policy: auto\n'});
-  assert.match(f.cliewen(['decision', 'list'], {expected: 2}).stderr, /cannot be auto/);
+  assert.match(f.automa(['decision', 'list'], {expected: 2}).stderr, /cannot be auto/);
 });
 
 test('the automatic path records a policy decision only where a point allows it [DESQ-012] [Test-type: Unit] [Case: auto-path] [Coverage: negative]', t => {
@@ -275,7 +275,7 @@ test('a change without optional files binds its proposal alone [DESQ-013] [Test-
 });
 
 test('installed Delivery and Combined guidance asks for a decision request [DESQ-014] [Test-type: Integration] [Case: installed-guidance] [Coverage: positive]', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-guidance-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-decision-guidance-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   fs.mkdirSync(path.join(root, 'openspec/specs'), {recursive: true});
   fs.mkdirSync(path.join(root, 'openspec/changes'), {recursive: true});
@@ -284,7 +284,7 @@ test('installed Delivery and Combined guidance asks for a decision request [DESQ
   const installed = spawnSync(process.execPath, [cli, 'init'], {cwd: root, encoding: 'utf8', timeout: 30000});
   assert.equal(installed.status, 0, installed.stderr);
   const schema = name => parse(fs.readFileSync(path.join(root, `openspec/schemas/${name}/schema.yaml`), 'utf8'));
-  const delivery = schema('cliewen-delivery'), combined = schema('cliewen-all');
+  const delivery = schema('automa-delivery'), combined = schema('automa-all');
   const guidance = [
     /decision request --point approve-proposal --subject <change>/,
     /stop until they answer/,
@@ -308,11 +308,11 @@ test('the decision flow page names its decision point and setting [DESQ-015] [Te
   assert.match(diagrams[0], /approve-proposal/);
   assert.match(diagrams[0], /decisionPoints\.approve-proposal\.policy/);
   // Run the real Mermaid syntax check on the page in an isolated documentation root.
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-flow-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-decision-flow-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  fs.mkdirSync(path.join(root, '.cliewen-openspec'), {recursive: true});
+  fs.mkdirSync(path.join(root, '.automa'), {recursive: true});
   fs.mkdirSync(path.join(root, 'docs'), {recursive: true});
-  fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'documentationChecks:\n  mermaid: enforce\n  links: off\n  metadata: off\n');
+  fs.writeFileSync(path.join(root, '.automa/config.yaml'), 'documentationChecks:\n  mermaid: enforce\n  links: off\n  metadata: off\n');
   fs.writeFileSync(path.join(root, 'docs/decisions.md'), page);
   const result = spawnSync(process.execPath, [cli, 'docs', 'check', '--json'], {cwd: root, encoding: 'utf8', timeout: 60000});
   const report = JSON.parse(result.stdout);
@@ -322,23 +322,23 @@ test('the decision flow page names its decision point and setting [DESQ-015] [Te
 
 test('a request without a body source writes nothing [DESQ-001] [Test-type: Integration] [Case: missing-from] [Coverage: negative]', t => {
   const f = fixture(t);
-  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo'], {expected: 2}).stderr, /requires --from/);
-  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml', '--option', 'approve'], {expected: 2}).stderr, /--option not supported by decision request/);
-  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/decisions')), false);
+  assert.match(f.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo'], {expected: 2}).stderr, /requires --from/);
+  assert.match(f.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml', '--option', 'approve'], {expected: 2}).stderr, /--option not supported by decision request/);
+  assert.equal(fs.existsSync(path.join(f.root, '.automa/decisions')), false);
 });
 
 test('a malformed decision file stops the listing and names the file [DESQ-005] [Test-type: Integration] [Case: malformed-record] [Coverage: negative]', t => {
   const f = fixture(t);
   const decision = f.request();
   f.write(decision.path, f.read(decision.path) + 'surprise: true\n');
-  assert.match(f.cliewen(['decision', 'list', '--pending'], {expected: 2}).stderr, /Unknown \.cliewen-openspec\/decisions\/demo-approve-proposal\.yaml field: surprise/);
+  assert.match(f.automa(['decision', 'list', '--pending'], {expected: 2}).stderr, /Unknown \.automa\/decisions\/demo-approve-proposal\.yaml field: surprise/);
 });
 
 test('a copied decision file is refused instead of listed twice [DESQ-005] [Test-type: Integration] [Case: copied-record] [Coverage: negative]', t => {
   const f = fixture(t);
   const decision = f.request();
-  f.write('.cliewen-openspec/decisions/demo-approve-proposal-copy.yaml', f.read(decision.path));
-  assert.match(f.cliewen(['decision', 'list'], {expected: 2}).stderr, /demo-approve-proposal-copy\.yaml declares id demo-approve-proposal; the id must match the file name/);
+  f.write('.automa/decisions/demo-approve-proposal-copy.yaml', f.read(decision.path));
+  assert.match(f.automa(['decision', 'list'], {expected: 2}).stderr, /demo-approve-proposal-copy\.yaml declares id demo-approve-proposal; the id must match the file name/);
 });
 
 test('an answer stays answered while bound content is unchanged [DESQ-006] [Test-type: Integration] [Case: unchanged] [Coverage: positive]', t => {
@@ -378,14 +378,14 @@ test('a rebase that changes bound content makes the answer stale [DESQ-008] [Tes
 test('an answer with a placeholder statement is refused [DESQ-009] [Test-type: Integration] [Case: placeholder-statement] [Coverage: negative]', t => {
   const f = fixture(t);
   const decision = f.request();
-  assert.match(f.cliewen(['decision', 'answer', decision.id, '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r', '--statement', '<REQUIRED>'], {expected: 2}).stderr, /--statement still holds a template placeholder/);
+  assert.match(f.automa(['decision', 'answer', decision.id, '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r', '--statement', '<REQUIRED>'], {expected: 2}).stderr, /--statement still holds a template placeholder/);
   assert.equal(f.json(['decision', 'show', decision.id]).decision.state, 'pending');
 });
 
 test('a refused answer can be corrected and recorded [DESQ-010] [Test-type: Integration] [Case: corrected] [Coverage: positive]', t => {
   const f = fixture(t);
   const decision = f.request();
-  f.cliewen(['decision', 'answer', decision.id, '--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2});
+  f.automa(['decision', 'answer', decision.id, '--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2});
   const result = f.json(['decision', 'answer', decision.id, '--option', 'revise', '--by', 'A', '--via', 'terminal', '--reason', 'Needs a smaller scope.']);
   assert.equal(result.decision.answer.option, 'revise');
   assert.equal(result.decision.state, 'answered');
@@ -399,15 +399,15 @@ test('a decisionPoints value that is not a mapping is refused [DESQ-011] [Test-t
 test('a change directory without a proposal cannot be approved [DESQ-013] [Test-type: Integration] [Case: no-proposal] [Coverage: negative]', t => {
   const f = fixture(t);
   fs.rmSync(path.join(f.root, change, 'proposal.md'));
-  assert.match(f.cliewen(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /No proposal found for change demo/);
+  assert.match(f.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /No proposal found for change demo/);
 });
 
 async function schemas() {
   const {deliveryFiles} = await import('../dist/delivery.js');
   const {allFiles} = await import('../dist/all.js');
   return {
-    delivery: parse(deliveryFiles()['openspec/schemas/cliewen-delivery/schema.yaml']),
-    combined: parse(allFiles()['openspec/schemas/cliewen-all/schema.yaml']),
+    delivery: parse(deliveryFiles()['openspec/schemas/automa-delivery/schema.yaml']),
+    combined: parse(allFiles()['openspec/schemas/automa-all/schema.yaml']),
   };
 }
 const requestGuidance = /decision request --point approve-proposal/;
@@ -464,7 +464,7 @@ test('a pending request whose files changed is outdated [DESQ-021] [Test-type: I
   assert.deepEqual([view.state, view.changedPaths], ['outdated', [`${change}/specs/demo/spec.md`]]);
   assert.deepEqual(f.json(['decision', 'list']).decisions.map(d => d.state), ['outdated']);
   assert.deepEqual(f.json(['decision', 'list', '--pending']).decisions, []);
-  assert.match(f.cliewen(['decision', 'show', decision.id]).stdout, /state: outdated[\s\S]*changed since request: openspec\/changes\/demo\/specs\/demo\/spec\.md/);
+  assert.match(f.automa(['decision', 'show', decision.id]).stdout, /state: outdated[\s\S]*changed since request: openspec\/changes\/demo\/specs\/demo\/spec\.md/);
 });
 
 test('a pending request with unchanged files stays pending [DESQ-021] [Test-type: Integration] [Case: unchanged] [Coverage: negative]', t => {
@@ -482,7 +482,7 @@ test('pending and outdated requests are withdrawn [DESQ-022] [Test-type: Integra
   assert.deepEqual(withdrawn, {id: pending.id, path: pending.path, reason: 'Asked too early.'});
   assert.equal(fs.existsSync(path.join(f.root, pending.path)), false);
   f.write(`${change}/proposal.md`, '# Proposal\n\nRevised.\n');
-  assert.match(f.cliewen(['decision', 'withdraw', outdated.id, '--reason', 'Plan revised.']).stdout, /Withdrew demo-approve-proposal-2: removed .*\. Reason: Plan revised\./);
+  assert.match(f.automa(['decision', 'withdraw', outdated.id, '--reason', 'Plan revised.']).stdout, /Withdrew demo-approve-proposal-2: removed .*\. Reason: Plan revised\./);
   assert.deepEqual(f.json(['decision', 'list']).decisions, []);
 });
 
@@ -491,8 +491,8 @@ test('an answered decision cannot be withdrawn [DESQ-022] [Test-type: Integratio
   const decision = f.request();
   f.answer(decision.id);
   const before = f.read(decision.path);
-  assert.match(f.cliewen(['decision', 'withdraw', decision.id, '--reason', 'Changed my mind.'], {expected: 2}).stderr, /is answered and cannot be withdrawn/);
-  assert.match(f.cliewen(['decision', 'withdraw', decision.id], {expected: 2}).stderr, /requires --reason/);
+  assert.match(f.automa(['decision', 'withdraw', decision.id, '--reason', 'Changed my mind.'], {expected: 2}).stderr, /is answered and cannot be withdrawn/);
+  assert.match(f.automa(['decision', 'withdraw', decision.id], {expected: 2}).stderr, /requires --reason/);
   assert.equal(f.read(decision.path), before);
 });
 

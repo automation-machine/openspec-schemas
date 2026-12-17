@@ -1,7 +1,7 @@
-// Cliewen's entry in OpenSpec's `operations.archive.guidance` list in
+// Automa's entry in OpenSpec's `operations.archive.guidance` list in
 // openspec/config.yaml. OpenSpec's archive skill reads that list and nothing
 // from the change's schema, so this is where the acceptance guard reaches it.
-// An entry is Cliewen's when its text starts with the marker; everything else
+// An entry is Automa's when its text starts with the marker; everything else
 // in the file belongs to the project.
 //
 // Edits are text splices at the positions the YAML parser reports, never a
@@ -11,7 +11,7 @@
 import {parseDocument, isMap, isScalar, isSeq, type Document, type YAMLMap, type YAMLSeq} from 'yaml';
 import {instruction} from './schema-source.js';
 
-const marker = 'Cliewen:';
+const marker = 'Automa:';
 const archivePath = ['operations', 'archive', 'guidance'] as const;
 export const archiveEntry = (): string => instruction('base/instructions/archive-operations.md');
 
@@ -70,7 +70,7 @@ function insertAfter(source: string, node: {range?: [number, number, number] | n
 
 const indentOf = (source: string, node: {range?: [number, number, number] | null}): string => source.slice(lineStart(source, node.range![0]), node.range![0]);
 
-// The config text with Cliewen's entry present and current, or null when the
+// The config text with Automa's entry present and current, or null when the
 // text already is.
 export function withArchiveEntry(source: string): string | null {
   const {doc, found} = parse(source);
@@ -131,7 +131,7 @@ function reserialize(source: string, doc: Document, entry: string): string {
   return doc.toString({flowCollectionPadding: /[[{] /.test(source) || !/[[{]/.test(source)});
 }
 
-// The config text without Cliewen's entries, or null when it has none.
+// The config text without Automa's entries, or null when it has none.
 // Keys that become empty are removed with it.
 export function withoutArchiveEntry(source: string): string | null {
   const {doc, found} = parse(source);

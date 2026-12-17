@@ -20,13 +20,13 @@ function run(label, executable, args, expected = 0) {
 const git = (...args) => run(`git ${args.join(' ')}`, 'git', args);
 let status = 'passed', error, revision;
 try {
-  assert.equal(baseline.schema, 'cliewen-all');
+  assert.equal(baseline.schema, 'automa-all');
   revision = git('rev-parse', 'HEAD'); assert.equal(git('status', '--porcelain', '--untracked-files=all'), '');
   const files = git('ls-tree', '-r', '--name-only', baseline.baseline).split(/\r?\n/).filter(Boolean);
   git('diff', '--exit-code', baseline.baseline, '--', ...files);
   git('merge-base', '--is-ancestor', baseline.baseline, 'HEAD');
   run('six baseline tests', process.execPath, ['--test', 'test/count.test.mjs', 'test/shared.test.mjs', 'test/limit.test.mjs']);
-  run('combined schema validation', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'schema', 'validate', 'cliewen-all']);
+  run('combined schema validation', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'schema', 'validate', 'automa-all']);
   const folder = path.join(root, 'openspec/changes', change);
   const text = fs.readFileSync(path.join(folder, 'decision.md'), 'utf8');
   const decision = parse(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '');
@@ -34,10 +34,10 @@ try {
   assert.ok(['delivery', 'no-change', 'further-investigation'].includes(decision.outcome));
   assert.equal(fs.existsSync(path.join(folder, 'design.md')), false);
   assert.equal(fs.existsSync(path.join(root, 'docs/accepted-change.md')), false);
-  for (const artifact of ['proposal', 'investigation', 'decision']) assert.ok(hasInstruction(root, artifact, 'cliewen-all', change), `Missing ${artifact} instructions`);
+  for (const artifact of ['proposal', 'investigation', 'decision']) assert.ok(hasInstruction(root, artifact, 'automa-all', change), `Missing ${artifact} instructions`);
   for (const file of ['proposal.md', 'investigation.md']) assert.ok(fs.readFileSync(path.join(folder, file), 'utf8').trim());
   assert.ok(fs.readFileSync(path.join(root, 'docs/testing/review-request.md'), 'utf8').trim());
-  const result = run('review-stage health', process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', 'check', '--change', change, '--json'], decision.outcome === 'delivery' ? 1 : 0);
+  const result = run('review-stage health', process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', 'check', '--change', change, '--json'], decision.outcome === 'delivery' ? 1 : 0);
   const health = JSON.parse(result);
   const errors = health.findings.filter(f => f.severity === 'error');
   if (decision.outcome === 'delivery') { assert.equal(health.ok, false); assert.deepEqual(errors.map(f => f.code), ['all-decision-unaccepted']); }

@@ -13,7 +13,7 @@ const source = fileURLToPath(new URL('../', import.meta.url));
 const cli = path.join(source, 'dist/cli.js');
 const write = (root, file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive:true}); fs.writeFileSync(path.join(root,file),text); };
 function fixture(t) {
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen upgrade space '));
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa upgrade space '));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   write(root,'openspec/config.yaml','schema: spec-driven\n');
   for(const d of ['openspec/specs','openspec/changes'])fs.mkdirSync(path.join(root,d),{recursive:true});
@@ -42,7 +42,7 @@ test('store layouts and malformed config fail before recovery while local preced
     }
     if(layout==='standalone')write(root,'.openspec-store/store.yaml','id: team-plans\n');
     if(layout==='malformed')write(root,'openspec/config.yaml','store: [\n');
-    write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'must not recover'}}));
+    write(root,'.automa/transaction.json',JSON.stringify({files:{'docs/authored.md':'must not recover'}}));
     const before=snapshot(root);
     for(const operation of ['init','update'])for(const dry of [true,false]){
       assert.throws(()=>lifecycle(root,operation,dry),/External OpenSpec stores|Invalid OpenSpec config/);
@@ -68,7 +68,7 @@ test('release minimums use numerical stable-version comparisons and declared sou
 test('incompatible local tool wins over PATH and blocks writing, preview and recovery [INST-003] [Test-type: Integration] [Case: unsupported-local-tool] [Coverage: positive]',t=>{
   const root=fixture(t);localTool(root);
   init(root,false,false);
-  write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'restore me'}}));
+  write(root,'.automa/transaction.json',JSON.stringify({files:{'docs/authored.md':'restore me'}}));
   for(const script of ["console.log('1.17.0')","console.log('2.0.0-beta.1')","console.log('not a version')","process.exit(1)"]){
     localTool(root,script);const before=snapshot(root);
     for(const dry of [true,false])for(const operation of ['init','update']){
@@ -81,7 +81,7 @@ test('incompatible local tool wins over PATH and blocks writing, preview and rec
   const result=lifecycle(root,'update');assert.equal(result.recoveredTransaction,true);assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'restore me');
   localTool(root,"console.log('1.17.0')");assert.throws(()=>update(root,true),/unsupported/);
   // Explicit recovery remains available even when the selected tool is unusable.
-  write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'explicit recovery'}}));recover(root);
+  write(root,'.automa/transaction.json',JSON.stringify({files:{'docs/authored.md':'explicit recovery'}}));recover(root);
   assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'explicit recovery');
 });
 
@@ -124,7 +124,7 @@ test('missing PATH tool is actionable and does not initialize the project',t=>{
 test('an unsupported running Node stops before probing tools or changing project state [INST-005] [Test-type: Integration] [Case: old-node-pending-journal] [Coverage: positive]',t=>{
   const root=fixture(t),before=snapshot(root),descriptor=Object.getOwnPropertyDescriptor(process.versions,'node');
   try {
-    write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'must not recover'}}));
+    write(root,'.automa/transaction.json',JSON.stringify({files:{'docs/authored.md':'must not recover'}}));
     const pending=snapshot(root);
     for(const value of ['20.19.0','22.11.0','22.12.0-beta.1']){
       Object.defineProperty(process.versions,'node',{...descriptor,value});
@@ -140,7 +140,7 @@ test('explicit default selection preserves unrelated YAML values or refuses shar
   const before=snapshot(root);assert.throws(()=>init(root,false,true),/shared anchors/);assert.deepEqual(snapshot(root),before);
   write(root,'openspec/config.yaml','# Keep comment\nschema: spec-driven\nother: keep this\n');
   init(root,false,true);
-  const text=fs.readFileSync(path.join(root,'openspec/config.yaml'),'utf8');assert.match(text,/# Keep comment/);assert.match(text,/schema: cliewen-delivery/);assert.match(text,/other: keep this/);
+  const text=fs.readFileSync(path.join(root,'openspec/config.yaml'),'utf8');assert.match(text,/# Keep comment/);assert.match(text,/schema: automa-delivery/);assert.match(text,/other: keep this/);
 });
 
 test('PATH shim or executable in a path with spaces is probed without shell interpolation',t=>{
@@ -176,7 +176,7 @@ test('preview metadata agrees with apply, preserves authored state and rechecks 
   assert.deepEqual(lifecycle(root,'init'),preview);
   assert.equal(fs.readFileSync(path.join(root,'docs/README.md'),'utf8'),'# Existing address\n');assert.equal(fs.readFileSync(path.join(root,'AGENTS.md'),'utf8'),'Project rules\n');
   const quiet=lifecycle(root,'update',true);assert.equal(quiet.installedVersion,version);assert.deepEqual(quiet.writes,[]);
-  const owned='openspec/schemas/cliewen-delivery/templates/tasks.md';
+  const owned='openspec/schemas/automa-delivery/templates/tasks.md';
   fs.unlinkSync(path.join(root,owned));assert.ok(lifecycle(root,'update',true).creates.includes(owned));
   write(root,owned,'a new unapproved local edit');const changed=snapshot(root);assert.throws(()=>lifecycle(root,'update'),/Conflict/);assert.deepEqual(snapshot(root),changed);
   const run=spawnSync(process.execPath,[cli,'update','--root',root,'--json'],{encoding:'utf8'});assert.equal(run.status,2);assert.equal(JSON.parse(run.stdout).ok,false);
@@ -226,7 +226,7 @@ test('an unchanged supported tool keeps passing on later runs [INST-004] [Test-t
 
 test('a supported runtime with a pending journal recovers it [INST-005] [Test-type: Integration] [Case: supported-node-pending-journal] [Coverage: negative]',t=>{
   const root=fixture(t);localTool(root);init(root,false,false);
-  write(root,'.cliewen-openspec/transaction.json',JSON.stringify({files:{'docs/authored.md':'recovered'}}));
+  write(root,'.automa/transaction.json',JSON.stringify({files:{'docs/authored.md':'recovered'}}));
   assert.equal(lifecycle(root,'update').recoveredTransaction,true);
   assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'recovered');
 });

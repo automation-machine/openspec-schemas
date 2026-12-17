@@ -13,7 +13,7 @@ import {expandDocumentation} from './lib/doc-includes.mjs';
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [phase, location, selectedProfile, ...extra] = process.argv.slice(2);
 if (!['prepare', 'walkthrough', 'review'].includes(phase) || extra.length || (phase !== 'prepare' && selectedProfile) || (location && !path.isAbsolute(location))) throw Error('Use node scripts/run-guide-walkthrough.mjs prepare [ABSOLUTE_NEW_DIRECTORY] [PROFILE] or walkthrough|review ABSOLUTE_TRIAL_DIRECTORY');
-const root = location ?? (phase === 'prepare' ? path.join(os.tmpdir(), `cliewen-guide-${Date.now()}`) : undefined);
+const root = location ?? (phase === 'prepare' ? path.join(os.tmpdir(), `automa-guide-${Date.now()}`) : undefined);
 if (!root) throw Error('Specify the prepared trial directory');
 const relative = path.relative(source, root);
 if (!relative || (!relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))) throw Error('Trial must be outside the source checkout');

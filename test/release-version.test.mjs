@@ -6,15 +6,15 @@ import path from 'node:path';
 import {init,update,uninstall,check,version} from '../dist/core.js';
 
 test('lifecycle rejects other manifest versions without altering authored or installed files',t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-release-version-'));
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa-release-version-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const write=(file,text)=>{const target=path.join(root,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,text);};
   write('openspec/config.yaml','schema: spec-driven\n');
   for(const dir of ['openspec/specs','openspec/changes'])fs.mkdirSync(path.join(root,dir),{recursive:true});
   init(root,false,false);
-  write('.cliewen-openspec/config.yaml','features: {evidence: false}\n');
+  write('.automa/config.yaml','features: {evidence: false}\n');
   write('docs/authored.md','# Keep this project document\n');
-  const manifestFile=path.join(root,'.cliewen-openspec/manifest.json');
+  const manifestFile=path.join(root,'.automa/manifest.json');
   const current=fs.readFileSync(manifestFile,'utf8');
   const original=JSON.parse(current);
   assert.equal(original.version,version);

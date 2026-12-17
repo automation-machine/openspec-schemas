@@ -2,7 +2,7 @@ import {stringify} from 'yaml';
 import {template, instruction, deliveryTestingInstruction, routing} from './schema-source.js';
 
 export function allFiles(): Record<string, string> {
-  const base = 'openspec/schemas/cliewen-all/';
+  const base = 'openspec/schemas/automa-all/';
   const approval = instruction('all/instructions/approval.md');
   const decisionRequests = instruction('base/instructions/decision-requests.md');
   const artifacts = [
@@ -19,7 +19,7 @@ export function allFiles(): Record<string, string> {
     return {...artifact, instruction: [routing, approval, instruction(`all/instructions/${artifact.id}.md`), shared].filter(Boolean).join(' ')};
   });
   return {
-    [base + 'schema.yaml']: stringify({name: 'cliewen-all', version: 1, description: 'Investigation through delivery or explicit no-delivery closure in one change', artifacts,
+    [base + 'schema.yaml']: stringify({name: 'automa-all', version: 1, description: 'Investigation through delivery or explicit no-delivery closure in one change', artifacts,
       apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, approval, instruction('all/instructions/apply.md'), instruction('base/instructions/plan-approval-check.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ')}}),
     [base + 'templates/proposal.md']: template('all/templates/proposal.md'),
     [base + 'templates/investigation.md']: template('discovery/templates/investigation.md'),

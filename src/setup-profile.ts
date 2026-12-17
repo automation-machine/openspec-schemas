@@ -20,7 +20,7 @@ export async function selectSetupProfile(root: string, selected: string | undefi
       const explanation = basis.settings === undefined
         ? 'Assign acceptance IDs locally. Agents are asked to test each implementation task and collect evidence. Test quality and lifecycle findings are advisory. Set up CI separately if you use it.'
         : 'Keep your current settings if you choose a profile later.';
-      process.stderr.write(`${explanation}\nSee all settings at https://cliewen-openspec.github.io/guide/configuration.html#full-defaults\n`);
+      process.stderr.write(`${explanation}\nSee all settings at https://automation-machine.dev/guide/configuration.html#full-defaults\n`);
       const choice = (await ask('How do you work on this project? Solo / Team / Choose later [later]: ')).trim().toLowerCase();
       if (!choice || choice === 'later' || choice === 'choose later') return;
       profile = setupProfile(choice);
@@ -34,7 +34,7 @@ export async function selectSetupProfile(root: string, selected: string | undefi
     const reviewRecommended = profile === 'team' && sharedReview && !basis.review;
     const recommendations = [];
     if (concurrent && !basis.coordinated) {
-      recommendations.push('Preview Git coordination with cliewen-openspec ac coordinate REMOTE. Concurrent allocation needs a shared authority.');
+      recommendations.push('Preview Git coordination with automa ac coordinate REMOTE. Concurrent allocation needs a shared authority.');
     }
     if (profile === 'team') recommendations.push('Use the project’s existing integration policy for review and CI.');
     if (reviewRecommended) recommendations.push('Enable features.review for agents to prepare changes for team review (false → true).');

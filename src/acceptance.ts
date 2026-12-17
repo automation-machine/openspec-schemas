@@ -28,7 +28,7 @@ export function touchedChanges(root: string, base: string, candidate: string, de
 export type ChangeResult = {change: string; needsAcceptance: boolean; status: 'accepted' | 'not-needed' | 'missing'; reason: string; decision?: string};
 export type CheckResult = {version: 1; base: string; candidate: string; result: 'pass' | 'fail'; message: string; changes: ChangeResult[]};
 
-const settingsFile = '.cliewen-openspec/config.yaml';
+const settingsFile = '.automa/config.yaml';
 
 // Settings as committed at a commit, so a candidate cannot change the rules
 // that check it; a commit without the file uses the defaults.
@@ -98,7 +98,7 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
 // decision files and test review records (closure writes one per capability). Other changes there are checked on their own, so changes
 // accepted together can be archived one push at a time. The accepted base must
 // be in the base's history, so one push still integrates one accepted state.
-const reviewsDirectory = '.cliewen-openspec/reviews/';
+const reviewsDirectory = '.automa/reviews/';
 function archivedAfterAcceptance(root: string, base: string, candidate: string, accepted: DecisionRecord[]): string | null {
   const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith(reviewsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/');
   for (const record of accepted) {

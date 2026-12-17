@@ -1,7 +1,7 @@
 // Decision requests (Decision 036): pending questions with options, evidence,
 // risks and a recommendation, answered through one command and bound to the
-// exact content they concern. Records are data in .cliewen-openspec/decisions/;
-// the ask/auto policy is a setting in .cliewen-openspec/config.yaml.
+// exact content they concern. Records are data in .automa/decisions/;
+// the ask/auto policy is a setting in .automa/config.yaml.
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -12,7 +12,7 @@ import {normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js
 import {commitOf, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
 import {withStateLock} from './state-lock.js';
 
-export const decisionDirectory = '.cliewen-openspec/decisions';
+export const decisionDirectory = '.automa/decisions';
 export const trustLimit = 'The answerer\'s identity is declared, not authenticated: the record shows who was named as answering, not who actually did.';
 const kebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const optionId = /^[a-z][a-z0-9-]*$/;

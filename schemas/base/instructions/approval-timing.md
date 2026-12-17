@@ -1,1 +1,1 @@
-Plan approval is asked once, after tasks.md, when every planning artifact exists. Writing this proposal does not need it, and a stop after the proposal comes from OpenSpec's own flow, not from a Cliewen approval.
+Plan approval is asked once, after tasks.md, when every planning artifact exists. Writing this proposal does not need it, and a stop after the proposal comes from OpenSpec's own flow, not from an Automa approval.

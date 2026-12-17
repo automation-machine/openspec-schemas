@@ -2,13 +2,13 @@
 
 ## What the product is
 
-Cliewen extends [OpenSpec](https://openspec.dev/) to help people and agents trace what a product does back to why it was built. It connects goals and decisions to specifications, implementation and evidence so a reviewer can see what changed, what supports each claim and what remains uncertain.
+Automa extends [OpenSpec](https://openspec.dev/) to help people and agents trace what a product does back to why it was built. It connects goals and decisions to specifications, implementation and evidence so a reviewer can see what changed, what supports each claim and what remains uncertain.
 
 The long-term goal is to support the entire development phase, including work carried out by agents in a fully automated software factory.
 
 ## Whom it serves
 
-Individual developers and teams use Cliewen to build and maintain software. Architects and reviewers need to understand the consequences of a change before accepting it. New contributors, agents and auditors need to recover the reasoning later, even if the original team and tools are gone.
+Individual developers and teams use Automa to build and maintain software. Architects and reviewers need to understand the consequences of a change before accepting it. New contributors, agents and auditors need to recover the reasoning later, even if the original team and tools are gone.
 
 ## The problem
 
@@ -18,13 +18,13 @@ Agents can produce plausible changes faster than people can review them. A passi
 
 The repository documentation is authoritative for product intent, decisions and expected behavior. Each change updates the documents it affects. Current specs describe accepted behavior, decision records preserve the reasons for important choices, and Git records how the documents evolved.
 
-Cliewen aims to make the links from intent to acceptance criteria and evidence machine-checkable. For example, a project may require an export to omit private fields. A check can confirm that a linked test passed for the proposed revision. A reviewer still needs to judge whether the test examines the exported fields or merely checks that a file exists.
+Automa aims to make the links from intent to acceptance criteria and evidence machine-checkable. For example, a project may require an export to omit private fields. A check can confirm that a linked test passed for the proposed revision. A reviewer still needs to judge whether the test examines the exported fields or merely checks that a file exists.
 
 ## In and out of scope
 
-Cliewen supports development from vision and goals through architecture, design and specs to code, configuration, documentation and verification. An existing project should be able to adopt it one change at a time, marking inferred intent for review.
+Automa supports development from vision and goals through architecture, design and specs to code, configuration, documentation and verification. An existing project should be able to adopt it one change at a time, marking inferred intent for review.
 
-In a software factory, Cliewen provides the development workflow, checks and decision requests. The factory assigns and coordinates agents. Infrastructure, deployment and project scheduling are outside Cliewen's scope.
+In a software factory, Automa provides the development workflow, checks and decision requests. The factory assigns and coordinates agents. Infrastructure, deployment and project scheduling are outside Automa's scope.
 
 ## Constraints on direction
 
@@ -38,7 +38,7 @@ In a software factory, Cliewen provides the development workflow, checks and dec
 
 - A reviewer can [explain the purpose of a change and identify gaps in the evidence](goals/accepted-work-is-traceable.md) without the original conversation.
 - A team can start with one feature in an established project. A year later, [the documentation still reflects the team's intent](goals/docs-are-the-source-of-truth.md).
-- A team can [remove Cliewen and OpenSpec](goals/knowledge-outlives-the-tool.md) and still explain why a behavior was accepted.
+- A team can [remove Automa and OpenSpec](goals/knowledge-outlives-the-tool.md) and still explain why a behavior was accepted.
 
 ## Open questions
 

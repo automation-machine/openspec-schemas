@@ -3,11 +3,11 @@ type: guide
 ---
 # From proposal to archive
 
-Choose `cliewen-delivery` when you understand the problem and are ready to specify and implement a change. OpenSpec uses one schema per change. The default schema in `openspec/config.yaml` applies to new changes; changing it does not rewrite an existing change's schema selection.
+Choose `automa-delivery` when you understand the problem and are ready to specify and implement a change. OpenSpec uses one schema per change. The default schema in `openspec/config.yaml` applies to new changes; changing it does not rewrite an existing change's schema selection.
 
 ## Choose the next delivery
 
-The version 0.2.0 adds work-scoping guidance and installs `.cliewen-openspec/planning.md`. Evaluate a local build in a separate project or follow the supported published-0.1.0 resource-refresh route in [the update guide](updating.md). General project-content migrations remain outside that route.
+The version 0.2.0 adds work-scoping guidance and installs `.automa/planning.md`. Evaluate a local build in a separate project or follow the supported published-0.1.0 resource-refresh route in [the update guide](updating.md). General project-content migrations remain outside that route.
 
 Start with the smallest result that can be understood and verified together. New behavior, changed requirements, or material design choices usually need an OpenSpec change. A small correction restoring documented behavior can use relevant checks without a new proposal. Reassess if investigation expands the scope. Small implementation tasks can stay within one change; genuinely independent changes can proceed in parallel.
 
@@ -17,7 +17,7 @@ For consequential choices, identify the riskiest assumption, an alternative, a c
 
 ### Keep the user's outcome in view
 
-Version 0.2.0 adds `.cliewen-openspec/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. Keep unknown intent and success measures unknown until there is a source for them.
+Version 0.2.0 adds `.automa/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. Keep unknown intent and success measures unknown until there is a source for them.
 
 A project can also keep its direction in two known places under `docsRoot`. Agents read them before proposing or scoping work:
 
@@ -54,7 +54,7 @@ In Delivery and Combined, describe the user's situation when it helps you narrow
 
 A journey is useful when a user needs several capabilities to achieve an outcome. Keep behavioral rules in OpenSpec and link to them by descriptive title. For a small correction, the existing explanation is often enough; no new document or interview is required.
 
-This illustrative invoicing example has a proposed outcome: a reviewer can pass the selected paid-invoice totals to an accountant without entering the totals again. It describes an example product, not a Cliewen feature or observed user feedback:
+This illustrative invoicing example has a proposed outcome: a reviewer can pass the selected paid-invoice totals to an accountant without entering the totals again. It describes an example product, not an Automa feature or observed user feedback:
 
 ```mermaid
 flowchart LR
@@ -76,7 +76,7 @@ During review and closure, reconcile affected explanations with actual behavior.
 
 ### Select relevant project knowledge
 
-Guided context selection is the default. After upgrading the package, refresh the installed guidance with `cliewen-openspec update`. An explicit `contextSelection: {mode: off}` in `.cliewen-openspec/config.yaml` disables the extra pass and stays preserved during updates. It changes guidance for subsequent instruction retrieval, not existing proposals or documents.
+Guided context selection is the default. After upgrading the package, refresh the installed guidance with `automa update`. An explicit `contextSelection: {mode: off}` in `.automa/config.yaml` disables the extra pass and stays preserved during updates. It changes guidance for subsequent instruction retrieval, not existing proposals or documents.
 
 For an invoice export, the agent can use OpenSpec's spec inventory and focused overview, read the relevant scenarios, then select the current encoding decision and an applicable data-preservation constraint from existing indexes. Filenames, folders, README overviews, headings and frontmatter such as `title`, `status` and `scope` help select candidates under the project's conventions. A superseded encoding decision is historical context. A broken link to a required constraint is a gap to resolve; it does not justify inventing that constraint or reading every document.
 
@@ -118,7 +118,7 @@ For consequential unresolved choices, you can request the optional [grill-me int
 
 ## Try a prototype when it can answer a question
 
-Version 0.2.0 adds optional prototype guidance in `.cliewen-openspec/prototyping.md`. No new configuration flag or schema is needed.
+Version 0.2.0 adds optional prototype guidance in `.automa/prototyping.md`. No new configuration flag or schema is needed.
 
 The agent first inspects available evidence and clarifies what it can. If material uncertainty remains that needs something concrete to try, it can suggest a bounded experiment. The suggestion states the question, expected learning, estimated effort, workspace, outputs, useful resource limits, and the decision it will inform. You choose whether to proceed. You can also request a prototype directly. Already agreed scope needs no repeated permission; a clear task proceeds without a prototype or interview.
 
@@ -129,7 +129,7 @@ For example, you might authorize two small lookup implementations using syntheti
 OpenSpec's explore mode does not write code. When discussion reaches an agreed experiment, follow its native handoff and capture-confirmation rules. The recommended route is a short discovery change:
 
 ```sh
-npx --no-install openspec new change compare-lookup-options --schema cliewen-discovery
+npx --no-install openspec new change compare-lookup-options --schema automa-discovery
 npx --no-install openspec instructions proposal --change compare-lookup-options --json
 ```
 
@@ -157,13 +157,13 @@ Optional grill-me can help clarify choices before or after an experiment. The us
 
 | Step | Tool or person | Result |
 |---|---|---|
-| Initialize | OpenSpec, then Cliewen CLI | Project structure, installed schema, templates, and config |
+| Initialize | OpenSpec, then Automa CLI | Project structure, installed schema, templates, and config |
 | Plan | You and your coding agent | Proposal, delta specs, design, and tasks |
-| Allocate IDs | Cliewen CLI | Persistent registry entries used in scenarios and test titles |
+| Allocate IDs | Automa CLI | Persistent registry entries used in scenarios and test titles |
 | Implement | Coding agent or developer | Code, tests, and relevant documentation |
 | Review and commit | Developer and Git | Reviewed inputs at a clean revision |
 | Collect evidence | Reference test adapter | Execution report for that revision |
-| Check | Cliewen CLI | Installation and evidence findings |
+| Check | Automa CLI | Installation and evidence findings |
 | Archive | OpenSpec | Permanent specs and an archived change |
 
 ```mermaid
@@ -206,7 +206,7 @@ The agent can fix a clear omission within scope. The scope owner can accept an a
 
 After reviewing the plan, the agent briefly rates how clear the requested result is and how feasible it is to deliver and verify. With the default threshold of 3 out of 4, a difficult change can proceed if the behavior and verification are clear. When a score falls below the threshold, the agent checks what it already knows and pauses the affected work if it still needs an answer.
 
-For example, a ticket says to export an empty result but leaves the output format open. The agent can ask whether the CSV should contain column headers. With authorized access, it records the question, the OpenSpec change, and the paths to Cliewen's planning and configuration files on the ticket. It uses the project's waiting status.
+For example, a ticket says to export an empty result but leaves the output format open. The agent can ask whether the CSV should contain column headers. With authorized access, it records the question, the OpenSpec change, and the paths to Automa's planning and configuration files on the ticket. It uses the project's waiting status.
 
 When an answer arrives, the next agent reads it on the ticket and updates the empty-export requirement and its test. The existing nonempty export stays as specified. If a ticket update is unavailable, the agent leaves the question and the pending update in the handoff.
 
@@ -222,7 +222,7 @@ Give references descriptive names, such as "ADR-025: Keep exports synchronous", 
 
 Write natural prose using the fewest words that preserve meaning and required detail. This guidance applies whether or not a writing skill is available. Automatic Humanizer detection and installation suggestions are planned; the alpha does not implement them.
 
-Use `docs/` for explanations that still matter after archive. A small formatter may need only a README API example. A choice that constrains future work may need a Decision Record created from `.cliewen-openspec/templates/decision.md`. Agent-authored choices start proposed; human agreement permits acceptance.
+Use `docs/` for explanations that still matter after archive. A small formatter may need only a README API example. A choice that constrains future work may need a Decision Record created from `.automa/templates/decision.md`. Agent-authored choices start proposed; human agreement permits acceptance.
 
 Use embedded Mermaid when it explains a structure or flow more clearly than prose alone, such as a request sequence, state transitions, or dependencies. Include a short explanation of the diagram's main point and maintain it with the surrounding text. Mermaid guidance is enabled by default through `features.mermaid`.
 
@@ -279,11 +279,11 @@ Version 0.1.0 and version 0.2.0 check [test quality and lifecycle](../testing/te
 
 A passing `check` confirms that the configured report matches the scenario references and current clean Git revision, with no blocking findings. Review the assertions as well: a test that only checks that an output exists may not prove the scenario.
 
-Cliewen's instruction to check evidence is guidance. The alpha does not intercept OpenSpec's archive command. After archive, commit the new state and regenerate evidence before checking permanent specs. The [first-change guide](getting-started.md#7-archive-and-refresh-evidence) shows the commands.
+Automa's instruction to check evidence is guidance. The alpha does not intercept OpenSpec's archive command. After archive, commit the new state and regenerate evidence before checking permanent specs. The [first-change guide](getting-started.md#7-archive-and-refresh-evidence) shows the commands.
 
 ## Inspect required CI checks
 
-Use `cliewen-openspec ci inspect` during integration review. Select your repository and expected checks in [CI-inspection settings](../configuration.md#ci-requirement-inspection-in-development-source), then run the command when those requirements matter to the work.
+Use `automa ci inspect` during integration review. Select your repository and expected checks in [CI-inspection settings](../configuration.md#ci-requirement-inspection-in-development-source), then run the command when those requirements matter to the work.
 
 A solo project might select its test check; a team might also select lint or another required check. Both retain their own branch and approval policies. Inspection defaults to advisory and reports observed, missing or unknown requirements. Visible bypass exceptions and hidden information remain separate from the requirement itself. Keep the actual target, time and limitations in a useful handoff; no separate report is required.
 
@@ -291,7 +291,7 @@ Green CI establishes a run result. Inspection asks whether the host requires the
 
 ## Close the change and preserve useful knowledge
 
-Version 0.2.0 installs `.cliewen-openspec/closure.md` and links it from all three workflows' implementation instructions. The reference brings together the project's enabled documentation, decision, learning, planning, test-review, and evidence responsibilities. It requests agent review; it does not enforce document accuracy or intercept archive.
+Version 0.2.0 installs `.automa/closure.md` and links it from all three workflows' implementation instructions. The reference brings together the project's enabled documentation, decision, learning, planning, test-review, and evidence responsibilities. It requests agent review; it does not enforce document accuracy or intercept archive.
 
 Before archive, compare the actual delivery with its agreed scope, maintain affected explanations and decisions, and preserve useful findings. Existing feature settings apply independently. For example, disabled planning skips ticket access, and disabled learnings preserve existing notes without requesting new ones. Routine work need not create a closure report, decision, or lesson.
 
@@ -299,7 +299,7 @@ A delivery follows its existing test and evidence contract. Discovery and combin
 
 ### Limit follow-up code reviews
 
-The default is one review of the requested changes, including their intent. To allow up to three rounds, add this setting to `.cliewen-openspec/config.yaml`:
+The default is one review of the requested changes, including their intent. To allow up to three rounds, add this setting to `.automa/config.yaml`:
 
 ```yaml
 review:
@@ -320,19 +320,19 @@ This runs as part of agent-led closure. A direct `openspec archive` command does
 
 ### Archive from OpenSpec's own skill
 
-OpenSpec's archive skill reads the schema's text for nothing. It reads only the project's `operations.archive.guidance` in `openspec/config.yaml`. Without a pointer there, an agent asked to "archive the change" skips Cliewen's acceptance step. [An agent trial](../testing/decision-guidance-agent-001.md) and [the lifecycle investigation](../../openspec/changes/archive/2026-12-14-hook-into-openspec-lifecycle/investigation.md) saw this.
+OpenSpec's archive skill reads the schema's text for nothing. It reads only the project's `operations.archive.guidance` in `openspec/config.yaml`. Without a pointer there, an agent asked to "archive the change" skips Automa's acceptance step. [An agent trial](../testing/decision-guidance-agent-001.md) and [the lifecycle investigation](../../openspec/changes/archive/2026-12-14-hook-into-openspec-lifecycle/investigation.md) saw this.
 
-`init` and `update` therefore add one entry to that list. It starts with "Cliewen:" and applies to changes on `cliewen-delivery`, `cliewen-discovery` and `cliewen-all`. It tells the agent to archive only a result the judge accepted, to request acceptance and stop otherwise, and to read `.cliewen-openspec/closure.md` for the acceptance steps and for the work after the archive, including integration.
+`init` and `update` therefore add one entry to that list. It starts with "Automa:" and applies to changes on `automa-delivery`, `automa-discovery` and `automa-all`. It tells the agent to archive only a result the judge accepted, to request acceptance and stop otherwise, and to read `.automa/closure.md` for the acceptance steps and for the work after the archive, including integration.
 
 ```yaml
 operations:
   archive:
     guidance:
       - Your own guidance stays here
-      - "Cliewen: For a change that uses cliewen-delivery, ..."
+      - "Automa: For a change that uses automa-delivery, ..."
 ```
 
-Cliewen owns only entries that start with "Cliewen:". `update` replaces that entry when its wording changes, and `uninstall` removes it, together with `guidance`, `archive` and `operations` when they become empty. Your other entries, other keys and comments stay. If `operations` or `guidance` has a different shape than a mapping and a list, `init` and `update` stop and write nothing, so you can fix the file first.
+Automa owns only entries that start with "Automa:". `update` replaces that entry when its wording changes, and `uninstall` removes it, together with `guidance`, `archive` and `operations` when they become empty. Your other entries, other keys and comments stay. If `operations` or `guidance` has a different shape than a mapping and a list, `init` and `update` stop and write nothing, so you can fix the file first.
 
 For an active change, inspect what OpenSpec returns:
 
@@ -340,7 +340,7 @@ For an active change, inspect what OpenSpec returns:
 npx --no-install openspec instructions archive --change add-csv-export --json
 ```
 
-The `operationGuidance` array should include the Cliewen entry and your own. The name must identify an existing active change; replace `add-csv-export` with your change. Native paths, archive steps, explicit choices, and project policy remain controlling. Standalone-store layouts are outside the tested scope.
+The `operationGuidance` array should include the Automa entry and your own. The name must identify an existing active change; replace `add-csv-export` with your change. Native paths, archive steps, explicit choices, and project policy remain controlling. Standalone-store layouts are outside the tested scope.
 
 This reaches agents that use an OpenSpec archive skill. Running `openspec archive` directly does not execute the reference, so request the review yourself before and after that command. For plan approval, the apply step needs no config entry: OpenSpec's apply skill already receives the schema's apply instruction, which checks the approval before implementation.
 

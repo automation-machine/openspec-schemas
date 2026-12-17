@@ -9,7 +9,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
 
 test('ordinary CLI commands avoid documentation parsers and the docs command loads them',t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-cli-loading-'));
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa-cli-loading-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const bootstrap=path.join(root,'register.mjs');
   fs.writeFileSync(bootstrap,"import {register} from 'node:module'; register(new URL('./deny-parser.mjs',import.meta.url),import.meta.url);\n");

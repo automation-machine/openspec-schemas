@@ -8,7 +8,7 @@ import {spawnSync} from 'node:child_process';
 import {init, check} from '../dist/core.js';
 
 test('change-scoped evidence filters results but preserves failures across the full run', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-scope-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-scope-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), text); };
   const run = (exe, args, expected = 0) => {
@@ -29,7 +29,7 @@ test('change-scoped evidence filters results but preserves failures across the f
   const commit = () => { run('git', ['add', '.']); run('git', ['commit', '-m', 'Fixture']); };
   commit();
   const adapter = fileURLToPath(new URL('../adapters/node-test.mjs', import.meta.url));
-  const reportPath = path.join(root, '.cliewen-openspec/evidence.json');
+  const reportPath = path.join(root, '.automa/evidence.json');
   const collect = (args = ['--change', 'first-change', 'shared.test.cjs'], expected = 0) => run(process.execPath, [adapter, ...args], expected);
   const report = () => JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   collect();

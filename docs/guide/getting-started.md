@@ -9,13 +9,13 @@ The commands follow a prepared example without a coding agent. For an agent-auth
 
 ## 1. Build the candidate package
 
-This walkthrough builds a local `0.8.2` tarball and uses the CSV examples from the same checkout. To use the release in your own project, install `cliewen-openspec@0.8.2` from npm.
+This walkthrough builds a local `0.8.2` tarball and uses the CSV examples from the same checkout. To use the release in your own project, install `@automation-machine/automa@0.8.2` from npm.
 
 From an empty parent directory, clone the source repository and build the package:
 
 ```sh
-git clone https://github.com/cliewen-openspec/cliewen-openspec.git
-cd cliewen-openspec
+git clone https://github.com/automation-machine/openspec-schemas.git
+cd openspec-schemas
 npm pkg get version
 git rev-parse HEAD
 ```
@@ -28,7 +28,7 @@ npm test
 npm pack
 ```
 
-Continue once the tests pass and `npm pack` produces `cliewen-openspec-0.8.2.tgz`. The commands below assume the clone and pilot are sibling directories.
+Continue once the tests pass and `npm pack` produces `automation-machine-automa-0.8.2.tgz`. The commands below assume the clone and pilot are sibling directories.
 
 ## 2. Create the pilot
 
@@ -36,12 +36,12 @@ From the source repository, move up one directory and create the pilot:
 
 ```sh
 cd ..
-mkdir cliewen-pilot
-cd cliewen-pilot
+mkdir automa-pilot
+cd automa-pilot
 git init -b main
 npm init -y
 npm install --save-dev @fission-ai/openspec@2.4.1
-npm install --save-dev ../cliewen-openspec/cliewen-openspec-0.8.2.tgz
+npm install --save-dev ../openspec-schemas/automation-machine-automa-0.8.2.tgz
 node -e "require('node:fs').writeFileSync('.gitignore', 'node_modules/\n')"
 ```
 
@@ -49,24 +49,24 @@ The last command creates `.gitignore` for this new pilot, excluding installed de
 
 ```sh
 npx --no-install openspec init --tools none --no-animation
-npx --no-install cliewen-openspec init --default --dry-run
+npx --no-install automa init --default --dry-run
 ```
 
-Stop and read the preview before applying. Confirm the intended schema/template, configuration, and documentation writes, plus the ownership manifest and `.cliewen-openspec/.gitignore`. The ignore file keeps generated reports and transaction state out of Git. `--default` includes a change to `openspec/config.yaml`. Run the following commands only after reviewing that output:
+Stop and read the preview before applying. Confirm the intended schema/template, configuration, and documentation writes, plus the ownership manifest and `.automa/.gitignore`. The ignore file keeps generated reports and transaction state out of Git. `--default` includes a change to `openspec/config.yaml`. Run the following commands only after reviewing that output:
 
 ```sh
-npx --no-install cliewen-openspec init --default
+npx --no-install automa init --default
 git add .
-git commit -m "Install OpenSpec and Cliewen"
+git commit -m "Install OpenSpec and Automa"
 ```
 
-`npx --no-install` runs the locally installed command. OpenSpec creates the change/spec structure. Cliewen's dry run lists proposed writes. Its `init` installs the delivery, discovery, and combined schemas, Decision Record and learning templates, project configuration, a documentation entry point, and an ownership manifest. `--default` sets `schema: cliewen-delivery` in `openspec/config.yaml`; omit it to preserve your current default.
+`npx --no-install` runs the locally installed command. OpenSpec creates the change/spec structure. Automa's dry run lists proposed writes. Its `init` installs the delivery, discovery, and combined schemas, Decision Record and learning templates, project configuration, a documentation entry point, and an ownership manifest. `--default` sets `schema: automa-delivery` in `openspec/config.yaml`; omit it to preserve your current default.
 
-Both Cliewen commands select the same default, so the preview includes that configuration change. The commit records installation separately from the feature you will implement next.
+Both Automa commands select the same default, so the preview includes that configuration change. The commit records installation separately from the feature you will implement next.
 
 ## 3. Configure acceptance IDs
 
-Edit `.cliewen-openspec/config.yaml`: under the existing `ac:` section, replace `capabilities: {}` with the `csv-export: EXP` mapping shown below. Merge these values into the existing sections; do not append duplicate `ac:` or `testing:` keys. Keep other generated settings:
+Edit `.automa/config.yaml`: under the existing `ac:` section, replace `capabilities: {}` with the `csv-export: EXP` mapping shown below. Merge these values into the existing sections; do not append duplicate `ac:` or `testing:` keys. Keep other generated settings:
 
 {{include:docs/examples/csv/config.yaml}}
 
@@ -75,11 +75,11 @@ Edit `.cliewen-openspec/config.yaml`: under the existing `ac:` section, replace 
 Start the change and allocate its six scenario IDs:
 
 ```sh
-npx --no-install openspec new change add-csv-export --schema cliewen-delivery
-npx --no-install cliewen-openspec ac next --capability csv-export
+npx --no-install openspec new change add-csv-export --schema automa-delivery
+npx --no-install automa ac next --capability csv-export
 ```
 
-The first allocation prints `EXP-001`. Run the allocation command five more times for `EXP-002` through `EXP-006`. It updates `.cliewen-openspec/ac-registry.json`. Commit that registry with your specs. Do not reset it or reclaim unused numbers.
+The first allocation prints `EXP-001`. Run the allocation command five more times for `EXP-002` through `EXP-006`. It updates `.automa/ac-registry.json`. Commit that registry with your specs. Do not reset it or reclaim unused numbers.
 
 ## 4. Write and review the proposal
 
@@ -88,7 +88,7 @@ Review the proposal, specs, design, and tasks. Each scenario heading should carr
 For a repeatable walkthrough without an agent, copy the prepared artifacts from the source clone:
 
 ```sh
-node ../cliewen-openspec/scripts/copy-csv-example.mjs plan
+node ../openspec-schemas/scripts/copy-csv-example.mjs plan
 npx --no-install openspec validate add-csv-export --type change --strict
 ```
 
@@ -99,7 +99,7 @@ The helper copies the example proposal, design, tasks, and delta spec into the e
 After reviewing the plan, copy and test the prepared implementation:
 
 ```sh
-node ../cliewen-openspec/scripts/copy-csv-example.mjs implementation
+node ../openspec-schemas/scripts/copy-csv-example.mjs implementation
 node --test test/export.test.mjs
 ```
 
@@ -114,7 +114,7 @@ npx --no-install openspec validate add-csv-export --type change --strict
 The completion helper is only for the supplied reference files. It checks their contents, not test execution or review. Use it after the checks and review above; it marks all reference tasks complete:
 
 ```sh
-node ../cliewen-openspec/scripts/copy-csv-example.mjs complete
+node ../openspec-schemas/scripts/copy-csv-example.mjs complete
 ```
 
 Commit the reviewed implementation:
@@ -129,11 +129,11 @@ git commit -m "Implement CSV export"
 Collect from a clean, committed tree: `git status --porcelain` should print nothing. Keep any collection logs outside the pilot or in an ignored directory.
 
 ```sh
-node node_modules/cliewen-openspec/adapters/node-test.mjs --change add-csv-export test/export.test.mjs
-npx --no-install cliewen-openspec check --change add-csv-export --json
+node node_modules/@automation-machine/automa/adapters/node-test.mjs --change add-csv-export test/export.test.mjs
+npx --no-install automa check --change add-csv-export --json
 ```
 
-The adapter runs every test in the file again and writes `.cliewen-openspec/evidence.json`, ignored by Git. Open it and compare its `revision` with `git rev-parse HEAD`; `scope.change` should be `add-csv-export` (the `scope` value is an object). Failures outside the selected change still block verification.
+The adapter runs every test in the file again and writes `.automa/evidence.json`, ignored by Git. Open it and compare its `revision` with `git rev-parse HEAD`; `scope.change` should be `add-csv-export` (the `scope` value is an object). Failures outside the selected change still block verification.
 
 With version `0.8.2` and the unchanged reference example, expect exit 0 and `"ok": true` with these warnings:
 
@@ -155,13 +155,13 @@ After reviewing the change and evidence:
 npx --no-install openspec archive add-csv-export --yes
 git add .
 git commit -m "Archive CSV export"
-node node_modules/cliewen-openspec/adapters/node-test.mjs test/export.test.mjs
-npx --no-install cliewen-openspec check --json
+node node_modules/@automation-machine/automa/adapters/node-test.mjs test/export.test.mjs
+npx --no-install automa check --json
 ```
 
 OpenSpec merges the delta into `openspec/specs/csv-export/spec.md` and moves the change into its archive. Its `+ 3 added` summary counts requirements, not the six scenarios. Archive changes the Git revision, so the previous report becomes stale. The last two commands regenerate evidence and check the permanent specs. For stale or scope-mismatch failures, follow [evidence troubleshooting](../testing/evidence.md#troubleshooting).
 
-`--yes` skips archive confirmation prompts; it does not replace your review. OpenSpec archive does not run Cliewen's evidence checker, so review the preceding check before archiving. After archive, omit `--change` because the scenarios now belong to permanent specs. The same advisory quality warnings remain until assessed, now using `.cliewen-openspec/reviews/specs.yaml` for review records.
+`--yes` skips archive confirmation prompts; it does not replace your review. OpenSpec archive does not run Automa's evidence checker, so review the preceding check before archiving. After archive, omit `--change` because the scenarios now belong to permanent specs. The same advisory quality warnings remain until assessed, now using `.automa/reviews/specs.yaml` for review records.
 
 Expect six passing tests and `"ok": true` with the same advisory warning categories. Confirm the permanent spec is valid and the working tree is clean:
 
@@ -172,7 +172,7 @@ git status --porcelain
 
 Validation should pass and Git should print nothing. The permanent spec retains EXP-001 through EXP-006; the active change has moved to a dated directory under `openspec/changes/archive/`.
 
-Open `.cliewen-openspec/evidence.json` again: its `revision` should match the new `git rev-parse HEAD`, with no `scope` key because it now covers permanent specs.
+Open `.automa/evidence.json` again: its `revision` should match the new `git rev-parse HEAD`, with no `scope` key because it now covers permanent specs.
 
 ```mermaid
 flowchart TB

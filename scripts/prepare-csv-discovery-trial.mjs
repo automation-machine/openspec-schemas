@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 if (args.length > 1 || (args[0] && !path.isAbsolute(args[0]))) throw Error('Use npm run trial:discovery -- [ABSOLUTE_NEW_DIRECTORY]');
-const trial = args[0] ?? path.join(os.tmpdir(), `cliewen-csv-discovery-${Date.now()}`);
+const trial = args[0] ?? path.join(os.tmpdir(), `automa-csv-discovery-${Date.now()}`);
 const setup = spawnSync(process.execPath, [path.join(source, 'scripts/prepare-csv-bom-trial.mjs'), trial], {cwd: source, env: process.env, encoding: 'utf8', timeout: 180000});
 if (setup.status !== 0) throw Error(`${setup.stdout}\n${setup.stderr}`);
 const prepared = JSON.parse(setup.stdout);
@@ -18,7 +18,7 @@ const git = (...argv) => {
   if (r.status !== 0) throw Error(r.stderr);
   return r.stdout.trim();
 };
-fs.writeFileSync(path.join(root, 'AGENTS.md'), 'Write project text in US English. Read .cliewen-openspec/config.yaml and use the installed cliewen-discovery schema through OpenSpec instructions for each artifact and review. Preserve existing implementation, tests, specs, AC identities, and document paths.\n');
+fs.writeFileSync(path.join(root, 'AGENTS.md'), 'Write project text in US English. Read .automa/config.yaml and use the installed automa-discovery schema through OpenSpec instructions for each artifact and review. Preserve existing implementation, tests, specs, AC identities, and document paths.\n');
 git('add', 'AGENTS.md');
 git('commit', '-m', 'Prepare discovery-only CSV investigation baseline');
 const baseline = git('rev-parse', 'HEAD');

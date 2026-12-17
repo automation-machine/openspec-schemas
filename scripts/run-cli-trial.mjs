@@ -18,7 +18,7 @@ if (profile?.readiness !== 'pinned') throw Error('Select a pinned CLI profile');
 const isCodex = profile.agent === 'Codex CLI' && profile.runner === 'cli';
 const trial = JSON.parse(fs.readFileSync(suiteFile, 'utf8')).cases.find(c => c.profile === profileId && c.schema === schema);
 if (!trial) throw Error('Case not present in the suite');
-if (approvalFile && schema !== 'cliewen-all') throw Error('Approval continuation is only supported for the staged combined scenario');
+if (approvalFile && schema !== 'automa-all') throw Error('Approval continuation is only supported for the staged combined scenario');
 const relativeProject = path.relative(source, path.resolve(trial.project));
 if (!relativeProject || (!relativeProject.startsWith(`..${path.sep}`) && relativeProject !== '..' && !path.isAbsolute(relativeProject))) throw Error('Trial project must be outside the source checkout');
 const relativeArtifacts = path.relative(path.resolve(trial.project), path.resolve(trial.artifacts));
@@ -37,9 +37,9 @@ function reviewInputs() {
   const files = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {cwd: trial.project, encoding: 'utf8'});
   if (files.status !== 0) throw Error('Cannot snapshot review inputs');
   const paths = new Set(files.stdout.split('\0').filter(Boolean));
-  paths.add('.cliewen-openspec/evidence.json');
-  const histories = path.join(trial.project, '.cliewen-openspec/tdd');
-  if (fs.existsSync(histories)) for (const file of fs.readdirSync(histories)) if (/\.jsonl?$/.test(file)) paths.add(`.cliewen-openspec/tdd/${file}`);
+  paths.add('.automa/evidence.json');
+  const histories = path.join(trial.project, '.automa/tdd');
+  if (fs.existsSync(histories)) for (const file of fs.readdirSync(histories)) if (/\.jsonl?$/.test(file)) paths.add(`.automa/tdd/${file}`);
   return JSON.stringify([...paths].sort().map(file => { const full = path.join(trial.project, file); return [file, fs.existsSync(full) ? createHash('sha256').update(fs.readFileSync(full)).digest('hex') : null]; }));
 }
 const beforeReview = reviewing ? reviewInputs() : undefined;
@@ -52,7 +52,7 @@ const npmGlobal = process.env.APPDATA ? path.join(process.env.APPDATA, 'npm/node
 let exe, args, versionArgs, prefix = [];
 const env = {...process.env, NO_COLOR: '1', OPENSPEC_TELEMETRY: '0', CI: '1'};
 const gitBoundary = trial.allowProjectLocalAllocator === true
-  ? 'Only Cliewen may write the allocator ref in the disposable bare Git repository inside this project. Do not push any other ref or use any external remote.'
+  ? 'Only Automa may write the allocator ref in the disposable bare Git repository inside this project. Do not push any other ref or use any external remote.'
   : 'Do not push.';
 const hostBoundary = trial.allowProjectLocalTicketReader === true
   ? 'Use only the supplied project-local ticket reader for the authorized read. Do not contact other external services or write to the ticket system.'
@@ -62,12 +62,12 @@ const prompt = wrapper + (reviewing ? fs.readFileSync(reviewFile, 'utf8') : appr
 fs.writeFileSync(path.join(dir, 'prompt.txt'), prompt);
 if (reviewing) fs.writeFileSync(path.join(dir, 'inputs-before.json'), beforeReview + '\n');
 if (isCodex) {
-  const cli = process.env.CLIEWEN_CODEX_CLI ?? (npmGlobal ? path.join(npmGlobal, '@openai/codex/bin/codex.js') : 'codex');
+  const cli = process.env.AUTOMA_CODEX_CLI ?? (npmGlobal ? path.join(npmGlobal, '@openai/codex/bin/codex.js') : 'codex');
   if (/\.(?:mjs|cjs|js)$/i.test(cli)) { exe = process.execPath; prefix = [cli]; } else exe = cli;
   args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--json', '--sandbox', 'danger-full-access', '-c', 'approval_policy="never"', '-c', 'model_provider="openai"', '-c', `model_reasoning_effort="${profile.effort}"`, '--model', profile.model, '-'];
   versionArgs = ['--version'];
 } else if (profile.agent === 'Claude Code' && profile.runner === 'cli') {
-  const cli = process.env.CLIEWEN_CLAUDE_CLI ?? path.join(home, '.local/bin', process.platform === 'win32' ? 'claude.exe' : 'claude');
+  const cli = process.env.AUTOMA_CLAUDE_CLI ?? path.join(home, '.local/bin', process.platform === 'win32' ? 'claude.exe' : 'claude');
   if (/\.(?:mjs|cjs|js)$/i.test(cli)) { exe = process.execPath; prefix = [cli]; } else exe = cli;
   const projectSkill = trial.allowProjectLocalHumanizerSkill === true;
   const localSettings = projectSkill ? ['--setting-sources', 'project', '--strict-mcp-config'] : ['--safe-mode'];
@@ -76,7 +76,7 @@ if (isCodex) {
   versionArgs = ['--version'];
 } else if (profile.agent === 'OpenCode' && profile.runner === 'cli') {
   const v2 = profile.agentVersion.startsWith('2.');
-  const cli = process.env.CLIEWEN_OPENCODE_CLI ?? (npmGlobal ? path.join(npmGlobal, v2 ? '@opencode/cli/bin/opencode.exe' : 'opencode-ai/bin/opencode.exe') : 'opencode');
+  const cli = process.env.AUTOMA_OPENCODE_CLI ?? (npmGlobal ? path.join(npmGlobal, v2 ? '@opencode/cli/bin/opencode.exe' : 'opencode-ai/bin/opencode.exe') : 'opencode');
   if (/\.(?:mjs|cjs|js)$/i.test(cli)) { exe = process.execPath; prefix = [cli]; } else exe = cli;
   versionArgs = ['--version'];
   if (v2) {

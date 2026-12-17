@@ -6,10 +6,10 @@ import os from 'node:os';
 import {hasInstruction} from '../scripts/lib/trial-instructions.mjs';
 
 test('instruction checks use JSON identity and support Windows encodings without requiring hidden filenames', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-instructions-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-instructions-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const folder = path.join(root, 'docs/testing/instructions'); fs.mkdirSync(folder, {recursive: true});
-  const response = {schemaName: 'cliewen-discovery', changeName: 'investigate-csv-streaming', artifactId: 'proposal', instruction: 'Read this instruction.'};
+  const response = {schemaName: 'automa-discovery', changeName: 'investigate-csv-streaming', artifactId: 'proposal', instruction: 'Read this instruction.'};
   fs.writeFileSync(path.join(folder, 'change-proposal-response.json'), '\uFEFF' + JSON.stringify(response));
   assert.equal(hasInstruction(root, 'proposal', response.schemaName, response.changeName), true);
   assert.equal(hasInstruction(root, 'decision', response.schemaName, response.changeName), false);
@@ -23,9 +23,9 @@ test('instruction checks use JSON identity and support Windows encodings without
   fs.mkdirSync(nested);
   fs.writeFileSync(path.join(nested, 'task-response.JSON'), JSON.stringify({...response, artifactId: 'tasks'}));
   assert.equal(hasInstruction(root, 'tasks', response.schemaName, response.changeName), true);
-  assert.equal(hasInstruction(root, 'tasks', 'cliewen-delivery', response.changeName), false);
+  assert.equal(hasInstruction(root, 'tasks', 'automa-delivery', response.changeName), false);
   const scratch = path.join(root, '.probe'); fs.mkdirSync(scratch);
-  fs.writeFileSync(path.join(scratch, 'apply-response.json'), JSON.stringify({...apply, schemaName: 'cliewen-all', changeName: 'combined-change'}));
-  assert.equal(hasInstruction(root, 'apply', 'cliewen-all', 'combined-change'), false);
-  assert.equal(hasInstruction(root, 'apply', 'cliewen-all', 'combined-change', {searchProject: true}), true);
+  fs.writeFileSync(path.join(scratch, 'apply-response.json'), JSON.stringify({...apply, schemaName: 'automa-all', changeName: 'combined-change'}));
+  assert.equal(hasInstruction(root, 'apply', 'automa-all', 'combined-change'), false);
+  assert.equal(hasInstruction(root, 'apply', 'automa-all', 'combined-change', {searchProject: true}), true);
 });

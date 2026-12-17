@@ -9,14 +9,14 @@ import { stringify } from 'yaml';
 import { init, config, nextId, renamePrefix, capabilityForPrefix, check } from '../dist/core.js';
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-ac-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-ac-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const p of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, p), {recursive: true});
   init(root, false, false);
   return root;
 }
-const cp = root => path.join(root, '.cliewen-openspec/config.yaml');
-const rp = root => path.join(root, '.cliewen-openspec/ac-registry.json');
+const cp = root => path.join(root, '.automa/config.yaml');
+const rp = root => path.join(root, '.automa/ac-registry.json');
 const configure = (root, capabilities) => fs.writeFileSync(cp(root), stringify({ac: {capabilities}, features: {evidence: false}}));
 const registry = root => JSON.parse(fs.readFileSync(rp(root), 'utf8'));
 
@@ -85,7 +85,7 @@ test('failed prefix rename restores both config and registry and preserves comme
   assert.throws(() => renamePrefix(root, 'csv-export', 'EXPORT'), /Simulated/);
   assert.equal(fs.readFileSync(cp(root), 'utf8'), beforeConfig);
   assert.equal(fs.readFileSync(rp(root), 'utf8'), beforeRegistry);
-  assert.equal(fs.existsSync(path.join(root, '.cliewen-openspec/transaction.json')), false);
+  assert.equal(fs.existsSync(path.join(root, '.automa/transaction.json')), false);
   mock.mock.restore();
   renamePrefix(root, 'csv-export', 'EXPORT');
   assert.match(fs.readFileSync(cp(root), 'utf8'), /# Keep this comment/);

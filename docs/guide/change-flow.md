@@ -26,7 +26,7 @@ flowchart TD
     subgraph VERIFY["OpenSpec: verify"]
         VE[Agent verifies against the specs]
     end
-    VE --> EV[Cliewen: evidence and closure review]
+    VE --> EV[Automa: evidence and closure review]
     EV --> J2{"Judge: accept the result<br/>accept-change<br/>decisionPoints.accept-change.policy"}
     J2 -- request-changes --> AP
     J2 -- reject --> X
@@ -34,16 +34,16 @@ flowchart TD
     subgraph ARCHIVE["OpenSpec: archive"]
         AR["Sync specs to openspec/specs/<br/>and archive the change"]
     end
-    AR --> G["Cliewen: push or pull request<br/>acceptance.integration"]
-    G --> C{"Cliewen CI: decision-check"}
+    AR --> G["Automa: push or pull request<br/>acceptance.integration"]
+    G --> C{"Automa CI: decision-check"}
     C -- acceptance found --> OK[Run passes]
     C -- acceptance missing --> F["Run fails, or the host rejects the push<br/>when a host rule requires the check"]
 
     classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f;
-    classDef cliewen fill:#dcfce7,stroke:#15803d,color:#052e16;
+    classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16;
     classDef judge fill:#fde68a,stroke:#b45309,color:#3b1d00;
     class P1,P2,P3,AP,VE,AR openspec;
-    class EV,G,C,OK,F,X cliewen;
+    class EV,G,C,OK,F,X automa;
     class J1,J2 judge;
     style PROPOSE fill:#eff6ff,stroke:#1d4ed8
     style APPLY fill:#eff6ff,stroke:#1d4ed8
@@ -53,15 +53,15 @@ flowchart TD
 
 | Color | Meaning |
 |---|---|
-| Blue, in boxes labeled "OpenSpec" | An OpenSpec phase. OpenSpec fixes what happens here; Cliewen supplies the schemas and guidance it runs. |
-| Green, labeled "Cliewen" | A step Cliewen adds: evidence and review, integration, and the CI check. |
-| Yellow diamond | A judge step. It names its decision point and the setting in `.cliewen-openspec/config.yaml` that controls it. |
+| Blue, in boxes labeled "OpenSpec" | An OpenSpec phase. OpenSpec fixes what happens here; Automa supplies the schemas and guidance it runs. |
+| Green, labeled "Automa" | A step Automa adds: evidence and review, integration, and the CI check. |
+| Yellow diamond | A judge step. It names its decision point and the setting in `.automa/config.yaml` that controls it. |
 
 Both judge settings accept only `ask` today: the judge is always asked. Whether OpenSpec writes the planning files one at a time (`continue`) or all at once (`ff`) is chosen in OpenSpec, with `openspec config profile` and the command you run; plan approval comes after the last one either way. The flow follows Decision 042 in the project repository, `docs/decisions/042-flows-follow-the-openspec-lifecycle.md`.
 
 ## Who the judge is
 
-The judge is whoever has the authority to answer. Usually that is a person. In a software factory it can be an agent acting as judge. Each answer is recorded in `.cliewen-openspec/decisions/` with who answered and how: `terminal` when the judge runs the command, `agent` when an agent records what a person said, or `factory` when an automated system answers under its own authority. See [Decision requests](decisions.md).
+The judge is whoever has the authority to answer. Usually that is a person. In a software factory it can be an agent acting as judge. Each answer is recorded in `.automa/decisions/` with who answered and how: `terminal` when the judge runs the command, `agent` when an agent records what a person said, or `factory` when an automated system answers under its own authority. See [Decision requests](decisions.md).
 
 ## The two judge steps
 
@@ -82,9 +82,9 @@ Archiving happens only after acceptance. Releases are not part of this flow and 
 
 ## What CI checks
 
-The `decision-check` job runs `cliewen-openspec decision check` on every pull request and push. It looks for an accepted `accept-change` for every approved change the integration touches, bound to the same content and base. Changes that are not yet approved, such as a new proposal, pass without one, and so does direct work. The archive commit made after acceptance also passes, because it only moves the accepted change into the archive and updates `openspec/specs/`.
+The `decision-check` job runs `automa decision check` on every pull request and push. It looks for an accepted `accept-change` for every approved change the integration touches, bound to the same content and base. Changes that are not yet approved, such as a new proposal, pass without one, and so does direct work. The archive commit made after acceptance also passes, because it only moves the accepted change into the archive and updates `openspec/specs/`.
 
-Add the job to your project's workflow. This GitHub Actions example assumes `cliewen-openspec` is a dev dependency and `main` is the integration branch:
+Add the job to your project's workflow. This GitHub Actions example assumes `automa` is a dev dependency and `main` is the integration branch:
 
 ```yaml
 on:
@@ -113,7 +113,7 @@ jobs:
           elif [ "$REF_NAME" = main ]; then base="$PUSH_BEFORE"
           else base=origin/main; fi
           if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then base=origin/main; fi
-          npx --no-install cliewen-openspec decision check --base "$base"
+          npx --no-install automa decision check --base "$base"
 ```
 
 The check needs the full history (`fetch-depth: 0`) to compare commits. A pull request is checked against its base commit, a push to `main` against the previous tip, and a push to another branch against `main`. Event values go through environment variables, so they never become part of the script.

@@ -11,7 +11,7 @@ import {inspectCI, ciSummary} from '../dist/ci-inspection.js';
 import {githubAccess, ciLimits} from '../dist/ci-github.js';
 
 const cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
-const resource='.cliewen-openspec/ci-inspection.md';
+const resource='.automa/ci-inspection.md';
 const write=(root,file,text)=>{fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),text);};
 const ghName=process.platform==='win32'?'gh.exe':'gh';
 function standInGithubCLI(directory){
@@ -20,7 +20,7 @@ function standInGithubCLI(directory){
   fs.chmodSync(file,0o755);
   return file;
 }
-function fixture(t,settings={},other={}){const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen ci space '));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));write(root,'.cliewen-openspec/config.yaml',stringify({...other,ciInspection:settings}));return root;}
+function fixture(t,settings={},other={}){const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa ci space '));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));write(root,'.automa/config.yaml',stringify({...other,ciInspection:settings}));return root;}
 const selected={repository:'example/service',requiredChecks:[{context:'test'}]};
 const response=(data,extra={})=>({status:200,data,...extra});
 const rule=(context='test',id=12,appId=7)=>({type:'required_status_checks',ruleset_id:id,ruleset_source:'example',ruleset_source_type:'Organization',parameters:{required_status_checks:[{context,integration_id:appId}]}});
@@ -201,12 +201,12 @@ test('CLI advisory output, errors and unavailable tooling preserve project files
   const run=(args,pathValue='')=>spawnSync(process.execPath,[cli,...args,'--root',root],{cwd:root,encoding:'utf8',env:{...process.env,PATH:pathValue},timeout:15000});
   let result=run(['ci','inspect','--json']);assert.equal(result.status,0,result.stderr);assert.equal(JSON.parse(result.stdout).status,'off');
   result=run(['ci','inspect']);assert.equal(result.status,0);assert.match(result.stdout,/requirements: off/);assert.deepEqual(snapshots(root),before);
-  write(root,'.cliewen-openspec/config.yaml',stringify({ciInspection:selected}));const configured=snapshots(root);
+  write(root,'.automa/config.yaml',stringify({ciInspection:selected}));const configured=snapshots(root);
   for(const pathValue of ['','.']){
     result=run(['ci','inspect','--json'],pathValue);assert.equal(result.status,0);assert.equal(JSON.parse(result.stdout).status,'unknown');assert.match(result.stdout,/github-cli-unavailable/);assert.deepEqual(snapshots(root),configured);
   }
   for(const args of [['ci','other','--json'],['ci','inspect','--dry-run','--json'],['ci','inspect','--change','x','--json']]){result=run(args);assert.equal(result.status,2);assert.equal(JSON.parse(result.stdout).ok,false);}
-  write(root,'.cliewen-openspec/config.yaml','ciInspection: {mode: enforce}\n');result=run(['ci','inspect','--json']);assert.equal(result.status,2);assert.match(JSON.parse(result.stdout).error,/mode/);
+  write(root,'.automa/config.yaml','ciInspection: {mode: enforce}\n');result=run(['ci','inspect','--json']);assert.equal(result.status,2);assert.match(JSON.parse(result.stdout).error,/mode/);
 });
 
 test('CLI uses only read requests and keeps missing requirements advisory',t=>{
@@ -231,8 +231,8 @@ test('CLI uses only read requests and keeps missing requirements advisory',t=>{
 
 test('inspection reference follows ownership, preserves config and reaches all workflows',t=>{
   const root=fixture(t,{...selected,mode:'off'});for(const dir of ['openspec/specs','openspec/changes'])fs.mkdirSync(path.join(root,dir),{recursive:true});write(root,'openspec/config.yaml','schema: spec-driven\n');
-  const cfg=fs.readFileSync(path.join(root,'.cliewen-openspec/config.yaml'),'utf8');init(root,false,false);assert.ok(fs.existsSync(path.join(root,resource)));assert.deepEqual(init(root,false,false),[]);assert.equal(update(root).writes.length,0);
-  for(const schema of ['delivery','discovery','all']){const s=parse(fs.readFileSync(path.join(root,`openspec/schemas/cliewen-${schema}/schema.yaml`),'utf8'));for(const instruction of [...s.artifacts.map(a=>a.instruction),s.apply.instruction])assert.ok(instruction.includes(resource));}
+  const cfg=fs.readFileSync(path.join(root,'.automa/config.yaml'),'utf8');init(root,false,false);assert.ok(fs.existsSync(path.join(root,resource)));assert.deepEqual(init(root,false,false),[]);assert.equal(update(root).writes.length,0);
+  for(const schema of ['delivery','discovery','all']){const s=parse(fs.readFileSync(path.join(root,`openspec/schemas/automa-${schema}/schema.yaml`),'utf8'));for(const instruction of [...s.artifacts.map(a=>a.instruction),s.apply.instruction])assert.ok(instruction.includes(resource));}
   const original=fs.readFileSync(path.join(root,resource),'utf8');write(root,resource,original+'Authored edit');assert.throws(()=>update(root),/Conflict/);assert.throws(()=>uninstall(root),/Conflict/);write(root,resource,original);
-  const manifestPath=path.join(root,'.cliewen-openspec/manifest.json'),manifest=JSON.parse(fs.readFileSync(manifestPath));delete manifest.files[resource];fs.writeFileSync(manifestPath,JSON.stringify(manifest));assert.throws(()=>update(root),/Unowned/);fs.unlinkSync(path.join(root,resource));update(root);uninstall(root);assert.equal(fs.existsSync(path.join(root,resource)),false);assert.equal(fs.readFileSync(path.join(root,'.cliewen-openspec/config.yaml'),'utf8'),cfg);
+  const manifestPath=path.join(root,'.automa/manifest.json'),manifest=JSON.parse(fs.readFileSync(manifestPath));delete manifest.files[resource];fs.writeFileSync(manifestPath,JSON.stringify(manifest));assert.throws(()=>update(root),/Unowned/);fs.unlinkSync(path.join(root,resource));update(root);uninstall(root);assert.equal(fs.existsSync(path.join(root,resource)),false);assert.equal(fs.readFileSync(path.join(root,'.automa/config.yaml'),'utf8'),cfg);
 });

@@ -13,20 +13,20 @@ const profile = profiles['codex-cli-primary'];
 function fixture(t, {version, failEvent = false, profileId = 'codex-cli-primary', editReview = false, clockAdvance = false, blockedReader = false} = {}) {
   const selected = profiles[profileId];
   version ??= selected.agentVersion;
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-cli-runner-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-cli-runner-test-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const project = path.join(root, 'project'), artifacts = path.join(root, 'artifacts');
   fs.mkdirSync(project); fs.mkdirSync(artifacts);
   fs.writeFileSync(path.join(project, 'AGENTS.md'), 'Test fixture only.\n');
   if (editReview === 'machine-check') {
-    fs.mkdirSync(path.join(project, '.cliewen-openspec/tdd'), {recursive: true});
-    fs.writeFileSync(path.join(project, '.gitignore'), '.cliewen-openspec/tdd/\n');
-    fs.writeFileSync(path.join(project, '.cliewen-openspec/tdd/check.json'), '{"ok":false}\n');
+    fs.mkdirSync(path.join(project, '.automa/tdd'), {recursive: true});
+    fs.writeFileSync(path.join(project, '.gitignore'), '.automa/tdd/\n');
+    fs.writeFileSync(path.join(project, '.automa/tdd/check.json'), '{"ok":false}\n');
   }
   const git = (...args) => { const r = spawnSync('git', args, {cwd: project, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
   git('init'); git('add', '.'); git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'Fixture');
   const suite = path.join(root, 'suite.json');
-  fs.writeFileSync(suite, JSON.stringify({cases: [{profile: profileId, schema: 'cliewen-delivery', project, artifacts, baseline: git('rev-parse', 'HEAD')}]}));
+  fs.writeFileSync(suite, JSON.stringify({cases: [{profile: profileId, schema: 'automa-delivery', project, artifacts, baseline: git('rev-parse', 'HEAD')}]}));
   fs.writeFileSync(path.join(artifacts, 'prompt.md'), 'Do not call any model. This is a fake CLI test.');
   const fake = path.join(root, 'fake-cli.mjs');
   const events = selected.agent === 'Claude Code'
@@ -34,7 +34,7 @@ function fixture(t, {version, failEvent = false, profileId = 'codex-cli-primary'
     : [{type: 'thread.started', thread_id: 'fixture-session'}, failEvent ? {type: 'turn.failed', error: {message: 'Fixture failure'}} : {type: 'turn.completed', usage: {input_tokens: 10, output_tokens: 4}}];
   fs.writeFileSync(fake, `if(process.argv.includes('--version')) {console.log(${JSON.stringify(version)});} else {process.stdin.resume();process.stdin.on('end',()=>{for(const event of ${JSON.stringify(events)})console.log(JSON.stringify(event));process.stderr.write('fixture diagnostic');});}\n`);
   if (blockedReader) fs.appendFileSync(fake, `if(!process.argv.includes('--version'))setTimeout(()=>{},10000);\n`);
-  const override = selected.agent === 'OpenCode' ? 'CLIEWEN_OPENCODE_CLI' : selected.agent === 'Claude Code' ? 'CLIEWEN_CLAUDE_CLI' : 'CLIEWEN_CODEX_CLI';
+  const override = selected.agent === 'OpenCode' ? 'AUTOMA_OPENCODE_CLI' : selected.agent === 'Claude Code' ? 'AUTOMA_CLAUDE_CLI' : 'AUTOMA_CODEX_CLI';
   const env = {...process.env, [override]: fake, FAKE_PRIVATE_TOKEN: 'must-not-appear'};
   if (clockAdvance) {
     const clock = path.join(root, 'clock.mjs');
@@ -46,9 +46,9 @@ function fixture(t, {version, failEvent = false, profileId = 'codex-cli-primary'
     fs.writeFileSync(preload, `if(process.argv[1]?.endsWith('run-cli-trial.mjs')){const timeout=setTimeout,interval=setInterval,log=console.log;let padded=false;globalThis.setTimeout=(fn,ms,...args)=>timeout(fn,ms===600000?500:ms,...args);globalThis.setInterval=(fn,ms,...args)=>interval(fn,ms===30000?10:ms,...args);console.log=(...args)=>{if(!padded&&String(args[0]).includes('elapsedSeconds')){padded=true;process.stdout.write('x'.repeat(4*1024*1024));}log(...args);};}`);
     env.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(preload).href}`;
   }
-  const run = (...args) => spawnSync(process.execPath, ['scripts/run-cli-trial.mjs', suite, profileId, 'cliewen-delivery', ...args], {cwd: source, encoding: 'utf8', timeout: 15000, env});
-  if (editReview) fs.appendFileSync(fake, `\nimport fs from 'node:fs'; if (!process.argv.includes('--version') && fs.existsSync('mutate-on-review')) fs.appendFileSync(${JSON.stringify(editReview === 'machine-check' ? '.cliewen-openspec/tdd/check.json' : 'AGENTS.md')}, 'changed');\n`);
-  const runAsync = () => spawn(process.execPath, ['scripts/run-cli-trial.mjs', suite, profileId, 'cliewen-delivery'], {cwd: source, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
+  const run = (...args) => spawnSync(process.execPath, ['scripts/run-cli-trial.mjs', suite, profileId, 'automa-delivery', ...args], {cwd: source, encoding: 'utf8', timeout: 15000, env});
+  if (editReview) fs.appendFileSync(fake, `\nimport fs from 'node:fs'; if (!process.argv.includes('--version') && fs.existsSync('mutate-on-review')) fs.appendFileSync(${JSON.stringify(editReview === 'machine-check' ? '.automa/tdd/check.json' : 'AGENTS.md')}, 'changed');\n`);
+  const runAsync = () => spawn(process.execPath, ['scripts/run-cli-trial.mjs', suite, profileId, 'automa-delivery'], {cwd: source, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
   return {project, artifacts, run, runAsync};
 }
 

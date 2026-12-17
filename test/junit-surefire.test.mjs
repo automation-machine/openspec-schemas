@@ -12,7 +12,7 @@ const adapterSource = path.join(project, 'docs', 'examples', 'junit-surefire', '
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 
 test('Surefire execution verifies Unit and Slice separately [EVID-002] [Test-type: Integration] [Case: two-boundaries] [Coverage: positive]', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-junit-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-junit-test-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const write = (file, content) => {
     const destination = path.join(root, file);
@@ -30,13 +30,14 @@ test('Surefire execution verifies Unit and Slice separately [EVID-002] [Test-typ
   write('.gitignore', '/node_modules/\n');
   const dependencies = path.join(root, 'node_modules');
   fs.mkdirSync(dependencies);
-  fs.symlinkSync(project, path.join(dependencies, 'cliewen-openspec'), 'junction');
+  fs.mkdirSync(path.join(dependencies, '@automation-machine'));
+  fs.symlinkSync(project, path.join(dependencies, '@automation-machine', 'automa'), 'junction');
   fs.symlinkSync(path.join(project, 'node_modules', 'jsdom'), path.join(dependencies, 'jsdom'), 'junction');
   fs.mkdirSync(path.join(root, 'openspec', 'changes'), {recursive: true});
   write('openspec/config.yaml', 'schema: spec-driven\n');
   write('openspec/specs/cart/spec.md', '#### Scenario: Checkout total [CART-001]\nTest-type: Unit\nTest-type: Slice\n');
   init(root, false, false);
-  write('.cliewen-openspec/config.yaml', 'ac: {capabilities: {cart: CART}}\ntesting:\n  types:\n    Unit: {description: Calculation}\n    Slice: {description: MVC}\n');
+  write('.automa/config.yaml', 'ac: {capabilities: {cart: CART}}\ntesting:\n  types:\n    Unit: {description: Calculation}\n    Slice: {description: MVC}\n');
   const mappings = [
     {classname: 'example.Unit', name: 'amount', scenario: 'CART-001', testType: 'Unit'},
     {classname: 'example.Slice', name: 'returns [1] <ok>', scenario: 'CART-001', testType: 'Slice'},
@@ -46,7 +47,7 @@ test('Surefire execution verifies Unit and Slice separately [EVID-002] [Test-typ
 const fs = require('node:fs');
 const path = require('node:path');
 const mode = process.argv[2];
-const report = path.join(process.env.CLIEWEN_JUNIT_REPORTS, 'TEST-cart.xml');
+const report = path.join(process.env.AUTOMA_JUNIT_REPORTS, 'TEST-cart.xml');
 const unit = '<testcase classname="example.Unit" name="amount"/>';
 const slice = '<testcase classname="example.Slice" name="returns [1] &lt;ok&gt;"/>';
 const failed = '<testcase classname="example.Unmapped" name="failure"><failure/></testcase>';
@@ -64,7 +65,7 @@ if (mode === 'failed') process.exitCode = 7;
   run('git', ['init', '-q']);
   run('git', ['add', '.']);
   run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'Set up checkout tests']);
-  const reportPath = path.join(root, '.cliewen-openspec', 'evidence.json');
+  const reportPath = path.join(root, '.automa', 'evidence.json');
   const collect = (mode, expected) => run(process.execPath, [adapter, '--mapping', 'mapping.json', '--capability', 'cart', '--', process.execPath, 'runner.cjs', mode], expected);
   const verify = expected => JSON.parse(run(process.execPath, [cli, 'check', '--capability', 'cart', '--json'], expected));
   const report = () => JSON.parse(fs.readFileSync(reportPath, 'utf8'));

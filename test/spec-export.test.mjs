@@ -19,7 +19,7 @@ function snapshot(root) {
   visit(root); return files;
 }
 function project(t, {installed = false} = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen spec export '));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa spec export '));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   write(root, 'openspec/config.yaml', 'schema: spec-driven\n');
   fs.mkdirSync(path.join(root, 'openspec/changes'), {recursive: true});
@@ -60,7 +60,7 @@ test('external links, anchors and code keep their text in the copy [SPEX-001] [T
   for (const text of ['[site](https://example.com)', '[here](#purpose)', '`[code](kept.md)`', '[fenced](kept.md)']) assert.ok(copy.includes(text), text);
 });
 
-test('the export works without OpenSpec or a Cliewen installation [SPEX-002] [Test-type: Integration] [Case: no-tools] [Coverage: positive]', t => {
+test('the export works without OpenSpec or a Automa installation [SPEX-002] [Test-type: Integration] [Case: no-tools] [Coverage: positive]', t => {
   const root = project(t);
   // Keep only Git on PATH, so no OpenSpec CLI can be found; the project has no node_modules.
   const git = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['git'], {encoding: 'utf8'}).stdout.split(/\r?\n/)[0];
@@ -136,12 +136,12 @@ test('uninstall previews and writes the copies while removing the resources [SPE
   const root = project(t, {installed: true}), before = snapshot(root);
   const preview = uninstall(root, true);
   assert.ok(preview.writes.includes('docs/specs/billing/spec.md') && preview.writes.includes('docs/specs/billing/invoices/spec.md'));
-  assert.ok(preview.deletes.includes('.cliewen-openspec/manifest.json'));
+  assert.ok(preview.deletes.includes('.automa/manifest.json'));
   assert.deepEqual(snapshot(root), before);
   uninstall(root);
   assert.match(read(root, 'docs/specs/billing/spec.md'), /exportedFrom: openspec\/specs\/billing\/spec\.md/);
-  assert.equal(exists(root, '.cliewen-openspec/manifest.json'), false);
-  assert.equal(exists(root, 'openspec/schemas/cliewen-delivery/schema.yaml'), false);
+  assert.equal(exists(root, '.automa/manifest.json'), false);
+  assert.equal(exists(root, 'openspec/schemas/automa-delivery/schema.yaml'), false);
 });
 
 test('uninstall without specs writes no copies [SPEX-006] [Test-type: Integration] [Case: uninstall-no-specs] [Coverage: negative]', t => {
@@ -164,7 +164,7 @@ test('an earlier export does not stop uninstall [SPEX-007] [Test-type: Integrati
   const root = project(t, {installed: true});
   assert.equal(run(root, ['specs', 'export']).status, 0);
   uninstall(root);
-  assert.equal(exists(root, '.cliewen-openspec/manifest.json'), false);
+  assert.equal(exists(root, '.automa/manifest.json'), false);
   assert.ok(exists(root, 'docs/specs/billing/spec.md'));
 });
 
@@ -173,7 +173,7 @@ test('check warns while specs have no export [SPEX-008] [Test-type: Integration]
   const report = checkReport(root);
   const warning = report.findings.find(f => f.code === 'specs-not-exported');
   assert.equal(warning?.severity, 'warning');
-  assert.match(warning.message, /cliewen-openspec specs export/);
+  assert.match(warning.message, /automa specs export/);
 });
 
 test('check is quiet after an export or without specs, with the same ok value [SPEX-008] [Test-type: Integration] [Case: quiet] [Coverage: negative]', t => {
@@ -190,7 +190,7 @@ test('check is quiet after an export or without specs, with the same ok value [S
 
 test('the export follows a custom documentation root [SPEX-001] [Test-type: Integration] [Case: custom-docs-root] [Coverage: positive]', t => {
   const root = project(t, {installed: true});
-  const configFile = '.cliewen-openspec/config.yaml';
+  const configFile = '.automa/config.yaml';
   write(root, configFile, read(root, configFile).replace(/^docsRoot: .*$/m, 'docsRoot: handbook'));
   assert.match(read(root, configFile), /^docsRoot: handbook$/m);
   write(root, 'handbook/decisions/pricing.md', '# Pricing\n');

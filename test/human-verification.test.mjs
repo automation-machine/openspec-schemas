@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {init,check,config} from '../dist/core.js';
 
 test('manual observations retain warning semantics and cannot hide failed, invalid or stale evidence',t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-human-'));
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa-human-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const write=(file,text)=>{fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),text);};
   for(const dir of ['openspec/specs','openspec/changes'])fs.mkdirSync(path.join(root,dir),{recursive:true});

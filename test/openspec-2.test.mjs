@@ -7,8 +7,8 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const source=fileURLToPath(new URL('../',import.meta.url));
-test('Cliewen init, update and uninstall preserve native OpenSpec 2 skills and links', {timeout:180000},t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-openspec2-'));
+test('Automa init, update and uninstall preserve native OpenSpec 2 skills and links', {timeout:180000},t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa-openspec2-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const npm=process.env.npm_execpath;assert.ok(npm,'Run through npm test');
   const env={...process.env,CI:'1',OPENSPEC_TELEMETRY:'0',OPENSPEC_NO_UPDATE_CHECK:'1',XDG_CONFIG_HOME:path.join(root,'.config')};delete env.NODE_TEST_CONTEXT;
@@ -28,7 +28,7 @@ test('Cliewen init, update and uninstall preserve native OpenSpec 2 skills and l
     visit(dir);return result;
   };
   const before={canonical:snapshot(canonical),claude:snapshot(path.join(root,'.claude'))};
-  const cli=path.join(root,'node_modules/cliewen-openspec/dist/cli.js');
+  const cli=path.join(root,'node_modules/@automation-machine/automa/dist/cli.js');
   for(const command of ['init','update','uninstall']){
     run([cli,command]);
     assert.deepEqual({canonical:snapshot(canonical),claude:snapshot(path.join(root,'.claude'))},before);

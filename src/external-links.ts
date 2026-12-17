@@ -52,7 +52,7 @@ function requestStatus(url: URL, address: string, method: 'HEAD' | 'GET', signal
       servername: isIP(hostname) ? undefined : hostname,
       path: url.pathname + url.search,
       method,
-      headers: {host: url.host, 'user-agent': 'cliewen-openspec external-link-check'},
+      headers: {host: url.host, 'user-agent': 'automa external-link-check'},
       agent: false,
       maxHeaderSize: 16384,
       signal,

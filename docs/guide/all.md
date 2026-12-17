@@ -3,18 +3,18 @@ type: guide
 ---
 # Investigate and deliver in one change
 
-Choose `cliewen-all` when a change needs investigation before you can specify its behavior, and you want to keep the resulting delivery in the same change. For investigation alone, use [discovery](discovery.md); for an understood change, use [delivery](workflow.md).
+Choose `automa-all` when a change needs investigation before you can specify its behavior, and you want to keep the resulting delivery in the same change. For investigation alone, use [discovery](discovery.md); for an understood change, use [delivery](workflow.md).
 
 `init` installs all three schemas. `init --default` still selects delivery. Start a combined change explicitly:
 
 ```sh
-npx --no-install openspec new change improve-export --schema cliewen-all
+npx --no-install openspec new change improve-export --schema automa-all
 npx --no-install openspec instructions proposal --change improve-export --json
 ```
 
 For example:
 
-> Investigate whether CSV export needs an optional encoding marker. Use `cliewen-all` in `improve-export`. Compare API choices and preserve existing output by default. Record actual observations and uncertainty. Recommend an outcome and stop for my review before implementation. Keep one proposal and use decision.md for the chosen approach.
+> Investigate whether CSV export needs an optional encoding marker. Use `automa-all` in `improve-export`. Compare API choices and preserve existing output by default. Record actual observations and uncertainty. Recommend an outcome and stop for my review before implementation. Keep one proposal and use decision.md for the chosen approach.
 
 ## One explanation for each purpose
 
@@ -55,11 +55,11 @@ npx --no-install openspec instructions apply --change improve-export --json
 Finish implementation, documentation, task notes, and any PR draft, then commit the inputs and collect evidence for the same change:
 
 ```sh
-node node_modules/cliewen-openspec/adapters/node-test.mjs --change improve-export test/export.test.mjs
-npx --no-install cliewen-openspec check --change improve-export --json
+node node_modules/@automation-machine/automa/adapters/node-test.mjs --change improve-export test/export.test.mjs
+npx --no-install automa check --change improve-export --json
 ```
 
-Cliewen checks the decision fields and accepted status, then runs the ordinary delivery evidence checks. It rejects a delivery outcome with skipped specs. The CLI cannot determine who changed a status field or prevent code edits made outside its commands. Review the approval record and actual implementation.
+Automa checks the decision fields and accepted status, then runs the ordinary delivery evidence checks. It rejects a delivery outcome with skipped specs. The CLI cannot determine who changed a status field or prevent code edits made outside its commands. Review the approval record and actual implementation.
 
 Any later commit, including documentation-only changes, requires recollection and another check on the final revision. See [evidence collection](../testing/evidence.md). Implementation agreement and a passing check do not authorize archive, push, or opening an external PR; follow the scope actually granted.
 
@@ -68,11 +68,11 @@ Any later commit, including documentation-only changes, requires recollection an
 For `outcome: no-change` or `further-investigation`, retain the reason, remaining uncertainty, and conditions for reopening the question. Set native `skip_specs: true` in `.openspec.yaml`, preserving its other fields:
 
 ```yaml
-schema: cliewen-all
+schema: automa-all
 skip_specs: true
 ```
 
-OpenSpec marks the specs artifact skipped and unlocks tasks. Do not create fake specs or allocate product acceptance IDs for unanswered questions. The schema graph stays fixed; native metadata controls the skipped artifact, rather than Cliewen feature flags rewriting dependencies.
+OpenSpec marks the specs artifact skipped and unlocks tasks. Do not create fake specs or allocate product acceptance IDs for unanswered questions. The schema graph stays fixed; native metadata controls the skipped artifact, rather than Automa feature flags rewriting dependencies.
 
 `tasks.md` records only real closure work, for example:
 
@@ -84,7 +84,7 @@ OpenSpec marks the specs artifact skipped and unlocks tasks. Do not create fake 
 No implementation or product test tasks are required for that outcome. No product evidence report is needed. Run:
 
 ```sh
-npx --no-install cliewen-openspec check --change improve-export --json
+npx --no-install automa check --change improve-export --json
 ```
 
 The check verifies decision metadata, the skip marker, absence of Markdown product deltas, installation, and registry health. It reports `discovery-review-required`. An `ok: true` result does not certify the research, approve the recommendation, or verify that closure task descriptions are appropriate.

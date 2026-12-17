@@ -10,7 +10,7 @@ const source = fileURLToPath(new URL('../', import.meta.url));
 const [scenario, output, ...extra] = process.argv.slice(2);
 const definition = Object.hasOwn(releaseVariants, scenario) ? releaseVariants[scenario] : undefined;
 if (!definition || extra.length || (output && !path.isAbsolute(output))) throw Error('Use npm run trial:cli:prepare -- variant SCENARIO [ABSOLUTE_NEW_DIRECTORY]');
-const trial = output ?? path.join(os.tmpdir(), `cliewen-${scenario}-${Date.now()}`);
+const trial = output ?? path.join(os.tmpdir(), `automa-${scenario}-${Date.now()}`);
 const run = (exe, args, cwd = source) => {
   const result = spawnSync(exe, args, {cwd, env: {...process.env, OPENSPEC_TELEMETRY: '0', CI: '1'}, encoding: 'utf8', timeout: 180000});
   if (result.status !== 0) throw Error(`${result.stdout}\n${result.stderr}`);
@@ -20,7 +20,7 @@ const run = (exe, args, cwd = source) => {
 const prepared = JSON.parse(run(process.execPath, [definition.base, trial]));
 const {root, artifacts} = prepared;
 if (definition.placement) {
-  const configFile = path.join(root, '.cliewen-openspec/config.yaml');
+  const configFile = path.join(root, '.automa/config.yaml');
   const config = parse(fs.readFileSync(configFile, 'utf8'));
   config.testing.placement = definition.placement;
   fs.writeFileSync(configFile, stringify(config));

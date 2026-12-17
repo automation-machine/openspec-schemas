@@ -60,7 +60,7 @@ export function checkQuality(root: string, config: Config, specs: Scenario[], re
   if (Object.values(modes).every(value => value === 'off')) return findings;
   const ids = new Set(specs.map(s => s.id));
   const recordName = capability !== undefined ? `capability-${capability}` : change ? `change-${change}` : 'specs';
-  const recordPath = `.cliewen-openspec/reviews/${recordName}.yaml`;
+  const recordPath = `.automa/reviews/${recordName}.yaml`;
   let review: any;
   let usable = false;
   try {
@@ -78,7 +78,7 @@ export function checkQuality(root: string, config: Config, specs: Scenario[], re
       if (!scopeMatches) throw Error('test-review-scope-mismatch');
       if (typeof review.baseline !== 'string' || !/^[a-f0-9]{40,64}$/.test(review.baseline)) throw Error('baseline must be a full Git commit ID');
       git(root, 'merge-base', '--is-ancestor', review.baseline, 'HEAD');
-      const required = ['.cliewen-openspec/config.yaml', ...specs.map(s => s.file.replaceAll('\\', '/'))];
+      const required = ['.automa/config.yaml', ...specs.map(s => s.file.replaceAll('\\', '/'))];
       const tasks = change ? `openspec/changes/${change}/tasks.md` : undefined;
       if (tasks && fs.existsSync(resolve(root, tasks))) required.push(tasks);
       for (const file of required) if (!Object.hasOwn(review.inputs, file)) throw Error(`inputs must include ${file}`);

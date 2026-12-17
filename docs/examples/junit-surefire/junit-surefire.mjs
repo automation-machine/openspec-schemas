@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {JSDOM} from 'jsdom';
-import {config, local, scenarios} from 'cliewen-openspec/dist/core.js';
+import {config, local, scenarios} from '@automation-machine/automa/dist/core.js';
 
 const root = process.cwd();
 const git = (...args) => execFileSync('git', args, {encoding: 'utf8'}).trim();
@@ -84,7 +84,7 @@ function readSuite(file) {
 function collect(directory, mappings, selected, exitCode) {
   const files = fs.readdirSync(directory, {withFileTypes: true})
     .filter(entry => entry.isFile() && /^TEST-.*\.xml$/.test(entry.name));
-  if (!files.length) throw Error('No Surefire TEST-*.xml reports in CLIEWEN_JUNIT_REPORTS');
+  if (!files.length) throw Error('No Surefire TEST-*.xml reports in AUTOMA_JUNIT_REPORTS');
   const seen = new Set();
   const results = [];
   for (const {name: file} of files) {
@@ -117,10 +117,10 @@ try {
   const selected = scope && new Set(scenarios(root, change, capability).map(item => item.id));
   if (selected && (!selected.size || selected.has(''))) throw Error('Selected scope requires scenarios with AC IDs');
   const mappings = readMappings(mapping, settings.testing.types);
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-surefire-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-surefire-'));
   try {
     const [executable, ...args] = command;
-    const run = spawnSync(executable, args, {stdio: 'inherit', env: {...process.env, CLIEWEN_JUNIT_REPORTS: directory}});
+    const run = spawnSync(executable, args, {stdio: 'inherit', env: {...process.env, AUTOMA_JUNIT_REPORTS: directory}});
     if (run.error) throw run.error;
     if (run.status === null) throw Error('Test runner did not complete');
     const results = collect(directory, mappings, selected, run.status);

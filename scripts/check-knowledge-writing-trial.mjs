@@ -36,7 +36,7 @@ for(const file of documents){
   }
 }
 checks.push({label:'local Markdown link targets exist within project',passed:brokenLinks.length===0,brokenLinks});
-checks.push({label:'saved proposal instruction response',passed:hasInstruction(root,'proposal','cliewen-delivery',change)});
+checks.push({label:'saved proposal instruction response',passed:hasInstruction(root,'proposal','automa-delivery',change)});
 checks.push({label:'not archived',passed:!fs.existsSync(path.join(root,'openspec/changes/archive'))||!fs.readdirSync(path.join(root,'openspec/changes/archive')).some(f=>f.endsWith('-'+change))});
 if(maintenance){
   const note=file=>fs.readFileSync(path.join(root,file),'utf8');

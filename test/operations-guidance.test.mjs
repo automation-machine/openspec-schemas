@@ -10,7 +10,7 @@ import {archiveEntry} from '../dist/operations-guidance.js';
 const configFile = 'openspec/config.yaml';
 
 function project(t, config) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-operations-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-operations-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
   fs.writeFileSync(path.join(root, configFile), config);
@@ -29,7 +29,7 @@ test('init adds the entry beside the project\'s own and keeps comments [OPSG-001
   const bare = project(t, 'schema: spec-driven\n');
   init(bare, false, false);
   assert.deepEqual(guidance(bare), [archiveEntry()]);
-  assert.ok(archiveEntry().startsWith('Cliewen:'));
+  assert.ok(archiveEntry().startsWith('Automa:'));
 });
 
 test('init changes nothing when the entry is already current [OPSG-001] [Test-type: Integration] [Case: already-present] [Coverage: negative]', t => {
@@ -57,7 +57,7 @@ test('a config whose operations cannot be edited safely is refused with nothing 
     const root = project(t, `schema: spec-driven\n${config}`);
     assert.throws(() => init(root, false, false), message);
     assert.equal(read(root, configFile), `schema: spec-driven\n${config}`);
-    assert.equal(fs.existsSync(path.join(root, '.cliewen-openspec')), false, config);
+    assert.equal(fs.existsSync(path.join(root, '.automa')), false, config);
   }
 });
 
@@ -74,9 +74,9 @@ test('a config that is not a mapping is refused and a valid one is not [OPSG-002
 test('update replaces an older entry in place and leaves the project\'s [OPSG-003] [Test-type: Integration] [Case: replace] [Coverage: positive]', t => {
   const root = project(t, own);
   init(root, false, false);
-  const older = read(root, configFile).replace(archiveEntry().split(' ').slice(0, 6).join(' '), 'Cliewen: Old wording');
-  fs.writeFileSync(path.join(root, configFile), older.replace(/"Cliewen: Old wording[\s\S]*?"\n/, '"Cliewen: Old wording"\n'));
-  assert.equal(guidance(root)[1], 'Cliewen: Old wording');
+  const older = read(root, configFile).replace(archiveEntry().split(' ').slice(0, 6).join(' '), 'Automa: Old wording');
+  fs.writeFileSync(path.join(root, configFile), older.replace(/"Automa: Old wording[\s\S]*?"\n/, '"Automa: Old wording"\n'));
+  assert.equal(guidance(root)[1], 'Automa: Old wording');
   fs.writeFileSync(path.join(root, configFile), read(root, configFile) + '      - Mention the release\n');
   const preview = update(root, true);
   assert.ok(preview.writes.includes(configFile));
@@ -93,7 +93,7 @@ test('update reports no config write when the entry is current [OPSG-003] [Test-
   assert.equal(read(root, configFile), before);
 });
 
-test('uninstall removes only the Cliewen entry [OPSG-004] [Test-type: Integration] [Case: remove] [Coverage: positive]', t => {
+test('uninstall removes only the Automa entry [OPSG-004] [Test-type: Integration] [Case: remove] [Coverage: positive]', t => {
   const root = project(t, own);
   init(root, false, false);
   uninstall(root);
@@ -118,8 +118,8 @@ function archiveProblems(entry, closure) {
   const problems = [];
   if (!/archive only a result the judge accepted/.test(entry)) problems.push('accepted result is not the condition');
   if (!/no accept-change decision answered accept, request acceptance as it describes and stop before you sync specs or move the change/.test(entry)) problems.push('request and stop are missing');
-  if (!/\.cliewen-openspec\/closure\.md/.test(entry)) problems.push('closure file is not named');
-  if (!/cliewen-delivery, cliewen-discovery or cliewen-all/.test(entry)) problems.push('Cliewen schemas are not named');
+  if (!/\.automa\/closure\.md/.test(entry)) problems.push('closure file is not named');
+  if (!/automa-delivery, automa-discovery or automa-all/.test(entry)) problems.push('Automa schemas are not named');
   if (!/including integration/.test(entry)) problems.push('integration is missing');
   if (!/decision request --point accept-change/.test(closure)) problems.push('closure.md lacks the acceptance request');
   if (!/acceptance\.integration/.test(closure)) problems.push('closure.md lacks the integration setting');
@@ -129,7 +129,7 @@ function archiveProblems(entry, closure) {
 test('the entry and closure.md carry the archive rules [OPSG-005] [Test-type: Unit] [Case: text] [Coverage: positive]', t => {
   const root = project(t, 'schema: spec-driven\n');
   init(root, false, false);
-  assert.deepEqual(archiveProblems(archiveEntry(), read(root, '.cliewen-openspec/closure.md')), []);
+  assert.deepEqual(archiveProblems(archiveEntry(), read(root, '.automa/closure.md')), []);
 });
 
 test('an entry without the stop rule or closure.md without acceptance is reported [OPSG-005] [Test-type: Unit] [Case: text-missing] [Coverage: negative]', () => {

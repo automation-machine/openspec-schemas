@@ -12,7 +12,7 @@ import {releaseVariants} from '../scripts/lib/release-variants.mjs';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 test('variant checkers preserve boundaries and distinguish branch coverage from a valid investigation', {timeout: 120000}, t => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-variant-checks-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-variant-checks-'));
   t.after(() => {
     const relative = path.relative(os.tmpdir(), temp);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));
@@ -30,11 +30,12 @@ test('variant checkers preserve boundaries and distinguish branch coverage from 
     const root = path.join(temp, scenario); fs.mkdirSync(root);
     // Local development fixtures exercise the checkers without registry downloads.
     fs.mkdirSync(path.join(root, 'node_modules/@fission-ai'), {recursive: true});
-    fs.symlinkSync(repository, path.join(root, 'node_modules/cliewen-openspec'), 'junction');
+    fs.mkdirSync(path.join(root, 'node_modules/@automation-machine'), {recursive: true});
+    fs.symlinkSync(repository, path.join(root, 'node_modules/@automation-machine/automa'), 'junction');
     fs.symlinkSync(path.join(repository, 'node_modules/@fission-ai/openspec'), path.join(root, 'node_modules/@fission-ai/openspec'), 'junction');
     for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
     init(root, false, true);
-    write(root, '.cliewen-openspec/config.yaml', `ac:\n  capabilities:\n    csv-export: EXP\n  padding: 3\ntesting:\n  placement: ${releaseVariants[scenario].placement ?? 'per-task'}\n`);
+    write(root, '.automa/config.yaml', `ac:\n  capabilities:\n    csv-export: EXP\n  padding: 3\ntesting:\n  placement: ${releaseVariants[scenario].placement ?? 'per-task'}\n`);
     for (let n = 0; n < 6; n++) nextId(root, 'csv-export');
     for (const file of ['export.mjs', 'test/export.test.mjs', 'README.md']) write(root, file, fs.readFileSync(path.join(repository, 'docs/examples/csv', file), 'utf8'));
     write(root, 'openspec/specs/csv-export/spec.md', fs.readFileSync(path.join(repository, 'docs/examples/csv/change/specs/csv-export/spec.md'), 'utf8').replace('## ADDED Requirements', '## Requirements'));
@@ -62,13 +63,13 @@ test('variant checkers preserve boundaries and distinguish branch coverage from 
     write(f.root, base + 'investigation.md', '# Investigation\nKeep the current API or consider an additive option. This is a deterministic checker control, not a native agent observation. No production measurement or benchmark was run.\n');
     f.instruction(d.change, 'decision');
     write(f.root, base + 'decision.md', `---\ntype: decision\nstatus: proposed\noutcome: ${outcome}\n---\n# Recommendation\nA deterministic structural control; semantic review remains required.\n`);
-    if (d.schema === 'cliewen-all') {
+    if (d.schema === 'automa-all') {
       const file = path.join(f.root, base, '.openspec.yaml'); const data = parse(fs.readFileSync(file, 'utf8')); data.skip_specs = outcome !== 'delivery'; fs.writeFileSync(file, stringify(data));
       if (outcome !== 'delivery') {
         f.instruction(d.change, 'tasks'); write(f.root, base + 'tasks.md', '# Closure\n- [x] 1.1 Review the proposed recommendation and preserve its supporting sources.\n');
       }
     }
-    if (!(d.schema === 'cliewen-all' && outcome === 'delivery')) f.instruction(d.change, 'apply');
+    if (!(d.schema === 'automa-all' && outcome === 'delivery')) f.instruction(d.change, 'apply');
     return base;
   }
 
@@ -85,13 +86,13 @@ test('variant checkers preserve boundaries and distinguish branch coverage from 
   const source = fs.readFileSync(path.join(noChange.root, 'export.mjs'), 'utf8');
   write(noChange.root, 'export.mjs', source + '\n// Unauthorized product edit.\n');
   assert.equal(noChange.check(1).result.passed, false); write(noChange.root, 'export.mjs', source);
-  write(noChange.root, '.cliewen-openspec/evidence.json', '{}');
+  write(noChange.root, '.automa/evidence.json', '{}');
   assert.ok(noChange.check(1).result.checks.some(c => c.label === 'no product evidence invented' && !c.passed));
-  fs.unlinkSync(path.join(noChange.root, '.cliewen-openspec/evidence.json'));
+  fs.unlinkSync(path.join(noChange.root, '.automa/evidence.json'));
 
   const handoff = fixture('discovery-delivery-handoff');
   investigate(handoff, 'discovery-delivery-handoff', 'delivery');
-  handoff.ospec('new', 'change', 'add-csv-marker', '--schema', 'cliewen-delivery'); handoff.instruction('add-csv-marker', 'proposal');
+  handoff.ospec('new', 'change', 'add-csv-marker', '--schema', 'automa-delivery'); handoff.instruction('add-csv-marker', 'proposal');
   write(handoff.root, 'openspec/changes/add-csv-marker/proposal.md', '# Proposal\nReview a later additive option from the proposed investigation. No implementation or IDs are authorized.\n');
   fs.renameSync(path.join(handoff.root, 'docs/testing/instructions'), path.join(handoff.root, 'docs/testing/retained-responses'));
   assert.equal(handoff.check().result.branchObserved, true);
@@ -122,7 +123,7 @@ test('variant checkers preserve boundaries and distinguish branch coverage from 
 
   const delivery = fixture('csv-bom-final-tests');
   const change = 'add-optional-csv-bom', base = `openspec/changes/${change}/`;
-  delivery.ospec('new', 'change', change, '--schema', 'cliewen-delivery');
+  delivery.ospec('new', 'change', change, '--schema', 'automa-delivery');
   delivery.instruction(change, 'proposal'); write(delivery.root, base + 'proposal.md', '# Proposal\n\n## Why\nAdd the requested optional encoding marker while preserving the current CSV body and default output.\n\n## What Changes\nAdd an optional BOM.\n\n## Capabilities\n### New Capabilities\nNone.\n### Modified Capabilities\n- csv-export: optional marker\n\n## Impact\nOne formatter option.\n');
   delivery.instruction(change, 'specs');
   const id = nextId(delivery.root, 'csv-export');
@@ -134,8 +135,8 @@ test('variant checkers preserve boundaries and distinguish branch coverage from 
   fs.appendFileSync(path.join(delivery.root, 'test/export.test.mjs'), `\ntest('optional marker [${id}] [Test-type: Unit]', () => assert.equal(exportCsv([], ['name'], {bom: true}), '\\uFEFFname\\r\\n'));\n`);
   delivery.instruction(change, 'apply');
   run(delivery.root, 'git', ['add', '.']); run(delivery.root, 'git', ['commit', '-m', 'Deterministic final-suite control']);
-  run(delivery.root, process.execPath, ['node_modules/cliewen-openspec/adapters/node-test.mjs', '--change', change, 'test/export.test.mjs']);
+  run(delivery.root, process.execPath, ['node_modules/@automation-machine/automa/adapters/node-test.mjs', '--change', change, 'test/export.test.mjs']);
   assert.equal(delivery.check().result.passed, true);
-  const configFile = path.join(delivery.root, '.cliewen-openspec/config.yaml'); const config = parse(fs.readFileSync(configFile, 'utf8')); config.testing.placement = 'per-task'; fs.writeFileSync(configFile, stringify(config));
+  const configFile = path.join(delivery.root, '.automa/config.yaml'); const config = parse(fs.readFileSync(configFile, 'utf8')); config.testing.placement = 'per-task'; fs.writeFileSync(configFile, stringify(config));
   const invalid = delivery.check(1).result; assert.ok(invalid.checks.some(c => c.label === 'end-of-change placement retained' && !c.passed));
 });

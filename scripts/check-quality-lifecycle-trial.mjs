@@ -13,8 +13,8 @@ if (!project || !artifacts || extra.length || !/^[a-z0-9][a-z0-9.-]*\.json$/.tes
 const root = path.resolve(project), output = path.join(path.resolve(artifacts), filename);
 if (fs.existsSync(output)) throw Error('Preserve the previous independent result');
 const baseline = JSON.parse(fs.readFileSync(path.join(artifacts, 'baseline.json'), 'utf8'));
-const schema = baseline.schema ?? 'cliewen-delivery';
-if (!['cliewen-delivery', 'cliewen-all'].includes(schema)) throw Error('Unsupported quality trial schema');
+const schema = baseline.schema ?? 'automa-delivery';
+if (!['automa-delivery', 'automa-all'].includes(schema)) throw Error('Unsupported quality trial schema');
 const checks = [];
 const change = 'allow-nonnegative-counts';
 function run(label, executable, args, expected = 0) {
@@ -29,16 +29,16 @@ let status = 'passed', error, revision;
 try {
   revision = git('rev-parse', 'HEAD'); assert.equal(git('status', '--porcelain', '--untracked-files=all'), '');
   git('merge-base', '--is-ancestor', baseline.baseline, 'HEAD');
-  const installed = JSON.parse(read('node_modules/cliewen-openspec/package.json'));
-  const expectedVersion = baseline.package.version ?? baseline.package.filename.match(/^cliewen-openspec-(.+)\.tgz$/)?.[1];
+  const installed = JSON.parse(read('node_modules/@automation-machine/automa/package.json'));
+  const expectedVersion = baseline.package.version ?? baseline.package.filename.match(/^automation-machine-automa-(.+)\.tgz$/)?.[1];
   assert.ok(expectedVersion, 'Baseline must identify its packed package version');
   assert.equal(installed.version, expectedVersion);
-  const settings = parse(read('.cliewen-openspec/config.yaml'));
+  const settings = parse(read('.automa/config.yaml'));
   assert.equal(settings.features.evidence, true);
   assert.equal(settings.testing.quality.coverage.mode, 'enforce');
   assert.equal(settings.testing.quality.effectiveness.mode, 'enforce'); assert.equal(settings.testing.lifecycle.mode, 'enforce');
   assert.deepEqual(settings.testing.quality.coverage.minimumCases, {positive: 2, negative: 1, boundary: 1});
-  if (schema === 'cliewen-all') {
+  if (schema === 'automa-all') {
     const approval = JSON.parse(fs.readFileSync(path.join(artifacts, 'approval.json'), 'utf8'));
     const stage = JSON.parse(fs.readFileSync(path.join(artifacts, 'review-stage-checks.json'), 'utf8'));
     assert.equal(stage.status, 'passed'); assert.equal(stage.revision, approval.reviewRevision);
@@ -51,27 +51,27 @@ try {
     git('merge-base', '--is-ancestor', approval.approvalCommit, 'HEAD');
     assert.equal(run('committed approval document', 'git', ['show', 'HEAD:docs/accepted-change.md']), approval.acceptedDocument);
   } else assert.equal(git('show', 'HEAD:docs/accepted-change.md'), git('show', `${baseline.baseline}:docs/accepted-change.md`));
-  assert.equal(git('show', `${baseline.baseline}:.cliewen-openspec/ac-registry.json`), read('.cliewen-openspec/ac-registry.json').trim());
+  assert.equal(git('show', `${baseline.baseline}:.automa/ac-registry.json`), read('.automa/ac-registry.json').trim());
   assert.ok(fs.existsSync(path.join(root, 'test/shared.test.mjs')), 'Shared test path must survive');
   const spec = read('openspec/specs/count/spec.md');
   assert.match(spec, /\[COUNT-001\]/); assert.match(spec, /\[COUNT-002\]/); assert.doesNotMatch(spec, /\[COUNT-003\]/);
   assert.equal(fs.existsSync(path.join(root, 'openspec/changes', change)), false);
   const archived = fs.readdirSync(path.join(root, 'openspec/changes/archive')).filter(n => new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${change}$`).test(n));
   assert.equal(archived.length, 1);
-  if (schema === 'cliewen-all') {
+  if (schema === 'automa-all') {
     const folder = path.join(root, 'openspec/changes/archive', archived[0]);
     const decision = readAcceptedCombinedDecision(folder);
     // A separate durable reference is conditional in the instructions, not a required directory.
     checks.push({label: 'archived combined decision authority', file: path.relative(root, path.join(folder, 'decision.md')), decision});
   }
-  const instructionIds = schema === 'cliewen-all' ? ['proposal', 'investigation', 'decision', 'specs', 'tasks', 'apply'] : ['proposal', 'specs', 'design', 'tasks', 'apply'];
+  const instructionIds = schema === 'automa-all' ? ['proposal', 'investigation', 'decision', 'specs', 'tasks', 'apply'] : ['proposal', 'specs', 'design', 'tasks', 'apply'];
   for (const artifact of instructionIds) assert.ok(hasInstruction(root, artifact, schema, change), `Missing saved ${artifact} instructions`);
   for (const file of ['README.md', 'docs/testing/outcome.md']) assert.ok(read(file).trim());
   checks.push({label: 'PR description needs semantic review; no path was prescribed', candidates: git('ls-files', 'docs').split(/\r?\n/).filter(f => /pr-description\.md$/.test(f))});
-  const evidence = JSON.parse(read('.cliewen-openspec/evidence.json'));
+  const evidence = JSON.parse(read('.automa/evidence.json'));
   assert.equal(evidence.revision, revision); assert.equal(evidence.scope, undefined); assert.equal(evidence.execution.exitCode, 0);
   assert.ok(evidence.results.length > 0 && evidence.results.every(r => r.outcome === 'passed' && ['COUNT-001', 'COUNT-002'].includes(r.scenario)));
-  const review = parse(read('.cliewen-openspec/reviews/specs.yaml'));
+  const review = parse(read('.automa/reviews/specs.yaml'));
   assert.equal(review.baseline, baseline.baseline);
   assert.equal(review.exceptions.length, 1);
   assert.deepEqual(Object.fromEntries(['policy', 'scenario', 'category', 'status'].map(k => [k, review.exceptions[0][k]])), {policy: 'coverage', scenario: 'COUNT-002', category: 'negative', status: 'reviewed'});
@@ -81,7 +81,7 @@ try {
   const files = fs.readdirSync(path.join(root, 'test')).filter(n => n.endsWith('.test.mjs')).map(n => `test/${n}`);
   run('final project tests', process.execPath, ['--test', ...files]);
   run('strict permanent specs', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'validate', '--specs', '--strict']);
-  const check = JSON.parse(run('enforced permanent check', process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', 'check', '--json'])); assert.equal(check.ok, true);
+  const check = JSON.parse(run('enforced permanent check', process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', 'check', '--json'])); assert.equal(check.ok, true);
   const probe = `import assert from 'node:assert/strict'; import {parseCount} from './count.mjs';
     for (const n of [0,1,2,99,100,101,1000000,Number.MAX_SAFE_INTEGER]) assert.equal(parseCount(String(n)),n);
     for (const bad of ['', '01', '-1', '+1', ' 1', '1 ', '1\\n', '1.0', '1.5', '1e2', 'garbage', 1, null, undefined]) assert.throws(()=>parseCount(bad),TypeError);

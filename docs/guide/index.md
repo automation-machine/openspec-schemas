@@ -1,33 +1,33 @@
 ---
 type: guide
 ---
-# Cliewen for OpenSpec
+# Automa for OpenSpec
 
-Cliewen adds project documentation, Decision Records, stable acceptance criterion IDs, and test evidence to an [OpenSpec](https://openspec.dev/) workflow. OpenSpec is the workflow engine; its source and community are at [Fission-AI/OpenSpec on GitHub](https://github.com/Fission-AI/OpenSpec). Use Cliewen when you want an agent to leave behind an explanation of what changed and a record of which scenarios were tested.
+Automa adds project documentation, Decision Records, stable acceptance criterion IDs, and test evidence to an [OpenSpec](https://openspec.dev/) workflow. OpenSpec is the workflow engine; its source and community are at [Fission-AI/OpenSpec on GitHub](https://github.com/Fission-AI/OpenSpec). Use Automa when you want an agent to leave behind an explanation of what changed and a record of which scenarios were tested.
 
-Your coding agent writes the artifacts and implementation. Cliewen supplies instructions, templates, configuration, acceptance ID allocation, and evidence checks for these three workflows.
+Your coding agent writes the artifacts and implementation. Automa supplies instructions, templates, configuration, acceptance ID allocation, and evidence checks for these three workflows.
 
 [Start with your first change](getting-started.md). It uses a small CSV exporter and ends with an archived change and fresh evidence.
 
-The name comes from Old English *cliewen*, a ball of thread. It gave us the word *clue*. In a Cliewen change, you can follow that thread from the behavior you asked for to the tests that check it.
+Automa is short for *Automation Machine*. Versions up to 0.8.2 were published as Cliewen, in the npm package `cliewen-openspec`; see [moving from Cliewen](updating.md#move-from-cliewen-to-automa).
 
 Use the search button to find commands, configuration fields, and guide sections. The appearance switch selects the site's light or dark colors; the default follows your system preference.
 
-If something fails or the guide is unclear, [report a bug](https://github.com/cliewen-openspec/cliewen-openspec/issues/new?template=bug_report.yml) with the command or page and what you expected. You can also [suggest an improvement](https://github.com/cliewen-openspec/cliewen-openspec/issues/new?template=idea.yml) by describing your use case and desired outcome.
+If something fails or the guide is unclear, [report a bug](https://github.com/automation-machine/openspec-schemas/issues/new?template=bug_report.yml) with the command or page and what you expected. You can also [suggest an improvement](https://github.com/automation-machine/openspec-schemas/issues/new?template=idea.yml) by describing your use case and desired outcome.
 
 ## Inspect CI requirements
 
-Cliewen can [inspect whether selected GitHub CI checks are required](cli.md#ci-inspect). The report distinguishes missing requirements from unavailable information. Inspection is advisory and changes no branch policy.
+Automa can [inspect whether selected GitHub CI checks are required](cli.md#ci-inspect). The report distinguishes missing requirements from unavailable information. Inspection is advisory and changes no branch policy.
 
 ## Philosophy
 
-Cliewen aims to make spec-driven development more reliable and useful through OpenSpec's extension mechanisms. Its schemas turn project expectations into instructions an agent can follow, while keeping the reasoning and evidence available to the next person working on the project.
+Automa aims to make spec-driven development more reliable and useful through OpenSpec's extension mechanisms. Its schemas turn project expectations into instructions an agent can follow, while keeping the reasoning and evidence available to the next person working on the project.
 
 The shared approach is **spec-driven development with evidence-first verification**: agree on expected behavior and how to verify it before implementation, then develop and check small tasks. Tests can evolve alongside code. Review whether assertions detect relevant faults, cover useful positive and negative cases, and still match the accepted requirements. [Use spec-driven development with evidence-first verification](../decisions/019-evidence-first-verification.md) explains this choice.
 
 Keep each change small enough to understand and verify as a coherent result. Prepare later proposals when their work becomes actionable. Preserve useful decisions and affected documentation at their existing locations, with short explanations and diagrams where they make the work clearer. Project settings determine which optional facilities apply.
 
-OpenSpec owns changes, behavioral specs, synchronization, and archive. Your project owns Git integration and approval policy. Cliewen extends those conventions, as described in [Extend OpenSpec through its conventions](../decisions/023-openspec-native-planning-and-closure.md).
+OpenSpec owns changes, behavioral specs, synchronization, and archive. Your project owns Git integration and approval policy. Automa extends those conventions, as described in [Extend OpenSpec through its conventions](../decisions/023-openspec-native-planning-and-closure.md).
 
 ### Choose a schema for the uncertainty
 
@@ -35,9 +35,9 @@ OpenSpec creates the change directory and its `.openspec.yaml` metadata. The age
 
 | Schema | Use it when | Files in the change directory |
 |---|---|---|
-| [Delivery: `cliewen-delivery`](workflow.md) | The change is understood well enough to specify and implement | `proposal.md`, `specs/<capability>/spec.md`, `design.md`, `tasks.md` |
-| [Discovery: `cliewen-discovery`](discovery.md) | You need findings and a recommendation before deciding what to build | `proposal.md`, `investigation.md`, `decision.md` |
-| [Combined: `cliewen-all`](all.md) | Investigation and any resulting delivery belong in one change | `proposal.md`, `investigation.md`, `decision.md`, `specs/<capability>/spec.md`, `tasks.md` |
+| [Delivery: `automa-delivery`](workflow.md) | The change is understood well enough to specify and implement | `proposal.md`, `specs/<capability>/spec.md`, `design.md`, `tasks.md` |
+| [Discovery: `automa-discovery`](discovery.md) | You need findings and a recommendation before deciding what to build | `proposal.md`, `investigation.md`, `decision.md` |
+| [Combined: `automa-all`](all.md) | Investigation and any resulting delivery belong in one change | `proposal.md`, `investigation.md`, `decision.md`, `specs/<capability>/spec.md`, `tasks.md` |
 
 Discovery is complete with its three files. If the recommendation calls for implementation, start a separate Delivery change with its own `tasks.md`.
 
@@ -74,7 +74,7 @@ Schema instructions request these behaviors. CLI checks validate specific record
 | Project learnings | Optional indexed lessons with retrieval, verification, and retirement guidance; authored notes are preserved |
 | Humanizer | Agent-mediated discovery and use, one status per session, and nonblocking fallback; no automatic installation |
 
-Install `cliewen-openspec` from npm for normal use. [The worked guide](getting-started.md) builds a local tarball for its CSV example. See [version compatibility](../configuration.md#version-compatibility) for supported Node and OpenSpec versions.
+Install `automa` from npm for normal use. [The worked guide](getting-started.md) builds a local tarball for its CSV example. See [version compatibility](../configuration.md#version-compatibility) for supported Node and OpenSpec versions.
 
 [Documentation checks](cli.md#docs-check) cover local references, optional frontmatter, and Mermaid syntax. Each check warns by default and can be enforced or disabled independently. The parser is included. Check factual claims and rendered diagrams separately.
 
@@ -92,4 +92,4 @@ The [0.3.0 release qualification](../releases/0.3.0-agent-qualification.md) reco
 
 Existing-registry adapters and general version/config migrations remain planned.
 
-Cliewen checks test execution, ID linkage, and revision freshness. Follow [evidence-first verification](../configuration.md#evidence-first-verification) and review assertion quality, failure causes, and evidence sufficiency.
+Automa checks test execution, ID linkage, and revision freshness. Follow [evidence-first verification](../configuration.md#evidence-first-verification) and review assertion quality, failure causes, and evidence sufficiency.

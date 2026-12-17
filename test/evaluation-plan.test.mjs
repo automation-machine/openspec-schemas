@@ -9,7 +9,7 @@ import {parse, stringify} from 'yaml';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 test('evaluation plan covers shipped schemas without treating planned profiles as completed trials', t => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-plan-cases-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-plan-cases-'));
   t.after(() => fs.rmSync(temp, {recursive: true, force: true}));
   const source = parse(fs.readFileSync(path.join(root, 'docs/testing/agent-evaluation.yaml'), 'utf8'));
   const run = (plan, expected) => {
@@ -21,13 +21,13 @@ test('evaluation plan covers shipped schemas without treating planned profiles a
   };
   assert.match(run(source, 0).stdout, /does not run agents or certify release readiness/);
   for (const modify of [
-    plan => { delete plan.schemas['cliewen-discovery']; },
-    plan => { plan.schemas['cliewen-all'].status = 'planned'; },
+    plan => { delete plan.schemas['automa-discovery']; },
+    plan => { plan.schemas['automa-all'].status = 'planned'; },
     plan => { plan.scenarios['csv-bom-evidence-first'].readiness = 'planned'; },
     plan => { plan.scenarios['csv-bom-evidence-first'].prompt = 'missing-prompt.md'; },
     plan => { plan.profiles['codex-cli-primary'].effort = null; },
-    plan => { plan.schemas['cliewen-delivery'].releaseVariantProfile = 'missing-profile'; },
-    plan => { plan.schemas['cliewen-delivery'].releaseScenarios.push('csv-bom-per-task'); },
+    plan => { plan.schemas['automa-delivery'].releaseVariantProfile = 'missing-profile'; },
+    plan => { plan.schemas['automa-delivery'].releaseScenarios.push('csv-bom-per-task'); },
     plan => { plan.scenarios['csv-bom-per-task'].coveredBy = 'csv-streaming-investigation'; },
   ]) {
     const changed = structuredClone(source); modify(changed); run(changed, 1);

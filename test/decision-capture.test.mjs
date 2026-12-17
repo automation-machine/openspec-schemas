@@ -27,18 +27,18 @@ const without = phrase => guidance.replace(phrase, '');
 
 function schemas() {
   return {
-    delivery: parse(deliveryFiles()['openspec/schemas/cliewen-delivery/schema.yaml']),
-    discovery: parse(discoveryFiles()['openspec/schemas/cliewen-discovery/schema.yaml']),
-    combined: parse(allFiles()['openspec/schemas/cliewen-all/schema.yaml']),
+    delivery: parse(deliveryFiles()['openspec/schemas/automa-delivery/schema.yaml']),
+    discovery: parse(discoveryFiles()['openspec/schemas/automa-discovery/schema.yaml']),
+    combined: parse(allFiles()['openspec/schemas/automa-all/schema.yaml']),
   };
 }
 
 function project(t, config) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-decision-capture-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-decision-capture-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const dir of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, dir), {recursive: true});
   fs.writeFileSync(path.join(root, 'openspec/config.yaml'), 'schema: spec-driven\n');
-  if (config !== undefined) { fs.mkdirSync(path.join(root, '.cliewen-openspec'), {recursive: true}); fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), config); }
+  if (config !== undefined) { fs.mkdirSync(path.join(root, '.automa'), {recursive: true}); fs.writeFileSync(path.join(root, '.automa/config.yaml'), config); }
   return root;
 }
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -50,7 +50,7 @@ test('every step and the closure reference carry the decision guidance [DCAP-001
   }
   const root = project(t);
   init(root, false, false);
-  assert.deepEqual(missing(read(root, '.cliewen-openspec/closure.md'), 'test', 'sources', 'conversation', 'handoff'), []);
+  assert.deepEqual(missing(read(root, '.automa/closure.md'), 'test', 'sources', 'conversation', 'handoff'), []);
 });
 
 test('guidance without the exclusion or the conversation review is reported [DCAP-001] [Test-type: Unit] [Case: every-step-missing] [Coverage: negative]', () => {
@@ -74,7 +74,7 @@ const templateMissing = text => templateRules.filter(rule => !text.includes(rule
 test('the installed decision template explains inferred records [DCAP-003] [Test-type: Unit] [Case: inferred] [Coverage: positive]', t => {
   const root = project(t);
   init(root, false, false);
-  assert.deepEqual(templateMissing(read(root, '.cliewen-openspec/templates/decision.md')), []);
+  assert.deepEqual(templateMissing(read(root, '.automa/templates/decision.md')), []);
 });
 
 test('a template without the inferred rule is reported [DCAP-003] [Test-type: Unit] [Case: inferred-missing] [Coverage: negative]', () => {
@@ -93,14 +93,14 @@ test('guidance without the learnings offer is reported [DCAP-004] [Test-type: Un
 test('a new project has learnings on and no learning collection [LEARN-001] [Test-type: Integration] [Case: new-project] [Coverage: positive]', t => {
   const root = project(t);
   init(root, false, false);
-  assert.equal(parse(read(root, '.cliewen-openspec/config.yaml')).learnings.enabled, true);
+  assert.equal(parse(read(root, '.automa/config.yaml')).learnings.enabled, true);
   assert.equal(fs.existsSync(path.join(root, 'docs/learnings')), false);
 });
 
 test('init keeps a project\'s own choice of learnings off [LEARN-001] [Test-type: Integration] [Case: existing-choice] [Coverage: negative]', t => {
   const root = project(t, '# Mine\nlearnings:\n  enabled: false\n');
   init(root, false, false);
-  assert.equal(read(root, '.cliewen-openspec/config.yaml'), '# Mine\nlearnings:\n  enabled: false\n');
+  assert.equal(read(root, '.automa/config.yaml'), '# Mine\nlearnings:\n  enabled: false\n');
 });
 
 // Sets only learnings.enabled; other settings such as readiness.enabled stay.
@@ -114,35 +114,35 @@ function setLearnings(text, value) {
 function olderInstallation(t) {
   const root = project(t);
   init(root, false, false);
-  const manifestFile = path.join(root, '.cliewen-openspec/manifest.json');
+  const manifestFile = path.join(root, '.automa/manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
   delete manifest.migrations; manifest.version = '0.8.1';
   fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
-  const settings = path.join(root, '.cliewen-openspec/config.yaml');
+  const settings = path.join(root, '.automa/config.yaml');
   fs.writeFileSync(settings, '# Keep this comment\n' + setLearnings(fs.readFileSync(settings, 'utf8'), false));
   return root;
 }
 
 test('update turns learnings on once in an older installation and says so [LEARN-002] [Test-type: Integration] [Case: once] [Coverage: positive]', t => {
   const root = olderInstallation(t);
-  const before = read(root, '.cliewen-openspec/config.yaml');
+  const before = read(root, '.automa/config.yaml');
   const result = lifecycle(root, 'update');
-  const settings = read(root, '.cliewen-openspec/config.yaml');
+  const settings = read(root, '.automa/config.yaml');
   assert.equal(settings, setLearnings(before, true), 'only the learnings value changes');
   assert.equal(parse(settings).learnings.enabled, true);
   assert.match(settings, /^# Keep this comment\n/);
   assert.match(result.notices.join(' '), /update set learnings\.enabled to true/);
-  assert.deepEqual(JSON.parse(read(root, '.cliewen-openspec/manifest.json')).migrations, ['learnings-on']);
+  assert.deepEqual(JSON.parse(read(root, '.automa/manifest.json')).migrations, ['learnings-on']);
 });
 
 test('a later choice of learnings off stays through update [LEARN-002] [Test-type: Integration] [Case: later-choice] [Coverage: negative]', t => {
   const root = olderInstallation(t);
   update(root);
-  const settings = path.join(root, '.cliewen-openspec/config.yaml');
+  const settings = path.join(root, '.automa/config.yaml');
   fs.writeFileSync(settings, setLearnings(fs.readFileSync(settings, 'utf8'), false));
-  const before = read(root, '.cliewen-openspec/config.yaml');
+  const before = read(root, '.automa/config.yaml');
   const result = lifecycle(root, 'update');
-  assert.equal(read(root, '.cliewen-openspec/config.yaml'), before);
+  assert.equal(read(root, '.automa/config.yaml'), before);
   assert.deepEqual(result.notices, []);
 });
 
@@ -152,7 +152,7 @@ const traceMissing = text => traceRules.filter(rule => !text.includes(rule));
 test('the installed learning template asks where a lesson was found [LEARN-003] [Test-type: Unit] [Case: trace] [Coverage: positive]', t => {
   const root = project(t);
   init(root, false, false);
-  assert.deepEqual(traceMissing(read(root, '.cliewen-openspec/templates/learning.md')), []);
+  assert.deepEqual(traceMissing(read(root, '.automa/templates/learning.md')), []);
 });
 
 test('a template without the chance-finding form is reported [LEARN-003] [Test-type: Unit] [Case: trace-missing] [Coverage: negative]', () => {

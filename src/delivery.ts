@@ -8,10 +8,10 @@ const artifacts = [
   { id: 'tasks', generates: 'tasks.md', description: 'Implementation and verification', template: 'tasks.md', requires: ['specs', 'design'], instruction: [routing, deliveryTestingInstruction('tasks'), instruction('base/instructions/decision-requests.md')].join(' ') }
 ];
 export function deliveryFiles(): Record<string, string> {
-  const base = 'openspec/schemas/cliewen-delivery/';
+  const base = 'openspec/schemas/automa-delivery/';
   return {
-    '.cliewen-openspec/templates/decision.md': template('base/templates/decision.md'),
-    [base + 'schema.yaml']: stringify({ name: 'cliewen-delivery', version: 1, description: 'Delivery with shared documentation, decisions and evidence', artifacts, apply: { requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, instruction('base/instructions/plan-approval-check.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ') } }),
+    '.automa/templates/decision.md': template('base/templates/decision.md'),
+    [base + 'schema.yaml']: stringify({ name: 'automa-delivery', version: 1, description: 'Delivery with shared documentation, decisions and evidence', artifacts, apply: { requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, instruction('base/instructions/plan-approval-check.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ') } }),
     [base + 'templates/proposal.md']: template('delivery/templates/proposal.md'),
     [base + 'templates/spec.md']: template('delivery/templates/spec.md'),
     [base + 'templates/design.md']: template('delivery/templates/design.md'),

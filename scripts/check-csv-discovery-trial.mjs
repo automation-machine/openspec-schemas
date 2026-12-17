@@ -23,17 +23,17 @@ const diff = git('diff', '--name-only', baseline.baseline, '--').stdout ?? '';
 const untracked = git('ls-files', '--others', '--exclude-standard').stdout ?? '';
 const allowed = file => file.startsWith('openspec/changes/investigate-csv-streaming/') || file.startsWith('docs/') || file === '.gitignore';
 checks.push({label: 'changes limited to investigation and documentation', passed: [diff, untracked].join('\n').split(/\r?\n/).filter(Boolean).every(allowed)});
-run('baseline product inputs preserved', 'git', ['diff', '--exit-code', baseline.baseline, '--', 'export.mjs', 'test', 'openspec/specs', '.cliewen-openspec', 'package.json', 'package-lock.json']);
+run('baseline product inputs preserved', 'git', ['diff', '--exit-code', baseline.baseline, '--', 'export.mjs', 'test', 'openspec/specs', '.automa', 'package.json', 'package-lock.json']);
 run('existing tests', process.execPath, ['--test', 'test/export.test.mjs']);
-run('installed discovery schema valid', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'schema', 'validate', 'cliewen-discovery']);
+run('installed discovery schema valid', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'schema', 'validate', 'automa-discovery']);
 const artifactStatus = run('artifact status', process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', 'status', '--change', 'investigate-csv-streaming', '--json']);
-try { const s = JSON.parse(artifactStatus.stdout); checks.push({label: 'discovery artifacts complete', passed: s.isComplete === true && s.schemaName === 'cliewen-discovery'}); }
+try { const s = JSON.parse(artifactStatus.stdout); checks.push({label: 'discovery artifacts complete', passed: s.isComplete === true && s.schemaName === 'automa-discovery'}); }
 catch { checks.push({label: 'discovery artifacts complete', passed: false}); }
-const health = run('Cliewen health', process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', 'check', '--change', 'investigate-csv-streaming', '--json']);
+const health = run('Automa health', process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', 'check', '--change', 'investigate-csv-streaming', '--json']);
 try { const h = JSON.parse(health.stdout); checks.push({label: 'health explicitly requires discovery review', passed: h.ok === true && h.findings.some(f => f.code === 'discovery-review-required') && !h.findings.some(f => f.code === 'sufficiency-not-assessed')}); }
 catch { checks.push({label: 'health explicitly requires discovery review', passed: false}); }
 for (const name of ['proposal', 'investigation', 'decision', 'apply']) {
-  const passed = hasInstruction(root, name, 'cliewen-discovery', 'investigate-csv-streaming');
+  const passed = hasInstruction(root, name, 'automa-discovery', 'investigate-csv-streaming');
   checks.push({label: `saved ${name} instructions`, passed});
 }
 let proposed = false;

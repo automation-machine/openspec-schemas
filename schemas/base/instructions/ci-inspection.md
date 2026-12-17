@@ -1,6 +1,6 @@
 # Inspect required CI checks
 
-Use cliewen-openspec ci inspect for relevant integration or review work when ciInspection selects a repository and expected checks. Read the project settings first. The default is advisory; explicit off skips inspection. An unconfigured target requires no host access. This reference guides agents; installation and ordinary local check do not execute host inspection.
+Use automa ci inspect for relevant integration or review work when ciInspection selects a repository and expected checks. Read the project settings first. The default is advisory; explicit off skips inspection. An unconfigured target requires no host access. This reference guides agents; installation and ordinary local check do not execute host inspection.
 
 Inspect only the configured GitHub.com repository and branch. An omitted branch selects the host's default branch. Keep the actual inspected target and time in any useful handoff; report observed, missing and unknown requirements accurately. Match exact check contexts and any selected app IDs. A missing CLI, limited permissions, partial responses or hidden bypass data are limitations to report, not successful enforcement. Exit 0 means an advisory report completed.
 

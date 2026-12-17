@@ -20,6 +20,6 @@ schemas/
 
 Instruction files contain prose, with sentences on separate lines for review. The assembler joins those lines with spaces. In the tasks and apply instructions, `${testingApproach}` inserts the shared testing guidance. Markdown templates retain their line breaks. Both kinds of files normalize Windows line endings to LF.
 
-The npm package includes this directory. File loading is relative to the installed module, so consumers can run the CLI from their own project directory. Installation writes all three bundles under `openspec/schemas/` and `.cliewen-openspec/templates/decision.md`.
+The npm package includes this directory. File loading is relative to the installed module, so consumers can run the CLI from their own project directory. Installation writes all three bundles under `openspec/schemas/` and `.automa/templates/decision.md`.
 
 Run `npm test` after changes. The suite includes installation from a packed tarball, schema validation, discovery handoff, native no-delivery closure, combined delivery, and evidence through archive. `base` is shared source material, not a selectable OpenSpec schema.

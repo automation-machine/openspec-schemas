@@ -22,7 +22,7 @@ export { nextId, renamePrefix, capabilityForPrefix } from './ac.js';
 import {version, supportedInstallations, supportsInstallation} from './release.js';
 import {compatibility, type Compatibility} from './compatibility.js';
 export {version} from './release.js';
-const state = '.cliewen-openspec';
+const state = '.automa';
 const features = ['documentation', 'decisions', 'mermaid', 'planning', 'review', 'evidence'];
 export type AcceptanceSettings = {branch: string; integration: 'push' | 'pull-request'};
 export type Config = { review: {maxRounds: number}; decisionPoints: DecisionSettings; acceptance: AcceptanceSettings; ciInspection: CISettings; documentationChecks: DocumentationSettings; contextSelection: {mode: 'off' | 'guided'; roots: string[]; exclude: string[]; maxFiles: number}; readiness: { enabled: boolean; threshold: number }; docsRoot: string; learnings: {enabled: boolean; directory: string}; writing: {humanizer: 'auto' | 'on' | 'off'}; releaseNotes: {mode: 'auto' | 'off'; path: string | null}; features: Record<string, boolean>; evidence: { report: string }; ac: { capabilities: Record<string, string>; padding: number }; testing: QualitySettings & { placement: 'per-task' | 'end-of-change'; types: Record<string, { description: string }> } };
@@ -47,7 +47,7 @@ const normalize = (s: string) => s.replace(/\r\n/g, '\n');
 const hash = (s: string) => createHash('sha256').update(normalize(s)).digest('hex');
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 export function defaults(): Config {
-  return { review: {maxRounds: 1}, decisionPoints: decisionDefaults(), acceptance: {branch: 'main', integration: 'push'}, ciInspection: ciDefaults(), documentationChecks: documentationDefaults(), contextSelection: {mode: 'guided', roots: [], exclude: [], maxFiles: 8}, readiness: {enabled: true, threshold: 3}, docsRoot: 'docs', learnings: {enabled: true, directory: 'learnings'}, writing: {humanizer: 'auto'}, releaseNotes: {mode: 'auto', path: null}, features: Object.fromEntries(features.map(f => [f, true])), evidence: { report: '.cliewen-openspec/evidence.json' }, ac: { capabilities: {}, padding: 3 }, testing: { ...qualityDefaults(), placement: 'per-task', types: {
+  return { review: {maxRounds: 1}, decisionPoints: decisionDefaults(), acceptance: {branch: 'main', integration: 'push'}, ciInspection: ciDefaults(), documentationChecks: documentationDefaults(), contextSelection: {mode: 'guided', roots: [], exclude: [], maxFiles: 8}, readiness: {enabled: true, threshold: 3}, docsRoot: 'docs', learnings: {enabled: true, directory: 'learnings'}, writing: {humanizer: 'auto'}, releaseNotes: {mode: 'auto', path: null}, features: Object.fromEntries(features.map(f => [f, true])), evidence: { report: '.automa/evidence.json' }, ac: { capabilities: {}, padding: 3 }, testing: { ...qualityDefaults(), placement: 'per-task', types: {
     Unit: { description: 'Isolated behavior without external dependencies' },
     Integration: { description: 'Interaction between components or dependencies' },
     E2E: { description: 'Complete user or system workflow' }
@@ -140,7 +140,7 @@ export function configFrom(root: string, text: string): Config {
     }
   }
   if (raw.testing !== undefined) {
-    if (Object.hasOwn(raw.testing, 'approach')) throw Error('testing.approach has been retired. Remove it from .cliewen-openspec/config.yaml; use evidence-first verification. See docs/configuration.md#evidence-first-verification.');
+    if (Object.hasOwn(raw.testing, 'approach')) throw Error('testing.approach has been retired. Remove it from .automa/config.yaml; use evidence-first verification. See docs/configuration.md#evidence-first-verification.');
     keys(raw.testing, ['placement', 'types', 'quality', 'lifecycle'], 'testing');
     configureQuality(c.testing, raw.testing);
     if (raw.testing.types !== undefined) {
@@ -195,7 +195,7 @@ export function configFrom(root: string, text: string): Config {
   local(root, c.evidence.report); return c;
 }
 type Journal = { files: Record<string, string | null> };
-// Reads only docsRoot, because uninstall must work with an invalid or missing Cliewen configuration;
+// Reads only docsRoot, because uninstall must work with an invalid or missing Automa configuration;
 // without a usable value the default applies. Transactions still keep every path inside the project.
 function exportDocsRoot(root: string): string {
   const file = local(root, `${state}/config.yaml`);
@@ -259,8 +259,8 @@ function manifestText(files: Record<string, string>): string {
 function ownedManifest(root: string, operation: 'update' | 'uninstall'): Manifest {
   const mp = local(root, `${state}/manifest.json`);
   if (!fs.existsSync(mp)) throw Error(operation === 'update'
-    ? 'No Cliewen installation manifest; run init first. Update does not adopt unowned files.'
-    : 'No Cliewen installation manifest; no files removed. Uninstall requires recorded ownership.');
+    ? 'No Automa installation manifest; run init first. Update does not adopt unowned files.'
+    : 'No Automa installation manifest; no files removed. Uninstall requires recorded ownership.');
   const previous = JSON.parse(read(mp));
   keys(previous, ['version', 'files', 'migrations'], 'manifest');
   if (previous.migrations !== undefined && (!Array.isArray(previous.migrations) || previous.migrations.some((entry: unknown) => typeof entry !== 'string'))) throw Error('Manifest migrations must be a list of names');
@@ -268,7 +268,7 @@ function ownedManifest(root: string, operation: 'update' | 'uninstall'): Manifes
   if (!previous.files || typeof previous.files !== 'object' || Array.isArray(previous.files) || !Object.keys(previous.files).length) throw Error('Manifest files must be a nonempty ownership mapping');
   for (const [file, digest] of Object.entries(previous.files)) {
     local(root, file);
-    const owned = [`${state}/templates/decision.md`, `${state}/templates/learning.md`, `${state}/planning.md`, `${state}/closure.md`, `${state}/prototyping.md`, `${state}/product-context.md`, `${state}/context-selection.md`, `${state}/ci-inspection.md`].includes(file) || /^openspec\/schemas\/cliewen-(delivery|discovery|all)\/(schema\.yaml|templates\/[a-z0-9][a-z0-9-]*\.md)$/.test(file);
+    const owned = [`${state}/templates/decision.md`, `${state}/templates/learning.md`, `${state}/planning.md`, `${state}/closure.md`, `${state}/prototyping.md`, `${state}/product-context.md`, `${state}/context-selection.md`, `${state}/ci-inspection.md`].includes(file) || /^openspec\/schemas\/automa-(delivery|discovery|all)\/(schema\.yaml|templates\/[a-z0-9][a-z0-9-]*\.md)$/.test(file);
     if (!owned || typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)) throw Error(`Invalid owned-file entry in manifest: ${file}`);
   }
   return previous as Manifest;
@@ -448,12 +448,12 @@ function planInit(root: string, makeDefault: boolean): Record<string, string | n
     const doc = parseDocument(original || '{}'); if (doc.errors.length) throw Error(doc.errors[0].message);
     if (doc.contents !== null && !isMap(doc.contents)) throw Error('OpenSpec config must be a YAML mapping');
     const before = {...doc.toJS()}; delete before.schema;
-    doc.set('schema', 'cliewen-delivery');
+    doc.set('schema', 'automa-delivery');
     const after = {...doc.toJS()}; delete after.schema;
     if (!isDeepStrictEqual(before, after)) throw Error('Selecting the default would change other YAML values through shared anchors; resolve those aliases explicitly before init.');
     configText = doc.toString();
   }
-  // OpenSpec's archive skill reads only the project's operations guidance, so Cliewen's acceptance guard lives there.
+  // OpenSpec's archive skill reads only the project's operations guidance, so Automa's acceptance guard lives there.
   configText = withArchiveEntry(configText) ?? configText;
   if (configText !== original) writes[cfgPath] = configText;
   const manifest = manifestText(files);
@@ -474,7 +474,7 @@ function requireLocalPlanning(root: string): void {
     const target = local(root, p);
     return fs.existsSync(target) && fs.statSync(target).isDirectory();
   });
-  if (standalone || (pointer && !localDirs)) throw Error('External OpenSpec stores are not supported by Cliewen init/update. Use a repository-local OpenSpec project with its own specs and changes; cross-repository acceptance identities and evidence require separate support. No files changed.');
+  if (standalone || (pointer && !localDirs)) throw Error('External OpenSpec stores are not supported by Automa init/update. Use a repository-local OpenSpec project with its own specs and changes; cross-repository acceptance identities and evidence require separate support. No files changed.');
 }
 export type SetupProfile = 'solo' | 'team';
 export function setupProfile(value: string): SetupProfile {
@@ -549,7 +549,7 @@ function applyLifecycle(root: string, operation: 'init' | 'update', dryRun: bool
     const changes = operation === 'init' ? planInit(root, makeDefault) : planUpdate(root);
     if (profile) Object.assign(changes, profileWrites(root, profile));
     const writes = Object.keys(changes).filter(file => changes[file] !== null);
-    const result: LifecycleResult = {writes, deletes: Object.keys(changes).filter(file => changes[file] === null), creates: writes.filter(file => !fs.existsSync(local(root, file))), replaces: writes.filter(file => fs.existsSync(local(root, file))), installedVersion, targetVersion: version, compatibility: tools, recoveredTransaction: pending, notices: operation === 'update' && changes[`${state}/config.yaml`] ? ['Learning notes are now on by default: update set learnings.enabled to true in .cliewen-openspec/config.yaml. Set it to false to turn them off again.'] : []};
+    const result: LifecycleResult = {writes, deletes: Object.keys(changes).filter(file => changes[file] === null), creates: writes.filter(file => !fs.existsSync(local(root, file))), replaces: writes.filter(file => fs.existsSync(local(root, file))), installedVersion, targetVersion: version, compatibility: tools, recoveredTransaction: pending, notices: operation === 'update' && changes[`${state}/config.yaml`] ? ['Learning notes are now on by default: update set learnings.enabled to true in .automa/config.yaml. Set it to false to turn them off again.'] : []};
     transaction(root, changes, dryRun);
     return result;
   } catch (error) {
@@ -682,17 +682,17 @@ function evaluateCheck(root: string, change?: string, failPending = false, capab
   }
   try { validateRegistry(root, c); } catch (e) { add('invalid-ac-registry', e instanceof Error ? e.message : String(e)); }
   // Decision 046: the export is what keeps specs readable if a team deletes openspec/; warn until one exists.
-  if (hasSpecs(root) && !hasExport(root, c.docsRoot)) add('specs-not-exported', `openspec/specs/ holds accepted specs and ${c.docsRoot}/specs/ has no export. Run \`cliewen-openspec specs export\` before you remove OpenSpec; see docs/guide/leaving-openspec.md.`, 'warning');
+  if (hasSpecs(root) && !hasExport(root, c.docsRoot)) add('specs-not-exported', `openspec/specs/ holds accepted specs and ${c.docsRoot}/specs/ has no export. Run \`automa specs export\` before you remove OpenSpec; see docs/guide/leaving-openspec.md.`, 'warning');
   if (change && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) {
     const metadata = local(root, `openspec/changes/${change}/.openspec.yaml`);
     const metadataValues = fs.existsSync(metadata) ? parse(read(metadata)) : undefined;
     skipSpecs = metadataValues?.skip_specs === true;
-    if (metadataValues?.schema === 'cliewen-discovery') {
+    if (metadataValues?.schema === 'automa-discovery') {
       if (c.features.evidence) add('discovery-review-required', 'Installation and registry checks only: review investigation sources, experiment outcomes, uncertainty, and the decision. Discovery findings do not prove product behavior.', 'info');
       else add('evidence-disabled', 'Evidence was explicitly disabled', 'info');
       return finish();
     }
-    if (metadataValues?.schema === 'cliewen-all') {
+    if (metadataValues?.schema === 'automa-all') {
       const decisionPath = local(root, `openspec/changes/${change}/decision.md`);
       const frontmatter = fs.existsSync(decisionPath) ? read(decisionPath).match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/) : undefined;
       const decision = frontmatter ? parse(frontmatter[1]) : undefined;

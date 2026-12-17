@@ -9,14 +9,14 @@ const workspace = path.join(location, 'workspace');
 const candidates = [];
 function discover(directory, depth = 0) {
   for (const entry of fs.readdirSync(directory, {withFileTypes: true})) {
-    if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name.startsWith('.') || ['node_modules', 'reference', 'cliewen-openspec'].includes(entry.name)) continue;
+    if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name.startsWith('.') || ['node_modules', 'reference', 'automa'].includes(entry.name)) continue;
     const child = path.join(directory, entry.name);
-    if (entry.name === 'cliewen-pilot') candidates.push(child);
+    if (entry.name === 'automa-pilot') candidates.push(child);
     else if (depth < 2) discover(child, depth + 1);
   }
 }
 discover(workspace);
-assert.equal(candidates.length, 1, 'Expected one cliewen-pilot directory within the workspace');
+assert.equal(candidates.length, 1, 'Expected one automa-pilot directory within the workspace');
 const pilot = candidates[0];
 const output = path.join(location, 'artifacts', filename);
 if (fs.existsSync(output)) throw Error('Preserve the previous independent result');
@@ -31,12 +31,12 @@ let status = 'passed', error;
 try {
   assert.ok(fs.existsSync(path.join(workspace, 'walkthrough-result.md')), 'Missing first-use report');
   const suppliedGuide = fs.readFileSync(path.join(workspace, 'reference/docs/guide/getting-started.md'), 'utf8');
-  const expectedVersion = suppliedGuide.match(/cliewen-openspec-(\d+\.\d+\.\d+(?:-[\w.-]+)?)\.tgz/)?.[1];
+  const expectedVersion = suppliedGuide.match(/automation-machine-automa-(\d+\.\d+\.\d+(?:-[\w.-]+)?)\.tgz/)?.[1];
   assert.ok(expectedVersion, 'Guide must identify the development tarball version');
-  const installed = JSON.parse(fs.readFileSync(path.join(pilot, 'node_modules/cliewen-openspec/package.json'), 'utf8'));
+  const installed = JSON.parse(fs.readFileSync(path.join(pilot, 'node_modules/@automation-machine/automa/package.json'), 'utf8'));
   assert.equal(installed.version, expectedVersion, 'Walkthrough must use the documented development package');
-  const cli = path.join(pilot, 'node_modules/cliewen-openspec/dist/cli.js');
-  const report = JSON.parse(fs.readFileSync(path.join(pilot, '.cliewen-openspec/evidence.json'), 'utf8'));
+  const cli = path.join(pilot, 'node_modules/@automation-machine/automa/dist/cli.js');
+  const report = JSON.parse(fs.readFileSync(path.join(pilot, '.automa/evidence.json'), 'utf8'));
   const revision = run('git', ['rev-parse', 'HEAD']);
   assert.equal(report.revision, revision); assert.equal(report.scope, undefined);
   assert.equal(report.results.length, 6); assert.ok(report.results.every(row => row.outcome === 'passed'));

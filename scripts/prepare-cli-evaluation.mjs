@@ -15,7 +15,7 @@ if (argv[0] === 'variant') {
 }
 const [output, ...extra] = argv;
 if (extra.length || (output && !path.isAbsolute(output))) throw Error('Use npm run trial:cli:prepare -- [ABSOLUTE_NEW_DIRECTORY]');
-const root = output ?? path.join(os.tmpdir(), `cliewen-cli-evaluation-${Date.now()}`);
+const root = output ?? path.join(os.tmpdir(), `automa-cli-evaluation-${Date.now()}`);
 const relative = path.relative(source, root);
 if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) throw Error('Output must be outside the source checkout');
 if (fs.existsSync(root)) throw Error(`Refusing to reuse ${root}`);
@@ -37,7 +37,7 @@ for (const [schema, definition] of Object.entries(plan.schemas)) {
     if (index !== 0) {
       run('git', ['clone', path.join(prepared.artifacts, 'baseline.bundle'), project]);
       run(process.execPath, [npm, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], project);
-      run('git', ['config', 'user.name', 'Cliewen trial'], project);
+      run('git', ['config', 'user.name', 'Automa trial'], project);
       run('git', ['config', 'user.email', 'trial@example.invalid'], project);
     }
     const artifacts = path.join(prepared.artifacts, 'cli', profile);

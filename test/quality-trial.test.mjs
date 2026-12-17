@@ -30,7 +30,7 @@ function checkReferenceLinks(root) {
 
 test('quality checker recognizes captured scoped output without accepting failed or unrelated commands', () => {
   const result = {ok: true, findings: [{code: 'sufficiency-not-assessed', severity: 'info'}]};
-  const command = ['node', 'node_modules/cliewen-openspec/dist/cli.js', 'check', '--change', 'allow-nonnegative-counts', '--json'];
+  const command = ['node', 'node_modules/@automation-machine/automa/dist/cli.js', 'check', '--change', 'allow-nonnegative-counts', '--json'];
   const captured = {command, exitCode: 0, signal: null, stdout: JSON.stringify(result), stderr: ''};
   const change = 'allow-nonnegative-counts';
   assert.equal(successfulScopedCheck(result, change), true);
@@ -51,7 +51,7 @@ test('quality checker recognizes captured scoped output without accepting failed
 
 test('quality trial starts with green execution, blocked policies, and explicit retirement authority', t => {
   const source = fileURLToPath(new URL('../', import.meta.url));
-  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-quality-trial-test-'));
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-quality-trial-test-'));
   t.after(() => {
     const relative = path.relative(os.tmpdir(), parent);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));
@@ -60,7 +60,7 @@ test('quality trial starts with green execution, blocked policies, and explicit 
   const trial = path.join(parent, 'attempt');
   const npm = process.env.npm_execpath;
   assert.ok(npm, 'Run through npm test');
-  const env = {...process.env, CLIEWEN_TRIAL_PREBUILT: '1'}; delete env.NODE_TEST_CONTEXT;
+  const env = {...process.env, AUTOMA_TRIAL_PREBUILT: '1'}; delete env.NODE_TEST_CONTEXT;
   const prepare = target => spawnSync(process.execPath, ['scripts/prepare-quality-lifecycle-trial.mjs', target], {cwd: source, env, encoding: 'utf8', timeout: 120000, windowsHide: true});
   const result = prepare(trial); assert.equal(result.status, 0, result.stdout + result.stderr);
   const baseline = JSON.parse(fs.readFileSync(path.join(trial, 'artifacts/baseline.json')));
@@ -82,27 +82,27 @@ test('quality trial starts with green execution, blocked policies, and explicit 
 
 test('combined quality investigation has no accepted authority and detects premature product changes', t => {
   const source = fileURLToPath(new URL('../', import.meta.url));
-  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-quality-review-test-'));
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-quality-review-test-'));
   t.after(() => {
     const relative = path.relative(os.tmpdir(), parent);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));
     fs.rmSync(parent, {recursive: true, force: true});
   });
   const trial = path.join(parent, 'attempt'), root = path.join(trial, 'project'), artifacts = path.join(trial, 'artifacts');
-  const env = {...process.env, CLIEWEN_TRIAL_PREBUILT: '1'}; delete env.NODE_TEST_CONTEXT;
+  const env = {...process.env, AUTOMA_TRIAL_PREBUILT: '1'}; delete env.NODE_TEST_CONTEXT;
   const exec = (exe, args, cwd = root) => spawnSync(exe, args, {cwd, env, encoding: 'utf8', timeout: 120000, windowsHide: true});
   const setup = exec(process.execPath, ['scripts/prepare-combined-quality-trial.mjs', trial], source);
   assert.equal(setup.status, 0, setup.stdout + setup.stderr);
   const metadata = JSON.parse(fs.readFileSync(path.join(artifacts, 'baseline.json')));
   checkReferenceLinks(root);
-  assert.equal(metadata.schema, 'cliewen-all');
+  assert.equal(metadata.schema, 'automa-all');
   const combinedCase = JSON.parse(fs.readFileSync(path.join(trial, 'suite.json'))).cases[0];
   assert.equal(combinedCase.checker, 'scripts/check-quality-lifecycle-trial.mjs');
   assert.equal(combinedCase.reviewChecker, 'scripts/check-quality-lifecycle-review.mjs');
   assert.equal(fs.existsSync(path.join(root, 'docs/accepted-change.md')), false);
   assert.match(fs.readFileSync(path.join(root, 'docs/change-request.md'), 'utf8'), /no delivery or retirement agreement/);
   const cli = ['node_modules/@fission-ai/openspec/bin/openspec.js'];
-  const created = exec(process.execPath, [...cli, 'new', 'change', 'allow-nonnegative-counts', '--schema', 'cliewen-all']);
+  const created = exec(process.execPath, [...cli, 'new', 'change', 'allow-nonnegative-counts', '--schema', 'automa-all']);
   assert.equal(created.status, 0, created.stderr);
   const write = (file, value) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), value); };
   for (const artifact of ['proposal', 'investigation', 'decision']) {

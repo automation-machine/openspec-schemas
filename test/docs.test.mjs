@@ -9,9 +9,9 @@ import { parse, stringify } from 'yaml';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 test('documented CSV consumer commands pass from packed install through archive', {timeout: 120000}, t => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-docs-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-docs-'));
   t.after(() => fs.rmSync(temp, {recursive: true, force: true}));
-  const checkout = path.join(temp, 'cliewen-openspec'), pilot = path.join(temp, 'cliewen-pilot');
+  const checkout = path.join(temp, 'openspec-schemas'), pilot = path.join(temp, 'automa-pilot');
   fs.mkdirSync(path.join(checkout, 'scripts'), {recursive: true});
   fs.cpSync(path.join(project, 'docs/examples/csv'), path.join(checkout, 'docs/examples/csv'), {recursive: true});
   fs.copyFileSync(path.join(project, 'scripts/copy-csv-example.mjs'), path.join(checkout, 'scripts/copy-csv-example.mjs'));
@@ -47,7 +47,7 @@ test('documented CSV consumer commands pass from packed install through archive'
   const commands = blocks.flat();
   const consumerStart = commands.indexOf('cd ..');
   const changeStart = commands.findIndex(command => command.startsWith('npx --no-install openspec new change add-csv-export '));
-  const allocation = commands.indexOf('npx --no-install cliewen-openspec ac next --capability csv-export');
+  const allocation = commands.indexOf('npx --no-install automa ac next --capability csv-export');
   const archiveStart = commands.findIndex(command => command.startsWith('npx --no-install openspec archive '));
   const archiveCommit = commands.indexOf('git commit -m "Archive CSV export"');
   assert.ok(consumerStart > 0 && changeStart > consumerStart && allocation > changeStart && archiveStart > allocation && archiveCommit > archiveStart, 'Guide workflow boundaries must be identifiable');
@@ -59,15 +59,15 @@ test('documented CSV consumer commands pass from packed install through archive'
     }
   }
   assert.equal(cwd, pilot);
-  assert.ok(fs.readFileSync(path.join(pilot, '.cliewen-openspec/planning.md'), 'utf8').includes('grilling dependency'));
-  const configPath = path.join(pilot, '.cliewen-openspec/config.yaml');
+  assert.ok(fs.readFileSync(path.join(pilot, '.automa/planning.md'), 'utf8').includes('grilling dependency'));
+  const configPath = path.join(pilot, '.automa/config.yaml');
   const config = parse(fs.readFileSync(configPath, 'utf8'));
   Object.assign(config, parse(fs.readFileSync(path.join(checkout, 'docs/examples/csv/config.yaml'), 'utf8')));
   fs.writeFileSync(configPath, stringify(config));
   for (const command of commands.slice(changeStart, allocation + 1)) line(command);
   for (const artifact of ['proposal']) {
     const instructions = JSON.parse(run(process.execPath, [npx, '--no-install', 'openspec', 'instructions', artifact, '--change', 'add-csv-export', '--json']));
-    assert.ok(instructions.instruction.includes('.cliewen-openspec/planning.md'));
+    assert.ok(instructions.instruction.includes('.automa/planning.md'));
     assert.ok(instructions.instruction.includes('Routine understood work needs no challenge report'));
   }
   const allocate = commands[allocation];
@@ -75,17 +75,17 @@ test('documented CSV consumer commands pass from packed install through archive'
   let scopedCheck;
   for (const command of commands.slice(allocation + 1, archiveStart)) {
     const output = line(command);
-    if (command === 'npx --no-install cliewen-openspec check --change add-csv-export --json') scopedCheck = JSON.parse(output);
+    if (command === 'npx --no-install automa check --change add-csv-export --json') scopedCheck = JSON.parse(output);
   }
   assert.ok(scopedCheck?.ok);
   for (const [code, count] of Object.entries({'coverage-metadata-missing': 6, 'coverage-minimum-unmet': 12, 'test-review-missing': 2})) assert.equal(scopedCheck.findings.filter(f => f.code === code).length, count, 'Documented warning count: ' + code);
-  const reportPath = path.join(pilot, '.cliewen-openspec/evidence.json');
+  const reportPath = path.join(pilot, '.automa/evidence.json');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   assert.equal(report.results.length, 6);
   assert.deepEqual(report.scope, {change: 'add-csv-export'});
   assert.ok(report.results.every(r => r.outcome === 'passed'));
   for (const command of commands.slice(archiveStart, archiveCommit + 1)) line(command);
-  const cli = path.join(pilot, 'node_modules/cliewen-openspec/dist/cli.js');
+  const cli = path.join(pilot, 'node_modules/@automation-machine/automa/dist/cli.js');
   const stale = JSON.parse(run(process.execPath, [cli, 'check', '--json'], 1));
   assert.ok(stale.findings.some(f => f.code === 'stale-evidence'));
   for (const command of commands.slice(archiveCommit + 1)) line(command);

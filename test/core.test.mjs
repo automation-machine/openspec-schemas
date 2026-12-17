@@ -6,13 +6,13 @@ import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { init, update, check, nextId, recover, local, config, defaults, scenarios } from '../dist/core.js';
-function fixture(t) { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-')); t.after(() => fs.rmSync(root, { recursive: true, force: true })); for (const p of ['openspec/specs','openspec/changes']) fs.mkdirSync(path.join(root,p), {recursive:true}); return root; }
+function fixture(t) { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-')); t.after(() => fs.rmSync(root, { recursive: true, force: true })); for (const p of ['openspec/specs','openspec/changes']) fs.mkdirSync(path.join(root,p), {recursive:true}); return root; }
 
 test('readiness defaults apply to fresh and existing projects and remain independent of setup profiles', t => {
   const root = fixture(t);
   init(root, false, false);
-  const settings = path.join(root, '.cliewen-openspec/config.yaml');
-  const profile = path.join(root, '.cliewen-openspec/setup-profile.json');
+  const settings = path.join(root, '.automa/config.yaml');
+  const profile = path.join(root, '.automa/setup-profile.json');
   assert.deepEqual(config(root).readiness, {enabled: true, threshold: 3});
   fs.writeFileSync(settings, 'features:\n  planning: false\n');
   for (const value of ['solo', 'team']) {
@@ -34,7 +34,7 @@ test('readiness defaults apply to fresh and existing projects and remain indepen
 
 test('test types replace defaults and reject incomplete definitions', t => {
   const root = fixture(t); init(root, false, false);
-  const cfg = path.join(root, '.cliewen-openspec/config.yaml');
+  const cfg = path.join(root, '.automa/config.yaml');
   assert.deepEqual(Object.keys(config(root).testing.types), ['Unit', 'Integration', 'E2E']);
   fs.writeFileSync(cfg, 'testing:\n  types:\n    Component check:\n      description: In-process component boundary\n');
   assert.deepEqual(config(root).testing.types, {'Component check': {description: 'In-process component boundary'}});
@@ -58,19 +58,19 @@ test('repository paths reject drive-relative, absolute and escaping paths', t =>
   }
   assert.equal(local(root, 'docs/decisions/record.md'), path.join(root, 'docs/decisions/record.md'));
   init(root, false, false);
-  fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'docsRoot: D:outside\n');
+  fs.writeFileSync(path.join(root, '.automa/config.yaml'), 'docsRoot: D:outside\n');
   assert.throws(() => init(root, false, false), /Unsafe repository path/);
-  fs.writeFileSync(path.join(root, '.cliewen-openspec/transaction.json'), JSON.stringify({files: {'D:outside.txt': 'bad'}}));
+  fs.writeFileSync(path.join(root, '.automa/transaction.json'), JSON.stringify({files: {'D:outside.txt': 'bad'}}));
   assert.throws(() => recover(root), /Unsafe repository path/);
 });
 test('clean CRLF Git checkout preserves installation checks and idempotence', t => {
   const root = fixture(t);
   init(root, false, false);
-  fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'features:\n  evidence: false\n');
+  fs.writeFileSync(path.join(root, '.automa/config.yaml'), 'features:\n  evidence: false\n');
   const git = (...args) => execFileSync('git', ['-C', root, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
   git('init'); git('config', 'core.autocrlf', 'true'); git('add', '.');
   git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'Fixture');
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, '.cliewen-openspec/manifest.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, '.automa/manifest.json'), 'utf8'));
   for (const file of Object.keys(manifest.files)) {
     fs.unlinkSync(path.join(root, file)); git('checkout', '--', file);
     assert.ok(fs.readFileSync(path.join(root, file), 'utf8').includes('\r\n'));
@@ -86,36 +86,36 @@ test('clean CRLF Git checkout preserves installation checks and idempotence', t 
 test('init preserves user config, is idempotent and previews without writes', t => {
   const root = fixture(t), cfg = path.join(root,'openspec/config.yaml');
   fs.writeFileSync(cfg,'# user comment\nschema: custom\ncontext: keep me\n');
-  init(root,true,false); assert.equal(fs.existsSync(path.join(root,'.cliewen-openspec')),false);
+  init(root,true,false); assert.equal(fs.existsSync(path.join(root,'.automa')),false);
   init(root,false,false); assert.match(fs.readFileSync(cfg,'utf8'), /schema: custom/);
   assert.deepEqual(init(root,false,false),[]);
-  init(root,false,true); assert.match(fs.readFileSync(cfg,'utf8'), /# user comment/); assert.match(fs.readFileSync(cfg,'utf8'),/cliewen-delivery/);
+  init(root,false,true); assert.match(fs.readFileSync(cfg,'utf8'), /# user comment/); assert.match(fs.readFileSync(cfg,'utf8'),/automa-delivery/);
 });
 test('conflicting schemas stop all writes', t => {
-  const root=fixture(t); const dir=path.join(root,'openspec/schemas/cliewen-delivery'); fs.mkdirSync(dir,{recursive:true}); fs.writeFileSync(path.join(dir,'schema.yaml'),'custom');
-  assert.throws(()=>init(root,false,false),/Conflict/); assert.equal(fs.existsSync(path.join(root,'.cliewen-openspec')),false);
+  const root=fixture(t); const dir=path.join(root,'openspec/schemas/automa-delivery'); fs.mkdirSync(dir,{recursive:true}); fs.writeFileSync(path.join(dir,'schema.yaml'),'custom');
+  assert.throws(()=>init(root,false,false),/Conflict/); assert.equal(fs.existsSync(path.join(root,'.automa')),false);
 });
 
 test('a discovery schema conflict prevents writes to either bundle', t => {
   const root = fixture(t);
-  const dir = path.join(root, 'openspec/schemas/cliewen-discovery');
+  const dir = path.join(root, 'openspec/schemas/automa-discovery');
   fs.mkdirSync(dir, {recursive: true});
   fs.writeFileSync(path.join(dir, 'schema.yaml'), 'custom discovery');
   assert.throws(() => init(root, false, false), /Conflict/);
-  assert.equal(fs.existsSync(path.join(root, 'openspec/schemas/cliewen-delivery')), false);
-  assert.equal(fs.existsSync(path.join(root, '.cliewen-openspec')), false);
+  assert.equal(fs.existsSync(path.join(root, 'openspec/schemas/automa-delivery')), false);
+  assert.equal(fs.existsSync(path.join(root, '.automa')), false);
 });
 test('registry never reuses a retired highest ID and seeds from existing specs', t=>{
-  const root=fixture(t); init(root,false,false); fs.writeFileSync(path.join(root,'.cliewen-openspec/config.yaml'),'ac:\n  capabilities:\n    example: EX\n'); const spec=path.join(root,'openspec/specs/example.md'); fs.writeFileSync(spec,'#### Scenario: Old [EX-009]\n');
+  const root=fixture(t); init(root,false,false); fs.writeFileSync(path.join(root,'.automa/config.yaml'),'ac:\n  capabilities:\n    example: EX\n'); const spec=path.join(root,'openspec/specs/example.md'); fs.writeFileSync(spec,'#### Scenario: Old [EX-009]\n');
   assert.equal(nextId(root,'example'),'EX-010'); fs.unlinkSync(spec); assert.equal(nextId(root,'example'),'EX-011');
 });
 test('AC configuration validates capability mappings and test placement', t => {
   const root = fixture(t); init(root, false, false);
-  const cfg = path.join(root, '.cliewen-openspec/config.yaml');
+  const cfg = path.join(root, '.automa/config.yaml');
   fs.writeFileSync(cfg, 'ac:\n  capabilities:\n    csv-export: EXP\n  padding: 1\ntesting:\n  placement: end-of-change\n');
   assert.equal(nextId(root, 'csv-export'), 'EXP-1');
   assert.equal(config(root).testing.placement, 'end-of-change');
-  const history = path.join(root, '.cliewen-openspec/tdd/legacy.jsonl');
+  const history = path.join(root, '.automa/tdd/legacy.jsonl');
   fs.mkdirSync(path.dirname(history), {recursive: true});
   fs.writeFileSync(history, 'Retained historical observations.\n');
   check(root);
@@ -134,7 +134,7 @@ test('AC configuration validates capability mappings and test placement', t => {
 });
 test('retired testing approach requires explicit migration without changing project files', t => {
   const root = fixture(t); init(root, false, false);
-  const cfg = path.join(root, '.cliewen-openspec/config.yaml');
+  const cfg = path.join(root, '.automa/config.yaml');
   assert.equal(Object.hasOwn(config(root).testing, 'approach'), false);
   for (const value of ['tdd', 'flexible']) {
     const original = 'testing:\n  approach: ' + value + '\n';
@@ -147,16 +147,16 @@ test('retired testing approach requires explicit migration without changing proj
 });
 test('missing evidence fails; explicit disable works without reinstall',t=>{
   const root=fixture(t); init(root,false,false); assert.ok(check(root).some(f=>f.code==='evidence-not-configured'));
-  fs.writeFileSync(path.join(root,'.cliewen-openspec/config.yaml'),'features:\n  evidence: false\n'); assert.ok(!check(root).some(f=>f.severity==='error'));
+  fs.writeFileSync(path.join(root,'.automa/config.yaml'),'features:\n  evidence: false\n'); assert.ok(!check(root).some(f=>f.severity==='error'));
 });
 test('interrupted transaction is reported without writes and can be recovered',t=>{
-  const root=fixture(t); init(root,false,false); const jp=path.join(root,'.cliewen-openspec/transaction.json'); fs.writeFileSync(path.join(root,'partial.txt'),'partial'); fs.writeFileSync(jp,JSON.stringify({files:{'partial.txt':null}}));
+  const root=fixture(t); init(root,false,false); const jp=path.join(root,'.automa/transaction.json'); fs.writeFileSync(path.join(root,'partial.txt'),'partial'); fs.writeFileSync(jp,JSON.stringify({files:{'partial.txt':null}}));
   assert.ok(check(root).some(f=>f.code==='interrupted-transaction')); assert.ok(fs.existsSync(jp)); recover(root); assert.ok(!fs.existsSync(path.join(root,'partial.txt')));
 });
 test('unsafe change paths and invalid config are rejected',t=>{
   const root=fixture(t); init(root,false,false);
   assert.throws(()=>check(root,'../archive'),/kebab-case/);
-  fs.writeFileSync(path.join(root,'.cliewen-openspec/config.yaml'),'features:\n  evidense: true\n');
+  fs.writeFileSync(path.join(root,'.automa/config.yaml'),'features:\n  evidense: true\n');
   assert.throws(()=>check(root),/Unknown features key/);
 });
 test('unsupported dry-run flags cannot allocate an ID',t=>{
@@ -164,7 +164,7 @@ test('unsupported dry-run flags cannot allocate an ID',t=>{
   const cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
   const r=spawnSync(process.execPath,[cli,'ac','next','EX','--root',root,'--dry-run'],{encoding:'utf8'});
   assert.equal(r.status,2); assert.match(r.stderr,/supported only by init/);
-  assert.equal(fs.existsSync(path.join(root,'.cliewen-openspec/ac-registry.json')),false);
+  assert.equal(fs.existsSync(path.join(root,'.automa/ac-registry.json')),false);
   const bad=spawnSync(process.execPath,[cli,'check','--root',root,'--change','../outside','--json'],{encoding:'utf8'});
   assert.equal(bad.status,2); assert.equal(JSON.parse(bad.stdout).ok,false);
 });

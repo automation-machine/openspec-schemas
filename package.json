@@ -1,19 +1,19 @@
 {
-  "name": "cliewen-openspec",
+  "name": "@automation-machine/automa",
   "version": "0.8.2",
   "description": "OpenSpec workflows with durable decisions and behavioral evidence",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cliewen-openspec/cliewen-openspec.git"
+    "url": "git+https://github.com/automation-machine/openspec-schemas.git"
   },
-  "homepage": "https://cliewen-openspec.github.io/",
+  "homepage": "https://automation-machine.dev/",
   "engines": {
     "node": ">=22.12.0"
   },
   "bin": {
-    "cliewen-openspec": "dist/cli.js"
+    "automa": "dist/cli.js"
   },
   "files": [
     "dist",

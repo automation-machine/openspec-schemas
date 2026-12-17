@@ -23,7 +23,7 @@ function flowPageProblems(page) {
     if (!diagram.includes(point)) problems.push(`judge step ${point} is missing`);
     if (!diagram.includes(`decisionPoints.${point}.policy`)) problems.push(`setting for ${point} is missing`);
   }
-  for (const style of ['openspec', 'cliewen', 'judge'])
+  for (const style of ['openspec', 'automa', 'judge'])
     if (!new RegExp(`classDef ${style} `).test(diagram)) problems.push(`style ${style} is missing`);
   if (!/\| Color \| Meaning \|/.test(page)) problems.push('legend is missing');
   if (!/host rejects the push/.test(page) || !/push lands/.test(page)) problems.push('CI outcomes with and without a host rule are missing');
@@ -32,11 +32,11 @@ function flowPageProblems(page) {
 }
 
 function mermaidCheck(t, page) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-change-flow-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-change-flow-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  fs.mkdirSync(path.join(root, '.cliewen-openspec'), {recursive: true});
+  fs.mkdirSync(path.join(root, '.automa'), {recursive: true});
   fs.mkdirSync(path.join(root, 'docs'), {recursive: true});
-  fs.writeFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'documentationChecks:\n  mermaid: enforce\n  links: off\n  metadata: off\n');
+  fs.writeFileSync(path.join(root, '.automa/config.yaml'), 'documentationChecks:\n  mermaid: enforce\n  links: off\n  metadata: off\n');
   fs.writeFileSync(path.join(root, 'docs/change-flow.md'), page);
   const result = spawnSync(process.execPath, [cli, 'docs', 'check', '--json'], {cwd: root, encoding: 'utf8', timeout: 60000});
   return JSON.parse(result.stdout);
@@ -58,7 +58,7 @@ test('a flow page without a judge setting or an OpenSpec label is reported [ACPT
 });
 
 function repository(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-acceptance-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-acceptance-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), text); };
   const git = (...args) => {
@@ -76,7 +76,7 @@ test('committing the answer keeps the tree digest [ACPT-004] [Test-type: Integra
   const {treeDigest} = await import('../dist/git-objects.js');
   const r = repository(t);
   const candidate = r.commit('candidate', {'src/a.txt': 'one\n', 'openspec/changes/demo/proposal.md': '# Proposal\n'});
-  const answered = r.commit('answer', {'.cliewen-openspec/decisions/demo-accept-change.yaml': 'answer: yes\n'});
+  const answered = r.commit('answer', {'.automa/decisions/demo-accept-change.yaml': 'answer: yes\n'});
   assert.equal(treeDigest(r.root, answered), treeDigest(r.root, candidate));
   // A checkout with other line-ending settings reads the same objects.
   r.git('config', 'core.autocrlf', 'true');
@@ -151,7 +151,7 @@ test('a change before approval lands without acceptance [ACPT-017] [Test-type: I
   const base = r.commit('base', {'README.md': 'x\n'});
   r.commit('proposal', {
     'openspec/changes/demo/proposal.md': '# Proposal\n',
-    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'revise'),
+    '.automa/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'revise'),
   });
   assert.equal(touchedChanges(r.root, base, 'HEAD')[0].needsAcceptance, false, 'a plan sent back for revision is not approved');
 });
@@ -162,7 +162,7 @@ test('an approved change needs acceptance [ACPT-017] [Test-type: Integration] [C
   const base = r.commit('base', {'README.md': 'x\n'});
   r.commit('approved', {
     'openspec/changes/demo/proposal.md': '# Proposal\n',
-    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve'),
+    '.automa/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve'),
   });
   assert.deepEqual(touchedChanges(r.root, base, 'HEAD'), [{change: 'demo', approved: true, archived: false, needsAcceptance: true}]);
 });
@@ -186,7 +186,7 @@ function workspace(t) {
     return result;
   };
   const json = (args, options) => JSON.parse(run([...args, '--json'], options).stdout);
-  r.write('.cliewen-openspec/config.yaml', 'docsRoot: docs\n');
+  r.write('.automa/config.yaml', 'docsRoot: docs\n');
   const base = r.commit('base', {'README.md': 'base\n', '.gitignore': 'request.yaml\n'});
   r.git('switch', '-qc', 'change');
   const candidate = r.commit('work', {'openspec/changes/demo/proposal.md': '# Proposal\n', 'src/demo.txt': 'done\n'});
@@ -229,7 +229,7 @@ test('an acceptance request that cannot be bound writes nothing [ACPT-002] [Test
   w.write('src/demo.txt', 'uncommitted\n');
   refused(/needs a clean working tree/);
   w.git('checkout', '--', 'src/demo.txt');
-  w.commit('use trunk', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: trunk\n'});
+  w.commit('use trunk', {'.automa/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: trunk\n'});
   refused(/integration branch trunk does not exist/);
   w.git('reset', '-q', '--hard', 'HEAD~1');
   w.git('switch', '-q', 'main'); w.commit('main moves', {'README.md': 'moved\n'}); w.git('switch', '-q', 'change');
@@ -237,13 +237,13 @@ test('an acceptance request that cannot be bound writes nothing [ACPT-002] [Test
   w.git('merge', '-q', '--no-edit', 'main');
   w.write('request.yaml', JSON.stringify({...acceptBody, options: acceptBody.options.slice(0, 2), recommendation: {option: 'accept', reason: 'r'}}));
   refused(/accept-change options must be exactly accept, request-changes, reject/);
-  assert.equal(fs.existsSync(path.join(w.root, '.cliewen-openspec/decisions')), false);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/decisions')), false);
 });
 
 test('an acceptance answer is recorded while only decision files changed [ACPT-003] [Test-type: Integration] [Case: answer-after-commit] [Coverage: positive]', t => {
   const w = workspace(t);
   const decision = w.request();
-  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'request');
+  w.git('add', '.automa/decisions'); w.git('commit', '-qm', 'request');
   assert.equal(w.answer(decision.id).state, 'answered');
 });
 
@@ -273,7 +273,7 @@ test('an accept-change file with path digests is refused [DESQ-016] [Test-type: 
 test('later commits keep an accepted candidate answered [DESQ-017] [Test-type: Integration] [Case: later-commits] [Coverage: positive]', t => {
   const w = workspace(t);
   const decision = w.answer(w.request().id);
-  w.commit('later', {'src/demo.txt': 'later\n', '.cliewen-openspec/decisions/.keep': ''});
+  w.commit('later', {'src/demo.txt': 'later\n', '.automa/decisions/.keep': ''});
   assert.equal(w.json(['decision', 'show', decision.id]).decision.state, 'answered');
 });
 
@@ -287,12 +287,12 @@ test('an edited accept-change request becomes stale [DESQ-017] [Test-type: Integ
 
 // Approve the plan, then request and answer acceptance on the change branch.
 function approved(w) {
-  w.commit('approve', {'.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve')});
+  w.commit('approve', {'.automa/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve')});
   return w;
 }
 function accepted(w, option = 'accept') {
   const decision = w.answer(w.request().id, option);
-  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', `answer ${option}`);
+  w.git('add', '.automa/decisions'); w.git('commit', '-qm', `answer ${option}`);
   return decision;
 }
 const check = (w, args = [], expected = 0) => w.json(['decision', 'check', ...args], {expected});
@@ -322,7 +322,7 @@ test('each missing or unusable acceptance fails with its reason [ACPT-006] [Test
   const reason = w => check(w, [], 1).changes[0].reason;
   let w = approved(workspace(t));
   assert.match(reason(w), /^no request/);
-  w.request(); w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'request');
+  w.request(); w.git('add', '.automa/decisions'); w.git('commit', '-qm', 'request');
   assert.match(reason(w), /^not answered/);
   w = approved(workspace(t)); accepted(w, 'reject');
   assert.match(reason(w), /^answered with another option \(reject\)/);
@@ -337,7 +337,7 @@ test('an acceptance for another change does not count [ACPT-006] [Test-type: Int
   const w = approved(workspace(t));
   w.commit('other change', {'openspec/changes/other/proposal.md': '# Other\n'});
   const decision = w.json(['decision', 'request', '--point', 'accept-change', '--subject', 'other', '--from', 'request.yaml']).decision;
-  w.answer(decision.id); w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'accept other');
+  w.answer(decision.id); w.git('add', '.automa/decisions'); w.git('commit', '-qm', 'accept other');
   const result = check(w, [], 1);
   assert.deepEqual(result.changes.map(change => [change.change, change.status]), [['demo', 'missing'], ['other', 'not-needed']]);
   assert.match(result.changes[0].reason, /^no request/);
@@ -361,7 +361,7 @@ test('requested changes alone do not pass [ACPT-019] [Test-type: Integration] [C
 test('integration without tracked changes passes [ACPT-007] [Test-type: Integration] [Case: direct-work] [Coverage: positive]', t => {
   const w = workspace(t);
   w.git('switch', '-q', 'main');
-  w.commit('direct fix', {'src/fix.txt': 'fixed\n', '.cliewen-openspec/decisions/notes.txt': 'not a decision\n'});
+  w.commit('direct fix', {'src/fix.txt': 'fixed\n', '.automa/decisions/notes.txt': 'not a decision\n'});
   const result = check(w, ['--base', w.base]);
   assert.equal(result.result, 'pass');
   assert.deepEqual(result.changes, []);
@@ -379,10 +379,10 @@ test('the check uses the base settings and committed decisions [ACPT-009] [Test-
   accepted(w);
   // The candidate tries to redirect the base to its own branch, then to switch on auto; the base's settings still apply.
   w.git('branch', 'other', 'HEAD');
-  w.commit('redirect', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\n'});
+  w.commit('redirect', {'.automa/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\n'});
   let result = check(w, [], 1);
   assert.equal(result.base, w.base, 'a valid redirect in the candidate is ignored');
-  w.commit('weaken', {'.cliewen-openspec/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\ndecisionPoints:\n  accept-change:\n    policy: auto\n'});
+  w.commit('weaken', {'.automa/config.yaml': 'docsRoot: docs\nacceptance:\n  branch: other\ndecisionPoints:\n  accept-change:\n    policy: auto\n'});
   result = check(w, [], 1);
   assert.equal(result.base, w.base, 'an invalid candidate configuration does not stop the check');
   assert.match(result.changes[0].reason, /^content changed/);
@@ -458,7 +458,7 @@ test('a request on the integration branch tip is refused [ACPT-023] [Test-type: 
   w.git('switch', '-q', 'main');
   const result = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2});
   assert.match(result.stderr, /HEAD is the tip of main, so there is no new work to accept; commit the change on a branch/);
-  assert.equal(fs.existsSync(path.join(w.root, '.cliewen-openspec/decisions')), false);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/decisions')), false);
 });
 
 test('a request from a branch with new commits is written [ACPT-023] [Test-type: Integration] [Case: on-branch] [Coverage: negative]', t => {
@@ -471,13 +471,13 @@ test('a request from a branch with new commits is written [ACPT-023] [Test-type:
 function acceptedTogether(t) {
   const w = workspace(t);
   w.commit('second change', {'openspec/changes/other/proposal.md': '# Proposal\n',
-    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve'),
-    '.cliewen-openspec/decisions/other-approve-proposal.yaml': decisionFile('other-approve-proposal', 'approve-proposal', 'other', 'approve')});
+    '.automa/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve'),
+    '.automa/decisions/other-approve-proposal.yaml': decisionFile('other-approve-proposal', 'approve-proposal', 'other', 'approve')});
   for (const change of ['demo', 'other']) {
     const decision = w.json(['decision', 'request', '--point', 'accept-change', '--subject', change, '--from', 'request.yaml']).decision;
     w.answer(decision.id);
   }
-  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'answers');
+  w.git('add', '.automa/decisions'); w.git('commit', '-qm', 'answers');
   w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'change');
   return w;
 }
@@ -524,13 +524,13 @@ function outsideEditProblems(page) {
 
 test('a review record added with the archive passes [ACPT-026] [Test-type: Integration] [Case: review-record] [Coverage: positive]', t => {
   const w = approved(workspace(t));
-  accepted(w); archive(w, {'.cliewen-openspec/reviews/capability-demo.yaml': 'version: 1\n'});
+  accepted(w); archive(w, {'.automa/reviews/capability-demo.yaml': 'version: 1\n'});
   assert.equal(check(w).result, 'pass');
 });
 
-test('another file under .cliewen-openspec after acceptance fails [ACPT-026] [Test-type: Integration] [Case: other-state-file] [Coverage: negative]', t => {
+test('another file under .automa after acceptance fails [ACPT-026] [Test-type: Integration] [Case: other-state-file] [Coverage: negative]', t => {
   const w = approved(workspace(t));
-  accepted(w); archive(w, {'.cliewen-openspec/config-copy.yaml': 'docsRoot: docs\n'});
+  accepted(w); archive(w, {'.automa/config-copy.yaml': 'docsRoot: docs\n'});
   assert.match(check(w, [], 1).changes[0].reason, /^content changed/);
 });
 
@@ -542,10 +542,10 @@ function twoIntegrations(t) {
   const first = w.git('rev-parse', 'HEAD');
   w.git('switch', '-qc', 'other');
   w.commit('other work', {'openspec/changes/other/proposal.md': '# Proposal\n', 'src/other.txt': 'done\n',
-    '.cliewen-openspec/decisions/other-approve-proposal.yaml': decisionFile('other-approve-proposal', 'approve-proposal', 'other', 'approve')});
+    '.automa/decisions/other-approve-proposal.yaml': decisionFile('other-approve-proposal', 'approve-proposal', 'other', 'approve')});
   const decision = w.json(['decision', 'request', '--point', 'accept-change', '--subject', 'other', '--from', 'request.yaml']).decision;
   w.answer(decision.id);
-  w.git('add', '.cliewen-openspec/decisions'); w.git('commit', '-qm', 'answer accept');
+  w.git('add', '.automa/decisions'); w.git('commit', '-qm', 'answer accept');
   w.git('switch', '-q', 'main'); w.git('merge', '-q', '--ff-only', 'other');
   return {w, first};
 }
@@ -622,7 +622,7 @@ async function workflowProblems(text) {
 // Install the schemas into a fresh OpenSpec project and read them back.
 async function installedSchemas(t) {
   const {parse} = await import('yaml');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-acceptance-guidance-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-acceptance-guidance-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   fs.mkdirSync(path.join(root, 'openspec/specs'), {recursive: true});
   fs.mkdirSync(path.join(root, 'openspec/changes'), {recursive: true});
@@ -631,8 +631,8 @@ async function installedSchemas(t) {
   const installed = spawnSync(process.execPath, [cli, 'init'], {cwd: root, encoding: 'utf8', timeout: 30000});
   assert.equal(installed.status, 0, installed.stderr);
   const schema = name => parse(fs.readFileSync(path.join(root, `openspec/schemas/${name}/schema.yaml`), 'utf8'));
-  return {delivery: schema('cliewen-delivery'), combined: schema('cliewen-all'), discovery: schema('cliewen-discovery'),
-    closure: fs.readFileSync(path.join(root, '.cliewen-openspec/closure.md'), 'utf8')};
+  return {delivery: schema('automa-delivery'), combined: schema('automa-all'), discovery: schema('automa-discovery'),
+    closure: fs.readFileSync(path.join(root, '.automa/closure.md'), 'utf8')};
 }
 
 test('acceptance is asked once and authorizes integration [ACPT-018] [Test-type: Integration] [Case: ask-once] [Coverage: positive]', async t => {
@@ -659,7 +659,7 @@ test('installed guidance requires the check before a push [ACPT-015] [Test-type:
   const {delivery, combined} = await installedSchemas(t);
   for (const [name, schema] of Object.entries({delivery, combined})) {
     const apply = schema.apply.instruction;
-    assert.match(apply, /Before you push tracked work or open its pull request, run cliewen-openspec decision check/, name);
+    assert.match(apply, /Before you push tracked work or open its pull request, run automa decision check/, name);
     assert.match(apply, /When it fails, request acceptance for the reported change and stop/, name);
     assert.match(apply, /Never push tracked work to the integration branch while the check fails/, name);
   }

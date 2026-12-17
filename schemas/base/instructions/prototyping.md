@@ -12,7 +12,7 @@ Existing optional grill-me guidance applies. Suggest the interview when useful a
 
 Native OpenSpec explore is read-only for code. Keep conversational sketches and read-only inspection there; name the supported change handoff and obtain any capture confirmation required by that workflow before writing experimental code or prototype files. Do not bypass explore's rules by calling the code temporary.
 
-Recommend a short cliewen-discovery change for the agreed experiment before a separate delivery proposal. Use its existing proposal to state the question, limits, workspace, and decision criteria; run the bounded experiment during investigation and record its findings in investigation.md. A small experiment needs only a concise investigation proposal, not premature production specs or delivery tasks. If cliewen-all is explicitly selected, use its investigation and preserve its existing decision boundary before product implementation. Follow the selected workflow's native instructions and paths; add no new schema or prototype artifact prerequisite.
+Recommend a short automa-discovery change for the agreed experiment before a separate delivery proposal. Use its existing proposal to state the question, limits, workspace, and decision criteria; run the bounded experiment during investigation and record its findings in investigation.md. A small experiment needs only a concise investigation proposal, not premature production specs or delivery tasks. If automa-all is explicitly selected, use its investigation and preserve its existing decision boundary before product implementation. Follow the selected workflow's native instructions and paths; add no new schema or prototype artifact prerequisite.
 
 ## Work within the agreed boundary
 

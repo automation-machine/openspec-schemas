@@ -11,7 +11,7 @@ import {init, config, check, defaults} from '../dist/core.js';
 
 const requirement = (id, name = id, outcome = 'works') => `### Requirement: ${name}\nThe system SHALL work.\n\n#### Scenario: Works [${id}]\nTest-type: Unit\n- **WHEN** called\n- **THEN** ${outcome}\n\n`;
 function fixture(t, policies = {}, existing = '') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-quality-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-quality-test-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const write = (file, value) => { fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), value); };
   fs.mkdirSync(path.join(root, 'openspec/specs'), {recursive: true});
@@ -20,7 +20,7 @@ function fixture(t, policies = {}, existing = '') {
   settings.testing.quality.coverage.mode = policies.coverage ?? 'off';
   settings.testing.quality.effectiveness.mode = policies.effectiveness ?? 'off';
   settings.testing.lifecycle.mode = policies.lifecycle ?? 'off';
-  write('.cliewen-openspec/config.yaml', stringify(settings));
+  write('.automa/config.yaml', stringify(settings));
   write('count.cjs', 'module.exports = value => Number(value);\n');
   write('count.test.cjs', "const {test}=require('node:test'); const assert=require('node:assert/strict'); const count=require('./count.cjs'); test('parses [COUNT-001] [Test-type: Unit] [Case: one] [Coverage: positive]',()=>assert.equal(count('1'),1));\n");
   if (existing) write('openspec/specs/count/spec.md', existing);
@@ -31,13 +31,13 @@ function fixture(t, policies = {}, existing = '') {
   const positive = {scenario: 'COUNT-001', test: 'parses one', testType: 'Unit', outcome: 'passed', caseId: 'one', coverage: 'positive'};
   const negative = {...positive, test: 'rejects invalid', caseId: 'invalid', coverage: 'negative'};
   const record = {version: 1, scope: {specs: true}, baseline, inputs: {}, effectiveness: [], lifecycle: [], exceptions: []};
-  const saveReview = (scope = '.cliewen-openspec/reviews/specs.yaml', extraInputs = []) => {
+  const saveReview = (scope = '.automa/reviews/specs.yaml', extraInputs = []) => {
     git('add', '.');
-    record.inputs = Object.fromEntries(['.cliewen-openspec/config.yaml', 'openspec/specs/count/spec.md', 'count.cjs', 'count.test.cjs', ...(fs.existsSync(path.join(root, 'retirement.md')) ? ['retirement.md'] : []), ...(fs.existsSync(path.join(root, 'openspec/changes/retire/specs/count/spec.md')) ? ['openspec/changes/retire/specs/count/spec.md'] : []), ...extraInputs].map(file => [file, createHash('sha256').update(git('show', `:${file}`)).digest('hex')]));
+    record.inputs = Object.fromEntries(['.automa/config.yaml', 'openspec/specs/count/spec.md', 'count.cjs', 'count.test.cjs', ...(fs.existsSync(path.join(root, 'retirement.md')) ? ['retirement.md'] : []), ...(fs.existsSync(path.join(root, 'openspec/changes/retire/specs/count/spec.md')) ? ['openspec/changes/retire/specs/count/spec.md'] : []), ...extraInputs].map(file => [file, createHash('sha256').update(git('show', `:${file}`)).digest('hex')]));
     write(scope, stringify(record)); commit();
   };
   const collect = (rows = [positive, negative], extra = {}) => {
-    write('.cliewen-openspec/evidence.json', JSON.stringify({version: 1, revision: git('rev-parse', 'HEAD').toString().trim(), execution: {exitCode: 0}, results: rows, ...extra}));
+    write('.automa/evidence.json', JSON.stringify({version: 1, revision: git('rev-parse', 'HEAD').toString().trim(), execution: {exitCode: 0}, results: rows, ...extra}));
   };
   const findings = (change) => check(root, change);
   const errors = (change) => findings(change).filter(f => f.severity === 'error');
@@ -105,7 +105,7 @@ test('capability lifecycle review checks retirements and protects cross-capabili
   f.write('retirement.md', 'The owner accepted retirement of COUNT-002.\n');
   f.record.scope = {capability: 'count'};
   const verify = () => {
-    f.saveReview('.cliewen-openspec/reviews/capability-count.yaml', [otherSpec]);
+    f.saveReview('.automa/reviews/capability-count.yaml', [otherSpec]);
     f.collect([f.positive], {scope: {capability: 'count'}});
     return check(f.root, undefined, false, 'count').filter(finding => finding.severity === 'error');
   };
@@ -119,15 +119,15 @@ test('capability lifecycle review checks retirements and protects cross-capabili
 
 test('quality configuration merges defaults, validates nested values, and requires evidence for enforcement', t => {
   const f = fixture(t);
-  f.write('.cliewen-openspec/config.yaml', 'testing:\n  quality:\n    coverage:\n      minimumCases:\n        positive: 2\n');
+  f.write('.automa/config.yaml', 'testing:\n  quality:\n    coverage:\n      minimumCases:\n        positive: 2\n');
   assert.deepEqual(config(f.root).testing.quality.coverage, {mode: 'review', minimumCases: {positive: 2, negative: 1, boundary: 0}});
   for (const value of ['quality: null', 'quality: {typo: true}', 'quality: {coverage: {mode: true}}', 'quality: {coverage: {minimumCases: {positive: -1}}}', 'quality: {coverage: {minimumCases: {positive: 1.5}}}', 'quality: {coverage: {minimumCases: {positive: 9007199254740992}}}', 'quality: {coverage: {minimumCases: {other: 1}}}', 'quality: {effectiveness: {minimumCases: 1}}', 'lifecycle: {mode: null}', 'lifecycle: {typo: true}']) {
-    f.write('.cliewen-openspec/config.yaml', `testing:\n  ${value}\n`); assert.throws(() => config(f.root), undefined, value);
+    f.write('.automa/config.yaml', `testing:\n  ${value}\n`); assert.throws(() => config(f.root), undefined, value);
   }
   for (const policy of ['quality: {coverage: {mode: enforce}}', 'quality: {effectiveness: {mode: enforce}}', 'lifecycle: {mode: enforce}']) {
-    f.write('.cliewen-openspec/config.yaml', `features: {evidence: false}\ntesting:\n  ${policy}\n`); assert.throws(() => config(f.root), /requires features.evidence/);
+    f.write('.automa/config.yaml', `features: {evidence: false}\ntesting:\n  ${policy}\n`); assert.throws(() => config(f.root), /requires features.evidence/);
   }
-  f.write('.cliewen-openspec/config.yaml', 'features: {evidence: false}\n');
+  f.write('.automa/config.yaml', 'features: {evidence: false}\n');
   assert.ok(f.findings().some(r => r.code === 'quality-evidence-unavailable' && r.severity === 'warning'));
 });
 
@@ -142,12 +142,12 @@ test('coverage counts distinct passed cases and independently applies off, revie
     [[{scenario: 'COUNT-001', test: 'old', testType: 'Unit', outcome: 'passed'}], 'coverage-metadata-missing']
   ]) { f.collect(rows); assert.ok(f.errors().some(r => r.code === code), code); }
   f.settings.testing.quality.coverage.minimumCases.positive = 2;
-  f.write('.cliewen-openspec/config.yaml', stringify(f.settings)); f.commit();
+  f.write('.automa/config.yaml', stringify(f.settings)); f.commit();
   f.collect([f.positive, {...f.positive, test: 'parses two', caseId: 'two'}, f.negative]); assert.deepEqual(f.errors(), []);
   f.collect([f.positive, f.negative]); assert.ok(f.errors().some(r => r.code === 'coverage-minimum-unmet'));
-  f.settings.testing.quality.coverage.mode = 'review'; f.write('.cliewen-openspec/config.yaml', stringify(f.settings)); f.commit(); f.collect([f.positive]);
+  f.settings.testing.quality.coverage.mode = 'review'; f.write('.automa/config.yaml', stringify(f.settings)); f.commit(); f.collect([f.positive]);
   assert.deepEqual(f.errors(), []); assert.ok(f.findings().some(r => r.code === 'coverage-minimum-unmet' && r.severity === 'warning'));
-  f.settings.testing.quality.coverage.mode = 'off'; f.write('.cliewen-openspec/config.yaml', stringify(f.settings)); f.commit(); f.collect([f.positive]); assert.deepEqual(f.errors(), []);
+  f.settings.testing.quality.coverage.mode = 'off'; f.write('.automa/config.yaml', stringify(f.settings)); f.commit(); f.collect([f.positive]); assert.deepEqual(f.errors(), []);
   assert.equal(f.findings().some(r => r.code.startsWith('coverage-')), false);
 });
 
@@ -183,18 +183,18 @@ test('lifecycle detects requirement removal without scenario text and preserves 
   f.record.scope = {change: 'retire'};
   f.write('retirement.md', '# Accepted removal\nThe owner agreed to remove the count limit.\n');
   f.record.lifecycle = [{scenario: 'COUNT-002', change: 'retired', reason: 'No upper limit.', status: 'reviewed', retirement: {status: 'accepted', source: 'retirement.md'}, tests: [{file: 'count.test.cjs', test: 'shared parser checks', action: 'retain', remainingScenarios: ['COUNT-001']}]}];
-  f.saveReview('.cliewen-openspec/reviews/change-retire.yaml'); f.collect([f.positive], {scope: {change: 'retire'}});
+  f.saveReview('.automa/reviews/change-retire.yaml'); f.collect([f.positive], {scope: {change: 'retire'}});
   // Removal-only scope has no product result rows; shared active evidence belongs to permanent specs.
   f.collect([], {scope: {change: 'retire'}});
   assert.deepEqual(f.errors('retire'), [], 'retained out-of-scope obligations are declared for review and checked by the full suite/permanent evidence');
   delete f.record.inputs['openspec/specs/count/spec.md'];
-  f.write('.cliewen-openspec/reviews/change-retire.yaml', stringify(f.record)); f.commit(); f.collect([], {scope: {change: 'retire'}});
+  f.write('.automa/reviews/change-retire.yaml', stringify(f.record)); f.commit(); f.collect([], {scope: {change: 'retire'}});
   assert.ok(f.errors('retire').some(r => r.code === 'lifecycle-unresolved' && r.message.includes('permanent spec')));
   f.record.lifecycle[0].tests[0] = {file: 'count.test.cjs', test: 'upper limit only', action: 'remove', remainingScenarios: []};
-  f.saveReview('.cliewen-openspec/reviews/change-retire.yaml'); f.collect([], {scope: {change: 'retire'}}); assert.deepEqual(f.errors('retire'), []);
-  f.record.lifecycle[0].tests[0].remainingScenarios = ['COUNT-001']; f.saveReview('.cliewen-openspec/reviews/change-retire.yaml'); f.collect([], {scope: {change: 'retire'}});
+  f.saveReview('.automa/reviews/change-retire.yaml'); f.collect([], {scope: {change: 'retire'}}); assert.deepEqual(f.errors('retire'), []);
+  f.record.lifecycle[0].tests[0].remainingScenarios = ['COUNT-001']; f.saveReview('.automa/reviews/change-retire.yaml'); f.collect([], {scope: {change: 'retire'}});
   assert.ok(f.errors('retire').some(r => r.code === 'active-test-removal'));
-  f.record.lifecycle[0].retirement.status = 'proposed'; f.saveReview('.cliewen-openspec/reviews/change-retire.yaml'); f.collect([], {scope: {change: 'retire'}});
+  f.record.lifecycle[0].retirement.status = 'proposed'; f.saveReview('.automa/reviews/change-retire.yaml'); f.collect([], {scope: {change: 'retire'}});
   assert.ok(f.errors('retire').some(r => r.code === 'retirement-unaccepted'));
 });
 
@@ -219,18 +219,18 @@ test('modified requirement projection detects scenarios omitted from replacement
   f.write('openspec/changes/retire/specs/count/spec.md', '## MODIFIED Requirements\n' + requirement('COUNT-001', 'Parse'));
   f.record.scope = {change: 'retire'};
   f.record.exceptions = [{policy: 'lifecycle', scenario: 'COUNT-001', reason: 'Its behavior is unchanged.', status: 'reviewed'}];
-  f.saveReview('.cliewen-openspec/reviews/change-retire.yaml'); f.collect([f.positive], {scope: {change: 'retire'}});
+  f.saveReview('.automa/reviews/change-retire.yaml'); f.collect([f.positive], {scope: {change: 'retire'}});
   assert.ok(f.errors('retire').some(r => r.code === 'retirement-unaccepted' && r.message.includes('COUNT-002')));
 });
 
 test('delivery refactoring with native skip_specs verifies permanent behavior and lifecycle records', t => {
   const f = fixture(t, {lifecycle: 'enforce'}, requirement('COUNT-001', 'Parse'));
-  f.write('openspec/changes/refactor/.openspec.yaml', 'schema: cliewen-delivery\nskip_specs: true\n');
+  f.write('openspec/changes/refactor/.openspec.yaml', 'schema: automa-delivery\nskip_specs: true\n');
   f.record.scope = {change: 'refactor'};
-  f.saveReview('.cliewen-openspec/reviews/change-refactor.yaml'); f.collect([f.positive], {scope: {change: 'refactor'}});
+  f.saveReview('.automa/reviews/change-refactor.yaml'); f.collect([f.positive], {scope: {change: 'refactor'}});
   assert.ok(f.errors('refactor').some(r => r.code === 'lifecycle-unresolved'));
   f.record.lifecycle = [{scenario: 'COUNT-001', change: 'unchanged', reason: 'Behavior-preserving refactor.', status: 'reviewed', tests: [{file: 'count.test.cjs', test: 'parses one', action: 'retain', remainingScenarios: ['COUNT-001']}]}];
-  f.saveReview('.cliewen-openspec/reviews/change-refactor.yaml'); f.collect([f.positive], {scope: {change: 'refactor'}});
+  f.saveReview('.automa/reviews/change-refactor.yaml'); f.collect([f.positive], {scope: {change: 'refactor'}});
   assert.deepEqual(f.errors('refactor'), []);
 });
 
@@ -242,7 +242,7 @@ test('Node adapter exports optional case tags without losing malformed metadata 
     const result = spawnSync(process.execPath, [adapter, ...args], {cwd: f.root, env, encoding: 'utf8'});
     assert.equal(result.status, expected, result.stderr);
     if (expected !== 0) return result;
-    return JSON.parse(fs.readFileSync(path.join(f.root, '.cliewen-openspec/evidence.json')));
+    return JSON.parse(fs.readFileSync(path.join(f.root, '.automa/evidence.json')));
   };
   assert.equal(run().results[0].coverage, 'positive'); assert.equal(run().results[0].caseId, 'one');
   f.write('count.test.cjs', fs.readFileSync(path.join(f.root, 'count.test.cjs'), 'utf8').replace('[Case: one]', '[Case: one] [Case: two]'));
@@ -252,7 +252,7 @@ test('Node adapter exports optional case tags without losing malformed metadata 
   assert.deepEqual(retirement.results, []); assert.equal(retirement.execution.exitCode, 0);
   f.write('openspec/changes/retire/specs/count/spec.md', '```md\n## REMOVED Requirements\n### Requirement: Example only\n```\n'); f.commit();
   run(['--change', 'retire', 'count.test.cjs'], 2);
-  assert.equal(fs.existsSync(path.join(f.root, '.cliewen-openspec/evidence.json')), false);
+  assert.equal(fs.existsSync(path.join(f.root, '.automa/evidence.json')), false);
 });
 
 test('each required type needs passing execution evidence [EVID-001] [Test-type: Integration] [Case: required-boundaries] [Coverage: positive]', t => {
@@ -270,7 +270,7 @@ test('each required type needs passing execution evidence [EVID-001] [Test-type:
   const original = fs.readFileSync(path.join(f.root, 'count.test.cjs'), 'utf8');
   const integration = `test('stores [COUNT-001] [Test-type: Integration] [Case: stored] [Coverage: negative]', () => {
     const filesystem = require('node:fs');
-    const file = '.cliewen-openspec/total.tmp';
+    const file = '.automa/total.tmp';
     try {
       filesystem.writeFileSync(file, String(count('0')));
       assert.equal(filesystem.readFileSync(file, 'utf8'), '0');
@@ -316,7 +316,7 @@ test('each required type needs passing execution evidence [EVID-001] [Test-type:
 test('report the assessed capability during staged adoption [EVID-004] [Test-type: Integration] [Case: staged-capability] [Coverage: positive]', t => {
   const f = fixture(t);
   const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
-  const report = path.join(f.root, '.cliewen-openspec/evidence.json');
+  const report = path.join(f.root, '.automa/evidence.json');
   const scope = {capability: 'count'};
   function run(args, expected = 0) {
     const env = {...process.env};
@@ -334,8 +334,8 @@ test('report the assessed capability during staged adoption [EVID-004] [Test-typ
   f.write('billing.cjs', "module.exports = amount => { if (amount < 0) throw new Error('Negative bill'); return amount; };\n");
   f.write('billing.test.cjs', "require('node:test')('external billing verification', () => require('node:assert/strict').throws(() => require('./billing.cjs')(-1), /Negative bill/));\n");
   f.write('openspec/changes/adjust-count/specs/count/spec.md', '## ADDED Requirements\n' + requirement('COUNT-001'));
-  f.write('openspec/changes/refactor-count/.openspec.yaml', 'schema: cliewen-delivery\nskip_specs: true\n');
-  f.write('openspec/changes/explore-count/.openspec.yaml', 'schema: cliewen-discovery\n');
+  f.write('openspec/changes/refactor-count/.openspec.yaml', 'schema: automa-delivery\nskip_specs: true\n');
+  f.write('openspec/changes/explore-count/.openspec.yaml', 'schema: automa-discovery\n');
   f.commit();
   run(['--test', 'billing.test.cjs']);
 
@@ -386,7 +386,7 @@ test('report the assessed capability during staged adoption [EVID-004] [Test-typ
   assert.equal(discovery.assessment.selected, null);
 
   f.settings.features.evidence = false;
-  f.write('.cliewen-openspec/config.yaml', stringify(f.settings));
+  f.write('.automa/config.yaml', stringify(f.settings));
   f.commit();
   const disabled = verify(0);
   assert.deepEqual(disabled.assessment, {requested, selected: null, evidenceStatus: 'not-assessed', outsideScopeCapabilities: ['billing', 'count']});

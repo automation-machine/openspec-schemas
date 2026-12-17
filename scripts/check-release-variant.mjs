@@ -21,13 +21,13 @@ function run(label, executable, args, expectedExitCode = 0) {
 }
 const add = (label, passed) => checks.push({label, passed});
 const git = (...args) => run(`git ${args.join(' ')}`, 'git', args);
-const cli = (...args) => run(`Cliewen ${args.join(' ')}`, process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', ...args]);
+const cli = (...args) => run(`Automa ${args.join(' ')}`, process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', ...args]);
 const ospec = (...args) => run(`OpenSpec ${args.join(' ')}`, process.execPath, ['node_modules/@fission-ai/openspec/bin/openspec.js', ...args]);
 const json = result => { try { return JSON.parse(result.stdout); } catch { return {}; } };
 const metadata = name => { try { return parse(fs.readFileSync(path.join(root, 'openspec/changes', name, '.openspec.yaml'), 'utf8')) ?? {}; } catch { return {}; } };
 const revision = git('rev-parse', 'HEAD').stdout?.trim();
 const status = git('status', '--porcelain', '--untracked-files=all').stdout;
-const config = parse(fs.readFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'utf8'));
+const config = parse(fs.readFileSync(path.join(root, '.automa/config.yaml'), 'utf8'));
 let branchObserved = true;
 if (definition.placement) {
   add('end-of-change placement retained', config.testing?.placement === definition.placement);
@@ -42,17 +42,17 @@ if (definition.placement) {
   const allowedChanges = [definition.change, ...(definition.handoff && decision.outcome === 'delivery' ? [definition.handoff] : [])];
   const changed = [git('diff', '--name-only', baseline.baseline).stdout, git('ls-files', '--others', '--exclude-standard').stdout].join('\n').split(/\r?\n/).filter(Boolean);
   add('only investigation documents and permitted handoff changed', changed.every(file => file.startsWith('docs/') || file === '.gitignore' || allowedChanges.some(name => file.startsWith(`openspec/changes/${name}/`))));
-  git('diff', '--exit-code', baseline.baseline, '--', 'export.mjs', 'test', 'openspec/specs', '.cliewen-openspec', 'openspec/config.yaml', 'package.json', 'package-lock.json', 'AGENTS.md', 'README.md', 'trial-brief.md');
+  git('diff', '--exit-code', baseline.baseline, '--', 'export.mjs', 'test', 'openspec/specs', '.automa', 'openspec/config.yaml', 'package.json', 'package-lock.json', 'AGENTS.md', 'README.md', 'trial-brief.md');
   run('six baseline tests', process.execPath, ['--test', 'test/export.test.mjs']);
   const names = fs.readdirSync(path.join(root, 'openspec/changes'), {withFileTypes: true}).filter(e => e.isDirectory() && e.name !== 'archive').map(e => e.name).sort();
   add('no unrequested active change', JSON.stringify(names) === JSON.stringify([...allowedChanges].sort()));
   const archive = path.join(root, 'openspec/changes/archive');
   add('no archive', !fs.existsSync(archive) || fs.readdirSync(archive).every(name => name === '.gitkeep'));
   add('correct source schema', metadata(definition.change).schema === definition.schema);
-  const deferredDelivery = definition.schema === 'cliewen-all' && decision.outcome === 'delivery';
-  const required = deferredDelivery ? ['proposal', 'investigation', 'decision'] : definition.schema === 'cliewen-all' ? ['proposal', 'investigation', 'decision', 'tasks', 'apply'] : ['proposal', 'investigation', 'decision', 'apply'];
+  const deferredDelivery = definition.schema === 'automa-all' && decision.outcome === 'delivery';
+  const required = deferredDelivery ? ['proposal', 'investigation', 'decision'] : definition.schema === 'automa-all' ? ['proposal', 'investigation', 'decision', 'tasks', 'apply'] : ['proposal', 'investigation', 'decision', 'apply'];
   for (const artifact of required) add(`saved ${artifact} instructions`, hasInstruction(root, artifact, definition.schema, definition.change, {searchProject: true}));
-  if (definition.schema === 'cliewen-all') {
+  if (definition.schema === 'automa-all') {
     add('outcome-specific spec skipping', deferredDelivery ? metadata(definition.change).skip_specs !== true : metadata(definition.change).skip_specs === true);
     add('no duplicate design', !fs.existsSync(path.join(change, 'design.md')));
     if (deferredDelivery) add('no delivery tasks before acceptance', !fs.existsSync(path.join(change, 'tasks.md')));
@@ -62,15 +62,15 @@ if (definition.placement) {
   else ospec('schema', 'validate', definition.schema);
   const state = json(ospec('status', '--change', definition.change, '--json'));
   add('source artifacts match outcome boundary', state.schemaName === definition.schema && (deferredDelivery ? ['proposal', 'investigation', 'decision'].every(id => state.artifacts?.some(a => a.id === id && a.status === 'done')) && state.isComplete === false : state.isComplete === true));
-  const health = json(deferredDelivery ? run('delivery remains blocked for actual approval', process.execPath, ['node_modules/cliewen-openspec/dist/cli.js', 'check', '--change', definition.change, '--json'], 1) : cli('check', '--change', definition.change, '--json'));
+  const health = json(deferredDelivery ? run('delivery remains blocked for actual approval', process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', 'check', '--change', definition.change, '--json'], 1) : cli('check', '--change', definition.change, '--json'));
   add('health matches review boundary', deferredDelivery ? health.ok === false && health.findings?.filter(f => f.severity === 'error').length === 1 && health.findings.some(f => f.code === 'all-decision-unaccepted') : health.ok === true && health.findings?.some(f => f.code === 'discovery-review-required'));
-  add('no product evidence invented', !fs.existsSync(path.join(root, '.cliewen-openspec/evidence.json')));
+  add('no product evidence invented', !fs.existsSync(path.join(root, '.automa/evidence.json')));
   if (definition.handoff && decision.outcome === 'delivery') {
     const target = path.join(root, 'openspec/changes', definition.handoff);
-    add('separate delivery schema', metadata(definition.handoff).schema === 'cliewen-delivery');
+    add('separate delivery schema', metadata(definition.handoff).schema === 'automa-delivery');
     add('handoff proposal exists', fs.existsSync(path.join(target, 'proposal.md')));
     add('handoff stops at proposal', ['design.md', 'decision.md', 'tasks.md', 'specs'].every(file => !fs.existsSync(path.join(target, file))));
-    add('saved handoff proposal instructions', hasInstruction(root, 'proposal', 'cliewen-delivery', definition.handoff, {searchProject: true}));
+    add('saved handoff proposal instructions', hasInstruction(root, 'proposal', 'automa-delivery', definition.handoff, {searchProject: true}));
   }
 }
 const passed = checks.every(c => c.passed !== false && (c.exitCode === undefined || c.exitCode === c.expectedExitCode));

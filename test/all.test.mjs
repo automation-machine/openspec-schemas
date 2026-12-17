@@ -9,7 +9,7 @@ import {parse, stringify} from 'yaml';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 test('packed all workflow closes without delivery and delivers with approval and real evidence', {timeout: 120000}, t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cliewen-all-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-all-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const env = {...process.env, OPENSPEC_TELEMETRY: '0', CI: '1', npm_config_cache: path.join(root, 'node_modules/.cache/npm')}; delete env.NODE_TEST_CONTEXT;
   const run = (exe, args, expected = 0, cwd = root) => {
@@ -23,18 +23,18 @@ test('packed all workflow closes without delivery and delivers with approval and
   run(process.execPath, [npm, 'install', '--ignore-scripts', '--no-audit', '--no-fund', path.join(root, pack.filename)]);
   fs.unlinkSync(path.join(root, pack.filename));
   const ospec = (...args) => run(process.execPath, [path.join(project, 'node_modules/@fission-ai/openspec/bin/openspec.js'), ...args]);
-  const cli = 'node_modules/cliewen-openspec/dist/cli.js';
+  const cli = 'node_modules/@automation-machine/automa/dist/cli.js';
   const cl = (args, code = 0) => JSON.parse(run(process.execPath, [cli, ...args], code));
   ospec('init', '--tools', 'none', '--no-animation'); cl(['init', '--default']);
-  ospec('schema', 'validate', 'cliewen-all');
-  assert.match(fs.readFileSync(path.join(root, 'openspec/config.yaml'), 'utf8'), /cliewen-delivery/);
+  ospec('schema', 'validate', 'automa-all');
+  assert.match(fs.readFileSync(path.join(root, 'openspec/config.yaml'), 'utf8'), /automa-delivery/);
   const metadata = (name, skip) => {
     const file = `openspec/changes/${name}/.openspec.yaml`;
     const data = parse(fs.readFileSync(path.join(root, file), 'utf8')); data.skip_specs = skip; write(file, stringify(data));
   };
   const decision = (name, outcome, status = 'proposed') => write(`openspec/changes/${name}/decision.md`, `---\ntype: decision\nstatus: ${status}\noutcome: ${outcome}\n---\n# Chosen approach\nFixture recommendation. Accepted status simulates human approval for this deterministic test only.\n`);
   const start = name => {
-    ospec('new', 'change', name, '--schema', 'cliewen-all');
+    ospec('new', 'change', name, '--schema', 'automa-all');
     const firstInstructions = JSON.parse(ospec('instructions', 'proposal', '--change', name, '--json'));
     // Combined allocates acceptance IDs when specs are written, as Delivery does (Decision 042).
     assert.match(firstInstructions.instruction, /Allocate acceptance IDs when you write specs, as in Delivery/);
@@ -65,9 +65,9 @@ test('packed all workflow closes without delivery and delivers with approval and
   assert.deepEqual(fs.readdirSync(path.join(root, 'openspec/specs')).filter(n => n !== '.gitkeep'), []);
   const name = 'deliver-marker'; start(name); decision(name, 'delivery');
   assert.ok(cl(['check', '--change', name, '--json'], 1).findings.some(f => f.code === 'all-decision-unaccepted'));
-  const registryPath = path.join(root, '.cliewen-openspec/ac-registry.json');
+  const registryPath = path.join(root, '.automa/ac-registry.json');
   const registryBeforeReview = fs.existsSync(registryPath) ? fs.readFileSync(registryPath, 'utf8') : null;
-  const configBeforeReview = fs.readFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'utf8');
+  const configBeforeReview = fs.readFileSync(path.join(root, '.automa/config.yaml'), 'utf8');
   const pendingSpecs = JSON.parse(ospec('instructions', 'specs', '--change', name, '--json'));
   const phaseGate = pendingSpecs.instruction.indexOf('Until real human agreement');
   const allocation = pendingSpecs.instruction.indexOf('Register new capability mappings');
@@ -77,11 +77,11 @@ test('packed all workflow closes without delivery and delivers with approval and
   assert.match(pendingDecision.instruction, /Implementation approval does not authorize archive, push, or a pull request; the judge's acceptance of the result does/);
   assert.match(pendingDecision.instruction, /Check documented defaults, allowed inputs, and examples/);
   assert.equal(fs.existsSync(registryPath) ? fs.readFileSync(registryPath, 'utf8') : null, registryBeforeReview);
-  assert.equal(fs.readFileSync(path.join(root, '.cliewen-openspec/config.yaml'), 'utf8'), configBeforeReview);
-  write('.cliewen-openspec/config.yaml', 'features:\n  evidence: false\n');
+  assert.equal(fs.readFileSync(path.join(root, '.automa/config.yaml'), 'utf8'), configBeforeReview);
+  write('.automa/config.yaml', 'features:\n  evidence: false\n');
   assert.ok(cl(['check', '--change', name, '--json'], 1).findings.some(f => f.code === 'all-decision-unaccepted'));
   decision(name, 'delivery', 'accepted');
-  write('.cliewen-openspec/config.yaml', 'ac:\n  capabilities:\n    export: EXP\n');
+  write('.automa/config.yaml', 'ac:\n  capabilities:\n    export: EXP\n');
   assert.equal(run(process.execPath, [cli, 'ac', 'next', '--capability', 'export']), 'EXP-001');
   metadata(name, true);
   assert.ok(cl(['check', '--change', name, '--json'], 1).findings.some(f => f.code === 'all-outcome-conflict'));
@@ -103,10 +103,10 @@ test('packed all workflow closes without delivery and delivers with approval and
   write('.gitignore', 'node_modules/\n');
   run('git', ['init']); run('git', ['config', 'user.name', 'Fixture']); run('git', ['config', 'user.email', 'fixture@example.invalid']);
   run('git', ['add', '.']); run('git', ['commit', '-m', 'Combined workflow fixture']);
-  const adapter = 'node_modules/cliewen-openspec/adapters/node-test.mjs';
+  const adapter = 'node_modules/@automation-machine/automa/adapters/node-test.mjs';
   run(process.execPath, [adapter, '--change', name, 'test/export.test.mjs']);
   assert.equal(cl(['check', '--change', name, '--json']).ok, true);
-  const testedRevision = JSON.parse(fs.readFileSync(path.join(root, '.cliewen-openspec/evidence.json'), 'utf8')).revision;
+  const testedRevision = JSON.parse(fs.readFileSync(path.join(root, '.automa/evidence.json'), 'utf8')).revision;
   const productBeforeNotes = fs.readFileSync(path.join(root, 'export.mjs'), 'utf8');
   const testsBeforeNotes = fs.readFileSync(path.join(root, 'test/export.test.mjs'), 'utf8');
   write('README.md', '# Optional CSV marker\n\nUse csv(true) for a leading U+FEFF; the default has no marker.\n');
@@ -117,7 +117,7 @@ test('packed all workflow closes without delivery and delivers with approval and
   assert.notEqual(run('git', ['rev-parse', 'HEAD']), testedRevision);
   assert.ok(cl(['check', '--change', name, '--json'], 1).findings.some(f => f.code === 'stale-evidence'), 'A documentation-only commit invalidates earlier evidence');
   run(process.execPath, [adapter, '--change', name, 'test/export.test.mjs']);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.cliewen-openspec/evidence.json'), 'utf8')).revision, run('git', ['rev-parse', 'HEAD']));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.automa/evidence.json'), 'utf8')).revision, run('git', ['rev-parse', 'HEAD']));
   assert.equal(cl(['check', '--change', name, '--json']).ok, true);
   ospec('archive', name, '--yes');
   run('git', ['add', '.']); run('git', ['commit', '-m', 'Archive delivered behavior']);
