@@ -3,9 +3,9 @@ type: testing
 ---
 # CSV pilot reference prompt
 
-Use this prompt to evaluate whether the installed Cliewen schema provides enough workflow guidance from a concrete task description.
+Use this prompt to evaluate whether the installed Automa schema provides enough workflow guidance from a concrete task description.
 
-Prerequisite: OpenSpec and Cliewen are initialized, and the `add-csv-export` change uses `cliewen-delivery`.
+Prerequisite: OpenSpec and Automa are initialized, and the `add-csv-export` change uses `automa-delivery`.
 
 ## Prompt
 

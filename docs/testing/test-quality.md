@@ -29,7 +29,7 @@ Use a small table in the acceptance plan when it helps. Explain why combinations
 
 ## Record what you reviewed
 
-For a change named `add-count`, author `.cliewen-openspec/reviews/change-add-count.yaml`. For all permanent specs, use `.cliewen-openspec/reviews/specs.yaml`. For a capability named `count`, use `.cliewen-openspec/reviews/capability-count.yaml` with `scope: {capability: count}`. Update and uninstall preserve these project documents.
+For a change named `add-count`, author `.automa/reviews/change-add-count.yaml`. For all permanent specs, use `.automa/reviews/specs.yaml`. For a capability named `count`, use `.automa/reviews/capability-count.yaml` with `scope: {capability: count}`. Update and uninstall preserve these project documents.
 
 Capability lifecycle review checks criteria from the selected capability at the baseline and at HEAD. Include the permanent spec inputs used to verify references to other capabilities. Use a whole-project check when remapping a test to a criterion in another capability so the review can check its replacement evidence.
 

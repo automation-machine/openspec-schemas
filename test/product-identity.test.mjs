@@ -54,6 +54,9 @@ test('help, messages and installed instructions name Automa [IDNT-004] [Test-typ
   const root = project(t); init(root, false, true);
   const installed = [...files(path.join(root, 'openspec/schemas')), ...files(path.join(root, '.automa'))];
   assert.deepEqual(installed.flatMap(f => oldNames(fs.readFileSync(f, 'utf8')).map(line => `${path.relative(root, f)}: ${line}`)), []);
+  // Agents also read the documentation shipped in the package. CHANGELOG.md keeps the old name as history.
+  const shipped = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8')).files.filter(f => f.endsWith('.md') && f !== 'CHANGELOG.md');
+  assert.deepEqual(shipped.flatMap(f => oldNames(fs.readFileSync(path.join(source, f), 'utf8')).map(line => `${f}: ${line}`)), []);
 });
 
 test('the scan reports the old name in user text [IDNT-004] [Test-type: Unit] [Case: scan-detects] [Coverage: negative]', () => {
