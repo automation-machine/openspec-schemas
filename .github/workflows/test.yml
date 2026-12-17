@@ -25,7 +25,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $fixtureTemp = Join-Path $env:RUNNER_TEMP 'cliewen-fixtures'
+          $fixtureTemp = Join-Path $env:RUNNER_TEMP 'automa-fixtures'
           $fixtureCache = Join-Path $env:RUNNER_TEMP 'npm-cache'
           New-Item -ItemType Directory -Path $fixtureTemp, $fixtureCache -Force | Out-Null
           @("TEMP=$fixtureTemp", "TMP=$fixtureTemp", "TMPDIR=$fixtureTemp", "npm_config_cache=$fixtureCache") |

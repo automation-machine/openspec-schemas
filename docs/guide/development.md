@@ -42,17 +42,17 @@ Windows CI places fixtures and the npm cache under the runner-owned temporary di
 
 ## Organization hosting
 
-The short introduction lives at `https://automation-machine.dev/` and the guide at `/guide/`. Edit the introduction in `site/organization/index.html` and documentation in its existing source paths. The separate `automation-machine.dev` repository contains only the deployment caller and maintainer instructions.
+The short introduction lives at `https://automation-machine.dev/` and the guide at `/guide/`. Edit the introduction in `site/organization/index.html` and documentation in its existing source paths. The separate [`automation-machine/automation-machine.github.io`](https://github.com/automation-machine/automation-machine.github.io) repository contains only the deployment caller and maintainer instructions. Its Pages setting serves the custom domain `automation-machine.dev`.
 
 That caller uses `.github/workflows/organization-pages.yml` from this public repository. Every 15 minutes, its schedule checks the source revision and skips unchanged content. GitHub may delay scheduled runs. For an immediate update, run:
 
 ```sh
-gh workflow run pages.yml --repo automation-machine/openspec-schemas.github.io
+gh workflow run pages.yml --repo automation-machine/automation-machine.github.io
 ```
 
 The organization workflow builds and checks a specific source revision, then deploys with its own Pages token. It needs no new cross-repository write secret. `source-revision.json` at the website root identifies the deployed source. GitHub Actions must remain enabled for scheduled updates.
 
-The product repository's Pages workflow continues to check the guide and publishes static browser redirects at the old project address. It waits until the new guide is reachable before replacing old content. Redirects preserve each known page's query string and fragment, with meta-refresh and a link as fallback; they are not HTTP 301 responses. Historical release records and npm tarballs keep their original addresses.
+The product repository's Pages workflow continues to check the guide and publishes static browser redirects at the old project address. It waits until the new guide is reachable before replacing old content. Redirects preserve each known page's query string and fragment, with meta-refresh and a link as fallback; they are not HTTP 301 responses. Historical release records and npm tarballs keep their original addresses. The former organization site, `cliewen-openspec.github.io`, redirects every page to the same path on `automation-machine.dev`.
 
 The site build validates local page links and heading anchors, parses shipped Mermaid diagrams, and checks the documented defaults against the CLI defaults. Browser checks exercise search results, appearance switching, rendered diagrams, navigation, code-copy buttons, keyboard access, and narrow-screen layout. GitHub Actions builds and checks before deployment. VitePress configuration and the theme extension live in `site/.vitepress/`. Generated Markdown is ignored under `.tmp/vitepress-content/`, and generated HTML is ignored under `site-dist/`.
 

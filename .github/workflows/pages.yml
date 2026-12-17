@@ -33,7 +33,7 @@ jobs:
       - name: Keep the existing site until the new guide is live
         id: organization
         run: |
-          if curl --silent --fail https://cliewen-openspec.github.io/guide/getting-started.html > /dev/null; then
+          if curl --silent --fail https://automation-machine.dev/guide/getting-started.html > /dev/null; then
             printf 'ready=true\n' >> "$GITHUB_OUTPUT"
           else
             printf 'ready=false\n' >> "$GITHUB_OUTPUT"

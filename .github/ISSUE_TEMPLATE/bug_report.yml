@@ -38,7 +38,7 @@ body:
       label: Versions and environment
       description: Include what you know. For documentation-only reports, a page URL and browser are enough.
       placeholder: |
-        cliewen-openspec version or commit:
+        automa version or commit:
         OpenSpec version:
         OS and shell:
         Node.js version:
