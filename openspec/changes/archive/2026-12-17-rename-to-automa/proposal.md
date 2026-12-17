@@ -2,7 +2,7 @@
 
 ## Why
 
-The product is renamed from Cliewen to Automa ([Decision 049: Rename Cliewen to Automa](../../../docs/decisions/049-rename-to-automa.md)). The owner moved the rename ahead of the remaining feature work, so new work uses the final names and projects moved later change their folder only once. The repository already moved to `automation-machine/openspec-schemas` on December 17, 2026.
+The product is renamed from Cliewen to Automa ([Decision 049: Rename Cliewen to Automa](../../../../docs/decisions/049-rename-to-automa.md)). The owner moved the rename ahead of the remaining feature work, so new work uses the final names and projects moved later change their folder only once. The repository already moved to `automation-machine/openspec-schemas` on December 17, 2026.
 
 ## What Changes
 

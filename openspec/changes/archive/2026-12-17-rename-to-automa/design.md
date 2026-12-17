@@ -2,7 +2,7 @@
 
 ## Context
 
-[Decision 049: Rename Cliewen to Automa](../../../docs/decisions/049-rename-to-automa.md) sets the names, the package `@automation-machine/automa` 0.9.0, the site repository and the deprecation of `cliewen-openspec`. The repository transfer is done; GitHub redirects the old address.
+[Decision 049: Rename Cliewen to Automa](../../../../docs/decisions/049-rename-to-automa.md) sets the names, the package `@automation-machine/automa` 0.9.0, the site repository and the deprecation of `cliewen-openspec`. The repository transfer is done; GitHub redirects the old address.
 
 ```mermaid
 flowchart TD
