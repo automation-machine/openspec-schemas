@@ -13,7 +13,7 @@ Test-type: Integration
 #### Scenario: No old name in what users read [IDNT-004]
 Test-type: Unit
 - **WHEN** the CLI help, the CLI's messages and the installed schema instructions are scanned
-- **THEN** they contain no `cliewen`, apart from the shared names in "Keep names that clones share" and text that explains the move from Cliewen
+- **THEN** they contain no `cliewen`, apart from text that explains the move from Cliewen and the fallback in "Continue acceptance ID coordination under the new name"
 
 ### Requirement: Check acceptance across the move
 `decision check` SHALL read the base revision's configuration and decisions from `.cliewen-openspec/` when it has no `.automa/`, and SHALL treat `.automa/decisions/` and `.automa/reviews/` like their old paths when it decides what may change after acceptance.
@@ -23,10 +23,10 @@ Test-type: Integration
 - **WHEN** the base has `.cliewen-openspec/` and the candidate moved it to `.automa/` and holds an accepted change, and when a second candidate also edits a guide after acceptance
 - **THEN** the first check passes and the second fails for the guide
 
-### Requirement: Keep names that clones share
-The Git branch `cliewen/ac-allocator` that coordinates acceptance IDs, and the lock folder `cliewen-ac` inside `.git`, SHALL keep their names, so clones on older and newer versions keep coordinating.
+### Requirement: Continue acceptance ID coordination under the new name
+Acceptance ID coordination SHALL use the Git branch `automa/ac-allocator`, and the lock folder inside `.git` SHALL be `automa-ac`. When the remote has no `automa/ac-allocator` but has `cliewen/ac-allocator`, coordination SHALL start from the old branch's latest commit, so numbering continues.
 
 #### Scenario: Coordination after the rename [IDNT-003]
-Test-type: Unit
-- **WHEN** the coordination and lock code is loaded
-- **THEN** the shared branch is `refs/heads/cliewen/ac-allocator` and the lock folder is `cliewen-ac`
+Test-type: Integration
+- **WHEN** a remote holds only `cliewen/ac-allocator` with allocated IDs, and an upgraded clone allocates the next ID
+- **THEN** the new ID follows the old high-water mark, and the remote then holds `automa/ac-allocator`

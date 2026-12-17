@@ -12,9 +12,9 @@ The product is renamed from Cliewen to Automa ([Decision 049: Rename Cliewen to 
   - the installed `cliewen-*` schemas are replaced by `automa-*`;
   - active changes and the default in `openspec/config.yaml` name the new schemas;
   - the archive guidance entry that starts with "Cliewen:" starts with "Automa:".
-  Archived changes keep their history unchanged.
+  - archived changes get the same one-line `schema:` change in `.openspec.yaml`; their other files keep their history.
 - `decision check` accepts a candidate that moved the folder, reading the base from `.cliewen-openspec/` and the candidate from `.automa/`.
-- Names that other clones of a project share stay as they are: the Git branch `cliewen/ac-allocator` used for acceptance ID coordination, and the lock folder `cliewen-ac` inside `.git`.
+- Acceptance ID coordination moves to the Git branch `automa/ac-allocator` and continues from `cliewen/ac-allocator` when only that exists; the lock folder inside `.git` becomes `automa-ac`.
 - The CLI, schema instructions, guides, README, configuration reference and `AGENTS.md` say Automa and use the new addresses. The permanent specs use the new names. Decision records, test reports, release notes and archived changes keep their history.
 - The guide site moves to `automation-machine.dev`, built by `automation-machine/automation-machine.github.io`; `cliewen-openspec.github.io` redirects to it.
 - `CHANGELOG.md` explains the move for adopting projects.
