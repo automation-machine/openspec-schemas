@@ -15,8 +15,8 @@ The schemas SHALL offer independent auto/on/off modes, defaulting to auto, while
 
 #### Scenario: Disabled
 - **WHEN** mode is off
-- **THEN** Cliewen requests no discovery, invocation, or installation suggestion, while baseline writing rules continue
-- **AND** Cliewen requests no Humanizer status message
+- **THEN** Automa requests no discovery, invocation, or installation suggestion, while baseline writing rules continue
+- **AND** Automa requests no Humanizer status message
 
 ### Requirement: Nonblocking fallback with honest availability
 

@@ -45,7 +45,7 @@ Guidance SHALL respect native explore's code-writing boundary and continue an ag
 - **AND** only a minimal investigation proposal is needed before the experiment; delivery behavior is specified after the findings support it
 
 #### Scenario: Combined workflow explicitly selected
-- **WHEN** the project or user selects cliewen-all
+- **WHEN** the project or user selects automa-all
 - **THEN** guidance records the agreed experiment in its investigation and preserves the existing decision boundary before product implementation
 
 ### Requirement: Isolate experiments and preserve product authority

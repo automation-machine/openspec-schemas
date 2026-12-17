@@ -60,7 +60,7 @@ test('external links, anchors and code keep their text in the copy [SPEX-001] [T
   for (const text of ['[site](https://example.com)', '[here](#purpose)', '`[code](kept.md)`', '[fenced](kept.md)']) assert.ok(copy.includes(text), text);
 });
 
-test('the export works without OpenSpec or a Automa installation [SPEX-002] [Test-type: Integration] [Case: no-tools] [Coverage: positive]', t => {
+test('the export works without OpenSpec or an Automa installation [SPEX-002] [Test-type: Integration] [Case: no-tools] [Coverage: positive]', t => {
   const root = project(t);
   // Keep only Git on PATH, so no OpenSpec CLI can be found; the project has no node_modules.
   const git = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['git'], {encoding: 'utf8'}).stdout.split(/\r?\n/)[0];

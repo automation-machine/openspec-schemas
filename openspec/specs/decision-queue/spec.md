@@ -7,12 +7,12 @@ Decision points become explicit decision requests that a person or an agent can 
 
 ### Requirement: Write a pending decision request
 
-`decision request --point POINT --subject SUBJECT --from FILE|-` SHALL write a pending request to `.cliewen-openspec/decisions/<subject>-<point>.yaml`, with a numeric suffix for repeats. The request SHALL contain `version: 1`, an `id`, the point, a title, a question, at least two options each with an effect, evidence, risks, a recommendation naming a listed option with its reason, the bound subject, and who requested it and when, with timestamps as strings.
+`decision request --point POINT --subject SUBJECT --from FILE|-` SHALL write a pending request to `.automa/decisions/<subject>-<point>.yaml`, with a numeric suffix for repeats. The request SHALL contain `version: 1`, an `id`, the point, a title, a question, at least two options each with an effect, evidence, risks, a recommendation naming a listed option with its reason, the bound subject, and who requested it and when, with timestamps as strings.
 
 #### Scenario: A valid request is written [DESQ-001]
 Test-type: Integration
 - **WHEN** an agent supplies a complete request body for a defined point and subject
-- **THEN** the command writes one YAML file in `.cliewen-openspec/decisions/` with the request fields, the baseline commit and a digest per bound path, and no `answer`
+- **THEN** the command writes one YAML file in `.automa/decisions/` with the request fields, the baseline commit and a digest per bound path, and no `answer`
 - **AND** `--json` reports the new request's id and path
 
 #### Scenario: A repeated request gets a new file [DESQ-002]
@@ -28,7 +28,7 @@ Test-type: Integration
 
 ### Requirement: Bind a request to its content
 
-A request's subject SHALL record the current commit as `baseline` and a SHA-256 digest of each bound path's text, read with one fixed line-ending rule. A point may instead bind a commit tree and base, as `accept-change` does: the subject then records the base commit, the candidate commit and the candidate's tree digest. The subject SHALL never bind files under `.cliewen-openspec/decisions/`.
+A request's subject SHALL record the current commit as `baseline` and a SHA-256 digest of each bound path's text, read with one fixed line-ending rule. A point may instead bind a commit tree and base, as `accept-change` does: the subject then records the base commit, the candidate commit and the candidate's tree digest. The subject SHALL never bind files under `.automa/decisions/`.
 
 #### Scenario: Line endings alone do not make an answer stale [DESQ-004]
 Test-type: Integration
@@ -89,7 +89,7 @@ Test-type: Integration
 
 ### Requirement: Configure each decision point's policy
 
-`.cliewen-openspec/config.yaml` SHALL accept `decisionPoints.<point>.policy` with the value `ask` or `auto`. A point without a setting SHALL use `ask`. `auto` SHALL be accepted only for points whose conditions the engine defines; no point defines conditions in this version. An automatic decision SHALL write the same record with `via: policy` and its reason.
+`.automa/config.yaml` SHALL accept `decisionPoints.<point>.policy` with the value `ask` or `auto`. A point without a setting SHALL use `ask`. `auto` SHALL be accepted only for points whose conditions the engine defines; no point defines conditions in this version. An automatic decision SHALL write the same record with `via: policy` and its reason.
 
 #### Scenario: No policy is configured [DESQ-011]
 Test-type: Unit
@@ -172,7 +172,7 @@ Test-type: Unit
 - **THEN** the summary prints each evidence item and risk on its own line and the recommendation as "OPTION. REASON" without "because"
 
 ### Requirement: Check plan approval before implementation
-The apply instruction of Delivery and Combined SHALL tell the agent to run `cliewen-openspec decision list --json` before implementing and, when the change has no `approve-proposal` decision answered `approve`, to ask for approval with the existing steps and stop.
+The apply instruction of Delivery and Combined SHALL tell the agent to run `automa decision list --json` before implementing and, when the change has no `approve-proposal` decision answered `approve`, to ask for approval with the existing steps and stop.
 
 #### Scenario: The apply instruction checks approval [DESQ-025]
 Test-type: Unit

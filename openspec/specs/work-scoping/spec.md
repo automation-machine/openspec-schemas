@@ -84,7 +84,7 @@ Delivery guidance SHALL ask the agent to review all completed planning artifacts
 
 ### Requirement: Assess implementation readiness
 
-Delivery guidance SHALL assess outcome clarity and delivery feasibility separately before implementation. Cliewen SHALL default to an enabled assessment with threshold 3, independent of setup profile, and allow projects to change the threshold or disable the assessment.
+Delivery guidance SHALL assess outcome clarity and delivery feasibility separately before implementation. Automa SHALL default to an enabled assessment with threshold 3, independent of setup profile, and allow projects to change the threshold or disable the assessment.
 
 #### Scenario: Difficult work is well understood
 

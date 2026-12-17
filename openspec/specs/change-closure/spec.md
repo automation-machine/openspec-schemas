@@ -28,7 +28,7 @@ The package SHALL provide an installed closure reference, shared apply guidance,
 #### Scenario: Separate archive session
 - **WHEN** a project follows the documented opt-in setup on supported OpenSpec
 - **THEN** native archive instructions expose an entry pointing to the installed reference while retaining existing entries
-- **AND** guidance applies to Cliewen workflow changes and respects native paths, choices, and archive behavior
+- **AND** guidance applies to Automa workflow changes and respects native paths, choices, and archive behavior
 
 #### Scenario: Direct CLI or unavailable operation inputs
 - **WHEN** archive is performed directly through the CLI or the operation-guidance lookup is unavailable

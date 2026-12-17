@@ -1,7 +1,7 @@
 # installation-upgrades Specification
 
 ## Purpose
-Let existing OpenSpec projects adopt and upgrade Cliewen with explicit compatibility checks, reviewable resource changes, and preservation of project-owned work.
+Let existing OpenSpec projects adopt and upgrade Automa with explicit compatibility checks, reviewable resource changes, and preservation of project-owned work.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ The operation SHALL prefer an OpenSpec npm installation resolvable from the adop
 - **THEN** its public version output can satisfy compatibility without requiring a local npm installation
 
 ### Requirement: Preview the intended resource operation
-Init and update previews SHALL identify installed and target Cliewen versions, checked tool versions, and paths to create, replace, or delete. Existing documented JSON fields and exit-code conventions SHALL remain usable. A preview SHALL be read-only and apply SHALL revalidate current inputs rather than treating an earlier preview as authorization to overwrite new edits.
+Init and update previews SHALL identify installed and target Automa versions, checked tool versions, and paths to create, replace, or delete. Existing documented JSON fields and exit-code conventions SHALL remain usable. A preview SHALL be read-only and apply SHALL revalidate current inputs rather than treating an earlier preview as authorization to overwrite new edits.
 
 #### Scenario: Preview followed by unchanged apply
 - **WHEN** a supported project previews and then applies with unchanged relevant inputs
@@ -29,15 +29,15 @@ Init and update previews SHALL identify installed and target Cliewen versions, c
 - **THEN** apply rejects the conflict before changing resources or publishing ownership
 
 ### Requirement: Adopt without replacing project authority
-Init SHALL require an initialized OpenSpec project and preserve existing authored documents, configuration, specs, changes, acceptance identities, and agent integrations. It SHALL reject unowned destination collisions, including identical content. Existing OpenSpec defaults SHALL change only through explicit default selection. An older supported Cliewen installation SHALL be directed to update.
+Init SHALL require an initialized OpenSpec project and preserve existing authored documents, configuration, specs, changes, acceptance identities, and agent integrations. It SHALL reject unowned destination collisions, including identical content. Existing OpenSpec defaults SHALL change only through explicit default selection. An older supported Automa installation SHALL be directed to update.
 
-#### Scenario: Existing project adopts Cliewen
-- **WHEN** an initialized OpenSpec project has authored records but no Cliewen ownership manifest
+#### Scenario: Existing project adopts Automa
+- **WHEN** an initialized OpenSpec project has authored records but no Automa ownership manifest
 - **THEN** init installs only the agreed generated resources and missing initialization files
 - **AND** existing project-owned content and its paths remain unchanged
 
 #### Scenario: Existing generated-looking file is unowned
-- **WHEN** an installation destination already exists without recorded Cliewen ownership
+- **WHEN** an installation destination already exists without recorded Automa ownership
 - **THEN** init or update rejects the collision without silently adopting it
 
 ### Requirement: Upgrade only supported installation versions
@@ -66,10 +66,10 @@ Update SHALL preflight path safety and ownership conflicts and publish the new m
 - **AND** a preview performs no recovery writes and reports the required action
 
 ### Requirement: Explain the upgrade boundary and verification
-Documentation SHALL distinguish npm package installation, Cliewen resource update, and native OpenSpec integration update. It SHALL explain source-version support, tool minimums, conflict resolution, recovery, and verification of affected workflows and evidence. Resource upgrade SHALL NOT rewrite product artifacts or claim that preserved evidence proves compatibility with the new package.
+Documentation SHALL distinguish npm package installation, Automa resource update, and native OpenSpec integration update. It SHALL explain source-version support, tool minimums, conflict resolution, recovery, and verification of affected workflows and evidence. Resource upgrade SHALL NOT rewrite product artifacts or claim that preserved evidence proves compatibility with the new package.
 
 #### Scenario: Package installed before resource update
-- **WHEN** a developer installs a newer Cliewen npm package into an existing project
+- **WHEN** a developer installs a newer Automa npm package into an existing project
 - **THEN** the guide explains how to preview and apply the resource update and review its Git diff
 - **AND** it states that npm installation has already changed dependencies and is outside resource-preview rollback
 
@@ -90,14 +90,14 @@ Init and update SHALL support repository-local OpenSpec 2 projects. Before recov
 - **THEN** init and update retain the local authority and preserve the pointer and native integrations
 
 ### Requirement: Preserve native OpenSpec 2 integrations
-Cliewen installation, refresh, and removal SHALL preserve native canonical skills and tool links or fallback copies.
+Automa installation, refresh, and removal SHALL preserve native canonical skills and tool links or fallback copies.
 
 #### Scenario: Native skills on OpenSpec 2
-- **WHEN** Cliewen is installed, refreshed, or removed in a repository-local OpenSpec 2 project
+- **WHEN** Automa is installed, refreshed, or removed in a repository-local OpenSpec 2 project
 - **THEN** native canonical skills and available tool links or fallback copies retain their content and identity
 
 ### Requirement: Require OpenSpec 2 before installation changes
-Every init and update invocation SHALL check the running Node version and selected OpenSpec CLI against the target Cliewen release's declared minimums before project-file mutation, including automatic journal recovery. Previews SHALL perform the same checks without writing files. This delivery SHALL require Node 22.12.0+ and OpenSpec 2.0.0+; published releases SHALL retain their own declared minimums.
+Every init and update invocation SHALL check the running Node version and selected OpenSpec CLI against the target Automa release's declared minimums before project-file mutation, including automatic journal recovery. Previews SHALL perform the same checks without writing files. This delivery SHALL require Node 22.12.0+ and OpenSpec 2.0.0+; published releases SHALL retain their own declared minimums.
 
 #### Scenario: Exact minimums [INST-001]
 Test-type: Integration

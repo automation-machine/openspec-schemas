@@ -106,7 +106,7 @@ Test-type: Unit
 
 #### Scenario: A project has no vision or goals [PCTX-002]
 Test-type: Integration
-- **WHEN** Cliewen is installed in a project without a vision or goals
+- **WHEN** Automa is installed in a project without a vision or goals
 - **THEN** installation creates neither `vision.md` nor `goals/`
 - **AND** no schema adds a vision or goal artifact, so routine work proceeds without them
 
@@ -130,7 +130,7 @@ Test-type: Unit
 - **THEN** the guidance says that a goal is an overall goal for the product, project or repository, and that features, plan items and process steps serve goals instead of being goals
 
 ### Requirement: Leave conflicts with the vision to the judge
-When requested work conflicts with the vision or goals, guidance SHALL tell the agent to say so and let the judge decide. The agent SHALL NOT refuse the work on that ground, and Cliewen SHALL NOT record or check the judge's choice.
+When requested work conflicts with the vision or goals, guidance SHALL tell the agent to say so and let the judge decide. The agent SHALL NOT refuse the work on that ground, and Automa SHALL NOT record or check the judge's choice.
 
 #### Scenario: A request goes against the vision [PCTX-006]
 Test-type: Unit
@@ -147,7 +147,7 @@ Test-type: Unit
 - **AND** unconfirmed text carries the note that only the owner removes
 
 ### Requirement: Notice when the vision or goals may be changing
-Guidance SHALL tell agents that the vision and goals change rarely. When work keeps pointing beyond them or a request suggests the direction is shifting, the agent SHALL point it out, propose a concrete change and ask whether the owner wants it. It SHALL NOT change the vision or goals without the owner's answer, and Cliewen SHALL NOT record or check the shift.
+Guidance SHALL tell agents that the vision and goals change rarely. When work keeps pointing beyond them or a request suggests the direction is shifting, the agent SHALL point it out, propose a concrete change and ask whether the owner wants it. It SHALL NOT change the vision or goals without the owner's answer, and Automa SHALL NOT record or check the shift.
 
 #### Scenario: Work drifts beyond the vision [PCTX-009]
 Test-type: Unit

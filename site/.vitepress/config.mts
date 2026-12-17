@@ -9,7 +9,7 @@ const sidebar = [...new Set(pages.map(page => page.group))].map(group => ({
 
 export default defineConfig({
   lang: 'en-US',
-  title: 'Cliewen for OpenSpec',
+  title: 'Automa for OpenSpec',
   description: 'Practical OpenSpec workflows with decisions, documentation, acceptance IDs, and test evidence.',
   base: prefix,
   srcDir: '../.tmp/vitepress-content',
@@ -28,7 +28,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    siteTitle: 'Cliewen / OpenSpec',
+    siteTitle: 'Automa / OpenSpec',
     nav: [
       {text: 'Guide', link: '/getting-started.html'},
       {text: 'Configuration', link: '/configuration.html'},
@@ -36,9 +36,9 @@ export default defineConfig({
     sidebar,
     search: {provider: 'local'},
     outline: {level: [2, 3], label: 'On this page'},
-    socialLinks: [{icon: 'github', link: 'https://github.com/cliewen-openspec/cliewen-openspec'}],
+    socialLinks: [{icon: 'github', link: 'https://github.com/automation-machine/openspec-schemas'}],
     editLink: {
-      pattern: ({frontmatter}) => `https://github.com/cliewen-openspec/cliewen-openspec/edit/main/${frontmatter.sourcePath}`,
+      pattern: ({frontmatter}) => `https://github.com/automation-machine/openspec-schemas/edit/main/${frontmatter.sourcePath}`,
     },
     footer: {message: 'Independent community project. MIT license.'},
   },

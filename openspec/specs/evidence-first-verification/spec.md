@@ -75,7 +75,7 @@ Test-type: Integration
 
 ### Requirement: Accept evidence from project-owned test adapters
 
-Cliewen SHALL accept version 1 evidence from project-owned test adapters. The repository SHALL demonstrate the contract with a Surefire example that maps completed test cases to configured types and acceptance IDs and preserves the runner exit code and tested revision. The npm package SHALL ship the Node reference adapter.
+Automa SHALL accept version 1 evidence from project-owned test adapters. The repository SHALL demonstrate the contract with a Surefire example that maps completed test cases to configured types and acceptance IDs and preserves the runner exit code and tested revision. The npm package SHALL ship the Node reference adapter.
 
 #### Scenario: Collect unit and slice results [EVID-002]
 Test-type: Integration
@@ -88,7 +88,7 @@ Test-type: Integration
 
 ### Requirement: Compose compatible execution reports
 
-Cliewen SHALL combine reports from different runners on the same clean Git revision and evidence scope. It SHALL preserve result metadata, input provenance, and each original runner exit code. Duplicate result identities and incompatible inputs SHALL fail composition. A failed source runner SHALL fail the aggregate even when all mapped tests passed.
+Automa SHALL combine reports from different runners on the same clean Git revision and evidence scope. It SHALL preserve result metadata, input provenance, and each original runner exit code. Duplicate result identities and incompatible inputs SHALL fail composition. A failed source runner SHALL fail the aggregate even when all mapped tests passed.
 
 #### Scenario: Combine proof across runners [EVID-003]
 Test-type: Integration

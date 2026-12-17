@@ -12,7 +12,7 @@ Version 0.8.2 accepts manifests from 0.1.0 through 0.8.2. Use the preview below 
 From your project root, run:
 
 ```sh
-npm ls automa --depth=0
+npm ls @automation-machine/automa --depth=0
 npm view @automation-machine/automa@latest version
 ```
 
@@ -88,6 +88,34 @@ Use [`docs check`](cli.md#docs-check) to check selected documents after the upda
 Commit the intended inputs before collecting fresh evidence for a delivery change. An old report is not rewritten or removed by update; revision freshness and contract checks can require recollection. Discovery and combined no-delivery outcomes retain their documented review-only evidence behavior. The [evidence guide](../testing/evidence.md) explains collection and scope.
 
 The bundle includes an owned learning template and shared learnings/Humanizer instructions. Configuration can omit both settings; learnings default on and Humanizer defaults to auto. An update from a release that had learnings off by default turns them on once, sets `learnings.enabled: true` in `.automa/config.yaml`, and says so in `notices`; set it back to `false` to keep them off, and later updates leave that choice. Update does not create a knowledge collection, rewrite notes, or install an external skill. See [the settings and host limits](../configuration.md#project-learnings) before opting in.
+
+## Move from Cliewen to Automa
+
+Versions up to 0.8.2 were published as Cliewen, in the npm package `cliewen-openspec` with the `cliewen-openspec` command. From 0.9.0, the package is `@automation-machine/automa` and the command is `automa`. Replace the package, then let `update` move the project:
+
+```sh
+npm uninstall cliewen-openspec
+npm install --save-dev @automation-machine/automa@0.9.0
+npx --no-install automa update --dry-run --json
+npx --no-install automa update --json
+```
+
+The preview lists every file the move writes or deletes, and `notices` describes the move. Applying it changes these things:
+
+| Before | After |
+| --- | --- |
+| `.cliewen-openspec/` | `.automa/`. Your configuration, decisions, reviews and other files you added keep their content. Files Automa installed are written fresh. |
+| Schemas `cliewen-delivery`, `cliewen-discovery`, `cliewen-all` | `automa-delivery`, `automa-discovery`, `automa-all`. Update rewrites the `schema:` line in `openspec/config.yaml` and in every change's `.openspec.yaml`, archived changes included, and keeps quotes and comments. |
+| The archive guidance entry starting with "Cliewen:" | The same entry starting with "Automa:". |
+| Acceptance ID coordination on the Git branch `cliewen/ac-allocator` | `automa/ac-allocator`. The first allocation continues from the old branch's numbers. |
+
+Update stops before writing anything when:
+
+- both `.cliewen-openspec/` and `.automa/` exist. Keep one, then run update again.
+- a file Cliewen installed has local edits. Move your edits elsewhere or restore the file, then run update again.
+- `.cliewen-openspec/transaction.json` shows an interrupted Cliewen update. Run `npx --no-install cliewen-openspec recover` before replacing the package.
+
+Commit the move as one change, and upgrade every clone and CI job at the same time, because Cliewen cannot read `.automa/`. Replace `cliewen-openspec` with `automa` in CI commands and scripts. `decision check` accepts a base from before the move, so the commit that moves the folder can be checked against an older `main`.
 
 ## Move to OpenSpec 2
 

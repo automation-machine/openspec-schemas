@@ -1,13 +1,13 @@
 # project-setup-profiles Specification
 
 ## Purpose
-Help projects choose and revisit Cliewen settings as their collaboration practices change.
+Help projects choose and revisit Automa settings as their collaboration practices change.
 
 ## Requirements
 
 ### Requirement: Choose a setup profile during initialization
 
-Cliewen SHALL offer optional solo and team profiles during interactive initialization and accept an explicit profile for scripted initialization.
+Automa SHALL offer optional solo and team profiles during interactive initialization and accept an explicit profile for scripted initialization.
 
 #### Scenario: Initialize without a profile
 
@@ -23,7 +23,7 @@ Cliewen SHALL offer optional solo and team profiles during interactive initializ
 
 ### Requirement: Change profiles in an existing project
 
-Cliewen SHALL let a project preview and apply a profile change in place, including explicit selection of the recommended settings to apply.
+Automa SHALL let a project preview and apply a profile change in place, including explicit selection of the recommended settings to apply.
 
 #### Scenario: A teammate joins a solo project
 

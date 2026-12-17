@@ -40,7 +40,7 @@ Test-type: Unit
 - **THEN** the guidance says that retired notes do not guide work and that even verified lessons never override current project authorities
 
 ### Requirement: Turn learnings on in existing projects once
-`update` SHALL set `learnings.enabled: true` in a project whose installation has not yet had this one-time switch, keep the rest of `.cliewen-openspec/config.yaml` as written, record the switch in the installation manifest, and report it. A later `false` SHALL stay.
+`update` SHALL set `learnings.enabled: true` in a project whose installation has not yet had this one-time switch, keep the rest of `.automa/config.yaml` as written, record the switch in the installation manifest, and report it. A later `false` SHALL stay.
 
 #### Scenario: Updating an older installation [LEARN-002]
 Test-type: Integration

@@ -26,12 +26,12 @@ Test-type: Integration
 
 #### Scenario: An answer is refused after the candidate changed [ACPT-003]
 Test-type: Integration
-- **WHEN** a commit that changes files outside `.cliewen-openspec/decisions/` is added after the request and the person's answer is then recorded
+- **WHEN** a commit that changes files outside `.automa/decisions/` is added after the request and the person's answer is then recorded
 - **THEN** the command changes nothing and says to write a new request
 
 ### Requirement: Digest the candidate's tree
 
-The tree digest SHALL be a SHA-256 over the candidate commit's tree as stored in Git, listing every file's path and object ID and excluding files under `.cliewen-openspec/decisions/`. It SHALL not depend on the working tree, line-ending settings or commit identity.
+The tree digest SHALL be a SHA-256 over the candidate commit's tree as stored in Git, listing every file's path and object ID and excluding files under `.automa/decisions/`. It SHALL not depend on the working tree, line-ending settings or commit identity.
 
 #### Scenario: Committing the answer keeps the digest [ACPT-004]
 Test-type: Integration
@@ -40,7 +40,7 @@ Test-type: Integration
 
 ### Requirement: Check a candidate before integration
 
-`decision check [--candidate REV] [--base REV] [--json]` SHALL use `HEAD` as the default candidate and the integration branch's local tip as the default base. It SHALL read `.cliewen-openspec/config.yaml` from the base commit and decision files from the candidate commit, both from Git objects. It SHALL exit 0 when every touched change is accepted or no change is touched, and 1 otherwise. `--json` SHALL give the same result with a format version.
+`decision check [--candidate REV] [--base REV] [--json]` SHALL use `HEAD` as the default candidate and the integration branch's local tip as the default base. It SHALL read `.automa/config.yaml` from the base commit and decision files from the candidate commit, both from Git objects. It SHALL exit 0 when every touched change is accepted or no change is touched, and 1 otherwise. `--json` SHALL give the same result with a format version.
 
 #### Scenario: An accepted change passes after any merge method [ACPT-005]
 Test-type: Integration
@@ -49,7 +49,7 @@ Test-type: Integration
 
 #### Scenario: A candidate cannot change the configuration that checks it [ACPT-009]
 Test-type: Integration
-- **WHEN** the candidate changes `acceptance.branch` or `decisionPoints` in `.cliewen-openspec/config.yaml`, or the working tree holds uncommitted edits
+- **WHEN** the candidate changes `acceptance.branch` or `decisionPoints` in `.automa/config.yaml`, or the working tree holds uncommitted edits
 - **THEN** the check uses the base commit's configuration and the candidate's committed decision files
 
 #### Scenario: Agents read the result as JSON [ACPT-010]
@@ -92,7 +92,7 @@ Test-type: Integration
 
 ### Requirement: Let the archive after acceptance pass
 
-The archive the agent makes after `accept` SHALL not need a new acceptance. The check SHALL find the accepted `tree` at a commit between the accepted `base` and the candidate, and pass when later commits change only `openspec/changes/`, `openspec/specs/`, `.cliewen-openspec/decisions/` and `.cliewen-openspec/reviews/`. The accepted `base` SHALL be the check base or in its history.
+The archive the agent makes after `accept` SHALL not need a new acceptance. The check SHALL find the accepted `tree` at a commit between the accepted `base` and the candidate, and pass when later commits change only `openspec/changes/`, `openspec/specs/`, `.automa/decisions/` and `.automa/reviews/`. The accepted `base` SHALL be the check base or in its history.
 
 #### Scenario: The archive after acceptance passes [ACPT-021]
 Test-type: Integration
@@ -111,7 +111,7 @@ Test-type: Integration
 
 #### Scenario: A review record after acceptance passes [ACPT-026]
 Test-type: Integration
-- **WHEN** the archive commit also adds a file under `.cliewen-openspec/reviews/`, and another run adds a file under `.cliewen-openspec/` outside the decisions and reviews directories
+- **WHEN** the archive commit also adds a file under `.automa/reviews/`, and another run adds a file under `.automa/` outside the decisions and reviews directories
 - **THEN** the first check exits 0 and the second exits 1 with the content changed after acceptance
 
 ### Requirement: Check a pushed range
@@ -130,7 +130,7 @@ Test-type: Integration
 
 ### Requirement: Configure acceptance
 
-`.cliewen-openspec/config.yaml` SHALL accept `acceptance.branch`, defaulting to `main`. It SHALL accept `acceptance.integration` with the value `push` or `pull-request`, defaulting to `push`. The engine SHALL define the decision point `accept-change` with policy `decisionPoints.accept-change.policy`, defaulting to `ask`; `auto` SHALL be refused because the point defines no conditions.
+`.automa/config.yaml` SHALL accept `acceptance.branch`, defaulting to `main`. It SHALL accept `acceptance.integration` with the value `push` or `pull-request`, defaulting to `push`. The engine SHALL define the decision point `accept-change` with policy `decisionPoints.accept-change.policy`, defaulting to `ask`; `auto` SHALL be refused because the point defines no conditions.
 
 #### Scenario: Defaults and refusals [ACPT-013]
 Test-type: Unit
@@ -171,7 +171,7 @@ Test-type: Integration
 
 ### Requirement: Document the change flow
 
-The guide SHALL include a page for the change flow with a Mermaid diagram that draws OpenSpec phases, Cliewen steps and judge steps in distinct styles with a legend, and marks each judge step with its decision point and setting. The page SHALL state what an unaccepted push leads to with and without a host rule that requires the `decision-check` job, and give the GitHub ruleset steps.
+The guide SHALL include a page for the change flow with a Mermaid diagram that draws OpenSpec phases, Automa steps and judge steps in distinct styles with a legend, and marks each judge step with its decision point and setting. The page SHALL state what an unaccepted push leads to with and without a host rule that requires the `decision-check` job, and give the GitHub ruleset steps.
 
 #### Scenario: The flow page names its point, setting and both outcomes [ACPT-016]
 Test-type: Integration

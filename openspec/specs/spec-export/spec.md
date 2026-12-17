@@ -7,7 +7,7 @@ Keep accepted specs readable without OpenSpec: export them to the project docume
 ## Requirements
 
 ### Requirement: Export accepted specs to the documentation
-`cliewen-openspec specs export` SHALL copy each `openspec/specs/<capability>/spec.md` to `<docsRoot>/specs/<capability>/spec.md`. Each copy SHALL start with frontmatter that names its source and a note that it is an export, and SHALL keep the spec text, with relative links rewritten to resolve from the new place. The command SHALL read and write files only, support `--dry-run` and `--json`, and write all copies in one recoverable transaction.
+`automa specs export` SHALL copy each `openspec/specs/<capability>/spec.md` to `<docsRoot>/specs/<capability>/spec.md`. Each copy SHALL start with frontmatter that names its source and a note that it is an export, and SHALL keep the spec text, with relative links rewritten to resolve from the new place. The command SHALL read and write files only, support `--dry-run` and `--json`, and write all copies in one recoverable transaction.
 
 #### Scenario: First export [SPEX-001]
 Test-type: Integration
