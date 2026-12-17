@@ -1,0 +1,325 @@
+version: 1
+scope:
+  change: rename-to-automa
+baseline: 4ce5f556ce4abc38149cb3ca5e33d4fd2a649cac
+inputs:
+  .automa/config.yaml: 5d8f608adaf0d0814d34004ee49b8fb4dac279c8b5e54e9df81d9566c7c8fcc3
+  openspec/changes/rename-to-automa/specs/installation-upgrades/spec.md: e65f355a01e69188b395856f344ff631ac5ec3cc8f3e217110db3978da40e156
+  openspec/changes/rename-to-automa/specs/product-identity/spec.md: b956cdf276bd97eb3f50acaecb684764c76b2b9db858681f0bcea33221f7b360
+  openspec/changes/rename-to-automa/tasks.md: 74e9558786265349020dccb3c5a05b19954c0849f4500690813bc0ca37f2938c
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: f60eb7860184eb815e5129a2f310b1b4c820729537f71db47c9aa7f06e202296
+  openspec/specs/change-closure/spec.md: 8f60f5741b72b9338d7d28b6ce74444d42489c1f91de337903c988f32b2c21ec
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-capture/spec.md: e9b9ed3937d309a8a3f430beda7c4de6ac624aad9e816786e20118484d674cde
+  openspec/specs/decision-queue/spec.md: 7f53cf407597ea02d237b05dbe569e482b62b8c1728d26f86331ecbca10e9343
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: 53d36a5061862e98de0099831c84c589034cd5bd9ed2baade3b1d5c872420d30
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: 9a49d7aa9fc677ed6800206ca040d5d690b5855ff5063b044e76b486a2442473
+  openspec/specs/operations-guidance/spec.md: 0c45ffcd325825dfc750fabdf81353d1f9bf7a4becbd892dfc4c8784966dff14
+  openspec/specs/optional-humanizer/spec.md: 4aacf5dd0733c3cd968fda8fad739d9eee688d30285f36280504c9a3a20f8222
+  openspec/specs/product-context/spec.md: 73510b375bd02e35b45536e6fd8ab17c72a4813b8ef20e32a3d5b1c54c4d23eb
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: e07b305297f17e1824aaea65ed2810b76820ad76d1cb5af150ef436026995878
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: 5f0f9126c2338b748ae25126c76549e83737c828eefa01c511303abf38b6b502
+  openspec/specs/project-setup-profiles/spec.md: 30b127f8588fb2748c13300dd61536b86f002db69567217d8cb231e464b6273e
+  openspec/specs/prototype-experiments/spec.md: 3f34f9879f35b8cd3e352e94654569f304647b88ba53fc3a28ffb9ada8b2f9f3
+  openspec/specs/spec-export/spec.md: d47f421f679bb77873dd49e8d7324e15cef7789127ea023dc02e5c2c1015eaff
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: f7b0c88d290006350ea722ee42a2e4080cf32f4a3357d8aed9559e0ae0c7bae5
+  package.json: 3d9c119ea4764c1e95629270618e07cc428ea2ce0a5fe24153bc2d050507434e
+  src/ac-coordination.ts: c112e09efe35e77dc20d1c8d028419e8c56ccef0fcf684613040451a70a39eb7
+  src/acceptance.ts: 24e1a2512f918763d5bd17b6efeeb895dec04b4a6ab86b068fb268949f534005
+  src/cli.ts: 95627a46f97b702c700c7704d5c2fd103a7b8e3ff49d5957c354613152762256
+  src/core.ts: 06faadf87aaabc7aaaea7ef89f39bf01fcb9ca3610531e62dd46d67772b199e4
+  test/ac-coordination.test.mjs: 8bd69194c3c558336bc394d63ec8b4c704f0dcec62166e8e82604eee7d5b7cc6
+  test/acceptance.test.mjs: b4da72f406dafb1b8d7bcc0b6f08222666dee886c57061b1cdecca6b9c36aa58
+  test/product-identity.test.mjs: 6e4cef48a92b68c067b5921964cccd5d4610264d82a952b1a4ed8f3794664c51
+  test/rename-migration.test.mjs: 5f4d25bb8915ae9ef93d69767e2342cfd89c244ea342b80036f8b09581b7178b
+effectiveness:
+  - scenario: IDNT-001
+    cases:
+      - new-installation
+    testFiles:
+      - test/product-identity.test.mjs
+    sourceFiles:
+      - package.json
+    method: controlled-fault
+    assertion: The package is @automation-machine/automa with the automa command, and init writes .automa/ and the automa-* schemas.
+    defect: Keep the cliewen-openspec command name.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: new-installation\\]"
+      - test/product-identity.test.mjs
+    observation: The new-installation case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-001
+    cases:
+      - no-old-paths
+    testFiles:
+      - test/product-identity.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: A new installation creates no .cliewen-openspec/ or cliewen-* schema and selects automa-delivery.
+    defect: Select cliewen-delivery as the project default.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: no-old-paths\\]"
+      - test/product-identity.test.mjs
+    observation: The no-old-paths case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-002
+    cases:
+      - moved-and-accepted
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: An accepted change passes whether its project moved to .automa/ or kept .cliewen-openspec/.
+    defect: Read decisions only from .automa/decisions/.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: moved-and-accepted\\]"
+      - test/acceptance.test.mjs
+    observation: The moved-and-accepted case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-002
+    cases:
+      - guide-after-acceptance
+    testFiles:
+      - test/acceptance.test.mjs
+    sourceFiles:
+      - src/acceptance.ts
+    method: controlled-fault
+    assertion: A guide edited after acceptance fails, and the base settings in .cliewen-openspec/ still choose the base.
+    defect: Ignore settings in .cliewen-openspec/config.yaml.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: guide-after-acceptance\\]"
+      - test/acceptance.test.mjs
+    observation: The guide-after-acceptance case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-003
+    cases:
+      - legacy-authority
+    testFiles:
+      - test/ac-coordination.test.mjs
+    sourceFiles:
+      - src/ac-coordination.ts
+    method: controlled-fault
+    assertion: An upgraded clone continues numbering from cliewen/ac-allocator and publishes automa/ac-allocator.
+    defect: Ignore the branch used before the rename.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: legacy-authority\\]"
+      - test/ac-coordination.test.mjs
+    observation: The legacy-authority case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-003
+    cases:
+      - both-authorities
+    testFiles:
+      - test/ac-coordination.test.mjs
+    sourceFiles:
+      - src/ac-coordination.ts
+    method: controlled-fault
+    assertion: With both branches present, automa/ac-allocator decides the next ID.
+    defect: Prefer the old branch when both exist.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: both-authorities\\]"
+      - test/ac-coordination.test.mjs
+    observation: The both-authorities case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-004
+    cases:
+      - user-text
+    testFiles:
+      - test/product-identity.test.mjs
+    sourceFiles:
+      - src/cli.ts
+    method: controlled-fault
+    assertion: Help, CLI messages and installed instructions name Automa only.
+    defect: Print the old command name in help.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: user-text\\]"
+      - test/product-identity.test.mjs
+    observation: The user-text case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: IDNT-004
+    cases:
+      - scan-detects
+    testFiles:
+      - test/product-identity.test.mjs
+    sourceFiles:
+      - test/product-identity.test.mjs
+    method: controlled-fault
+    assertion: The scan reports user text that names Cliewen.
+    defect: Allow every line that names Cliewen.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: scan-detects\\]"
+      - test/product-identity.test.mjs
+    observation: The scan-detects case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-007
+    cases:
+      - move
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Update moves the folder, schemas, decisions and the schema of active and archived changes in one previewed step.
+    defect: Skip archived changes when renaming schemas.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: move\\]"
+      - test/rename-migration.test.mjs
+    observation: The move case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-007
+    cases:
+      - already-moved
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: An Automa installation updates without a move notice or old-name deletions.
+    defect: Report the move on every update.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: already-moved\\]"
+      - test/rename-migration.test.mjs
+    observation: The already-moved case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-008
+    cases:
+      - both-folders
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Both folders stop preview and update with no change.
+    defect: Skip the check for both folders.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: both-folders\\]"
+      - test/rename-migration.test.mjs
+    observation: The both-folders case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-008
+    cases:
+      - old-folder-only
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: Only the old folder moves without a conflict.
+    defect: Report both folders when only the old one exists.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: old-folder-only\\]"
+      - test/rename-migration.test.mjs
+    observation: The old-folder-only case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-009
+    cases:
+      - edited-schema
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: A local edit to an old schema stops the move with no change.
+    defect: Delete old owned files without comparing hashes.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: edited-schema\\]"
+      - test/rename-migration.test.mjs
+    observation: The edited-schema case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-009
+    cases:
+      - edited-config
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: An edited config.yaml moves with its content.
+    defect: Leave the project configuration behind.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: edited-config\\]"
+      - test/rename-migration.test.mjs
+    observation: The edited-config case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+lifecycle: []
+exceptions: []
