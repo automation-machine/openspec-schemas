@@ -28,10 +28,15 @@ The owner decided on December 16, 2026:
 
 - The command is `automa`, and the folder each project holds, today `.cliewen-openspec/`, becomes `.automa/`. The owner settled both on December 16, 2026; a web search found no other tool that uses a `.automa/` folder.
 
-## Not yet decided
+## Package name and timing
 
-- The npm package name. `automa` is taken on npm by an unrelated release tool, so the package needs another name, for example one under a scope.
-- When the rename happens, and how existing projects move.
+The owner decided on December 17, 2026:
+
+- The npm package is `@automation-machine/automa`, because `automa` is taken on npm by an unrelated release tool. The command stays `automa`.
+- Every package of the family is published under the npm organization `@automation-machine`, including future packages that are not part of Automa.
+- The rename happens now, before the remaining feature milestones, so new work uses the final names and projects moved in the migration milestone change their folder only once.
+
+How existing projects move is designed in the rename change.
 
 ## Consequences
 
