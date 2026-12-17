@@ -54,7 +54,7 @@ test('update moves a Cliewen installation to Automa in one previewed step [INST-
   for (const w of ['delivery', 'discovery', 'all']) { assert.ok(exists(root, `openspec/schemas/automa-${w}/schema.yaml`)); assert.equal(exists(root, `openspec/schemas/cliewen-${w}/schema.yaml`), false); }
   assert.equal(read(root, 'openspec/config.yaml'), '# Team default\nschema: automa-delivery # chosen in 2026\noperations:\n  archive:\n    guidance:\n      - "Team: keep the changelog"\n      - ' + JSON.stringify(read(root, 'openspec/config.yaml').match(/"(Automa: [^\n]*)"/)[1]) + '\n');
   assert.equal(read(root, 'openspec/changes/demo/.openspec.yaml'), 'schema: automa-all\ncreated: 2026-12-01\n');
-  assert.equal(read(root, 'openspec/changes/archive/2026-11-01-old/.openspec.yaml'), 'schema: automa-discovery\n');
+  assert.equal(read(root, 'openspec/changes/archive/2026-11-01-old/.openspec.yaml'), 'schema: cliewen-discovery\n');
   assert.equal(read(root, 'openspec/changes/demo/proposal.md'), '# Demo by Cliewen\n');
   assert.match(read(root, '.automa/config.yaml'), /^  report: \.automa\/evidence\.json$/m);
   assert.equal(read(root, 'openspec/changes/archive/2026-11-01-old/proposal.md'), '# Old proposal with cliewen-discovery\n');

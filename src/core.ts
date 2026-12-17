@@ -275,7 +275,7 @@ function removeEmptyFolders(root: string, folder: string): boolean {
 
 // Plans the move of a Cliewen installation: files in .cliewen-openspec/ go to the same path in
 // .automa/, unchanged owned files are deleted so the update writes their new versions, and the
-// schema named by openspec/config.yaml and by each change, archived or not, is renamed. The
+// schema named by openspec/config.yaml and by each active change is renamed. The
 // caller adds the ordinary update, so everything happens in one transaction.
 function planLegacyMove(root: string): {changes: Record<string, string | null>; previous: Manifest; settings: Config; registry: unknown} | undefined {
   if (!fs.existsSync(local(root, legacyState))) return undefined;
@@ -311,16 +311,14 @@ function planLegacyMove(root: string): {changes: Record<string, string | null>; 
     if (text !== null && legacySchema.test(text)) changes[file] = text.replace(legacySchema, '$1automa-$2$3');
   };
   for (const name of ['openspec/config.yaml', 'openspec/config.yml']) if (fs.existsSync(local(root, name))) rename(name);
-  const changeFolders = (folder: string) => {
-    if (!fs.existsSync(local(root, folder))) return;
-    for (const entry of fs.readdirSync(local(root, folder), {withFileTypes: true})) {
-      if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
-      const child = `${folder}/${entry.name}`;
-      if (fs.existsSync(local(root, `${child}/.openspec.yaml`))) rename(`${child}/.openspec.yaml`);
-      if (entry.name === 'archive' && folder === 'openspec/changes') changeFolders(child);
+  // Archived changes keep their schema: neither OpenSpec nor Automa reads it, and editing
+  // them would make decision check treat every archived change as touched.
+  if (fs.existsSync(local(root, 'openspec/changes'))) {
+    for (const entry of fs.readdirSync(local(root, 'openspec/changes'), {withFileTypes: true})) {
+      const metadata = `openspec/changes/${entry.name}/.openspec.yaml`;
+      if (entry.isDirectory() && !entry.isSymbolicLink() && entry.name !== 'archive' && fs.existsSync(local(root, metadata))) rename(metadata);
     }
-  };
-  changeFolders('openspec/changes');
+  }
   const settingsText = changes[`${state}/config.yaml`];
   const registryFile = local(root, `${legacyState}/ac-registry.json`);
   return {
@@ -457,7 +455,7 @@ function planUpdate(root: string): {changes: Record<string, string | null>; noti
   if (legacy) parseRegistry(legacy.registry, settings); else validateRegistry(root, settings);
   const files = bundledFiles();
   const changes: Record<string, string | null> = {...legacy?.changes};
-  const notices: string[] = legacy ? [`Moved ${legacyState}/ to ${state}/ and renamed the schemas from cliewen-* to automa-*, including the schema named by each change and by openspec/config.yaml.`] : [];
+  const notices: string[] = legacy ? [`Moved ${legacyState}/ to ${state}/ and renamed the schemas from cliewen-* to automa-*, including the schema named by each active change and by openspec/config.yaml; archived changes are unchanged.`] : [];
   for (const [file, content] of Object.entries(files)) {
     const dest = local(root, file);
     const exists = fs.existsSync(dest);

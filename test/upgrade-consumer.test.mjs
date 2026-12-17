@@ -71,7 +71,7 @@ for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published 
   const moved=authored.map(file=>file.replace('.cliewen-openspec/','.automa/'));
   for(const [file,digest]of Object.entries(before))assert.equal(hash(path.join(project,file.replace('.cliewen-openspec/','.automa/'))),digest,file);
   for(const workflow of ['delivery','discovery','all'])assert.match(fs.readFileSync(path.join(project,`openspec/changes/existing-${workflow}/.openspec.yaml`),'utf8'),new RegExp(`^schema: automa-${workflow}$`,'m'));
-  assert.equal(fs.readFileSync(path.join(project,'openspec/changes/archive/original-name/.openspec.yaml'),'utf8'),'schema: automa-delivery\ncreated: 2026-01-01\n');
+  assert.equal(fs.readFileSync(path.join(project,'openspec/changes/archive/original-name/.openspec.yaml'),'utf8'),'schema: cliewen-delivery\ncreated: 2026-01-01\n');
   // Learning notes became on by default: update turns them on once, changing only that word.
   assert.equal(fs.readFileSync(path.join(project,'.automa/config.yaml'),'utf8'),'# Preserve choices exactly\nfeatures: {planning: false, documentation: false, evidence: false}\nlearnings: {enabled: true}\nac: {capabilities: {sample: EXP}}\n');
   // Update renames the default schema and replaces Cliewen's archive guidance with Automa's; the project's own lines stay as written.

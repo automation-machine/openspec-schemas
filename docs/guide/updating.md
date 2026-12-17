@@ -105,7 +105,7 @@ The preview lists every file the move writes or deletes, and `notices` describes
 | Before | After |
 | --- | --- |
 | `.cliewen-openspec/` | `.automa/`. Your configuration, decisions, reviews and other files you added keep their content, except that an evidence report path such as `.cliewen-openspec/evidence.json` becomes `.automa/evidence.json`. Files Automa installed are written fresh. |
-| Schemas `cliewen-delivery`, `cliewen-discovery`, `cliewen-all` | `automa-delivery`, `automa-discovery`, `automa-all`. Update rewrites the `schema:` line in `openspec/config.yaml` and in every change's `.openspec.yaml`, archived changes included, and keeps quotes and comments. |
+| Schemas `cliewen-delivery`, `cliewen-discovery`, `cliewen-all` | `automa-delivery`, `automa-discovery`, `automa-all`. Update rewrites the `schema:` line in `openspec/config.yaml` and in each active change's `.openspec.yaml`, and keeps quotes and comments. Archived changes stay as they are. |
 | The archive guidance entry starting with "Cliewen:" | The same entry starting with "Automa:". |
 | Acceptance ID coordination on the Git branch `cliewen/ac-allocator` | `automa/ac-allocator`. The first allocation continues from the old branch's numbers. |
 
@@ -115,7 +115,7 @@ Update stops before writing anything when:
 - a file Cliewen installed has local edits. Move your edits elsewhere or restore the file, then run update again.
 - `.cliewen-openspec/transaction.json` shows an interrupted Cliewen update. Run `npx --no-install cliewen-openspec recover` before replacing the package.
 
-Commit the move as one change, and upgrade every clone and CI job at the same time, because Cliewen cannot read `.automa/`. Replace `cliewen-openspec` with `automa` in CI commands and scripts. `decision check` accepts a base from before the move, so the commit that moves the folder can be checked against an older `main`.
+Commit the move as one change, and upgrade every clone and CI job at the same time, because Cliewen cannot read `.automa/`. The move edits the `.openspec.yaml` of active changes, so `decision check` counts an approved active change as touched: commit the move on that change's branch, or when no approved change is in progress. Replace `cliewen-openspec` with `automa` in CI commands and scripts. `decision check` accepts a base from before the move, so the commit that moves the folder can be checked against an older `main`.
 
 ## Move to OpenSpec 2
 
