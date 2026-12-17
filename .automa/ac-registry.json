@@ -14,7 +14,7 @@
     "change-closure": {
       "prefix": "CLOSE",
       "previousPrefixes": [],
-      "highWater": 4
+      "highWater": 6
     },
     "work-scoping": {
       "prefix": "SCOPE",
