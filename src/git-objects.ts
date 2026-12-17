@@ -5,6 +5,8 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 
 export const decisionsDirectory = '.automa/decisions/';
+// Where Cliewen kept decisions; a base from before the move still has them there.
+export const legacyDecisionsDirectory = '.cliewen-openspec/decisions/';
 
 function git(root: string, args: string[]): {status: number, stdout: string, stderr: string} {
   const result = spawnSync('git', args, {cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: {...process.env, GIT_TERMINAL_PROMPT: '0'}});
@@ -30,7 +32,7 @@ export function treeDigest(root: string, commit: string): string {
   const entries = required(root, ['ls-tree', '-r', '--full-tree', '-z', commit], `Cannot read the tree of ${commit}`)
     .split('\0').filter(Boolean)
     .map(entry => { const tab = entry.indexOf('\t'); return {path: entry.slice(tab + 1), object: entry.slice(0, tab).split(' ')[2]}; })
-    .filter(entry => !entry.path.startsWith(decisionsDirectory))
+    .filter(entry => !entry.path.startsWith(decisionsDirectory) && !entry.path.startsWith(legacyDecisionsDirectory))
     .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   return createHash('sha256').update(entries.map(entry => `${entry.object} ${entry.path}\n`).join('')).digest('hex');
 }

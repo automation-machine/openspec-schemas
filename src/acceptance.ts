@@ -1,13 +1,13 @@
 // Candidate-bound acceptance: which changes an integration touches, which of
 // them need an accepted `accept-change` decision, and whether they have one.
-import {decisionsDirectory, filesAt, fileAt, changedPaths, commitOf, commitsBetween, isAncestor, treeDigest} from './git-objects.js';
+import {decisionsDirectory, legacyDecisionsDirectory, filesAt, fileAt, changedPaths, commitOf, commitsBetween, isAncestor, treeDigest} from './git-objects.js';
 import {decisionFromText, isTreeSubject, requestDigest, subjectName, type DecisionRecord} from './decisions.js';
 import {config, configFrom} from './core.js';
 import {changeOfPath} from './openspec-changes.js';
 
 // Decision records as committed at a commit, read from Git objects.
 export function decisionsAt(root: string, commit: string): DecisionRecord[] {
-  return filesAt(root, commit, decisionsDirectory).filter(file => file.endsWith('.yaml'))
+  return [...filesAt(root, commit, legacyDecisionsDirectory), ...filesAt(root, commit, decisionsDirectory)].filter(file => file.endsWith('.yaml'))
     .map(file => decisionFromText(fileAt(root, commit, file) as string, file));
 }
 
@@ -29,11 +29,13 @@ export type ChangeResult = {change: string; needsAcceptance: boolean; status: 'a
 export type CheckResult = {version: 1; base: string; candidate: string; result: 'pass' | 'fail'; message: string; changes: ChangeResult[]};
 
 const settingsFile = '.automa/config.yaml';
+const legacySettingsFile = '.cliewen-openspec/config.yaml';
 
 // Settings as committed at a commit, so a candidate cannot change the rules
-// that check it; a commit without the file uses the defaults.
+// that check it; a commit from before the move to Automa has them in the old
+// folder, and a commit without either file uses the defaults.
 function settingsAt(root: string, commit: string) {
-  return configFrom(root, fileAt(root, commit, settingsFile) ?? '{}\n');
+  return configFrom(root, fileAt(root, commit, settingsFile) ?? fileAt(root, commit, legacySettingsFile) ?? '{}\n');
 }
 
 // The default base is the integration branch's local tip. The working tree

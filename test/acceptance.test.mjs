@@ -669,3 +669,63 @@ test('Discovery, which asks for no plan approval, carries no push check [ACPT-01
   const {discovery} = await installedSchemas(t);
   assert.doesNotMatch(discovery.apply.instruction, /decision check|point accept-change/);
 });
+
+// A base from before the rename keeps settings and decisions in .cliewen-openspec/.
+// With `moved`, the change approves there, moves the folder to .automa/ and is
+// accepted; without it, the project keeps the old folder and its acceptance
+// lands there too, as in a project whose CI runs a newer CLI before `update`.
+function renamedProject(t, {moved = true, baseSettings = 'docsRoot: docs\n'} = {}) {
+  const r = repository(t);
+  const run = (args, expected = 0) => {
+    const result = spawnSync(process.execPath, [cli, ...args, '--json'], {cwd: r.root, encoding: 'utf8', timeout: 30000});
+    assert.equal(result.status, expected, result.stderr + result.stdout);
+    return JSON.parse(result.stdout);
+  };
+  const base = r.commit('base', {'.cliewen-openspec/config.yaml': baseSettings, 'docs/guide.md': '# Guide\n', '.gitignore': 'request.yaml\n'});
+  r.git('switch', '-qc', 'change');
+  r.commit('plan', {'openspec/changes/demo/proposal.md': '# Proposal\n',
+    '.cliewen-openspec/decisions/demo-approve-proposal.yaml': decisionFile('demo-approve-proposal', 'approve-proposal', 'demo', 'approve')});
+  if (moved) r.git('mv', '.cliewen-openspec', '.automa');
+  r.commit('work', {'src/demo.txt': 'done\n'});
+  if (baseSettings.includes('trunk')) r.git('branch', 'trunk', base);
+  // The current CLI records decisions only in .automa/, so the unmoved
+  // project borrows the folder for the request and answer.
+  if (!moved) r.write('.automa/config.yaml', baseSettings);
+  r.write('request.yaml', JSON.stringify(acceptBody));
+  const id = run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml']).decision.id;
+  run(['decision', 'answer', id, '--option', 'accept', '--by', 'Judge', '--via', 'agent', '--reason', 'Checked.']);
+  if (!moved) {
+    for (const file of fs.readdirSync(path.join(r.root, '.automa/decisions')))
+      fs.renameSync(path.join(r.root, '.automa/decisions', file), path.join(r.root, '.cliewen-openspec/decisions', file));
+    fs.rmSync(path.join(r.root, '.automa'), {recursive: true});
+  }
+  r.git('add', '-A'); r.git('commit', '-qm', 'answer accept');
+  fs.mkdirSync(path.join(r.root, 'openspec/changes/archive'), {recursive: true});
+  r.git('mv', 'openspec/changes/demo', 'openspec/changes/archive/2026-12-17-demo');
+  r.commit('archive demo', {'openspec/specs/demo/spec.md': '# demo Specification\n'});
+  return {...r, run, base};
+}
+
+test('an accepted change passes whether its project moved to .automa/ or not [IDNT-002] [Test-type: Integration] [Case: moved-and-accepted] [Coverage: positive]', t => {
+  for (const moved of [true, false]) {
+    const w = renamedProject(t, {moved});
+    const result = w.run(['decision', 'check', '--base', w.base, '--candidate', 'change']);
+    assert.equal(result.result, 'pass', `moved: ${moved} ${JSON.stringify(result)}`);
+    assert.equal(result.changes[0].status, 'accepted');
+  }
+});
+
+test('a guide edited after the accepted move fails, and the base keeps its old-folder settings [IDNT-002] [Test-type: Integration] [Case: guide-after-acceptance] [Coverage: negative]', t => {
+  let w = renamedProject(t);
+  w.commit('late edit', {'docs/guide.md': '# Guide\n\nEdited after acceptance.\n'});
+  const result = w.run(['decision', 'check', '--base', w.base, '--candidate', 'change'], 1);
+  assert.equal(result.result, 'fail', JSON.stringify(result));
+  assert.equal(result.changes[0].status, 'missing');
+  // The base names trunk in its old folder; the moved candidate cannot pick main instead.
+  w = renamedProject(t, {baseSettings: 'acceptance:\n  branch: trunk\n'});
+  w.git('switch', '-q', 'main');
+  w.commit('unrelated', {'docs/other.md': '# Other\n'});
+  w.git('switch', '-q', 'change');
+  w.commit('pick main', {'.automa/config.yaml': 'acceptance:\n  branch: main\n'});
+  assert.equal(w.run(['decision', 'check'], 1).base, w.base);
+});
