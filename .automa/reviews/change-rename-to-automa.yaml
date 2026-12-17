@@ -3,8 +3,8 @@ scope:
   change: rename-to-automa
 baseline: 4ce5f556ce4abc38149cb3ca5e33d4fd2a649cac
 inputs:
-  .automa/config.yaml: 5d8f608adaf0d0814d34004ee49b8fb4dac279c8b5e54e9df81d9566c7c8fcc3
-  openspec/changes/rename-to-automa/specs/installation-upgrades/spec.md: e65f355a01e69188b395856f344ff631ac5ec3cc8f3e217110db3978da40e156
+  .automa/config.yaml: 8dca7abc77503b0cf55b0bd232ab0b0fbf8fcc98c5ca926357ffd28b328c0929
+  openspec/changes/rename-to-automa/specs/installation-upgrades/spec.md: e943464bf5b2bf688d49c2ab1ed7b25287297fbfe8353864087e9fa692760c89
   openspec/changes/rename-to-automa/specs/product-identity/spec.md: b956cdf276bd97eb3f50acaecb684764c76b2b9db858681f0bcea33221f7b360
   openspec/changes/rename-to-automa/tasks.md: 74e9558786265349020dccb3c5a05b19954c0849f4500690813bc0ca37f2938c
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
@@ -35,11 +35,11 @@ inputs:
   src/ac-coordination.ts: c112e09efe35e77dc20d1c8d028419e8c56ccef0fcf684613040451a70a39eb7
   src/acceptance.ts: 24e1a2512f918763d5bd17b6efeeb895dec04b4a6ab86b068fb268949f534005
   src/cli.ts: 95627a46f97b702c700c7704d5c2fd103a7b8e3ff49d5957c354613152762256
-  src/core.ts: 06faadf87aaabc7aaaea7ef89f39bf01fcb9ca3610531e62dd46d67772b199e4
+  src/core.ts: b6e2cf00739792035f11c2d29a1c28a0374dcd6f03568f0717442a5ab9842543
   test/ac-coordination.test.mjs: 8bd69194c3c558336bc394d63ec8b4c704f0dcec62166e8e82604eee7d5b7cc6
   test/acceptance.test.mjs: b4da72f406dafb1b8d7bcc0b6f08222666dee886c57061b1cdecca6b9c36aa58
   test/product-identity.test.mjs: 6e4cef48a92b68c067b5921964cccd5d4610264d82a952b1a4ed8f3794664c51
-  test/rename-migration.test.mjs: 5f4d25bb8915ae9ef93d69767e2342cfd89c244ea342b80036f8b09581b7178b
+  test/rename-migration.test.mjs: 92e5a5da3e09a3a8dec4b11ba1f8b6123ed89256bf47fa86dde3489a018bff0a
 effectiveness:
   - scenario: IDNT-001
     cases:
@@ -309,7 +309,7 @@ effectiveness:
     sourceFiles:
       - src/core.ts
     method: controlled-fault
-    assertion: An edited config.yaml moves with its content.
+    assertion: An edited config.yaml moves with its content; only the report path changes to .automa/.
     defect: Leave the project configuration behind.
     command:
       - node
@@ -319,6 +319,26 @@ effectiveness:
       - "Case: edited-config\\]"
       - test/rename-migration.test.mjs
     observation: The edited-config case failed on an assertion; restoring the file made every test in the four test files pass again.
+    failureKind: behavior
+    status: reviewed
+  - scenario: INST-007
+    cases:
+      - move
+    testFiles:
+      - test/rename-migration.test.mjs
+    sourceFiles:
+      - src/core.ts
+    method: controlled-fault
+    assertion: The moved config.yaml names .automa/evidence.json as its report.
+    defect: Keep the report path in .cliewen-openspec/.
+    command:
+      - node
+      - --test
+      - --test-reporter=tap
+      - --test-name-pattern
+      - "Case: move\\]"
+      - test/rename-migration.test.mjs
+    observation: The move case failed on an assertion; restoring the file made every test in the four test files pass again.
     failureKind: behavior
     status: reviewed
 lifecycle: []
