@@ -17,7 +17,7 @@ The product is renamed from Cliewen to Automa ([Decision 049: Rename Cliewen to 
 - Acceptance ID coordination moves to the Git branch `automa/ac-allocator` and continues from `cliewen/ac-allocator` when only that exists; the lock folder inside `.git` becomes `automa-ac`.
 - The CLI, schema instructions, guides, README, configuration reference and `AGENTS.md` say Automa and use the new addresses. The permanent specs use the new names. Decision records, test reports, release notes and archived changes keep their history.
 - The guide site moves to `automation-machine.dev`, built by `automation-machine/automation-machine.github.io`; `cliewen-openspec.github.io` redirects to it.
-- `CHANGELOG.md` explains the move for adopting projects.
+- `CHANGELOG.md` records the new package, command, folder and schema names. The guide describes Automa as it is and does not describe the move, because no other project uses Cliewen; the owner decided this on December 17, 2026.
 
 ## Capabilities
 

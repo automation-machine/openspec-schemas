@@ -9,7 +9,7 @@ Your coding agent writes the artifacts and implementation. Automa supplies instr
 
 [Start with your first change](getting-started.md). It uses a small CSV exporter and ends with an archived change and fresh evidence.
 
-Automa is short for *Automation Machine*. Versions up to 0.8.2 were published as Cliewen, in the npm package `cliewen-openspec`; see [moving from Cliewen](updating.md#move-from-cliewen-to-automa).
+Automa is short for *Automation Machine*.
 
 Use the search button to find commands, configuration fields, and guide sections. The appearance switch selects the site's light or dark colors; the default follows your system preference.
 

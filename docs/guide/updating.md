@@ -89,34 +89,6 @@ Commit the intended inputs before collecting fresh evidence for a delivery chang
 
 The bundle includes an owned learning template and shared learnings/Humanizer instructions. Configuration can omit both settings; learnings default on and Humanizer defaults to auto. An update from a release that had learnings off by default turns them on once, sets `learnings.enabled: true` in `.automa/config.yaml`, and says so in `notices`; set it back to `false` to keep them off, and later updates leave that choice. Update does not create a knowledge collection, rewrite notes, or install an external skill. See [the settings and host limits](../configuration.md#project-learnings) before opting in.
 
-## Move from Cliewen to Automa
-
-Versions up to 0.8.2 were published as Cliewen, in the npm package `cliewen-openspec` with the `cliewen-openspec` command. From 0.9.0, the package is `@automation-machine/automa` and the command is `automa`. Replace the package, then let `update` move the project:
-
-```sh
-npm uninstall cliewen-openspec
-npm install --save-dev @automation-machine/automa@0.9.0
-npx --no-install automa update --dry-run --json
-npx --no-install automa update --json
-```
-
-The preview lists every file the move writes or deletes, and `notices` describes the move. Applying it changes these things:
-
-| Before | After |
-| --- | --- |
-| `.cliewen-openspec/` | `.automa/`. Your configuration, decisions, reviews and other files you added keep their content, except that an evidence report path such as `.cliewen-openspec/evidence.json` becomes `.automa/evidence.json`. Files Automa installed are written fresh. |
-| Schemas `cliewen-delivery`, `cliewen-discovery`, `cliewen-all` | `automa-delivery`, `automa-discovery`, `automa-all`. Update rewrites the `schema:` line in `openspec/config.yaml` and in each active change's `.openspec.yaml`, and keeps quotes and comments. Archived changes stay as they are. |
-| The archive guidance entry starting with "Cliewen:" | The same entry starting with "Automa:". |
-| Acceptance ID coordination on the Git branch `cliewen/ac-allocator` | `automa/ac-allocator`. The first allocation continues from the old branch's numbers. |
-
-Update stops before writing anything when:
-
-- both `.cliewen-openspec/` and `.automa/` exist. Keep one, then run update again.
-- a file Cliewen installed has local edits. Move your edits elsewhere or restore the file, then run update again.
-- `.cliewen-openspec/transaction.json` shows an interrupted Cliewen update. Run `npx --no-install cliewen-openspec recover` before replacing the package.
-
-Commit the move as one change, and upgrade every clone and CI job at the same time, because Cliewen cannot read `.automa/`. The move edits the `.openspec.yaml` of active changes, so `decision check` counts an approved active change as touched: commit the move on that change's branch, or when no approved change is in progress. Replace `cliewen-openspec` with `automa` in CI commands and scripts. `decision check` accepts a base from before the move, so the commit that moves the folder can be checked against an older `main`.
-
 ## Move to OpenSpec 2
 
 OpenSpec 2 stores native skills in `.agents/skills/` and uses links or fallback copies for tools that need their own directory. It replaces the old `/opsx:` command files with skills. Ask the agent to propose, apply, or archive a change, or invoke the native skill by name, such as `/openspec-propose` in Claude Code or `$openspec-propose` in Codex.
