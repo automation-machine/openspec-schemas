@@ -1,0 +1,40 @@
+version: 1
+id: name-active-changes-in-plain-text-accept-change
+point: accept-change
+title: Accept the result of "Name active changes in plain text"
+question: Accept this result for integration into main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it with the 0.9.0 preparation to main and pushes. Publishing to npm still waits for your separate go-ahead.
+  - id: request-changes
+    effect: The agent revises the result as you direct and asks again.
+  - id: reject
+    effect: The change is not integrated; the agent asks how to close it.
+evidence:
+  - "Decision 055 is implemented: writing.md and closure.md tell agents to name an active change in plain text outside openspec/changes/ and to repair links only inside the archived change; the learning template asks for the change's name. The workflow guide, configuration reference and CHANGELOG say the same."
+  - "The repeated 0.9.0 trial on this branch (candidate SHA-256 f75b39b7...) passed an independent review on all seven criteria: one approval and one acceptance request, archive and push without asking again, nothing outside the change edited after acceptance, decision check passing against the original base, and the change named in plain text."
+  - "npm test: 398 of 398 pass. CLOSE-005, CLOSE-006 and LEARN-003 have positive and negative cases with passing evidence; check passes for the change; 6 controlled faults were all caught. openspec validate --strict and docs check pass."
+  - "The branch also carries the 0.9.0 preparation already on local main: Decision 054 and the removal of version history from the guides, version 0.9.0 accepting 0.8.2 installations, and the old names fixed in the packaged documentation. docs/releases/0.9.0-preparation.md records the upgrade test, both trials and their limits."
+risks:
+  - "The first trial failed its review; it is recorded, not hidden. Reviewer findings left open in the second trial: the agent reused the change's fault results for the permanent-spec review record, edited the approved tasks.md during implementation, and left its own decision record proposed; all were disclosed by the agent."
+  - Only Claude Code with claude-opus-5-5 was tried, once per trial.
+  - check warns lifecycle-unresolved because older change-closure scenarios have no IDs; this predates the change.
+recommendation:
+  option: accept
+  reason: The contradiction is gone, the repeated trial passed an independent review, and the release candidate is ready for your publication go-ahead.
+subject:
+  change: name-active-changes-in-plain-text
+  base: a2f9dd7338d41463548d20203ef94c149a9a318e
+  candidate: ca19c39398e774bdccab1730eb8b3d62ea7602c0
+  tree: 3471978d3bbe04644e309936c58b9b5e9dd02a04918e85538f1ea4c4fbdc6a78
+requested:
+  by: claude-code
+  at: "2026-12-17T22:33:06.923Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: jep
+  reason: The owner accepted the result.
+  at: "2026-12-17T22:38:43.973Z"
+  request: sha256:fe8c624bef33c310f05b5bcedce2c5a5629d14ddbed1c82afc06ade4571f435c
