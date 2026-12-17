@@ -16,7 +16,7 @@ Cliewen uses external skills for tasks they do better, and keeps a fixed baselin
 - Every external skill is optional. Cliewen detects the skills the agent host exposes, tells the user where each would be used, and asks before enabling it. The user turns each skill on or off in the configuration ([Decision 052: Make every part of Cliewen configurable](052-everything-is-configurable.md)).
 - Where an enabled skill covers a task, Cliewen's instructions point to the skill instead of repeating it, and recommend the skill to the user.
 - Cliewen checks at intervals whether an enabled skill has a newer version. It tells the user and asks before installing it; it never installs or updates a skill on its own.
-- The baseline stays in Cliewen: the workflow, specs and acceptance IDs, evidence, decisions and acceptance, and enough writing and testing guidance to work when no skill is installed.
+- The baseline stays in Cliewen: the workflow, specs and acceptance IDs, evidence, decisions and acceptance, and enough writing and testing guidance to work when no skill is installed. The baseline is always installed, and each of its parts can be turned off ([Decision 052: Make every part of Cliewen configurable](052-everything-is-configurable.md)); the owner confirmed this reading on December 17, 2026.
 
 The owner decided this on December 17, 2026.
 
