@@ -15,7 +15,8 @@ const marker = 'Automa:';
 const archivePath = ['operations', 'archive', 'guidance'] as const;
 export const archiveEntry = (): string => instruction('base/instructions/archive-operations.md');
 
-const owned = (item: unknown): boolean => isScalar(item) && typeof item.value === 'string' && item.value.startsWith(marker);
+// Entries written before the rename to Automa start with "Cliewen:"; they are replaced or removed the same way.
+const owned = (item: unknown): boolean => isScalar(item) && typeof item.value === 'string' && (item.value.startsWith(marker) || item.value.startsWith('Cliewen:'));
 const empty = (node: unknown): boolean => node === undefined || node === null || (isScalar(node) && node.value === null);
 const fail = (message: string): never => { throw Error(message); };
 

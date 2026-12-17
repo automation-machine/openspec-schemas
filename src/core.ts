@@ -15,7 +15,7 @@ import { allFiles } from './all.js';
 import { template } from './schema-source.js';
 import { withArchiveEntry, withoutArchiveEntry } from './operations-guidance.js';
 import { planSpecExport, hasExport, hasSpecs } from './spec-export.js';
-import { validateRegistry } from './ac.js';
+import { validateRegistry, parseRegistry } from './ac.js';
 import { qualityDefaults, configureQuality, checkQuality, type QualitySettings } from './quality.js';
 export { nextId, renamePrefix, capabilityForPrefix } from './ac.js';
 
@@ -256,6 +256,77 @@ function manifestText(files: Record<string, string>): string {
   return JSON.stringify({version, files: Object.fromEntries(Object.entries(files).map(([file, content]) => [file, hash(content)])), migrations}, null, 2) + '\n';
 }
 
+// The project folder and schema prefix used by cliewen-openspec, before the rename to Automa.
+const legacyState = '.cliewen-openspec';
+const legacyName = (file: string): string => file.replace(/^\.cliewen-openspec\//, `${state}/`).replace(/^openspec\/schemas\/cliewen-/, 'openspec/schemas/automa-');
+const legacySchema = /^(\s*schema:\s*["']?)cliewen-(delivery|discovery|all)(["']?\s*(?:#.*)?)$/m;
+
+// After the move, .cliewen-openspec/ holds only empty folders; remove them. A folder that
+// still holds a file is left alone.
+function removeEmptyFolders(root: string, folder: string): boolean {
+  const directory = local(root, folder);
+  if (!fs.existsSync(directory) || fs.lstatSync(directory).isSymbolicLink() || !fs.statSync(directory).isDirectory()) return false;
+  const empty = fs.readdirSync(directory, {withFileTypes: true}).every(entry => entry.isDirectory() && removeEmptyFolders(root, `${folder}/${entry.name}`));
+  if (empty) fs.rmdirSync(directory);
+  return empty;
+}
+
+// Plans the move of a Cliewen installation: files in .cliewen-openspec/ go to the same path in
+// .automa/, unchanged owned files are deleted so the update writes their new versions, and the
+// schema named by openspec/config.yaml and by each change, archived or not, is renamed. The
+// caller adds the ordinary update, so everything happens in one transaction.
+function planLegacyMove(root: string): {changes: Record<string, string | null>; previous: Manifest; settings: Config; registry: unknown} | undefined {
+  if (!fs.existsSync(local(root, legacyState))) return undefined;
+  if (fs.existsSync(local(root, state))) throw Error(`Both ${legacyState}/ and ${state}/ exist; keep one of them, then run update again. No update files written.`);
+  if (fs.existsSync(local(root, `${legacyState}/transaction.json`))) throw Error(`An interrupted transaction exists in ${legacyState}/; run recover with the cliewen-openspec package first. No update files written.`);
+  const manifestFile = local(root, `${legacyState}/manifest.json`);
+  if (!fs.existsSync(manifestFile)) throw Error(`No installation manifest in ${legacyState}/; update does not adopt unowned files.`);
+  const raw = JSON.parse(read(manifestFile));
+  keys(raw, ['version', 'files', 'migrations'], 'manifest');
+  if (!supportsInstallation(raw.version)) throw Error(`Unsupported installed version: ${raw.version}; update supports ${supportedInstallations.join(', ')} manifests only. Install a compatible package; no automatic migration or downgrade is performed.`);
+  if (!raw.files || typeof raw.files !== 'object' || Array.isArray(raw.files) || !Object.keys(raw.files).length) throw Error('Manifest files must be a nonempty ownership mapping');
+  const changes: Record<string, string | null> = {};
+  for (const [file, digest] of Object.entries(raw.files as Record<string, string>)) {
+    const dest = local(root, file);
+    if (!fs.existsSync(dest)) continue;
+    if (hash(read(dest)) !== digest) throw Error(`Conflict: ${file} has local edits; no update files written.`);
+    changes[file] = null;
+  }
+  const visit = (folder: string) => {
+    for (const entry of fs.readdirSync(local(root, folder), {withFileTypes: true})) {
+      const file = `${folder}/${entry.name}`;
+      if (entry.isSymbolicLink()) throw Error(`Symlink not supported: ${file}`);
+      if (entry.isDirectory()) { visit(file); continue; }
+      changes[file] = null;
+      if (file !== `${legacyState}/manifest.json` && !Object.hasOwn(raw.files, file)) changes[legacyName(file)] = read(local(root, file));
+    }
+  };
+  visit(legacyState);
+  const rename = (file: string) => {
+    const text = changes[file] ?? read(local(root, file));
+    if (text !== null && legacySchema.test(text)) changes[file] = text.replace(legacySchema, '$1automa-$2$3');
+  };
+  for (const name of ['openspec/config.yaml', 'openspec/config.yml']) if (fs.existsSync(local(root, name))) rename(name);
+  const changeFolders = (folder: string) => {
+    if (!fs.existsSync(local(root, folder))) return;
+    for (const entry of fs.readdirSync(local(root, folder), {withFileTypes: true})) {
+      if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+      const child = `${folder}/${entry.name}`;
+      if (fs.existsSync(local(root, `${child}/.openspec.yaml`))) rename(`${child}/.openspec.yaml`);
+      if (entry.name === 'archive' && folder === 'openspec/changes') changeFolders(child);
+    }
+  };
+  changeFolders('openspec/changes');
+  const settingsFile = local(root, `${legacyState}/config.yaml`);
+  const registryFile = local(root, `${legacyState}/ac-registry.json`);
+  return {
+    changes,
+    previous: {...(raw as Manifest), files: Object.fromEntries(Object.entries(raw.files as Record<string, string>).map(([file, digest]) => [legacyName(file), digest]))},
+    settings: configFrom(root, fs.existsSync(settingsFile) ? read(settingsFile) : ''),
+    registry: fs.existsSync(registryFile) ? JSON.parse(read(registryFile)) : {},
+  };
+}
+
 function ownedManifest(root: string, operation: 'update' | 'uninstall'): Manifest {
   const mp = local(root, `${state}/manifest.json`);
   if (!fs.existsSync(mp)) throw Error(operation === 'update'
@@ -372,15 +443,17 @@ function planUninstall(root: string, dryRun: boolean, replacement?: string): {wr
   return {writes: Object.keys(changes).filter(file => changes[file] !== null), deletes: Object.keys(changes).filter(file => changes[file] === null)};
 }
 
-function planUpdate(root: string): Record<string, string | null> {
+function planUpdate(root: string): {changes: Record<string, string | null>; notices: string[]} {
   if (!fs.existsSync(local(root, 'openspec/specs')) || !fs.existsSync(local(root, 'openspec/changes'))) throw Error('Run openspec init first (specs and changes directories are required).');
   const manifestPath = `${state}/manifest.json`;
   const mp = local(root, manifestPath);
-  const previous = ownedManifest(root, 'update');
-  const settings = config(root);
-  validateRegistry(root, settings);
+  const legacy = planLegacyMove(root);
+  const previous = legacy?.previous ?? ownedManifest(root, 'update');
+  const settings = legacy?.settings ?? config(root);
+  if (legacy) parseRegistry(legacy.registry, settings); else validateRegistry(root, settings);
   const files = bundledFiles();
-  const changes: Record<string, string | null> = {};
+  const changes: Record<string, string | null> = {...legacy?.changes};
+  const notices: string[] = legacy ? [`Moved ${legacyState}/ to ${state}/ and renamed the schemas from cliewen-* to automa-*, including the schema named by each change and by openspec/config.yaml.`] : [];
   for (const [file, content] of Object.entries(files)) {
     const dest = local(root, file);
     const exists = fs.existsSync(dest);
@@ -402,22 +475,25 @@ function planUpdate(root: string): Record<string, string | null> {
   }
   const cfgPath = 'openspec/config.yaml';
   if (fs.existsSync(local(root, cfgPath))) {
-    const updated = withArchiveEntry(read(local(root, cfgPath)));
+    const updated = withArchiveEntry(changes[cfgPath] ?? read(local(root, cfgPath)));
     if (updated !== null) changes[cfgPath] = updated;
   }
   // Learning notes became on by default. Turn them on once in a project
   // installed before that; the manifest then records it, so a later false stays.
   const settingsPath = `${state}/config.yaml`;
-  if (!(previous.migrations ?? []).includes('learnings-on') && fs.existsSync(local(root, settingsPath))) {
+  const currentSettings = changes[settingsPath] ?? (fs.existsSync(local(root, settingsPath)) ? read(local(root, settingsPath)) : null);
+  if (!(previous.migrations ?? []).includes('learnings-on') && currentSettings !== null) {
     // Replace only the word false, so the rest of the user's file stays as written.
-    const text = read(local(root, settingsPath));
-    const node = parseDocument(text).getIn(['learnings', 'enabled'], true);
-    if (isScalar(node) && node.value === false && node.range) changes[settingsPath] = text.slice(0, node.range[0]) + 'true' + text.slice(node.range[1]);
+    const node = parseDocument(currentSettings).getIn(['learnings', 'enabled'], true);
+    if (isScalar(node) && node.value === false && node.range) {
+      changes[settingsPath] = currentSettings.slice(0, node.range[0]) + 'true' + currentSettings.slice(node.range[1]);
+      notices.push('Learning notes are now on by default: update set learnings.enabled to true in .automa/config.yaml. Set it to false to turn them off again.');
+    }
   }
   // Publish new ownership only after every content change; rollback includes the old manifest.
   const manifest = manifestText(files);
-  if (read(mp) !== manifest) changes[manifestPath] = manifest;
-  return changes;
+  if (!fs.existsSync(mp) || read(mp) !== manifest) changes[manifestPath] = manifest;
+  return {changes, notices};
 }
 
 function planInit(root: string, makeDefault: boolean): Record<string, string | null> {
@@ -545,12 +621,16 @@ function applyLifecycle(root: string, operation: 'init' | 'update', dryRun: bool
   if (pending) recover(root);
   try {
     const mp = local(root, `${state}/manifest.json`);
-    const installedVersion = fs.existsSync(mp) ? ownedManifest(root, 'update').version : null;
-    const changes = operation === 'init' ? planInit(root, makeDefault) : planUpdate(root);
+    const legacyManifest = local(root, `${legacyState}/manifest.json`);
+    const installedVersion = fs.existsSync(mp) ? ownedManifest(root, 'update').version
+      : operation === 'update' && fs.existsSync(legacyManifest) ? String(JSON.parse(read(legacyManifest)).version) : null;
+    const planned = operation === 'init' ? {changes: planInit(root, makeDefault), notices: []} : planUpdate(root);
+    const changes = planned.changes;
     if (profile) Object.assign(changes, profileWrites(root, profile));
     const writes = Object.keys(changes).filter(file => changes[file] !== null);
-    const result: LifecycleResult = {writes, deletes: Object.keys(changes).filter(file => changes[file] === null), creates: writes.filter(file => !fs.existsSync(local(root, file))), replaces: writes.filter(file => fs.existsSync(local(root, file))), installedVersion, targetVersion: version, compatibility: tools, recoveredTransaction: pending, notices: operation === 'update' && changes[`${state}/config.yaml`] ? ['Learning notes are now on by default: update set learnings.enabled to true in .automa/config.yaml. Set it to false to turn them off again.'] : []};
+    const result: LifecycleResult = {writes, deletes: Object.keys(changes).filter(file => changes[file] === null), creates: writes.filter(file => !fs.existsSync(local(root, file))), replaces: writes.filter(file => fs.existsSync(local(root, file))), installedVersion, targetVersion: version, compatibility: tools, recoveredTransaction: pending, notices: planned.notices};
     transaction(root, changes, dryRun);
+    if (!dryRun) removeEmptyFolders(root, legacyState);
     return result;
   } catch (error) {
     if (pending) throw Error(`Recovered the preceding transaction; ${operation} did not complete: ${error instanceof Error ? error.message : String(error)}`);

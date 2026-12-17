@@ -19,7 +19,7 @@ const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex'
 // Supported routes use the OpenSpec minimum; the 1.17 route shows that update refuses an OpenSpec 1.x project.
 const routes=[['0.1.0','2.0.0','positive'],['0.2.0','2.0.0','positive'],['0.3.0','2.0.0','positive'],['0.1.0','1.17.0','negative']];
 for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published ${publishedVersion} resources ${coverage==='positive'?'upgrade':'are not upgraded'} with OpenSpec ${openspecVersion} [INST-006] [Test-type: Integration] [Case: published-${publishedVersion.replaceAll('.','')}-openspec-${openspecVersion.replaceAll('.','')}] [Coverage: ${coverage}]`,{timeout:180000},t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cliewen-upgrade-consumer-'));
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'automa-upgrade-consumer-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const npm=process.env.npm_execpath;assert.ok(npm,'Run through npm test');
   const env={...process.env,OPENSPEC_TELEMETRY:'0',CI:'1'};delete env.NODE_TEST_CONTEXT;
@@ -32,10 +32,10 @@ for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published 
   const newPack=JSON.parse(run([npm,'pack','--ignore-scripts','--json','--pack-destination',candidate],source))[0];
   write(project,'package.json','{"private":true}');
   run([npm,'install','--ignore-scripts','--no-audit','--no-fund',path.join(published,oldPack.filename),`@fission-ai/openspec@${openspecVersion}`],project);
-  const osCli=path.join(project,'node_modules/@fission-ai/openspec/bin/openspec.js'),cliewen=path.join(project,'node_modules/cliewen-openspec/dist/cli.js');
-  const ospec=(...args)=>run([osCli,...args],project),cw=(...args)=>JSON.parse(run([cliewen,...args,'--json'],project));
+  const osCli=path.join(project,'node_modules/@fission-ai/openspec/bin/openspec.js'),cliewen=path.join(project,'node_modules/cliewen-openspec/dist/cli.js'),automa=path.join(project,'node_modules/@automation-machine/automa/dist/cli.js');
+  const ospec=(...args)=>run([osCli,...args],project),cw=(...args)=>JSON.parse(run([cliewen,...args,'--json'],project)),am=(...args)=>JSON.parse(run([automa,...args,'--json'],project));
   ospec('init','--tools','codex','--no-animation');
-  write(project,'openspec/config.yaml','# Preserve this policy\nschema: spec-driven\ncontext: Existing product\n');
+  write(project,'openspec/config.yaml','# Preserve this policy\nschema: cliewen-delivery\ncontext: Existing product\n');
   write(project,'docs/README.md','# Original project documentation\n');
   write(project,'docs/decisions/ADR-059-storage.md','# Existing external address\n');
   write(project,'AGENTS.md','Preserve project instructions.\n');
@@ -48,42 +48,49 @@ for(const [publishedVersion,openspecVersion,coverage] of routes)test(`published 
   }
   write(project,'openspec/specs/sample/spec.md','## Purpose\nExisting product behavior.\n\n#### Scenario: Existing identity [EXP-001]\n');
   write(project,'openspec/changes/archive/original-name/decision.md','# Existing historical decision\n');
+  write(project,'openspec/changes/archive/original-name/.openspec.yaml','schema: cliewen-delivery\ncreated: 2026-01-01\n');
   const authored=['AGENTS.md','.cliewen-openspec/ac-registry.json','docs/README.md','docs/decisions/ADR-059-storage.md','openspec/specs/sample/spec.md','openspec/changes/archive/original-name/decision.md'];
-  for(const workflow of ['delivery','discovery','all'])for(const name of ['.openspec.yaml','proposal.md'])authored.push(`openspec/changes/existing-${workflow}/${name}`);
+  for(const workflow of ['delivery','discovery','all'])authored.push(`openspec/changes/existing-${workflow}/proposal.md`);
   const skills=path.join(project,'.agents/skills');
   for(const dir of fs.readdirSync(skills,{withFileTypes:true}))if(dir.isDirectory()&&fs.existsSync(path.join(skills,dir.name,'SKILL.md')))authored.push(`.agents/skills/${dir.name}/SKILL.md`);
   const before=Object.fromEntries(authored.map(f=>[f,hash(path.join(project,f))]));
   run([npm,'install','--ignore-scripts','--no-audit','--no-fund',path.join(candidate,newPack.filename)],project);
   if(coverage==='negative'){
-    const refused=spawnSync(process.execPath,[cliewen,'update','--dry-run','--json'],{cwd:project,env,encoding:'utf8'});
+    const refused=spawnSync(process.execPath,[automa,'update','--dry-run','--json'],{cwd:project,env,encoding:'utf8'});
     assert.equal(refused.status,2);assert.match(refused.stdout+refused.stderr,/requires stable OpenSpec 2\.0\.0\+\. Upgrade OpenSpec first/);
     for(const [file,digest]of Object.entries(before))assert.equal(hash(path.join(project,file)),digest,file);
     return;
   }
-  const preview=cw('update','--dry-run');assert.equal(preview.installedVersion,publishedVersion);assert.equal(preview.targetVersion,newPack.version);
+  const preview=am('update','--dry-run');assert.equal(preview.installedVersion,publishedVersion);assert.equal(preview.targetVersion,newPack.version);
   assert.equal(preview.compatibility.openspec.version,openspecVersion);
-  if (publishedVersion === '0.3.0') assert.ok(preview.replaces.includes('.cliewen-openspec/planning.md'));
-  else assert.ok(preview.creates.includes('.cliewen-openspec/ci-inspection.md'));
-  assert.deepEqual(cw('update'),{...preview,dryRun:false});
-  for(const [file,digest]of Object.entries(before))assert.equal(hash(path.join(project,file)),digest,file);
+  // The update moves the Cliewen installation to Automa in the same transaction.
+  assert.ok(preview.creates.includes('.automa/config.yaml')&&preview.creates.includes('.automa/ac-registry.json')&&preview.creates.includes('.automa/ci-inspection.md'));
+  assert.ok(preview.deletes.includes('.cliewen-openspec/manifest.json')&&preview.deletes.includes('openspec/schemas/cliewen-delivery/schema.yaml'));
+  assert.deepEqual(am('update'),{...preview,dryRun:false});
+  assert.equal(fs.existsSync(path.join(project,'.cliewen-openspec')),false);
+  const moved=authored.map(file=>file.replace('.cliewen-openspec/','.automa/'));
+  for(const [file,digest]of Object.entries(before))assert.equal(hash(path.join(project,file.replace('.cliewen-openspec/','.automa/'))),digest,file);
+  for(const workflow of ['delivery','discovery','all'])assert.match(fs.readFileSync(path.join(project,`openspec/changes/existing-${workflow}/.openspec.yaml`),'utf8'),new RegExp(`^schema: automa-${workflow}$`,'m'));
+  assert.equal(fs.readFileSync(path.join(project,'openspec/changes/archive/original-name/.openspec.yaml'),'utf8'),'schema: automa-delivery\ncreated: 2026-01-01\n');
   // Learning notes became on by default: update turns them on once, changing only that word.
-  assert.equal(fs.readFileSync(path.join(project,'.cliewen-openspec/config.yaml'),'utf8'),'# Preserve choices exactly\nfeatures: {planning: false, documentation: false, evidence: false}\nlearnings: {enabled: true}\nac: {capabilities: {sample: EXP}}\n');
-  // Update adds only Cliewen's archive guidance to OpenSpec's config; the project's own lines stay as written.
+  assert.equal(fs.readFileSync(path.join(project,'.automa/config.yaml'),'utf8'),'# Preserve choices exactly\nfeatures: {planning: false, documentation: false, evidence: false}\nlearnings: {enabled: true}\nac: {capabilities: {sample: EXP}}\n');
+  // Update renames the default schema and replaces Cliewen's archive guidance with Automa's; the project's own lines stay as written.
   const openspecConfig=fs.readFileSync(path.join(project,'openspec/config.yaml'),'utf8');
-  assert.ok(openspecConfig.startsWith('# Preserve this policy\nschema: spec-driven\ncontext: Existing product\n'));
-  assert.match(openspecConfig,/operations:\n  archive:\n    guidance:\n      - "Cliewen: /);
-  assert.deepEqual(cw('update','--dry-run').writes,[]);assert.equal(cw('check').ok,true);
+  assert.ok(openspecConfig.startsWith('# Preserve this policy\nschema: automa-delivery\ncontext: Existing product\n'));
+  assert.match(openspecConfig,/operations:\n  archive:\n    guidance:\n      - "Automa: /);
+  assert.doesNotMatch(openspecConfig,/Cliewen:/);
+  assert.deepEqual(am('update','--dry-run').writes,[]);assert.equal(am('check').ok,true);
   for(const workflow of ['delivery','discovery','all']){
-    ospec('schema','validate',`cliewen-${workflow}`);
+    ospec('schema','validate',`automa-${workflow}`);
     const next=JSON.parse(ospec('instructions',workflow==='delivery'?'design':'investigation','--change',`existing-${workflow}`,'--json'));
     assert.ok(next.instruction.length>0);
   }
-  assert.equal(run([cliewen,'ac','next','--capability','sample'],project),'EXP-002');
+  assert.equal(run([automa,'ac','next','--capability','sample'],project),'EXP-002');
   // Simulate an older CLI against resources installed by the actual candidate.
-  const releaseFile=path.join(project,'node_modules/cliewen-openspec/dist/release.js');
+  const releaseFile=path.join(project,'node_modules/@automation-machine/automa/dist/release.js');
   const candidateRelease=fs.readFileSync(releaseFile,'utf8');
   assert.ok(candidateRelease.includes(`version = '${newPack.version}'`));
   fs.writeFileSync(releaseFile,candidateRelease.replace(`version = '${newPack.version}'`,"version = '0.1.0'"));
-  const downgrade=spawnSync(process.execPath,[cliewen,'update','--json'],{cwd:project,env,encoding:'utf8'});assert.equal(downgrade.status,2);assert.match(downgrade.stdout,/Unsupported installed version/);
-  t.diagnostic(JSON.stringify({node:process.version,platform:process.platform,openspecVersion,publishedIntegrity,publishedSha256:hash(path.join(published,oldPack.filename)),candidateSha256:hash(path.join(candidate,newPack.filename)),preservedFiles:authored.length,actualCandidateVersion:newPack.version,upgradeRoute:`${publishedVersion} -> ${newPack.version}; older CLI rejects candidate resources`}));
+  const downgrade=spawnSync(process.execPath,[automa,'update','--json'],{cwd:project,env,encoding:'utf8'});assert.equal(downgrade.status,2);assert.match(downgrade.stdout,/Unsupported installed version/);
+  t.diagnostic(JSON.stringify({node:process.version,platform:process.platform,openspecVersion,publishedIntegrity,publishedSha256:hash(path.join(published,oldPack.filename)),candidateSha256:hash(path.join(candidate,newPack.filename)),preservedFiles:moved.length,actualCandidateVersion:newPack.version,upgradeRoute:`${publishedVersion} -> ${newPack.version}; older CLI rejects candidate resources`}));
 });

@@ -5,7 +5,7 @@
 ## Work and completion checks
 
 - [x] 1.1 Rename the package, command, project folder and schemas in source, schemas, tests, adapters and scripts, keeping the shared names. Tests (Integration and Unit): "A new installation", "No old name in what users read" and "Coordination after the rename", positive and negative. Check: `npm test`.
-- [ ] 1.2 Move a Cliewen installation in `update`. Tests (Integration): "A published installation moves", "Both folders exist" and "An old schema file has local edits", positive and negative. Check: `npm test`.
+- [x] 1.2 Move a Cliewen installation in `update`. Tests (Integration): "A published installation moves", "Both folders exist" and "An old schema file has local edits", positive and negative. Check: `npm test`.
 - [ ] 1.3 Make `decision check` read the base from either folder and allow both prefixes after acceptance. Tests (Integration): "The move is accepted", positive and negative. Check: `npm test`.
 - [ ] 1.4 Rename the product in the guides, README, configuration reference, `AGENTS.md`, the permanent specs and the site, add a `CHANGELOG.md` entry about the move, and leave history documents unchanged. Check: `automa docs check`.
 - [ ] 1.5 Move this repository's own `.cliewen-openspec/` with the new `update`, and review the result.
