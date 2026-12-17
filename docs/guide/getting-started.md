@@ -9,7 +9,7 @@ The commands follow a prepared example without a coding agent. For an agent-auth
 
 ## 1. Build the candidate package
 
-This walkthrough builds a local `0.8.2` tarball and uses the CSV examples from the same checkout. To use the release in your own project, install `@automation-machine/automa@0.8.2` from npm.
+This walkthrough builds a local `0.9.0` tarball and uses the CSV examples from the same checkout. To use the release in your own project, install `@automation-machine/automa@0.9.0` from npm.
 
 From an empty parent directory, clone the source repository and build the package:
 
@@ -20,7 +20,7 @@ npm pkg get version
 git rev-parse HEAD
 ```
 
-Expect version `"0.8.2"`. Record the Git revision, then build the package:
+Expect version `"0.9.0"`. Record the Git revision, then build the package:
 
 ```sh
 npm ci
@@ -28,7 +28,7 @@ npm test
 npm pack
 ```
 
-Continue once the tests pass and `npm pack` produces `automation-machine-automa-0.8.2.tgz`. The commands below assume the clone and pilot are sibling directories.
+Continue once the tests pass and `npm pack` produces `automation-machine-automa-0.9.0.tgz`. The commands below assume the clone and pilot are sibling directories.
 
 ## 2. Create the pilot
 
@@ -41,7 +41,7 @@ cd automa-pilot
 git init -b main
 npm init -y
 npm install --save-dev @fission-ai/openspec@2.4.1
-npm install --save-dev ../openspec-schemas/automation-machine-automa-0.8.2.tgz
+npm install --save-dev ../openspec-schemas/automation-machine-automa-0.9.0.tgz
 node -e "require('node:fs').writeFileSync('.gitignore', 'node_modules/\n')"
 ```
 
@@ -135,7 +135,7 @@ npx --no-install automa check --change add-csv-export --json
 
 The adapter runs every test in the file again and writes `.automa/evidence.json`, ignored by Git. Open it and compare its `revision` with `git rev-parse HEAD`; `scope.change` should be `add-csv-export` (the `scope` value is an object). Failures outside the selected change still block verification.
 
-With version `0.8.2` and the unchanged reference example, expect exit 0 and `"ok": true` with these warnings:
+With version `0.9.0` and the unchanged reference example, expect exit 0 and `"ok": true` with these warnings:
 
 | Code | Count | Reason |
 |---|---|---|
@@ -145,7 +145,7 @@ With version `0.8.2` and the unchanged reference example, expect exit 0 and `"ok
 
 The informational findings `sufficiency-not-assessed` and `test-policy-review-required` remind you to review assertion quality. `ok` means no blocking finding; it does not establish that the tests are sufficient.
 
-These advisory warnings do not prevent continuing this exercise after reviewing the code and assertions. Follow [test quality and lifecycle](../testing/test-quality.md) to add assessments or disable individual policies. The published 0.1 alpha does not produce the new policy findings. If a check fails, use [evidence troubleshooting](../testing/evidence.md#troubleshooting).
+These advisory warnings do not prevent continuing this exercise after reviewing the code and assertions. Follow [test quality and lifecycle](../testing/test-quality.md) to add assessments or disable individual policies. If a check fails, use [evidence troubleshooting](../testing/evidence.md#troubleshooting).
 
 ## 7. Archive and refresh evidence
 

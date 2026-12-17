@@ -5,7 +5,7 @@ type: reference
 
 Automa reads project settings from `.automa/config.yaml`.
 
-This reference describes Automa `0.8.2`. For an older package, consult the reference bundled with that version.
+This reference describes Automa `0.9.0`. For an older package, consult the reference bundled with that version.
 
 ## Version compatibility
 
@@ -17,20 +17,20 @@ OpenSpec has its own installation requirements:
 
 | Installation | Node requirement |
 |---|---|
-| Automa 0.8.2 | Node 22.12+ |
+| Automa 0.9.0 | Node 22.12+ |
 | OpenSpec 2.0.0 via npm | Node 22.12+ |
 | OpenSpec 2.1.1 to 2.4.1 via npm | Node 22.20+ |
 | OpenSpec standalone binary | No Node runtime for OpenSpec itself; Automa still needs Node |
 
 Use Node 22.20+ for the worked guide. See [OpenSpec's release notes](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) for its own runtime requirements.
 
-The minimum is a compatibility floor, not proof that every newer release has been tested. A future Automa release may raise its OpenSpec or Node minimum. Review that release's requirements before upgrading.
+The minimum is a compatibility floor, not proof that every newer release has been tested. Review a release's requirements before upgrading.
 
-Init/update check the target package's minimums, including previews, before recovery or installation writes. Version 0.2.0 checks its original Node 20.19+ floor. Published 0.1.0 does not perform these checks. No persistent success cache is used. Documentation checks independently reject unsupported Node; explicit `recover` remains available to restore an interrupted transaction.
+Init/update check the target package's minimums, including previews, before recovery or installation writes. No persistent success cache is used. Documentation checks independently reject unsupported Node; explicit `recover` remains available to restore an interrupted transaction.
 
 The check uses the project's resolvable OpenSpec npm installation first, otherwise the CLI on PATH, including a standalone executable. It runs that installation's public `--version`; an incompatible or broken selected local installation does not fall back to a global version. Output identifies the source and detected versions. Missing tools, invalid/prerelease versions, execution failure, or a probe exceeding five seconds stop init/update with an actionable error. Automa neither downloads nor upgrades OpenSpec during this check.
 
-Version 0.8.2 accepts ownership manifests from 0.1.0 through 0.8.2. Alpha manifests, unknown formats, and downgrades are rejected. See [updating an installation](guide/updating.md) for preview and apply examples.
+Version 0.9.0 accepts ownership manifests from 0.1.0 through 0.9.0. Alpha manifests, unknown formats, and downgrades are rejected. See [updating an installation](guide/updating.md) for preview and apply examples.
 
 <a id="documentation-checks-in-development-source"></a>
 
@@ -112,7 +112,7 @@ These settings guide the agent; they do not enforce file access, measure actual 
 
 When a gap analysis will guide scope, design, or delivery order, the agent compares the current state with the intended outcome and records options in the change. With `features.documentation` enabled, reusable analyses can live under `docsRoot/analysis`. Existing analysis and design paths take precedence. Decision records follow `features.decisions` and the project approval process.
 
-Version 0.2.0 installs `.automa/product-context.md` for product intent, useful cross-capability journeys, and detection of drift or scope creep. Published 0.1.0 does not contain this reference. There is no new configuration field or required artifact. `features.documentation` controls optional records under `docsRoot` or existing project paths; `features.planning` independently controls planning authority and ticket access. Disabled facilities add no corresponding work and preserve authored content. Existing supplied context still informs normal scoping. Agents read an optional `vision.md` and `goals/` under `docsRoot` before proposing work; installation creates neither. See [product intent and journeys](guide/workflow.md#keep-the-users-outcome-in-view) for an illustrative example and limits.
+Automa installs `.automa/product-context.md` for product intent, useful cross-capability journeys, and detection of drift or scope creep. It needs no configuration field or required artifact. `features.documentation` controls optional records under `docsRoot` or existing project paths; `features.planning` independently controls planning authority and ticket access. Disabled facilities add no corresponding work and preserve authored content. Existing supplied context still informs normal scoping. Agents read an optional `vision.md` and `goals/` under `docsRoot` before proposing work; installation creates neither. See [product intent and journeys](guide/workflow.md#keep-the-users-outcome-in-view) for an illustrative example and limits.
 
 <a id="ci-requirement-inspection-in-development-source"></a>
 
@@ -351,8 +351,6 @@ Before creating or resuming an OpenSpec change, first read only .automa/config.y
 
 The installer does not add or replace this project-owned rule. It requests an order; agent behavior still needs review. A trace that shows an unwanted read takes precedence over an agent's claim that it skipped the file.
 
-Published 0.1.0 does not contain the planning reference. For that installation, request native OpenSpec artifact or apply instructions first and follow their learning-policy and index-first rules before broad context collection. Updating package code alone does not refresh installed references; use the supported installation lifecycle and review local ownership conflicts.
-
 These are agent instructions, not a content validator. `check` cannot establish that a lesson is true, relevant, or actually retrieved. Changing settings requires no reinstall, but upgrading from an older package requires [updating its installed instructions](guide/updating.md).
 
 ## Humanizer and writing
@@ -403,7 +401,7 @@ Declare one `Test-type: NAME` line for each required boundary. Give each mapped 
 
 For existing projects, add types to scenarios and test titles, commit the inputs, then regenerate evidence. Older reports without `testType` fail the check and are not automatically upgraded. Evidence opt-out skips these checks. Testing types do not change per-task placement or verification quality.
 
-Guidance on using one backlog lives in the installed `.automa/planning.md` reference. These additions are not in published 0.1.0. See [change scoping and optional pre-change setup](guide/workflow.md#choose-the-next-delivery).
+Guidance on using one backlog lives in the installed `.automa/planning.md` reference. See [change scoping and optional pre-change setup](guide/workflow.md#choose-the-next-delivery).
 
 The candidate supplies guidance for documentation, decisions, Mermaid, planning, and review. It does not structurally validate those documents or independently enforce agent behavior. Disabling a facility preserves authored files. Evidence opt-out skips product evidence checks; installation and registry checks still run.
 
@@ -490,7 +488,7 @@ Current and historical prefixes remain reserved to their original capability, ev
 
 The registry records each capability's current prefix, previous prefixes, and highest allocated number. `check` validates this state without writing it. Removing the registry loses allocation history, so retain it in version control. Do not use the native registry as a second authority for IDs allocated by another tool.
 
-The earlier experimental `ac.prefix` setting is no longer supported. Replace it with `ac.capabilities` before using this version. Existing bracketed IDs remain valid evidence references regardless of prefix history.
+There is no `ac.prefix` setting; map prefixes with `ac.capabilities`. Existing bracketed IDs remain valid evidence references regardless of prefix history.
 
 ## Test placement
 
@@ -516,17 +514,11 @@ Use **spec-driven development with evidence-first verification**: define expecte
 
 This approach is close to [Specification by Example](https://martinfowler.com/bliki/SpecificationByExample.html), which uses concrete examples to clarify specifications, and [ATDD](https://agilealliance.org/glossary/atdd/), which agrees acceptance tests before implementation. Evidence-first verification is our descriptive wording; it does not require a particular order of test and production edits.
 
-### Earlier formats
-
-The first non-prerelease release supports fresh configuration and its own `0.1.0` installation manifests. It does not migrate earlier alpha installations. Retired `testing.approach` values and effectiveness records using `method: tdd` remain invalid; do not copy them into a new project.
-
-Existing authored history remains project-owned. Recorder commands and task-method metadata from earlier development builds do not establish completion under evidence-first verification. General format migration is outside this release's scope.
-
 ## Decision filenames
 
 New projects use `NNN-short-title.md`, such as `001-use-a-shared-base.md`, for new Decision Records. The sequence starts at 1, padded to a minimum of three digits for filename sorting. Numbers above 999 grow naturally. This is a naming convention in the schema guidance, not a configurable setting or an implemented decision allocator.
 
-Existing filenames and paths are stable public addresses: never rename, move, or renumber documents to normalize naming, titles, categories, or padding. External systems such as GitHub may link to them. Edit content and metadata in place, even when a title or category changes. Existing projects retain conventions such as `ADR-059-title.md` and `PDR-074-title.md`; read their allocation rules and use their existing ID authority rather than starting a competing counter. These conventions are not configurable in `0.1.0`. This repository's earlier owner-approved filename normalization does not authorize renaming documents in other projects.
+Existing filenames and paths are stable public addresses: never rename, move, or renumber documents to normalize naming, titles, categories, or padding. External systems such as GitHub may link to them. Edit content and metadata in place, even when a title or category changes. Existing projects retain conventions such as `ADR-059-title.md` and `PDR-074-title.md`; read their allocation rules and use their existing ID authority rather than starting a competing counter. These conventions are not configurable.
 
 ## Installed resource versions
 
@@ -534,8 +526,8 @@ Run [update](guide/updating.md) to refresh owned resources from a supported mani
 
 ## Optional archive-session guidance
 
-Version 0.2.0 installs `.automa/closure.md`. `init` and `update` add one entry that starts with "Automa:" to OpenSpec's `operations.archive.guidance` in `openspec/config.yaml`, so an archive session finds the acceptance step and this reference; `uninstall` removes it. See [archiving from OpenSpec's own skill](guide/workflow.md#archive-from-openspecs-own-skill), including direct CLI use. Existing Automa feature and test-policy settings control the matching review responsibilities; there is no new configuration flag or automatic archive hook.
+Automa installs `.automa/closure.md`. `init` and `update` add one entry that starts with "Automa:" to OpenSpec's `operations.archive.guidance` in `openspec/config.yaml`, so an archive session finds the acceptance step and this reference; `uninstall` removes it. See [archiving from OpenSpec's own skill](guide/workflow.md#archive-from-openspecs-own-skill), including direct CLI use. Existing Automa feature and test-policy settings control the matching review responsibilities; there is no new configuration flag or automatic archive hook.
 
 ## Optional prototype guidance
 
-Version 0.2.0 installs `.automa/prototyping.md` for [bounded user-selected experiments](guide/workflow.md#try-a-prototype-when-it-can-answer-a-question). Prototype selection is per task and adds no configuration flag. Planning controls ticket/plan maintenance; learnings and documentation settings control optional lesson maintenance. Native investigation artifacts retain actual findings even when those facilities are disabled. The existing installation lifecycle owns only the reference, not prototype files or user records.
+Automa installs `.automa/prototyping.md` for [bounded user-selected experiments](guide/workflow.md#try-a-prototype-when-it-can-answer-a-question). Prototype selection is per task and adds no configuration flag. Planning controls ticket/plan maintenance; learnings and documentation settings control optional lesson maintenance. Native investigation artifacts retain actual findings even when those facilities are disabled. The existing installation lifecycle owns only the reference, not prototype files or user records.

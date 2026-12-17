@@ -5,7 +5,7 @@ type: reference
 
 Run commands from the project root. All commands accept `--root PATH` to select another project. For example, `npx --no-install automa check --root ../my-project --json`. The examples below omit `npx --no-install` for readability.
 
-This reference covers Automa 0.8.2. Use the bundled reference for an older package.
+This reference covers Automa 0.9.0. Use the bundled reference for an older package.
 
 ## init
 
@@ -21,13 +21,13 @@ Requires OpenSpec's `specs` and `changes` directories. Installs `automa-delivery
 
 Installing a different package does not automatically refresh an existing installed schema. Use update for supported ownership manifests; do not delete project configuration or the registry to work around conflicts.
 
-Version 0.2.0 also installs manifest-owned planning, closure, and prototype references. `init` and `update` also add one "Automa:" entry to `operations.archive.guidance` in `openspec/config.yaml`, which points an [archive session](workflow.md#archive-from-openspecs-own-skill) to the closure reference and the acceptance step. It leaves your other entries, keys and comments alone, and stops without writing when `operations` has an unexpected shape.
+Automa also installs manifest-owned planning, closure, and prototype references. `init` and `update` also add one "Automa:" entry to `operations.archive.guidance` in `openspec/config.yaml`, which points an [archive session](workflow.md#archive-from-openspecs-own-skill) to the closure reference and the acceptance step. It leaves your other entries, keys and comments alone, and stops without writing when `operations` has an unexpected shape.
 
 It also installs `.automa/product-context.md` for optional product intent and journeys. It creates no project goal or journey documents; existing records, configuration, and OpenSpec integrations retain their ownership. See [the workflow example](workflow.md#keep-the-users-outcome-in-view).
 
-Automa also installs `.automa/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits. Published 0.2.0 does not install this reference.
+Automa also installs `.automa/context-selection.md`. The extra selection pass defaults to guided; [context-selection settings](../configuration.md#optional-context-selection-in-development-source) describe the explicit off choice and advisory limits.
 
-Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Automa requires Node 22.12+ and stable OpenSpec 2.0.0+; published versions keep their own minimums, such as Node 20.19+ for 0.2.0. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
+Init/update check the running Node and selected OpenSpec CLI before recovery or installation writes, including previews. Automa requires Node 22.12+ and stable OpenSpec 2.0.0+. The project's npm installation takes precedence over PATH. See [version compatibility](../configuration.md#version-compatibility) for selection, timeout, and runtime limits.
 
 ## Choose or change a setup profile
 
@@ -53,8 +53,6 @@ To save just the profile in a script, run `automa profile team --apply --json`. 
 
 ## ci inspect
 
-Available in Automa 0.3.0 and later.
-
 ```sh
 automa ci inspect
 automa ci inspect --json
@@ -69,8 +67,6 @@ Reports show observed, missing or unknown requirements and separate bypass visib
 Init, update and ordinary `check` do not query GitHub for this feature. JSON contains the inspected target and time, per-check sources, coverage and findings. Host policy can change after inspection, and the report does not authorize integration.
 
 ## docs check
-
-Available in Automa 0.3.0 and later.
 
 ```sh
 automa docs check

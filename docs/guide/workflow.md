@@ -7,7 +7,7 @@ Choose `automa-delivery` when you understand the problem and are ready to specif
 
 ## Choose the next delivery
 
-The version 0.2.0 adds work-scoping guidance and installs `.automa/planning.md`. Evaluate a local build in a separate project or follow the supported published-0.1.0 resource-refresh route in [the update guide](updating.md). General project-content migrations remain outside that route.
+Automa installs work-scoping guidance in `.automa/planning.md`.
 
 Start with the smallest result that can be understood and verified together. New behavior, changed requirements, or material design choices usually need an OpenSpec change. A small correction restoring documented behavior can use relevant checks without a new proposal. Reassess if investigation expands the scope. Small implementation tasks can stay within one change; genuinely independent changes can proceed in parallel.
 
@@ -17,7 +17,7 @@ For consequential choices, identify the riskiest assumption, an alternative, a c
 
 ### Keep the user's outcome in view
 
-Version 0.2.0 adds `.automa/product-context.md`. The reference helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. Keep unknown intent and success measures unknown until there is a source for them.
+Automa installs `.automa/product-context.md`, which helps agents compare a change with the agreed problem, user outcome, and delivery scope. Start with the existing product brief, README, or selected planning authority. Keep unknown intent and success measures unknown until there is a source for them.
 
 A project can also keep its direction in two known places under `docsRoot`. Agents read them before proposing or scoping work:
 
@@ -118,7 +118,7 @@ For consequential unresolved choices, you can request the optional [grill-me int
 
 ## Try a prototype when it can answer a question
 
-Version 0.2.0 adds optional prototype guidance in `.automa/prototyping.md`. No new configuration flag or schema is needed.
+Automa installs optional prototype guidance in `.automa/prototyping.md`. It needs no configuration flag or extra schema.
 
 The agent first inspects available evidence and clarifies what it can. If material uncertainty remains that needs something concrete to try, it can suggest a bounded experiment. The suggestion states the question, expected learning, estimated effort, workspace, outputs, useful resource limits, and the decision it will inform. You choose whether to proceed. You can also request a prototype directly. Already agreed scope needs no repeated permission; a clear task proceeds without a prototype or interview.
 
@@ -183,7 +183,7 @@ Specs and design both depend on the proposal. Tasks depend on both. Implementati
 
 ## Write a concrete request
 
-Version `0.1.0` also offers [project learnings](../configuration.md#project-learnings) and [optional Humanizer use](../configuration.md#humanizer-and-writing). Enable learnings to retrieve relevant lessons before planning and review useful new observations at closure. Current specs and accepted decisions take precedence over old notes. Humanizer defaults to host-mediated automatic discovery, with one short status per session and clear-writing fallback when unavailable. These facilities are independent and are not included in the earlier published alpha.
+Automa also offers [project learnings](../configuration.md#project-learnings) and [optional Humanizer use](../configuration.md#humanizer-and-writing). Enable learnings to retrieve relevant lessons before planning and review useful new observations at closure. Current specs and accepted decisions take precedence over old notes. Humanizer defaults to host-mediated automatic discovery, with one short status per session and clear-writing fallback when unavailable. These facilities are independent.
 
 Describe the desired behavior and where you want the agent to stop. The installed schema provides the method guidance. For example:
 
@@ -220,7 +220,7 @@ The schema's writing guidance applies to all text the agent creates or edits, in
 
 Give references descriptive names, such as "ADR-025: Keep exports synchronous", and explain why they matter when needed. Avoid bare IDs, repeated explanations, and generic background. PR descriptions also include relevant validation and limitations. Apply the diagram guidance below across these texts. These are agent instructions, not automated writing checks; unrelated agent sessions and external PR tools need their own project instructions.
 
-Write natural prose using the fewest words that preserve meaning and required detail. This guidance applies whether or not a writing skill is available. Automatic Humanizer detection and installation suggestions are planned; the alpha does not implement them.
+Write natural prose using the fewest words that preserve meaning and required detail. This guidance applies whether or not a writing skill is available.
 
 Use `docs/` for explanations that still matter after archive. A small formatter may need only a README API example. A choice that constrains future work may need a Decision Record created from `.automa/templates/decision.md`. Agent-authored choices start proposed; human agreement permits acceptance.
 
@@ -239,7 +239,7 @@ docs/
 
 ASCII and plain-text sketches are also useful for small flows such as `Request -> Validate -> Export`, or where Mermaid rendering is unavailable. Choose the clearest representation for the reader and maintain one version of each diagram. A diagram is optional when prose or a table explains the subject clearly.
 
-The alpha guides the agent to maintain diagrams, but does not parse your project's Mermaid or validate document frontmatter. Disabling Mermaid guidance does not prevent plain-text examples.
+Automa guides the agent to maintain diagrams. [Documentation checks](cli.md#docs-check) parse Mermaid syntax and check optional frontmatter. Disabling Mermaid guidance does not prevent plain-text examples.
 
 Plans are optional. If Jira or another ticket system owns scheduling and status, link to it. Keep independent design and decision content in the repository without duplicating ticket status.
 
@@ -247,7 +247,7 @@ Plans are optional. If Jira or another ticket system owns scheduling and status,
 
 ### Make decisions easy to assess
 
-Version 0.2.0 adds a decision-material review and guidance for human observations. Before asking you to decide, the agent checks whether the explanation makes sense without the project conversation or implementation code. It links detailed specs and removes repetition while preserving required sections and important exceptions. Diagrams follow your existing settings and are useful when they shorten the explanation.
+Automa includes a decision-material review and guidance for human observations. Before asking you to decide, the agent checks whether the explanation makes sense without the project conversation or implementation code. It links detailed specs and removes repetition while preserving required sections and important exceptions. Diagrams follow your existing settings and are useful when they shorten the explanation.
 
 For example, an illustrative proposal summary could say:
 
@@ -275,11 +275,11 @@ Positive feedback records an observation. Change approval and release authorizat
 
 An existing version-1 manual result can use `reason` to describe or reference an observation. It remains a warning, with the same scenario, test-type, scope, and Git-freshness checks; see [execution evidence](../testing/evidence.md). An older durable observation does not establish current execution evidence, and manual claims cannot replace failed automated checks. These instructions guide the agent; the CLI does not authenticate feedback or establish readability.
 
-Version 0.1.0 and version 0.2.0 check [test quality and lifecycle](../testing/test-quality.md). Coverage, effectiveness, and lifecycle default to advisory review; use configuration to disable or enforce each independently. These settings are unavailable in the earlier published alpha. Preserve useful assertions through refactoring and accepted behavior changes, and remove obsolete ones only after explicit criterion retirement.
+Automa checks [test quality and lifecycle](../testing/test-quality.md). Coverage, effectiveness, and lifecycle default to advisory review; use configuration to disable or enforce each independently. Preserve useful assertions through refactoring and accepted behavior changes, and remove obsolete ones only after explicit criterion retirement.
 
 A passing `check` confirms that the configured report matches the scenario references and current clean Git revision, with no blocking findings. Review the assertions as well: a test that only checks that an output exists may not prove the scenario.
 
-Automa's instruction to check evidence is guidance. The alpha does not intercept OpenSpec's archive command. After archive, commit the new state and regenerate evidence before checking permanent specs. The [first-change guide](getting-started.md#7-archive-and-refresh-evidence) shows the commands.
+Automa's instruction to check evidence is guidance. Automa does not intercept OpenSpec's archive command. After archive, commit the new state and regenerate evidence before checking permanent specs. The [first-change guide](getting-started.md#7-archive-and-refresh-evidence) shows the commands.
 
 ## Inspect required CI checks
 
@@ -291,7 +291,7 @@ Green CI establishes a run result. Inspection asks whether the host requires the
 
 ## Close the change and preserve useful knowledge
 
-Version 0.2.0 installs `.automa/closure.md` and links it from all three workflows' implementation instructions. The reference brings together the project's enabled documentation, decision, learning, planning, test-review, and evidence responsibilities. It requests agent review; it does not enforce document accuracy or intercept archive.
+Automa installs `.automa/closure.md` and links it from all three workflows' implementation instructions. The reference brings together the project's enabled documentation, decision, learning, planning, test-review, and evidence responsibilities. It requests agent review; it does not enforce document accuracy or intercept archive.
 
 Before archive, compare the actual delivery with its agreed scope, maintain affected explanations and decisions, and preserve useful findings. Existing feature settings apply independently. For example, disabled planning skips ticket access, and disabled learnings preserve existing notes without requesting new ones. Routine work need not create a closure report, decision, or lesson.
 

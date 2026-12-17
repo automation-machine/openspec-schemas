@@ -51,7 +51,7 @@ Combined records the design in `decision.md` and needs agreement on the decision
 
 ### Automate work and make limits visible
 
-Version 0.2.0 extends this approach with scope assessment, progressive planning, product intent and journeys, archive guidance, and human-verification guidance. the [workflow guide](workflow.md) explains their behavior and configuration.
+The [workflow guide](workflow.md) covers scope assessment, progressive planning, product intent and journeys, archive guidance, and human verification, and how to configure each.
 
 The intent is to automate every feasible step with available authorized tools while preserving verification quality. Before asking a person to do something, the agent assesses automation and explains any remaining need for judgment, access, or authority. Routine authorized work proceeds independently. Actual human feedback retains its tested context and limits; observation, approval, and release authorization have distinct meanings. See [Make human review useful without routine approval gates](../decisions/026-meaningful-human-review-and-verification.md).
 
@@ -86,10 +86,8 @@ Documentation lives under `docs/`. Documentation, decisions, Mermaid, planning, 
 
 The [configuration reference](../configuration.md) lists every accepted setting and its default. The CLI rejects unknown settings.
 
-## What is still planned?
+## What is planned?
 
-The [0.3.0 release qualification](../releases/0.3.0-agent-qualification.md) records what was tested with Codex CLI, Claude Code, and OpenCode. Review generated specifications and assertions against your project's requirements.
+Adapters for an existing ID registry are planned. Until then, keep using the tool that owns your IDs; see [existing projects](existing-projects.md#keep-existing-decisions-and-ids).
 
-Existing-registry adapters and general version/config migrations remain planned.
-
-Automa checks test execution, ID linkage, and revision freshness. Follow [evidence-first verification](../configuration.md#evidence-first-verification) and review assertion quality, failure causes, and evidence sufficiency.
+Review generated specifications and assertions against your project's requirements. Automa checks test execution, ID linkage, and revision freshness. Follow [evidence-first verification](../configuration.md#evidence-first-verification) and review assertion quality, failure causes, and evidence sufficiency.

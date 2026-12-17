@@ -5,7 +5,7 @@ type: guide
 
 Installing an Automa npm package updates the CLI. Run `update` to refresh the files Automa installed in your project, such as schema definitions and templates. It preserves project configuration, the OpenSpec default, authored changes and documents, and the AC registry.
 
-Version 0.8.2 accepts manifests from 0.1.0 through 0.8.2. Use the preview below to see which resources it will change. Alpha or unknown manifests and downgrades are rejected.
+Version 0.9.0 accepts manifests from 0.1.0 through 0.9.0. Use the preview below to see which resources it will change. Alpha or unknown manifests and downgrades are rejected.
 
 ## See whether an update is available
 
@@ -22,16 +22,16 @@ Choose a compatible version, then use the installation and preview steps below w
 
 ## Check the requirements
 
-The next version requires Node 22.12+ and OpenSpec 2.0.0+; 0.8.2 accepts OpenSpec 1.15.0+. Init and update check those requirements before changing project files or recovering a transaction. On OpenSpec 1.x, upgrade OpenSpec and run `openspec update` before you upgrade Automa. [Version compatibility](../configuration.md#version-compatibility)
+Version 0.9.0 requires Node 22.12+ and OpenSpec 2.0.0+. Init and update check those requirements before changing project files or recovering a transaction. On OpenSpec 1.x, upgrade OpenSpec and run `openspec update` before you upgrade Automa. [Version compatibility](../configuration.md#version-compatibility)
 
 The check prefers the project's OpenSpec npm installation; otherwise it uses PATH. It runs the selected CLI and reports its source and version. A broken or incompatible local installation blocks the operation even if a newer global version exists. Resolve the reported installation before continuing. Automa does not install or upgrade OpenSpec for you.
 
 ## Install, preview, and apply
 
-In a project with a supported Automa installation, install 0.8.2 from npm and preview the resource update. If you already installed this version, start with the preview.
+In a project with a supported Automa installation, install 0.9.0 from npm and preview the resource update. If you already installed this version, start with the preview.
 
 ```sh
-npm install --save-dev @automation-machine/automa@0.8.2
+npm install --save-dev @automation-machine/automa@0.9.0
 npx --no-install automa update --dry-run --json
 ```
 
@@ -107,4 +107,4 @@ The first command changes the dependency and lockfile. The preview reports integ
 
 On Windows, committed links need Developer Mode and Git's `core.symlinks` enabled. If links check out as text files, native update restores tool skill copies. See [OpenSpec's upgrade instructions](https://openspec.dev/docs/upgrade-to-2) for the supported setup and customization rules.
 
-Automa checks cover repository-local OpenSpec 2 workflows. External stores and multi-repo evidence require separate support; init and update reject those layouts before recovery or installation writes. Published 0.2.0 predates these new layout checks. Use a project with local specs and changes for this integration.
+Automa checks cover repository-local OpenSpec 2 workflows. External stores and multi-repo evidence require separate support; init and update reject those layouts before recovery or installation writes. Use a project with local specs and changes for this integration.
