@@ -13,7 +13,7 @@
 
 ## Final review
 
-- [ ] 2.1 Run `npm test`, `automa docs check` and `openspec validate rename-to-automa`, collect evidence and review each case with controlled faults.
+- [x] 2.1 Run `npm test`, `automa docs check` and `openspec validate rename-to-automa`, collect evidence and review each case with controlled faults.
 
 ## Workflow follow-up
 
