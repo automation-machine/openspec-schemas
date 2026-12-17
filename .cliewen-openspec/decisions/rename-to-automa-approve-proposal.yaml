@@ -1,0 +1,34 @@
+version: 1
+id: rename-to-automa-approve-proposal
+point: approve-proposal
+title: Approve the plan "Rename to Automa"
+question: Approve this plan for implementation?
+options:
+  - id: approve
+    effect: Implementation starts with tasks 1.1 to 3.1.
+  - id: revise
+    effect: The agent changes the plan as you direct and asks again.
+evidence:
+  - "The plan delivers Decision 049: package @automation-machine/automa 0.9.0, command automa, folder .automa/, schemas automa-*, site automation-machine.dev."
+  - automa update moves an existing Cliewen installation in one recoverable transaction; decision check works across the move.
+  - The change is valid in openspec validate; its 7 scenarios have acceptance IDs and test types.
+risks:
+  - "Design choice: the Git branch cliewen/ac-allocator and the cliewen-ac lock folder keep their names, so old and new clones keep coordinating."
+  - "Design choice: archived changes keep cliewen-* schema names; the permanent specs are edited directly to the new names instead of through requirement deltas."
+  - The site needs DNS records at the owner's registrar, and the npm organization automation-machine must be created by the owner before release.
+  - No agent trial; the rename changes names, not behavior.
+recommendation:
+  option: approve
+  reason: It is the smallest change that delivers the rename and moves existing projects safely.
+subject:
+  name: rename-to-automa
+  baseline: 439f628dd8d025bc23ab661fa6ebaf60d277fcba
+  paths:
+    openspec/changes/rename-to-automa/design.md: sha256:6a93cd8c701cb23d54f5d2e02fe037c626e796f0e5cb72093f2ac1a134e6a453
+    openspec/changes/rename-to-automa/proposal.md: sha256:c1739dd88e67f8081b96b87d5313bd79e96f5d00577e870e7e47a501995eafa4
+    openspec/changes/rename-to-automa/specs/installation-upgrades/spec.md: sha256:9420a9d4da5ac61b66aead7187feea76f94d9a4f8cc5c4b62a1a265d47ed5b11
+    openspec/changes/rename-to-automa/specs/product-identity/spec.md: sha256:33713f2a0822873950de7f12e8a384bbaeedd0723e7b975170031a8b0d90a1b3
+    openspec/changes/rename-to-automa/tasks.md: sha256:7d4bdfa9b92e9ae87183d408ad0a291f10038a24e1ff9b0c2b0e56915f1ccad2
+requested:
+  by: claude-code
+  at: "2026-12-17T15:25:48.254Z"
