@@ -2,7 +2,7 @@
 
 Changes that matter to projects using Automa for OpenSpec.
 
-## Unreleased
+## 0.9.0 (2026-12-17)
 
 - The npm package is `@automation-machine/automa` and the command is `automa`. Project files live in `.automa/`, and the schemas are `automa-delivery`, `automa-discovery` and `automa-all`. The guide is at https://automation-machine.dev/guide/.
 - Record proposal approval as a decision request instead of a question that disappears with the conversation. `decision request`, `decision list`, `decision show` and `decision answer` write and read YAML files in `.automa/decisions/`. Each answer is bound to the change's planning files and becomes `stale` when they change. Delivery and Combined guidance asks agents to write the request and record your answer in your own words. Approval stays advisory: a missing answer does not block implementation. [Decision requests](docs/guide/decisions.md)

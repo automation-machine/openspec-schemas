@@ -1,6 +1,6 @@
 {
   "name": "@automation-machine/automa",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "OpenSpec workflows with durable decisions and behavioral evidence",
   "type": "module",
   "license": "MIT",
