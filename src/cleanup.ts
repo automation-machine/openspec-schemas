@@ -118,7 +118,9 @@ export function cleanup(root: string, branchArgument: string | undefined, option
       const registered = worktrees(root).some(w => samePath(w.path, linked.path));
       const entry = report.kept.find(e => e.kind === 'worktree' && e.name === linked.path);
       if (registered || !entry) return report;
-      entry.reason = `Git removed its files and registration, but the folder itself could not be deleted (${entry.reason}). Delete it when no process uses it.`;
+      // The worktree is gone as far as Git is concerned, so it is listed as removed, with the folder as a note.
+      report.kept.splice(report.kept.indexOf(entry), 1);
+      report.removed.push({kind: 'worktree', name: linked.path, reason: `its files and registration; the empty folder could not be deleted (${entry.reason}). Delete it when no process uses it`});
     }
   }
   if (!remove('local-branch', branch, () => git(root, ['branch', '-D', branch]))) return report;

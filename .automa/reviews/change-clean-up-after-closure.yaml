@@ -33,10 +33,10 @@ inputs:
   openspec/specs/work-scoping/spec.md: f7b0c88d290006350ea722ee42a2e4080cf32f4a3357d8aed9559e0ae0c7bae5
   schemas/base/instructions/acceptance.md: fc9449f2a0126cd631e0819bcbdd3dbf8f9f058cc09214da92b42d169cfc341d
   schemas/base/instructions/closure.md: bd07c88ed40923dbfecfb4d83d3d99f6b6fc39e013481d6319c6bd070c1d5594
-  src/cleanup.ts: 5575cd99636b4fc2658b42b135613b9cc2de9d3420e58f0059948ee9a44d370d
+  src/cleanup.ts: 1f1def54e7d13851ab23fd1dcc18c8575000eb3123ce39bc4da51a4451ef4594
   src/cli.ts: 1188d617b9ae40ff4f8a579d8f6f25e1f7b998a51f7331edc51dd839e2daee55
   src/core.ts: 1db03a51490920de2999a13b87a465744c6b1601d0e48dcf745e7d789dfe74c1
-  test/cleanup.test.mjs: 32db86142f6288c5b864f871eb6753db48678659ec557998d2fcbf762612baa4
+  test/cleanup.test.mjs: 3c996f161bc3f97961c7f1a35830b65130121552b5f89fc386b25fca811bfce2
   test/closure.test.mjs: 178e52e50e5d97b7ab63f80b5f80fc79cb3c390818e051f0da87684dfaacfeee
 effectiveness:
 - scenario: CLEAN-001
@@ -127,8 +127,8 @@ effectiveness:
   sourceFiles:
   - src/cleanup.ts
   method: controlled-fault
-  assertion: A worktree folder held by a running process does not stop the local and remote branches from being removed.
-  defect: Stop at the first failed worktree removal, as before the second agent trial.
+  assertion: A worktree folder held by a running process does not stop the branches from being removed, and the worktree is listed as removed with a note.
+  defect: List the worktree under kept as before the review of the third agent trial, or stop at the first failed worktree removal.
   command:
   - node
   - --test

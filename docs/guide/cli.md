@@ -142,10 +142,9 @@ A branch is finished when its tip is part of `origin/main`, or when GitHub repor
 | `has uncommitted or untracked files: ...` | The worktree holds work that Git would lose. The first three files are named. |
 | `this is the checkout the command runs in` | Switch to `main`, or run the command from the main checkout. |
 | `main is the integration branch` | The integration branch is never removed. |
-| `Git removed its files and registration, but the folder itself could not be deleted` | A process runs in the worktree folder, such as the shell of the agent that finished the change, and Windows will not delete a folder in use. The branches are removed anyway. Delete the empty folder once the process has ended. |
 | `origin/BRANCH is at ..., which has commits that are not part of origin/main` | Someone pushed commits to the remote branch that were never merged. A remote branch that is only behind the merged tip is removed. |
 
-The text report lists what was removed, what was already gone on `origin` and what was kept with the reason. `--json` prints the same as `removed`, `gone`, `kept` and `notes`. `--dry-run` lists what it would remove and removes nothing. The command exits 0 when it keeps work or when cleanup is turned off, and 2 for a usage error such as an unknown branch. [Turn cleanup off](../configuration.md#cleanup-after-closure) with `cleanup.enabled: false`.
+The text report lists what was removed, what was already gone on `origin` and what was kept with the reason. A worktree can be listed as removed with the note `the empty folder could not be deleted`: a process runs in that folder, such as the shell of the agent that finished the change, and Windows will not delete a folder in use. Git has removed its files and registration and the branches are removed too; delete the empty folder once the process has ended. `--json` prints the same as `removed`, `gone`, `kept` and `notes`. `--dry-run` lists what it would remove and removes nothing. The command exits 0 when it keeps work or when cleanup is turned off, and 2 for a usage error such as an unknown branch. [Turn cleanup off](../configuration.md#cleanup-after-closure) with `cleanup.enabled: false`.
 
 ## specs export
 

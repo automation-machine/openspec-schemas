@@ -280,8 +280,9 @@ test('a worktree folder held by a running process does not stop the branches fro
   assert.deepEqual(remoteBranches(r.origin), ['main']);
   assert.equal(git(r.main, 'worktree', 'list', '--porcelain').includes(tree.replace(/\\/g, '/')), false);
   if (process.platform === 'win32') {
-    assert.deepEqual(kinds(result.report.removed), ['local-branch:add-feature', 'remote-branch:origin/add-feature']);
-    assert.match(result.report.kept[0].reason, /^Git removed its files and registration, but the folder itself could not be deleted \(.*\)\. Delete it when no process uses it\.$/);
+    assert.deepEqual(kinds(result.report.removed), [`worktree:${tree.replace(/\\/g, '/')}`, 'local-branch:add-feature', 'remote-branch:origin/add-feature']);
+    assert.match(result.report.removed[0].reason, /^its files and registration; the empty folder could not be deleted \(.*\)\. Delete it when no process uses it$/);
+    assert.deepEqual(result.report.kept, []);
   } else {
     assert.equal(result.report.removed.length, 3);
   }
