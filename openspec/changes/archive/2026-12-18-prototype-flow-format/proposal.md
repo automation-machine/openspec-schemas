@@ -4,7 +4,7 @@
 
 Can one statechart in XState's machine format, written as YAML, define an Automa flow once, so that the Mermaid diagram and a check of whether a change followed the flow both come from that one definition?
 
-[Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) makes flows the source of Automa's documentation and code, and prefers an existing standard for the definitions. It names XState's format as the candidate and leaves the choice to this prototype. Milestone 6.0 of [the change engine plan](../../../docs/plans/change-engine.md) asks for it.
+[Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) makes flows the source of Automa's documentation and code, and prefers an existing standard for the definitions. It names XState's format as the candidate and leaves the choice to this prototype. Milestone 6.0 of [the change engine plan](../../../../docs/plans/change-engine.md) asks for it.
 
 ## Scope and constraints
 
@@ -28,5 +28,5 @@ The prototype covers these two flows only. It does not build `automa flow` comma
 ## Existing knowledge
 
 - Decision 057 lists the alternatives considered: the CNCF Serverless Workflow specification (YAML, built to run service orchestration), BPMN 2.0 (the business-process standard, XML only) and vendor formats such as Microsoft Agent Framework's declarative workflows. XState's format descends from the W3C SCXML standard, and Stately's tools export it to Mermaid and SCXML.
-- [Decision 042: Let the OpenSpec lifecycle govern every flow](../../../docs/decisions/042-flows-follow-the-openspec-lifecycle.md) names OpenSpec's phases: explore (optional), propose, apply, verify, sync and archive. Automa adds judge steps between phases and Git integration after archive.
+- [Decision 042: Let the OpenSpec lifecycle govern every flow](../../../../docs/decisions/042-flows-follow-the-openspec-lifecycle.md) names OpenSpec's phases: explore (optional), propose, apply, verify, sync and archive. Automa adds judge steps between phases and Git integration after archive.
 - `decision check` already checks one trace: that acceptance came before integration.

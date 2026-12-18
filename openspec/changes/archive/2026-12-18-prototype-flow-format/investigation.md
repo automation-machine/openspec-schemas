@@ -2,7 +2,7 @@
 
 ## Alternatives
 
-[Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) lists the candidates that a web search on December 18, 2026 found. None of them is a shared standard for agent workflows with judges:
+[Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) lists the candidates that a web search on December 18, 2026 found. None of them is a shared standard for agent workflows with judges:
 
 | Candidate | Why not chosen, or why chosen |
 |---|---|

@@ -6,7 +6,7 @@ status: proposed
 
 ## Outcome and reasoning
 
-Delivery handoff: adopt statecharts in XState's machine format, written as YAML, as the format for Automa's flows. Each flow lives as a `yaml flow` block on its own page, and the Mermaid diagram is generated onto the same page. The next step is milestone 6.1 of [the change engine plan](../../../docs/plans/change-engine.md): write every flow in this format, first as it works today.
+Delivery handoff: adopt statecharts in XState's machine format, written as YAML, as the format for Automa's flows. Each flow lives as a `yaml flow` block on its own page, and the Mermaid diagram is generated onto the same page. The next step is milestone 6.1 of [the change engine plan](../../../../docs/plans/change-engine.md): write every flow in this format, first as it works today.
 
 The format met the five criteria in [the proposal](proposal.md), with one qualification: both definitions loaded in XState 5; the generated diagrams passed Automa's Mermaid check; the read-only OpenSpec lifecycle was compared mechanically with the installed OpenSpec and three simulated OpenSpec changes were each reported; four real changes from this repository replayed as followed while simulated violations were reported; and Automa's concepts fit in `meta`. Criterion 4 asked for the final state; the replays reach the last step that leaves a trace, because cleanup leaves none by design.
 
@@ -24,4 +24,4 @@ Remaining uncertainty, for 6.1 to 6.4: only steps that leave a trace can be chec
 
 ## Durable record
 
-[Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) gains an amendment that records the chosen format and names this investigation. Accepting this change accepts the amendment.
+[Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) gains an amendment that records the chosen format and names this investigation. Accepting this change accepts the amendment.
