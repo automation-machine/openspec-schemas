@@ -242,3 +242,13 @@ test('a remote branch that moved after the merge keeps everything [CLEAN-003] [T
   assert.equal(fs.existsSync(tree), true);
   assert.deepEqual(branches(r.main).sort(), ['add-feature', 'main']);
 });
+
+test('more than one branch name is a usage error and changes nothing [CLEAN-005] [Test-type: Integration] [Case: bad-usage] [Coverage: negative]', t => {
+  const r = repository(t), tree = r.change('add-feature');
+  r.mergeAndPush('add-feature');
+  const result = spawnSync(process.execPath, [cli, 'cleanup', 'add-feature', 'other', '--root', r.main], {encoding: 'utf8'});
+  assert.equal(result.status, 2);
+  assert.match(result.stdout + result.stderr, /Use cleanup \[BRANCH\] \[--dry-run\] \[--json\] \[--root PATH\]/);
+  assert.equal(fs.existsSync(tree), true);
+  assert.deepEqual(branches(r.main).sort(), ['add-feature', 'main']);
+});
