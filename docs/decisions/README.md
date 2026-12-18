@@ -61,6 +61,12 @@ These records capture confirmed choices and explicitly marked proposals. Accepta
 | [016](016-user-projects-and-maintainer-tooling.md) | Serve adopting projects without making maintainer tooling a user requirement | Accepted product boundary; standalone bundles and separate maintainer tools exist; user-project validation remains project-specific |
 | [022: Use targeted agent trials for major changes and each release](022-proportionate-agent-validation.md) | Run targeted major-change trials and at least one representative reviewed success per release cycle | Replaces mandatory full matrices, repetitions, and separate guide-profile quotas; deterministic validation and preserved findings remain |
 
+## Proposed decisions
+
+| Record | Decision | Current scope |
+|---|---|---|
+| [Cleanup removes only what it can prove is finished](056-cleanup-removes-only-what-it-can-prove-is-finished.md) | A remote branch goes only when the integration branch holds all its commits and it is still at the checked commit; a locked worktree folder does not stop the branches; a pull request counts only when merged into the integration branch | Proposed December 18, 2026; the owner accepts or changes it |
+
 ## Superseded decisions
 
 | Record | Replacement |
