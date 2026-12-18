@@ -38,4 +38,4 @@ The twelve calls reported $10.68 in list-equivalent cost. This is usage metadata
 - The records in the corrected security run have no number prefix, although the project's naming convention asks for one.
 - Claude Code's auto-memory was active, so the chat case wrote to the trial user's memory folder outside the project. That memory was not used by later cases, which each had their own project.
 
-The raw stream events, prompts, fixtures and packages are outside the repository, in `C:\Code\cliewen-decisions-trial-001`.
+The raw stream events, prompts, fixtures and packages were kept outside the repository, in `C:\Code\cliewen-decisions-trial-001`. The owner had them deleted on December 18, 2026, so only this report remains.
