@@ -5,7 +5,7 @@ baseline: 532a9ec2e47b4676d7f7023e063f81d656ee816b
 inputs:
   .automa/config.yaml: 0b730aa1ebaa62407a4f845c6b479d8f00d9bfdaf187347f4c25938cae4b388b
   openspec/changes/clean-up-after-closure/specs/closure-cleanup/spec.md: 2f7540633086e52e8539cb8f59f8a8935d8c5608509c54d2a7c3fe3afdfd8600
-  openspec/changes/clean-up-after-closure/tasks.md: dd06e8c26b9828f9cb2d315c183039fa47139b5c11f60b3e6341c24958f39cf7
+  openspec/changes/clean-up-after-closure/tasks.md: 92f1bc26043fe5b9bfef82f66661f1d99729e90757fcaddfe738ae5c2a574b62
   openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
   openspec/specs/change-acceptance/spec.md: f60eb7860184eb815e5129a2f310b1b4c820729537f71db47c9aa7f06e202296
   openspec/specs/change-closure/spec.md: 0b348cf2fbe6ce9a316ea8b8177365b90990d929ff5e0d59066f6f338a41ae5c
@@ -33,10 +33,10 @@ inputs:
   openspec/specs/work-scoping/spec.md: f7b0c88d290006350ea722ee42a2e4080cf32f4a3357d8aed9559e0ae0c7bae5
   schemas/base/instructions/acceptance.md: fc9449f2a0126cd631e0819bcbdd3dbf8f9f058cc09214da92b42d169cfc341d
   schemas/base/instructions/closure.md: bd07c88ed40923dbfecfb4d83d3d99f6b6fc39e013481d6319c6bd070c1d5594
-  src/cleanup.ts: 1f1def54e7d13851ab23fd1dcc18c8575000eb3123ce39bc4da51a4451ef4594
+  src/cleanup.ts: 84e814edf890aceb2fba326707651a95f5839b9029ee4e9b9c63e52f09ce0499
   src/cli.ts: 1188d617b9ae40ff4f8a579d8f6f25e1f7b998a51f7331edc51dd839e2daee55
   src/core.ts: 1db03a51490920de2999a13b87a465744c6b1601d0e48dcf745e7d789dfe74c1
-  test/cleanup.test.mjs: 3c996f161bc3f97961c7f1a35830b65130121552b5f89fc386b25fca811bfce2
+  test/cleanup.test.mjs: a1dfc8ab5a7fde3dea6b4a096a5140e10b205af6e5cd06552ba3d9d72dd8af6c
   test/closure.test.mjs: 178e52e50e5d97b7ab63f80b5f80fc79cb3c390818e051f0da87684dfaacfeee
 effectiveness:
 - scenario: CLEAN-001
@@ -139,6 +139,26 @@ effectiveness:
   observation: The folder-locked case failed on its assertion; restoring the source made every test in the file pass again.
   failureKind: behavior
   status: reviewed
+- scenario: CLEAN-001
+  cases:
+  - folder-not-empty
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A folder that still holds a locked subfolder is not called empty.
+  defect: Always say the folder is empty.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-001\]
+  - test/cleanup.test.mjs
+  observation: The folder-not-empty case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
 - scenario: CLEAN-002
   cases:
   - pr-merged
@@ -169,6 +189,26 @@ effectiveness:
   method: controlled-fault
   assertion: A pull request with another tip, or no answer from GitHub, keeps the branch.
   defect: Accept any pull request without comparing its head with the branch tip.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-002\]
+  - test/cleanup.test.mjs
+  observation: The pr-unconfirmed case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-002
+  cases:
+  - pr-unconfirmed
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A pull request merged into another base branch does not count as merged.
+  defect: Accept a merged pull request without checking its base branch.
   command:
   - node
   - --test
@@ -237,6 +277,26 @@ effectiveness:
   - \[CLEAN-003\]
   - test/cleanup.test.mjs
   observation: The remote-moved case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-003
+  cases:
+  - similar-name
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A remote branch with a similar name is never checked or deleted instead of the real one.
+  defect: Look the remote branch up by tail match and take the first line, as before the pr-review.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-003\]
+  - test/cleanup.test.mjs
+  observation: The similar-name case failed on its assertion; restoring the source made every test in the file pass again.
   failureKind: behavior
   status: reviewed
 - scenario: CLEAN-004

@@ -98,7 +98,7 @@ test('a remote branch the host already deleted is reported as gone [CLEAN-001] [
 });
 
 // A squash merge leaves the tip outside main's history, so only GitHub can say it was merged.
-const pull = (sha, mergedAt = '2026-12-18T10:00:00Z') => ({status: 200, data: [{merged_at: mergedAt, head: {sha}}]});
+const pull = (sha, mergedAt = '2026-12-18T10:00:00Z', base = 'main') => ({status: 200, data: [{merged_at: mergedAt, head: {sha}, base: {ref: base}}]});
 
 test('a squash-merged pull request counts as merged [CLEAN-002] [Test-type: Integration] [Case: pr-merged] [Coverage: positive]', t => {
   const r = repository(t), tree = r.change('add-feature');
@@ -106,7 +106,7 @@ test('a squash-merged pull request counts as merged [CLEAN-002] [Test-type: Inte
   const tip = git(r.main, 'rev-parse', 'add-feature');
   const asked = [];
   const report = cleanup(r.main, 'add-feature', {access: endpoint => { asked.push(endpoint); return pull(tip); }});
-  assert.match(asked[0], /^repos\/example\/service\/pulls\?state=closed&head=example%3Aadd-feature/);
+  assert.match(asked[0], /^repos\/example\/service\/pulls\?state=closed&base=main&head=example%3Aadd-feature/);
   assert.deepEqual(kinds(report.removed), [`worktree:${tree.replace(/\\/g, '/')}`, 'local-branch:add-feature', 'remote-branch:origin/add-feature']);
   assert.deepEqual(branches(r.main), ['main']);
 });
@@ -116,7 +116,8 @@ test('a pull request that does not match the tip, or cannot be checked, keeps th
   r.squashAndPush('add-feature');
   const tip = git(r.main, 'rev-parse', 'add-feature');
   const attempts = {
-    otherTip: {status: 200, data: [{merged_at: '2026-12-18T10:00:00Z', head: {sha: 'f'.repeat(40)}}]},
+    otherTip: {status: 200, data: [{merged_at: '2026-12-18T10:00:00Z', head: {sha: 'f'.repeat(40)}, base: {ref: 'main'}}]},
+    otherBase: pull(tip, '2026-12-18T10:00:00Z', 'feature-base'),
     notMerged: pull(tip, null),
     unavailable: {status: 0, problem: 'github-cli-unavailable'},
   };
@@ -283,6 +284,39 @@ test('a worktree folder held by a running process does not stop the branches fro
     assert.deepEqual(kinds(result.report.removed), [`worktree:${tree.replace(/\\/g, '/')}`, 'local-branch:add-feature', 'remote-branch:origin/add-feature']);
     assert.match(result.report.removed[0].reason, /^its files and registration; the empty folder could not be deleted \(.*\)\. Delete it when no process uses it$/);
     assert.deepEqual(result.report.kept, []);
+  } else {
+    assert.equal(result.report.removed.length, 3);
+  }
+});
+
+test('a remote branch with a similar name is never checked or deleted instead [CLEAN-003] [Test-type: Integration] [Case: similar-name] [Coverage: negative]', t => {
+  const r = repository(t), tree = r.change('add-feature');
+  r.mergeAndPush('add-feature');
+  // abc/add-feature sorts before add-feature and ends in the same name; it is merged, but add-feature on origin is not.
+  git(r.main, 'push', '-q', 'origin', 'main:refs/heads/abc/add-feature');
+  commit(tree, 'more.txt', 'more\n', 'More work');
+  git(tree, 'push', '-q', 'origin', 'add-feature');
+  git(tree, 'reset', '-q', '--hard', 'HEAD~1');
+  const result = r.run('add-feature');
+  assert.deepEqual(result.report.removed, []);
+  assert.match(result.report.kept[0].reason, /^origin\/add-feature is at [0-9a-f]{7}, which has commits that are not part of origin\/main/);
+  assert.deepEqual(remoteBranches(r.origin).sort(), ['abc/add-feature', 'add-feature', 'main']);
+  assert.equal(fs.existsSync(tree), true);
+});
+
+test('a folder that still holds a locked subfolder is not called empty [CLEAN-001] [Test-type: Integration] [Case: folder-not-empty] [Coverage: boundary]', async t => {
+  const r = repository(t), tree = r.change('add-feature');
+  r.mergeAndPush('add-feature');
+  // An empty subfolder is invisible to Git, so the worktree counts as clean. A process in it keeps it on Windows.
+  const held = path.join(tree, 'logs');
+  fs.mkdirSync(held);
+  const holder = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {cwd: held, stdio: 'ignore'});
+  const result = r.run('add-feature');
+  await new Promise(done => { holder.once('exit', done); holder.kill(); });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(branches(r.main), ['main']);
+  if (process.platform === 'win32') {
+    assert.match(result.report.removed[0].reason, /^its registration and most of its files; the folder could not be fully deleted and still holds 1 entry \(.*\)\. Delete it when no process uses it$/);
   } else {
     assert.equal(result.report.removed.length, 3);
   }

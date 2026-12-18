@@ -1,0 +1,32 @@
+version: 1
+id: clean-up-after-closure-accept-change
+point: accept-change
+title: Accept the result of "Clean up after closure"
+question: Accept this result for integration into main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes, then marks milestone 12 delivered in the plan and cleans up this branch with the new command.
+  - id: request-changes
+    effect: The agent revises the result as you direct and asks again.
+  - id: reject
+    effect: The change is not integrated; the agent asks how to close it.
+evidence:
+  - "automa cleanup BRANCH [--dry-run] [--json] removes a change's worktree and its local and remote branch when the branch is merged into origin/main (or its GitHub pull request was merged with the same tip) and the worktree has no uncommitted or untracked files. Otherwise it removes nothing and says what is in the way. It never removes main or the checkout it runs in, reports the same text or JSON in every agent, exits 0 when it keeps work, and cleanup.enabled: false turns it off. closure.md and acceptance.md tell the agent to run it from the main checkout after the push or the merge and show its output unchanged."
+  - "npm test: 419 of 419 pass. CLEAN-001 to CLEAN-007 have passing evidence with positive, negative and boundary cases; check passes for the change; more than 20 controlled faults were each caught by the intended test. openspec validate --strict and docs check pass."
+  - "Three agent trials with Claude Code in a project with worktrees (docs/testing/cleanup-agent-001.md). The first two found two defects the tests had missed, both fixed: a remote branch behind the merged tip made the command keep everything, and on Windows a folder held by the agent's own process stopped it before the branches. The third passed an independent review on all six criteria: acceptance in your words, archive and push without asking again, cleanup run from the main checkout with the output shown unchanged, exactly the finished work removed, other-work and its untracked file untouched, nothing removed by hand."
+  - "Deviations from the approved design, all found by the trials or the code: usage errors exit 2 like every Automa command, not 1; a remote branch stays only when it has commits that origin/main lacks, instead of when its tip differs from the local tip; and when Windows keeps the empty worktree folder, the command still removes the branches and lists the worktree as removed with a note. The plan's delivered mark for milestone 12 follows the push, because it links to the archived change."
+risks:
+  - Only Claude Code with claude-opus-5-5 on Windows, one attempt per candidate; the first two attempts were not independently reviewed. After the third trial the report grouped a locked-folder worktree under Removed instead of Kept; that change is covered by a test and was not trialed again.
+  - A squash-merged pull request is recognized through gh and was tested with a fake GitHub host, not with agents. On another host its branch stays.
+  - The reviewer found that decision check allows any edit under openspec/specs/ after acceptance, so an agent's unreviewed wording can reach main. That predates this change and is not part of it.
+recommendation:
+  option: accept
+  reason: The command removes only provably finished work, it was exercised end to end by an agent and independently reviewed, and the defects the trials found are fixed.
+subject:
+  change: clean-up-after-closure
+  base: 532a9ec2e47b4676d7f7023e063f81d656ee816b
+  candidate: 5d9f4e18b223aac93a73863802425487afbd99b1
+  tree: 31b98ce75fbd5bb58654364ec0ef9ca955ff94aca3775213ceb2b8250f313311
+requested:
+  by: claude-code
+  at: "2026-12-18T18:47:42.064Z"

@@ -134,7 +134,7 @@ automa cleanup BRANCH --json
 
 Removes a finished change's worktree and its local and remote branch. Run it from a checkout of the integration branch (`acceptance.branch`, default `main`) after the change was pushed or its pull request merged. `BRANCH` defaults to the current branch, but a checkout cannot remove itself, so name the branch and switch to `main` first.
 
-A branch is finished when its tip is part of `origin/main`, or when GitHub reports that its pull request was merged with exactly that tip. The GitHub check uses the `gh` command, as [ci inspect](#ci-inspect) does. A worktree is finished when it has no uncommitted or untracked files. Anything else stays, and nothing is removed for that branch:
+A branch is finished when its tip is part of `origin/main`, or when GitHub reports that its pull request was merged with exactly that tip. The GitHub check uses the `gh` command, as [ci inspect](#ci-inspect) does. A worktree is finished when it has no uncommitted or untracked files. Files that Git ignores, such as `node_modules` or a local `.env`, are not counted as work and are deleted with the worktree. The remote branch is deleted only while it is still at the commit that was checked, so a push that arrives in between is not lost. Anything else stays, and nothing is removed for that branch:
 
 | Report line | What it means |
 |---|---|
@@ -144,7 +144,7 @@ A branch is finished when its tip is part of `origin/main`, or when GitHub repor
 | `main is the integration branch` | The integration branch is never removed. |
 | `origin/BRANCH is at ..., which has commits that are not part of origin/main` | Someone pushed commits to the remote branch that were never merged. A remote branch that is only behind the merged tip is removed. |
 
-The text report lists what was removed, what was already gone on `origin` and what was kept with the reason. A worktree can be listed as removed with the note `the empty folder could not be deleted`: a process runs in that folder, such as the shell of the agent that finished the change, and Windows will not delete a folder in use. Git has removed its files and registration and the branches are removed too; delete the empty folder once the process has ended. `--json` prints the same as `removed`, `gone`, `kept` and `notes`. `--dry-run` lists what it would remove and removes nothing. The command exits 0 when it keeps work or when cleanup is turned off, and 2 for a usage error such as an unknown branch. [Turn cleanup off](../configuration.md#cleanup-after-closure) with `cleanup.enabled: false`.
+The text report lists what was removed, what was already gone on `origin` and what was kept with the reason. A worktree can be listed as removed with the note `the empty folder could not be deleted`: a process runs in that folder, such as the shell of the agent that finished the change, and Windows will not delete a folder in use. Git has removed its files and registration and the branches are removed too; delete the folder once the process has ended. When something inside the folder is held, the note says that the folder still holds entries. `--json` prints the same as `removed`, `gone`, `kept` and `notes`. `--dry-run` lists what it would remove and removes nothing. The command exits 0 when it keeps work or when cleanup is turned off, and 2 for a usage error such as an unknown branch. [Turn cleanup off](../configuration.md#cleanup-after-closure) with `cleanup.enabled: false`.
 
 ## specs export
 

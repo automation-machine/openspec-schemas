@@ -56,9 +56,9 @@ function merged(root: string, branch: string, tip: string, integration: string, 
   const repository = githubRepository(root);
   if (!repository) return {merged: false, why: `not part of origin/${integration}, and origin is not a GitHub repository`};
   const owner = repository.split('/')[0];
-  const response = access(`repos/${repository}/pulls?state=closed&head=${encodeURIComponent(`${owner}:${branch}`)}&per_page=100`);
+  const response = access(`repos/${repository}/pulls?state=closed&base=${encodeURIComponent(integration)}&head=${encodeURIComponent(`${owner}:${branch}`)}&per_page=100`);
   if (response.problem || response.status !== 200 || !Array.isArray(response.data)) return {merged: false, why: `not part of origin/${integration}, and GitHub could not confirm a merged pull request (${response.problem ?? 'unexpected response'})`};
-  const hit = response.data.some(pr => pr && typeof pr === 'object' && (pr as any).merged_at && (pr as any).head?.sha === tip);
+  const hit = response.data.some(pr => pr && typeof pr === 'object' && (pr as any).merged_at && (pr as any).head?.sha === tip && (pr as any).base?.ref === integration);
   return hit ? {merged: true, why: 'its pull request was merged on GitHub with this tip'}
     : {merged: false, why: `not part of origin/${integration}, and GitHub reports no merged pull request with this tip`};
 }
@@ -94,7 +94,9 @@ export function cleanup(root: string, branchArgument: string | undefined, option
     if (status.status !== 0) return keep('worktree', linked.path, `could not read its status: ${first(status.stderr)}`);
     if (files.length) return keep('worktree', linked.path, `has uncommitted or untracked files: ${files.slice(0, 3).map(l => l.slice(3)).join(', ')}${files.length > 3 ? `, and ${files.length - 3} more` : ''}`);
   }
-  const remote = first(git(root, ['ls-remote', '--heads', 'origin', branch]).stdout).split(/\s+/)[0];
+  // ls-remote matches a name at any slash boundary, so ask for the full ref and keep only that line.
+  const ref = `refs/heads/${branch}`;
+  const remote = git(root, ['ls-remote', 'origin', ref]).stdout.split(/\r?\n/).map(line => line.split(/\s+/)).find(parts => parts[1] === ref)?.[0];
   // The remote branch may be behind the merged tip, such as when the acceptance and archive commits
   // were never pushed to it. That loses nothing, because every commit is already on the integration
   // branch. Commits that are not there stay, so someone else's pushed work is never deleted.
@@ -120,11 +122,14 @@ export function cleanup(root: string, branchArgument: string | undefined, option
       if (registered || !entry) return report;
       // The worktree is gone as far as Git is concerned, so it is listed as removed, with the folder as a note.
       report.kept.splice(report.kept.indexOf(entry), 1);
-      report.removed.push({kind: 'worktree', name: linked.path, reason: `its files and registration; the empty folder could not be deleted (${entry.reason}). Delete it when no process uses it`});
+      const left = fs.existsSync(linked.path) ? fs.readdirSync(linked.path).length : 0;
+      report.removed.push({kind: 'worktree', name: linked.path, reason: left
+        ? `its registration and most of its files; the folder could not be fully deleted and still holds ${left} ${left === 1 ? 'entry' : 'entries'} (${entry.reason}). Delete it when no process uses it`
+        : `its files and registration; the empty folder could not be deleted (${entry.reason}). Delete it when no process uses it`});
     }
   }
   if (!remove('local-branch', branch, () => git(root, ['branch', '-D', branch]))) return report;
-  if (remote) remove('remote-branch', `origin/${branch}`, () => git(root, ['push', '-q', 'origin', '--delete', branch]));
+  if (remote) remove('remote-branch', `origin/${branch}`, () => git(root, ['push', '-q', `--force-with-lease=${ref}:${remote}`, 'origin', `:${ref}`]));
   else report.gone.push({kind: 'remote-branch', name: `origin/${branch}`, reason: 'already deleted on origin'});
   return report;
 }
