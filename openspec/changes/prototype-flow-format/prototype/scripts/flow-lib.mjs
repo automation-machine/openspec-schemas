@@ -34,7 +34,7 @@ export function mermaid(definition) {
   const groups = {openspec: [], automa: [], judge: []};
   for (const [id, state] of Object.entries(definition.states)) {
     const m = state.meta ?? {};
-    const note = m.kind === 'judge' ? `judge: ${m.decisionPoint}` : m.phase ? `OpenSpec ${m.phase}${m.optional ? ' (optional)' : ''}` : m.setting ? `setting: ${m.setting}` : '';
+    const note = m.kind === 'judge' ? `judge: ${m.decisionPoint} (${m.setting})` : m.phase ? `OpenSpec ${m.phase}${m.optional ? ' (optional)' : ''}` : m.setting ? `setting: ${m.setting}` : '';
     if (note) lines.push(`  ${id} : ${note}`);
     if (state.type !== 'final' || note) (groups[owner(definition, state)] ??= []).push(id);
   }

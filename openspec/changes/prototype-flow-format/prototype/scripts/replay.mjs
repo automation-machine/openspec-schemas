@@ -23,15 +23,24 @@ const add = (type, at, trace) => at && events.push({type, at: new Date(at), trac
 const firstCommit = file => git('log', '--reverse', '--diff-filter=A', '--format=%H %cI', '--', file).split('\n').filter(Boolean)[0]?.split(' ');
 const planned = firstCommit(`openspec/changes/${change}/tasks.md`);
 add('PLAN_COMPLETE', planned?.[1], `tasks.md added in ${planned?.[0]?.slice(0, 7)}`);
+// --answer POINT:ROUND=OPTION replaces an answer, to simulate a round that went another way.
+const overrides = {};
+for (let i = 0; i < options.length; i += 2) if (options[i] === '--answer') { const [key, option] = options[i + 1].split('='); overrides[key] = option; }
+const option = (point, i, d) => overrides[`${point}:${i + 1}`] ?? d.answer?.option;
+// A later round means the judge is asked again. What it means depends on the previous answer:
+// after revise the plan was redone, after approve the approved plan changed.
+let previous;
 rounds('approve-proposal').forEach((d, i) => {
-  // A later round means the plan changed after it was approved, so the approval had to be asked again.
-  if (i > 0) add('PLAN_CHANGED', d.requested?.at, `${d.id} requested again`);
-  add({approve: 'APPROVE', revise: 'REVISE'}[d.answer?.option], d.answer?.at, `${d.id} answered "${d.answer?.statement}"`);
+  if (i > 0) add(previous === 'revise' ? 'PLAN_COMPLETE' : 'PLAN_CHANGED', d.requested?.at, `${d.id} requested again after "${previous}"`);
+  previous = option('approve-proposal', i, d);
+  add({approve: 'APPROVE', revise: 'REVISE'}[previous], d.answer?.at, `${d.id} answered ${previous}`);
 });
+// After request-changes the result was reworked and is ready again; after accept it changed after acceptance.
+previous = undefined;
 rounds('accept-change').forEach((d, i) => {
-  // The first request says the result is ready; a later one that the result changed after the earlier answer.
-  add(i > 0 ? 'RESULT_CHANGED' : 'RESULT_READY', d.requested?.at, `${d.id} requested`);
-  add({accept: 'ACCEPT', 'request-changes': 'REQUEST_CHANGES', reject: 'REJECT'}[d.answer?.option], d.answer?.at, `${d.id} answered "${d.answer?.statement}"`);
+  add(i === 0 || previous === 'request-changes' ? 'RESULT_READY' : 'RESULT_CHANGED', d.requested?.at, i ? `${d.id} requested again after "${previous}"` : `${d.id} requested`);
+  previous = option('accept-change', i, d);
+  add({accept: 'ACCEPT', 'request-changes': 'REQUEST_CHANGES', reject: 'REJECT'}[previous], d.answer?.at, `${d.id} answered ${previous}`);
 });
 const archived = git('log', '--reverse', '--diff-filter=A', '--format=%H %cI', '--', `openspec/changes/archive/*-${change}/proposal.md`).split('\n').filter(Boolean)[0]?.split(' ');
 add('ARCHIVED', archived?.[1], `archive commit ${archived?.[0]?.slice(0, 7)}`);

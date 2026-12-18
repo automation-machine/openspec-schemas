@@ -59,9 +59,9 @@ states:
 ```mermaid
 stateDiagram-v2
   propose : OpenSpec propose
-  approvePlan : judge: approve-proposal
+  approvePlan : judge: approve-proposal (decisionPoints.approve-proposal.policy)
   apply : OpenSpec apply
-  acceptResult : judge: accept-change
+  acceptResult : judge: accept-change (decisionPoints.accept-change.policy)
   archive : OpenSpec archive
   push : setting: acceptance.integration
   pullRequest : setting: acceptance.integration
