@@ -70,6 +70,11 @@
       "prefix": "IDNT",
       "previousPrefixes": [],
       "highWater": 4
+    },
+    "closure-cleanup": {
+      "prefix": "CLEAN",
+      "previousPrefixes": [],
+      "highWater": 7
     }
   },
   "unassignedPrefixes": {}

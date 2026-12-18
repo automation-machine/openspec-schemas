@@ -50,6 +50,7 @@ ac:
     installation-upgrades: INST
     spec-export: SPEX
     product-identity: IDNT
+    closure-cleanup: CLEAN
   padding: 3
 testing:
   quality:
