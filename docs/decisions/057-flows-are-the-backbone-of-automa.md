@@ -20,6 +20,7 @@ The owner decided on December 18, 2026:
 - **OpenSpec's lifecycle is a read-only flow.** Automa does not control it. Automa describes it as a flow and attaches its own steps only at OpenSpec's phases and extension points, as Decision 042 requires.
 - **Configuration chooses branches and turns steps on or off.** Judges are control points in a flow. In spec-driven development a person is the judge; in a factory a judge agent can be. The decision record is the same either way.
 - **Automa can verify that a flow was followed.** It checks the traces that the steps leave, such as decision records, the archive commit and the integration. Each step states whether it leaves a trace or is guidance only.
+- **Keep every flow simple.** The owner added on December 19, 2026, from experience with BPMN in WebLogic Integration and Oracle Fusion: a top-level flow shows a few large steps, and each step that needs detail is a sub-flow, drawn as a box inside the box. If a flow becomes complicated, the design is wrong and the flow is split or rethought, not extended.
 - **Prefer an existing standard for the definitions.** The recommended candidate is a statechart in XState's machine format, written as YAML. It descends from the W3C SCXML standard, exports to Mermaid, and has a `meta` field for Automa's own concepts such as judge, setting and trace. A prototype with OpenSpec's lifecycle and the change flow decides the format, and its result amends this record.
 
 ## Consequences
