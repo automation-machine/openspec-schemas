@@ -2,7 +2,7 @@
 
 ## Approach
 
-`automa cleanup` is one command with one report, so every agent shows the same result ([Decision 053: Make every feature look the same in every agent](../../../docs/decisions/053-features-look-the-same-in-every-agent.md)). The closure guidance only tells the agent when to run it and to show its output unchanged.
+`automa cleanup` is one command with one report, so every agent shows the same result ([Decision 053: Make every feature look the same in every agent](../../../../docs/decisions/053-features-look-the-same-in-every-agent.md)). The closure guidance only tells the agent when to run it and to show its output unchanged.
 
 ```mermaid
 flowchart TD

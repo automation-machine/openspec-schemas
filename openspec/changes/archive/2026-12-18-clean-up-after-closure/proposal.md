@@ -2,9 +2,9 @@
 
 ## Why
 
-After a change is archived and integrated, its worktree and its branch stay behind. The owner reported on December 17, 2026 that agents leave branches and worktrees behind and that the owner keeps removing them by hand. An agent that remembers to clean up does so; the next one does not, so the result differs between agents ([Decision 053: Make every feature look the same in every agent](../../../docs/decisions/053-features-look-the-same-in-every-agent.md)).
+After a change is archived and integrated, its worktree and its branch stay behind. The owner reported on December 17, 2026 that agents leave branches and worktrees behind and that the owner keeps removing them by hand. An agent that remembers to clean up does so; the next one does not, so the result differs between agents ([Decision 053: Make every feature look the same in every agent](../../../../docs/decisions/053-features-look-the-same-in-every-agent.md)).
 
-Milestone 12 of [the change engine plan](../../../docs/plans/change-engine.md) asks for cleanup as part of closure. Removing the wrong thing is worse than leaving it, so the command removes only work that is finished and says what it kept and why.
+Milestone 12 of [the change engine plan](../../../../docs/plans/change-engine.md) asks for cleanup as part of closure. Removing the wrong thing is worse than leaving it, so the command removes only work that is finished and says what it kept and why.
 
 ## What Changes
 
@@ -12,8 +12,8 @@ Milestone 12 of [the change engine plan](../../../docs/plans/change-engine.md) a
 - A branch counts as finished when its tip is part of the integration branch (`acceptance.branch`, default `main`) on the remote, or when GitHub reports that its pull request was merged with that tip. A worktree counts as finished when it has no uncommitted or untracked files.
 - Anything else stays. The command removes nothing for that branch and names what is in the way, such as "not merged into main" or the first untracked files.
 - The integration branch and the checkout the command runs in are never removed.
-- The report looks the same in every agent: text by default and `--json` for scripts, each listing what was removed and what was kept with a reason. It exits 0 either way, because Automa reports and guides ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md)).
-- Cleanup is on by default. `cleanup.enabled: false` in `.automa/config.yaml` turns it off ([Decision 052: Make every part of Cliewen configurable](../../../docs/decisions/052-everything-is-configurable.md)); the command then removes nothing and says so.
+- The report looks the same in every agent: text by default and `--json` for scripts, each listing what was removed and what was kept with a reason. It exits 0 either way, because Automa reports and guides ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md)).
+- Cleanup is on by default. `cleanup.enabled: false` in `.automa/config.yaml` turns it off ([Decision 052: Make every part of Cliewen configurable](../../../../docs/decisions/052-everything-is-configurable.md)); the command then removes nothing and says so.
 - The closure reference tells the agent to run `automa cleanup` after the push, or after the pull request is merged. OpenSpec's archive skill already reaches the closure reference, so no installed entry changes.
 
 ## Capabilities
