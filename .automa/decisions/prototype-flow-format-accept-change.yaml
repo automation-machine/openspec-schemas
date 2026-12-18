@@ -1,0 +1,40 @@
+version: 1
+id: prototype-flow-format-accept-change
+point: accept-change
+title: Accept the result of "Prototype the flow format"
+question: Accept this investigation and its recommendation?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes, marks milestone 6.0 delivered in the plan and cleans up the branch. Decision 057's amendment with the chosen format applies.
+  - id: request-changes
+    effect: The agent revises the investigation as you direct and asks again.
+  - id: reject
+    effect: The format stays open; the agent asks how to close the change.
+evidence:
+  - "Two flows written once each as statecharts in XState's machine format, as YAML on their own pages: OpenSpec's lifecycle (read-only) and the Delivery change flow with both judge control points, the push or pull-request branch and cleanup."
+  - Both load in XState 5.33.5; the generated Mermaid diagrams pass Automa's own Mermaid check (Mermaid 12.2.0) and show OpenSpec phases, Automa steps and judges with their settings.
+  - The read-only lifecycle matches the installed OpenSpec 2.4.1 workflow list; a new workflow, a removed workflow and a new OpenSpec version were each reported.
+  - Replaying four real changes from this repository followed the flow; a missing acceptance, an archive before acceptance and a missing plan approval were reported. The first replay of rename-to-automa found two transitions the definition had missed, asking the judge again after the plan or the result changed.
+  - "An independent /pr-review recommended approval with nonblocking issues; all five were fixed: later decision rounds now take their meaning from the previous answer (revise and request-changes replay as followed, checked with simulated answers), judge settings are drawn, the decisions index records the format, and the recommendation states that replays reach the last traced step."
+risks:
+  - Only steps that leave a trace can be checked; Git does not record when a push happened; a withdrawn request leaves no trace; reject and the pull-request branch were not tried; Discovery and Combined flows are not written yet.
+  - Whether Automa depends on XState or reads the format itself is left to the architecture in milestone 6.3.
+recommendation:
+  option: accept
+  reason: The format met the criteria, and writing the flow down already found a gap in the documented behavior before any code was written.
+subject:
+  change: prototype-flow-format
+  base: 491b242743ead915ce26c7ae18457a2ad9a2543a
+  candidate: 52e74a0b1206d363f273811f3065298705759caa
+  tree: 1cd7e6de7cb09d80889c56559fb37c6b3c33adad866d86bdaa100971eb6f02e3
+requested:
+  by: claude-code
+  at: "2026-12-18T20:48:32.253Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: Ja, jeg accepterer.
+  reason: The owner accepted the investigation and its recommendation of the flow format.
+  at: "2026-12-18T22:20:32.889Z"
+  request: sha256:968e7e0601f797fe0dd4b7de1fe5c8b73ef187fd4186526fdb00049c2be8bdd1
