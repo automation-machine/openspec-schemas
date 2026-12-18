@@ -14,7 +14,7 @@ The format met the five criteria in [the proposal](proposal.md), with one qualif
 
 [The investigation](investigation.md) records the commands, inputs and outcomes. Replaying `rename-to-automa` found that the first definition lacked two transitions the change flow guide describes, asking the judge again after the plan or the result changed. Writing a flow down and replaying real history therefore found a gap before any code was written.
 
-Remaining uncertainty, for 6.1 to 6.4: only steps that leave a trace can be checked; the `revise`, `request-changes` and `reject` paths were checked only with simulated answers; Git does not record when a push happened; a withdrawn decision request leaves no trace; the replay reports every event after the first violation; the pull-request branch, Discovery, Combined and other hosts were not exercised; and whether Automa depends on XState or reads the format itself is open.
+Remaining uncertainty, for 6.1 to 6.4: only steps that leave a trace can be checked; the `revise` and `request-changes` paths were checked only with simulated answers, and `reject` not at all; Git does not record when a push happened; a withdrawn decision request leaves no trace; the replay reports every event after the first violation; the pull-request branch, Discovery, Combined and other hosts were not exercised; and whether Automa depends on XState or reads the format itself is open.
 
 ## Consequences and follow-up
 

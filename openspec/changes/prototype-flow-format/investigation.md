@@ -42,7 +42,7 @@ Limits that 6.1 to 6.4 must address:
 - **Coarse events.** Only steps that leave a trace are checked: the plan, the two judges, the archive and the integration. Implementation commits and OpenSpec's verify phase leave no trace of their own, and cleanup none at all.
 - **The push time is unknown.** Git records that the archive commit is on `origin/main`, not when it got there, so the replay places the integration just after the archive.
 - **Withdrawn requests are invisible.** `decision withdraw` deletes the file, so a withdrawn round leaves no trace for the replay.
-- **Simulated answers only.** The `revise`, `request-changes` and `reject` paths were checked with simulated answers, not with real history.
+- **Simulated answers only.** The `revise` and `request-changes` paths were checked with simulated answers, not with real history, and `reject` was not tried.
 - **Follow-on reports.** After the first step out of order, the replay reports every later event too. A real check should name the first violation and summarize the rest.
 - **A runtime dependency.** The prototype loads XState from outside the repository. Whether Automa depends on XState, or reads the same format with a small interpreter of its own, is a choice for the architecture in 6.3.
 
