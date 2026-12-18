@@ -43,45 +43,48 @@ artifacts:
       project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
       planned files as planned paths until they exist instead of making broken
       links. Report the checks actually run and any unchecked link limits;
-      passing tests alone does not validate document links. Check documented
-      defaults, allowed inputs, and examples against the implementation and
-      accepted requirements. Exercise the examples and boundary values covered
-      by a claim; correct contradictions before finishing. Distinguish the
-      accepted contract from observed behavior on a particular runtime. Before
-      claiming that an input cannot work based on an implementation detail,
-      probe a relevant counterexample or state that the restriction is
-      unverified. Describe values at the boundary actually checked: producing
-      text does not establish its encoded bytes or downstream behavior. Name the
-      verification command actually run and what it establishes. Artifact
-      validation, installation health, test execution, and assertion review
-      check different things; do not substitute one result for another. For
-      unspecified inputs or unverified behavior, state the limit instead of
-      promising an outcome. Ground motivation and problem claims in the request,
-      inspected project sources, or observed results. Mark an unverified
-      hypothesis explicitly; do not turn plausible background knowledge into an
-      observed project problem. Before using universal claims such as \"never
-      starts with\", \"exactly one\", or \"no marker\", check supported caller
-      content that could already contain the character or pattern. Describe what
-      the operation adds or changes separately from content it must preserve. A
-      downstream benefit inferred from technical background remains a hypothesis
-      unless inspected evidence supports it; the request for an option is
-      sufficient motivation on its own. When a request only asks for an option
-      or capability, that request is sufficient motivation. Do not attribute
-      consumer failures, business needs, or other inferred reasons to the
-      requester. Label relevant technical background as unverified context
-      rather than as a reported project defect or the requester's stated reason.
-      Review clarity and brevity before finishing; do not impose a fixed word
-      limit. Before requesting a decision on a proposal, Decision Record, PR, or
-      handoff, check that an unfamiliar reader can understand the problem,
-      user-visible change, scope boundaries, and decision needed without the
-      conversation or implementation code. Remove repeated detail and use
-      descriptive links to supporting specs. Preserve required artifact
-      sections, requirements, acceptance criteria, and important exceptions.
-      Follow existing diagram settings; use a diagram with a short explanation
-      when clearer, without requiring one or repeating each step in prose. This
-      is agent review, not automatic proof of readability. Read
-      writing.humanizer (default auto; values auto, on, off). With off, skip
-      this policy and continue with baseline writing and independent host
+      passing tests alone does not validate document links. Outside
+      openspec/changes/, name an active change in plain text, such as
+      add-csv-export, and do not link into its folder: archive moves it. Link
+      specs and decision records instead. A link to an already archived change
+      is stable. Check documented defaults, allowed inputs, and examples against
+      the implementation and accepted requirements. Exercise the examples and
+      boundary values covered by a claim; correct contradictions before
+      finishing. Distinguish the accepted contract from observed behavior on a
+      particular runtime. Before claiming that an input cannot work based on an
+      implementation detail, probe a relevant counterexample or state that the
+      restriction is unverified. Describe values at the boundary actually
+      checked: producing text does not establish its encoded bytes or downstream
+      behavior. Name the verification command actually run and what it
+      establishes. Artifact validation, installation health, test execution, and
+      assertion review check different things; do not substitute one result for
+      another. For unspecified inputs or unverified behavior, state the limit
+      instead of promising an outcome. Ground motivation and problem claims in
+      the request, inspected project sources, or observed results. Mark an
+      unverified hypothesis explicitly; do not turn plausible background
+      knowledge into an observed project problem. Before using universal claims
+      such as \"never starts with\", \"exactly one\", or \"no marker\", check
+      supported caller content that could already contain the character or
+      pattern. Describe what the operation adds or changes separately from
+      content it must preserve. A downstream benefit inferred from technical
+      background remains a hypothesis unless inspected evidence supports it; the
+      request for an option is sufficient motivation on its own. When a request
+      only asks for an option or capability, that request is sufficient
+      motivation. Do not attribute consumer failures, business needs, or other
+      inferred reasons to the requester. Label relevant technical background as
+      unverified context rather than as a reported project defect or the
+      requester's stated reason. Review clarity and brevity before finishing; do
+      not impose a fixed word limit. Before requesting a decision on a proposal,
+      Decision Record, PR, or handoff, check that an unfamiliar reader can
+      understand the problem, user-visible change, scope boundaries, and
+      decision needed without the conversation or implementation code. Remove
+      repeated detail and use descriptive links to supporting specs. Preserve
+      required artifact sections, requirements, acceptance criteria, and
+      important exceptions. Follow existing diagram settings; use a diagram with
+      a short explanation when clearer, without requiring one or repeating each
+      step in prose. This is agent review, not automatic proof of readability.
+      Read writing.humanizer (default auto; values auto, on, off). With off,
+      skip this policy and continue with baseline writing and independent host
       requirements. Omit all Humanizer mentions from the handoff, including a
       note that it was disabled or skipped. Do not look for, invoke, or suggest
       installing the skill under this policy.  With auto or on, inspect the
@@ -340,45 +343,48 @@ artifacts:
       project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
       planned files as planned paths until they exist instead of making broken
       links. Report the checks actually run and any unchecked link limits;
-      passing tests alone does not validate document links. Check documented
-      defaults, allowed inputs, and examples against the implementation and
-      accepted requirements. Exercise the examples and boundary values covered
-      by a claim; correct contradictions before finishing. Distinguish the
-      accepted contract from observed behavior on a particular runtime. Before
-      claiming that an input cannot work based on an implementation detail,
-      probe a relevant counterexample or state that the restriction is
-      unverified. Describe values at the boundary actually checked: producing
-      text does not establish its encoded bytes or downstream behavior. Name the
-      verification command actually run and what it establishes. Artifact
-      validation, installation health, test execution, and assertion review
-      check different things; do not substitute one result for another. For
-      unspecified inputs or unverified behavior, state the limit instead of
-      promising an outcome. Ground motivation and problem claims in the request,
-      inspected project sources, or observed results. Mark an unverified
-      hypothesis explicitly; do not turn plausible background knowledge into an
-      observed project problem. Before using universal claims such as \"never
-      starts with\", \"exactly one\", or \"no marker\", check supported caller
-      content that could already contain the character or pattern. Describe what
-      the operation adds or changes separately from content it must preserve. A
-      downstream benefit inferred from technical background remains a hypothesis
-      unless inspected evidence supports it; the request for an option is
-      sufficient motivation on its own. When a request only asks for an option
-      or capability, that request is sufficient motivation. Do not attribute
-      consumer failures, business needs, or other inferred reasons to the
-      requester. Label relevant technical background as unverified context
-      rather than as a reported project defect or the requester's stated reason.
-      Review clarity and brevity before finishing; do not impose a fixed word
-      limit. Before requesting a decision on a proposal, Decision Record, PR, or
-      handoff, check that an unfamiliar reader can understand the problem,
-      user-visible change, scope boundaries, and decision needed without the
-      conversation or implementation code. Remove repeated detail and use
-      descriptive links to supporting specs. Preserve required artifact
-      sections, requirements, acceptance criteria, and important exceptions.
-      Follow existing diagram settings; use a diagram with a short explanation
-      when clearer, without requiring one or repeating each step in prose. This
-      is agent review, not automatic proof of readability. Read
-      writing.humanizer (default auto; values auto, on, off). With off, skip
-      this policy and continue with baseline writing and independent host
+      passing tests alone does not validate document links. Outside
+      openspec/changes/, name an active change in plain text, such as
+      add-csv-export, and do not link into its folder: archive moves it. Link
+      specs and decision records instead. A link to an already archived change
+      is stable. Check documented defaults, allowed inputs, and examples against
+      the implementation and accepted requirements. Exercise the examples and
+      boundary values covered by a claim; correct contradictions before
+      finishing. Distinguish the accepted contract from observed behavior on a
+      particular runtime. Before claiming that an input cannot work based on an
+      implementation detail, probe a relevant counterexample or state that the
+      restriction is unverified. Describe values at the boundary actually
+      checked: producing text does not establish its encoded bytes or downstream
+      behavior. Name the verification command actually run and what it
+      establishes. Artifact validation, installation health, test execution, and
+      assertion review check different things; do not substitute one result for
+      another. For unspecified inputs or unverified behavior, state the limit
+      instead of promising an outcome. Ground motivation and problem claims in
+      the request, inspected project sources, or observed results. Mark an
+      unverified hypothesis explicitly; do not turn plausible background
+      knowledge into an observed project problem. Before using universal claims
+      such as \"never starts with\", \"exactly one\", or \"no marker\", check
+      supported caller content that could already contain the character or
+      pattern. Describe what the operation adds or changes separately from
+      content it must preserve. A downstream benefit inferred from technical
+      background remains a hypothesis unless inspected evidence supports it; the
+      request for an option is sufficient motivation on its own. When a request
+      only asks for an option or capability, that request is sufficient
+      motivation. Do not attribute consumer failures, business needs, or other
+      inferred reasons to the requester. Label relevant technical background as
+      unverified context rather than as a reported project defect or the
+      requester's stated reason. Review clarity and brevity before finishing; do
+      not impose a fixed word limit. Before requesting a decision on a proposal,
+      Decision Record, PR, or handoff, check that an unfamiliar reader can
+      understand the problem, user-visible change, scope boundaries, and
+      decision needed without the conversation or implementation code. Remove
+      repeated detail and use descriptive links to supporting specs. Preserve
+      required artifact sections, requirements, acceptance criteria, and
+      important exceptions. Follow existing diagram settings; use a diagram with
+      a short explanation when clearer, without requiring one or repeating each
+      step in prose. This is agent review, not automatic proof of readability.
+      Read writing.humanizer (default auto; values auto, on, off). With off,
+      skip this policy and continue with baseline writing and independent host
       requirements. Omit all Humanizer mentions from the handoff, including a
       note that it was disabled or skipped. Do not look for, invoke, or suggest
       installing the skill under this policy.  With auto or on, inspect the
@@ -654,45 +660,48 @@ artifacts:
       project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
       planned files as planned paths until they exist instead of making broken
       links. Report the checks actually run and any unchecked link limits;
-      passing tests alone does not validate document links. Check documented
-      defaults, allowed inputs, and examples against the implementation and
-      accepted requirements. Exercise the examples and boundary values covered
-      by a claim; correct contradictions before finishing. Distinguish the
-      accepted contract from observed behavior on a particular runtime. Before
-      claiming that an input cannot work based on an implementation detail,
-      probe a relevant counterexample or state that the restriction is
-      unverified. Describe values at the boundary actually checked: producing
-      text does not establish its encoded bytes or downstream behavior. Name the
-      verification command actually run and what it establishes. Artifact
-      validation, installation health, test execution, and assertion review
-      check different things; do not substitute one result for another. For
-      unspecified inputs or unverified behavior, state the limit instead of
-      promising an outcome. Ground motivation and problem claims in the request,
-      inspected project sources, or observed results. Mark an unverified
-      hypothesis explicitly; do not turn plausible background knowledge into an
-      observed project problem. Before using universal claims such as \"never
-      starts with\", \"exactly one\", or \"no marker\", check supported caller
-      content that could already contain the character or pattern. Describe what
-      the operation adds or changes separately from content it must preserve. A
-      downstream benefit inferred from technical background remains a hypothesis
-      unless inspected evidence supports it; the request for an option is
-      sufficient motivation on its own. When a request only asks for an option
-      or capability, that request is sufficient motivation. Do not attribute
-      consumer failures, business needs, or other inferred reasons to the
-      requester. Label relevant technical background as unverified context
-      rather than as a reported project defect or the requester's stated reason.
-      Review clarity and brevity before finishing; do not impose a fixed word
-      limit. Before requesting a decision on a proposal, Decision Record, PR, or
-      handoff, check that an unfamiliar reader can understand the problem,
-      user-visible change, scope boundaries, and decision needed without the
-      conversation or implementation code. Remove repeated detail and use
-      descriptive links to supporting specs. Preserve required artifact
-      sections, requirements, acceptance criteria, and important exceptions.
-      Follow existing diagram settings; use a diagram with a short explanation
-      when clearer, without requiring one or repeating each step in prose. This
-      is agent review, not automatic proof of readability. Read
-      writing.humanizer (default auto; values auto, on, off). With off, skip
-      this policy and continue with baseline writing and independent host
+      passing tests alone does not validate document links. Outside
+      openspec/changes/, name an active change in plain text, such as
+      add-csv-export, and do not link into its folder: archive moves it. Link
+      specs and decision records instead. A link to an already archived change
+      is stable. Check documented defaults, allowed inputs, and examples against
+      the implementation and accepted requirements. Exercise the examples and
+      boundary values covered by a claim; correct contradictions before
+      finishing. Distinguish the accepted contract from observed behavior on a
+      particular runtime. Before claiming that an input cannot work based on an
+      implementation detail, probe a relevant counterexample or state that the
+      restriction is unverified. Describe values at the boundary actually
+      checked: producing text does not establish its encoded bytes or downstream
+      behavior. Name the verification command actually run and what it
+      establishes. Artifact validation, installation health, test execution, and
+      assertion review check different things; do not substitute one result for
+      another. For unspecified inputs or unverified behavior, state the limit
+      instead of promising an outcome. Ground motivation and problem claims in
+      the request, inspected project sources, or observed results. Mark an
+      unverified hypothesis explicitly; do not turn plausible background
+      knowledge into an observed project problem. Before using universal claims
+      such as \"never starts with\", \"exactly one\", or \"no marker\", check
+      supported caller content that could already contain the character or
+      pattern. Describe what the operation adds or changes separately from
+      content it must preserve. A downstream benefit inferred from technical
+      background remains a hypothesis unless inspected evidence supports it; the
+      request for an option is sufficient motivation on its own. When a request
+      only asks for an option or capability, that request is sufficient
+      motivation. Do not attribute consumer failures, business needs, or other
+      inferred reasons to the requester. Label relevant technical background as
+      unverified context rather than as a reported project defect or the
+      requester's stated reason. Review clarity and brevity before finishing; do
+      not impose a fixed word limit. Before requesting a decision on a proposal,
+      Decision Record, PR, or handoff, check that an unfamiliar reader can
+      understand the problem, user-visible change, scope boundaries, and
+      decision needed without the conversation or implementation code. Remove
+      repeated detail and use descriptive links to supporting specs. Preserve
+      required artifact sections, requirements, acceptance criteria, and
+      important exceptions. Follow existing diagram settings; use a diagram with
+      a short explanation when clearer, without requiring one or repeating each
+      step in prose. This is agent review, not automatic proof of readability.
+      Read writing.humanizer (default auto; values auto, on, off). With off,
+      skip this policy and continue with baseline writing and independent host
       requirements. Omit all Humanizer mentions from the handoff, including a
       note that it was disabled or skipped. Do not look for, invoke, or suggest
       installing the skill under this policy.  With auto or on, inspect the
@@ -962,45 +971,48 @@ artifacts:
       project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
       planned files as planned paths until they exist instead of making broken
       links. Report the checks actually run and any unchecked link limits;
-      passing tests alone does not validate document links. Check documented
-      defaults, allowed inputs, and examples against the implementation and
-      accepted requirements. Exercise the examples and boundary values covered
-      by a claim; correct contradictions before finishing. Distinguish the
-      accepted contract from observed behavior on a particular runtime. Before
-      claiming that an input cannot work based on an implementation detail,
-      probe a relevant counterexample or state that the restriction is
-      unverified. Describe values at the boundary actually checked: producing
-      text does not establish its encoded bytes or downstream behavior. Name the
-      verification command actually run and what it establishes. Artifact
-      validation, installation health, test execution, and assertion review
-      check different things; do not substitute one result for another. For
-      unspecified inputs or unverified behavior, state the limit instead of
-      promising an outcome. Ground motivation and problem claims in the request,
-      inspected project sources, or observed results. Mark an unverified
-      hypothesis explicitly; do not turn plausible background knowledge into an
-      observed project problem. Before using universal claims such as \"never
-      starts with\", \"exactly one\", or \"no marker\", check supported caller
-      content that could already contain the character or pattern. Describe what
-      the operation adds or changes separately from content it must preserve. A
-      downstream benefit inferred from technical background remains a hypothesis
-      unless inspected evidence supports it; the request for an option is
-      sufficient motivation on its own. When a request only asks for an option
-      or capability, that request is sufficient motivation. Do not attribute
-      consumer failures, business needs, or other inferred reasons to the
-      requester. Label relevant technical background as unverified context
-      rather than as a reported project defect or the requester's stated reason.
-      Review clarity and brevity before finishing; do not impose a fixed word
-      limit. Before requesting a decision on a proposal, Decision Record, PR, or
-      handoff, check that an unfamiliar reader can understand the problem,
-      user-visible change, scope boundaries, and decision needed without the
-      conversation or implementation code. Remove repeated detail and use
-      descriptive links to supporting specs. Preserve required artifact
-      sections, requirements, acceptance criteria, and important exceptions.
-      Follow existing diagram settings; use a diagram with a short explanation
-      when clearer, without requiring one or repeating each step in prose. This
-      is agent review, not automatic proof of readability. Read
-      writing.humanizer (default auto; values auto, on, off). With off, skip
-      this policy and continue with baseline writing and independent host
+      passing tests alone does not validate document links. Outside
+      openspec/changes/, name an active change in plain text, such as
+      add-csv-export, and do not link into its folder: archive moves it. Link
+      specs and decision records instead. A link to an already archived change
+      is stable. Check documented defaults, allowed inputs, and examples against
+      the implementation and accepted requirements. Exercise the examples and
+      boundary values covered by a claim; correct contradictions before
+      finishing. Distinguish the accepted contract from observed behavior on a
+      particular runtime. Before claiming that an input cannot work based on an
+      implementation detail, probe a relevant counterexample or state that the
+      restriction is unverified. Describe values at the boundary actually
+      checked: producing text does not establish its encoded bytes or downstream
+      behavior. Name the verification command actually run and what it
+      establishes. Artifact validation, installation health, test execution, and
+      assertion review check different things; do not substitute one result for
+      another. For unspecified inputs or unverified behavior, state the limit
+      instead of promising an outcome. Ground motivation and problem claims in
+      the request, inspected project sources, or observed results. Mark an
+      unverified hypothesis explicitly; do not turn plausible background
+      knowledge into an observed project problem. Before using universal claims
+      such as \"never starts with\", \"exactly one\", or \"no marker\", check
+      supported caller content that could already contain the character or
+      pattern. Describe what the operation adds or changes separately from
+      content it must preserve. A downstream benefit inferred from technical
+      background remains a hypothesis unless inspected evidence supports it; the
+      request for an option is sufficient motivation on its own. When a request
+      only asks for an option or capability, that request is sufficient
+      motivation. Do not attribute consumer failures, business needs, or other
+      inferred reasons to the requester. Label relevant technical background as
+      unverified context rather than as a reported project defect or the
+      requester's stated reason. Review clarity and brevity before finishing; do
+      not impose a fixed word limit. Before requesting a decision on a proposal,
+      Decision Record, PR, or handoff, check that an unfamiliar reader can
+      understand the problem, user-visible change, scope boundaries, and
+      decision needed without the conversation or implementation code. Remove
+      repeated detail and use descriptive links to supporting specs. Preserve
+      required artifact sections, requirements, acceptance criteria, and
+      important exceptions. Follow existing diagram settings; use a diagram with
+      a short explanation when clearer, without requiring one or repeating each
+      step in prose. This is agent review, not automatic proof of readability.
+      Read writing.humanizer (default auto; values auto, on, off). With off,
+      skip this policy and continue with baseline writing and independent host
       requirements. Omit all Humanizer mentions from the handoff, including a
       note that it was disabled or skipped. Do not look for, invoke, or suggest
       installing the skill under this policy.  With auto or on, inspect the
@@ -1277,45 +1289,48 @@ artifacts:
       project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
       planned files as planned paths until they exist instead of making broken
       links. Report the checks actually run and any unchecked link limits;
-      passing tests alone does not validate document links. Check documented
-      defaults, allowed inputs, and examples against the implementation and
-      accepted requirements. Exercise the examples and boundary values covered
-      by a claim; correct contradictions before finishing. Distinguish the
-      accepted contract from observed behavior on a particular runtime. Before
-      claiming that an input cannot work based on an implementation detail,
-      probe a relevant counterexample or state that the restriction is
-      unverified. Describe values at the boundary actually checked: producing
-      text does not establish its encoded bytes or downstream behavior. Name the
-      verification command actually run and what it establishes. Artifact
-      validation, installation health, test execution, and assertion review
-      check different things; do not substitute one result for another. For
-      unspecified inputs or unverified behavior, state the limit instead of
-      promising an outcome. Ground motivation and problem claims in the request,
-      inspected project sources, or observed results. Mark an unverified
-      hypothesis explicitly; do not turn plausible background knowledge into an
-      observed project problem. Before using universal claims such as \"never
-      starts with\", \"exactly one\", or \"no marker\", check supported caller
-      content that could already contain the character or pattern. Describe what
-      the operation adds or changes separately from content it must preserve. A
-      downstream benefit inferred from technical background remains a hypothesis
-      unless inspected evidence supports it; the request for an option is
-      sufficient motivation on its own. When a request only asks for an option
-      or capability, that request is sufficient motivation. Do not attribute
-      consumer failures, business needs, or other inferred reasons to the
-      requester. Label relevant technical background as unverified context
-      rather than as a reported project defect or the requester's stated reason.
-      Review clarity and brevity before finishing; do not impose a fixed word
-      limit. Before requesting a decision on a proposal, Decision Record, PR, or
-      handoff, check that an unfamiliar reader can understand the problem,
-      user-visible change, scope boundaries, and decision needed without the
-      conversation or implementation code. Remove repeated detail and use
-      descriptive links to supporting specs. Preserve required artifact
-      sections, requirements, acceptance criteria, and important exceptions.
-      Follow existing diagram settings; use a diagram with a short explanation
-      when clearer, without requiring one or repeating each step in prose. This
-      is agent review, not automatic proof of readability. Read
-      writing.humanizer (default auto; values auto, on, off). With off, skip
-      this policy and continue with baseline writing and independent host
+      passing tests alone does not validate document links. Outside
+      openspec/changes/, name an active change in plain text, such as
+      add-csv-export, and do not link into its folder: archive moves it. Link
+      specs and decision records instead. A link to an already archived change
+      is stable. Check documented defaults, allowed inputs, and examples against
+      the implementation and accepted requirements. Exercise the examples and
+      boundary values covered by a claim; correct contradictions before
+      finishing. Distinguish the accepted contract from observed behavior on a
+      particular runtime. Before claiming that an input cannot work based on an
+      implementation detail, probe a relevant counterexample or state that the
+      restriction is unverified. Describe values at the boundary actually
+      checked: producing text does not establish its encoded bytes or downstream
+      behavior. Name the verification command actually run and what it
+      establishes. Artifact validation, installation health, test execution, and
+      assertion review check different things; do not substitute one result for
+      another. For unspecified inputs or unverified behavior, state the limit
+      instead of promising an outcome. Ground motivation and problem claims in
+      the request, inspected project sources, or observed results. Mark an
+      unverified hypothesis explicitly; do not turn plausible background
+      knowledge into an observed project problem. Before using universal claims
+      such as \"never starts with\", \"exactly one\", or \"no marker\", check
+      supported caller content that could already contain the character or
+      pattern. Describe what the operation adds or changes separately from
+      content it must preserve. A downstream benefit inferred from technical
+      background remains a hypothesis unless inspected evidence supports it; the
+      request for an option is sufficient motivation on its own. When a request
+      only asks for an option or capability, that request is sufficient
+      motivation. Do not attribute consumer failures, business needs, or other
+      inferred reasons to the requester. Label relevant technical background as
+      unverified context rather than as a reported project defect or the
+      requester's stated reason. Review clarity and brevity before finishing; do
+      not impose a fixed word limit. Before requesting a decision on a proposal,
+      Decision Record, PR, or handoff, check that an unfamiliar reader can
+      understand the problem, user-visible change, scope boundaries, and
+      decision needed without the conversation or implementation code. Remove
+      repeated detail and use descriptive links to supporting specs. Preserve
+      required artifact sections, requirements, acceptance criteria, and
+      important exceptions. Follow existing diagram settings; use a diagram with
+      a short explanation when clearer, without requiring one or repeating each
+      step in prose. This is agent review, not automatic proof of readability.
+      Read writing.humanizer (default auto; values auto, on, off). With off,
+      skip this policy and continue with baseline writing and independent host
       requirements. Omit all Humanizer mentions from the handoff, including a
       note that it was disabled or skipped. Do not look for, invoke, or suggest
       installing the skill under this policy.  With auto or on, inspect the
@@ -1668,7 +1683,10 @@ apply:
     project-root docs/ with ../../../docs/, not ../../../../docs/. Describe
     planned files as planned paths until they exist instead of making broken
     links. Report the checks actually run and any unchecked link limits; passing
-    tests alone does not validate document links. Check documented defaults,
+    tests alone does not validate document links. Outside openspec/changes/,
+    name an active change in plain text, such as add-csv-export, and do not link
+    into its folder: archive moves it. Link specs and decision records instead.
+    A link to an already archived change is stable. Check documented defaults,
     allowed inputs, and examples against the implementation and accepted
     requirements. Exercise the examples and boundary values covered by a claim;
     correct contradictions before finishing. Distinguish the accepted contract
