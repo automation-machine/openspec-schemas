@@ -43,4 +43,4 @@ The owner accepted this on December 11, 2026, together with the plan for milesto
 - Combined asks for plan approval after `tasks.md` instead of after `decision.md`. Both schemas allocate acceptance criteria IDs when specs are written; the Combined-only rule that held them back until approval is removed. The `status:` line in `decision.md` repeats the queue's answer, so setting it does not make the approval stale. The owner chose this simpler variant on December 11, 2026, while milestone 2 was implemented.
 - The user chooses step-by-step or fast-forward planning in OpenSpec, not in Cliewen.
 - Whether this rule is followed is an agent and review responsibility for now. A check that compares Cliewen's settings with OpenSpec's is possible later.
-- Configurable flows remain out of scope for now, as in Decision 038. Allowing them needs a new decision.
+- Configurable flows remain out of scope for now, as in Decision 038. Allowing them needs a new decision. [Decision 057: Make flows the backbone of Automa](057-flows-are-the-backbone-of-automa.md) allows them on December 18, 2026.

@@ -1,0 +1,30 @@
+---
+type: decision
+category: product
+status: accepted
+---
+# Make flows the backbone of Automa
+
+## Context
+
+Automa serves spec-driven development, where a person judges each change, and an AI software factory, where a judge agent can take that role. Everything a factory automates is a workflow. Today each Automa flow is spread over three places: text in the schema instructions, decision points in the CLI, and diagrams drawn by hand in the guide. None of them is the source, so they can drift apart.
+
+[Decision 042: Let the OpenSpec lifecycle govern every flow](042-flows-follow-the-openspec-lifecycle.md) kept flows fixed in code and left configurable flows out of scope until a new decision.
+
+## Decision
+
+The owner decided on December 18, 2026:
+
+- **Flows are the backbone and the common language of Automa.** Like a CI pipeline, a flow is a fixed route that everyone can see and follow. Extending Automa means changing its flows, and people describe Automa in terms of its flows.
+- **Each flow is defined once, in one place.** The definition is semantic and readable without Automa. The documentation, including Mermaid diagrams, and the code are derived from it. The flows and their documentation decide what the code does, not the other way round.
+- **OpenSpec's lifecycle is a read-only flow.** Automa does not control it. Automa describes it as a flow and attaches its own steps only at OpenSpec's phases and extension points, as Decision 042 requires.
+- **Configuration chooses branches and turns steps on or off.** Judges are control points in a flow. In spec-driven development a person is the judge; in a factory a judge agent can be. The decision record is the same either way.
+- **Automa can verify that a flow was followed.** It checks the traces that the steps leave, such as decision records, the archive commit and the integration. Each step states whether it leaves a trace or is guidance only.
+- **Prefer an existing standard for the definitions.** The recommended candidate is a statechart in XState's machine format, written as YAML. It descends from the W3C SCXML standard, exports to Mermaid, and has a `meta` field for Automa's own concepts such as judge, setting and trace. A prototype with OpenSpec's lifecycle and the change flow decides the format, and its result amends this record.
+
+## Consequences
+
+- This allows configurable flows, which Decision 042 left out of scope. The rest of Decision 042 stands: OpenSpec owns its phases, and Automa adds no setting that OpenSpec already has.
+- Milestone 6 of [the change engine plan](../plans/change-engine.md) becomes the work that makes flows the backbone. It starts with the prototype.
+- `decision check`, which checks that acceptance came before integration, becomes one case of checking that a flow was followed.
+- Later, an agent may propose a better flow from what projects have learned. Such a proposal is a change to a flow, which a judge accepts like any other change. This is a direction for the future and not planned work.
