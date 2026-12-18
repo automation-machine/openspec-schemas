@@ -28,3 +28,9 @@ The owner decided on December 18, 2026:
 - Milestone 6 of [the change engine plan](../plans/change-engine.md) becomes the work that makes flows the backbone. It starts with the prototype.
 - `decision check`, which checks that acceptance came before integration, becomes one case of checking that a flow was followed.
 - Later, an agent may propose a better flow from what projects have learned. Such a proposal is a change to a flow, which a judge accepts like any other change. This is a direction for the future and not planned work.
+
+## Amendment: the format
+
+The investigation `prototype-flow-format` chose the format on December 18, 2026, and it applies once the owner accepts that change. A flow is a statechart in XState's machine format, written as YAML in a `yaml flow` block on the flow's own page, with the Mermaid diagram generated onto the same page. The prototype loaded OpenSpec's lifecycle and the change flow in XState 5, generated diagrams that passed Automa's Mermaid check, noticed simulated changes in OpenSpec's workflows, and replayed four real changes from this repository, reporting simulated steps out of order. Replaying real history also found two transitions the first change flow had missed, which shows why each flow is replayed as part of its review.
+
+Open for the architecture in milestone 6.3: whether Automa depends on XState or reads the format itself, and how a check handles steps without a trace, an unknown push time and withdrawn requests.
