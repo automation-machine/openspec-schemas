@@ -16,5 +16,5 @@
 
 ## Workflow follow-up
 
-- [ ] 3.1 When the result is verified, request `accept-change` once from this branch; after `accept`, archive, merge to `main`, push and clean up with the new command.
+- [x] 3.1 When the result is verified, request `accept-change` once from this branch; after `accept`, archive, merge to `main`, push and clean up with the new command.
 - [ ] 3.2 After the push, mark milestone 12 delivered in `docs/plans/change-engine.md` as direct work; it links to the archived change, which does not exist before archive.

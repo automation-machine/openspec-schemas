@@ -1,0 +1,42 @@
+version: 1
+id: clean-up-after-closure-accept-change
+point: accept-change
+title: Accept the result of "Clean up after closure"
+question: Accept this result for integration into main?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes, then marks milestone 12 delivered in the plan and cleans up this branch with the new command. Decision 056 stays proposed until you accept it separately.
+  - id: request-changes
+    effect: The agent revises the result as you direct and asks again.
+  - id: reject
+    effect: The change is not integrated; the agent asks how to close it.
+evidence:
+  - "automa cleanup BRANCH [--dry-run] [--json] removes a change's worktree and its local and remote branch when the branch is merged into origin/main (or its GitHub pull request was merged into main with the same tip) and the worktree has no uncommitted or untracked files. Otherwise it removes nothing and says what is in the way. It never removes main or the checkout it runs in, reports the same text or JSON in every agent, exits 0 when it keeps work, and cleanup.enabled: false turns it off. closure.md and acceptance.md tell the agent to run it from the main checkout after the push or the merge and show its output unchanged."
+  - "npm test: 421 of 421 pass. CLEAN-001 to CLEAN-007 have passing evidence; check passes for the change; more than 25 controlled faults were each caught by the intended test. openspec validate --strict and docs check pass."
+  - Three agent trials with Claude Code in a project with worktrees (docs/testing/cleanup-agent-001.md). The first two found two defects the tests had missed, both fixed. The third passed an independent review on all six criteria.
+  - "An independent /pr-review of the committed branch found one decision, two recommended fixes and five nits. Fixed: the remote branch is found by its exact ref (a branch such as abc/add-feature was checked and could be deleted in place of add-feature), a pull request counts only when merged into the integration branch, the remote branch is deleted with a lease on the checked tip, a folder that still holds entries is not called empty, the docs say ignored files go with the worktree, and tasks 2.1, 2.2 and the plan-mark task were corrected. Each fix except the lease has a test that fails without it."
+  - "The review's decision was how to show three choices made after the plan was approved. Following Decision 050, they are recorded as Decision 056, proposed for you to accept: remove a remote branch only when the integration branch holds all its commits and it is still at the checked commit; continue past a locked worktree folder; count a pull request only when merged into the integration branch. Usage errors exit 2 like every Automa command and need no record."
+risks:
+  - Decision 056 is proposed, not accepted. The approved design.md still says the remote branch must equal the local tip, that a locked folder is kept, and that usage errors exit 1; the archived design will therefore differ from the shipped behavior until you accept the record.
+  - Only Claude Code with claude-opus-5-5 on Windows, one attempt per candidate; the first two attempts were not independently reviewed. The code fixes after the third trial and the pr-review are covered by tests but were not trialed again.
+  - The lease on the remote delete is not covered by a test, because the race it guards against cannot be reproduced reliably. A squash-merged pull request is recognized through gh and was tested with a fake GitHub host, not with agents.
+  - "Not part of this change: decision check allows any edit under openspec/specs/ after acceptance, so an agent's unreviewed wording can reach main."
+recommendation:
+  option: accept
+  reason: The command removes only what it can prove is finished, an agent exercised it end to end, an independent review passed the third trial, and the independent code review's findings are fixed and tested.
+subject:
+  change: clean-up-after-closure
+  base: 532a9ec2e47b4676d7f7023e063f81d656ee816b
+  candidate: faa79d846de73c217cd490c181f8d44cbc85cedb
+  tree: 42ed0821f26787bdef74a20848ac21375a4278864696a5896493259e8a000434
+requested:
+  by: claude-code
+  at: "2026-12-18T19:15:39.849Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja
+  reason: The owner accepted the result and said yes to also accepting Decision 056.
+  at: "2026-12-18T19:17:16.807Z"
+  request: sha256:3f591be3a8677998ed1e600b8f2fce691e734c13ecce306ebf65d94d21513a25
