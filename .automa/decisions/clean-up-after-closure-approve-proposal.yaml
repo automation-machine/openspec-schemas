@@ -1,0 +1,41 @@
+version: 1
+id: clean-up-after-closure-approve-proposal
+point: approve-proposal
+title: Approve the plan "Clean up after closure"
+question: Approve this plan for implementation?
+options:
+  - id: approve
+    effect: Implementation starts with tasks 1.1 to 3.1, including a targeted agent trial with an independent review.
+  - id: revise
+    effect: The agent changes the plan as you direct and asks again.
+evidence:
+  - "The plan delivers milestone 12 as you set it on December 17, 2026: after archive and integration, the worktree and the local and remote branch of the change are removed, only when the branch is merged and the worktree has no uncommitted or untracked files, with a setting to turn it off and one report in every agent (Decisions 052 and 053)."
+  - One new command, automa cleanup [BRANCH] [--dry-run] [--json], does the work; closure.md and acceptance.md only tell the agent to run it and show the output unchanged. No installed OpenSpec entry changes and nothing new is written to .automa/config.yaml.
+  - The change is valid in openspec validate --strict; its 7 scenarios have acceptance IDs CLEAN-001 to CLEAN-007 and test types.
+risks:
+  - "Design choice: a branch counts as merged only when its tip is on origin/<integration>, or GitHub reports its pull request merged with exactly that tip. A pull request squash-merged on another host keeps its branch, and the report says so."
+  - "Design choice: if the worktree is not clean, nothing is removed for that branch, not even the branch, so no work is left half-removed."
+  - "Design choice: the command exits 0 when it keeps work, because Automa reports and guides (Decision 047); a project that wants a failure sets its own rule."
+  - On Windows a process that still uses a worktree folder can make removal fail; the report then lists the folder as kept with the error.
+recommendation:
+  option: approve
+  reason: It removes only provably finished work, reports what it kept, and fixes the leftover problem for every agent with one small command.
+subject:
+  name: clean-up-after-closure
+  baseline: 09e599a0f68726ff40d321713b22af5173d5110c
+  paths:
+    openspec/changes/clean-up-after-closure/design.md: sha256:b0d989f0c301cf7c504a4380da1416733d395bee0f244e703dfdd57364d63b79
+    openspec/changes/clean-up-after-closure/proposal.md: sha256:9c6379f413ae7463e80835043aac4e3eeeaf7af31a725943caea30cfa71dd360
+    openspec/changes/clean-up-after-closure/specs/closure-cleanup/spec.md: sha256:2f7540633086e52e8539cb8f59f8a8935d8c5608509c54d2a7c3fe3afdfd8600
+    openspec/changes/clean-up-after-closure/tasks.md: sha256:d5c2ee738c107d5f7b69217e2efea39a913909d32d1c0300ea835f1df0d8666a
+requested:
+  by: claude-code
+  at: "2026-12-18T15:38:09.343Z"
+answer:
+  option: approve
+  by: Flemming N. Larsen
+  via: agent
+  statement: Jeg godkender din plan.
+  reason: The owner approved the plan.
+  at: "2026-12-18T15:46:33.606Z"
+  request: sha256:2b356e0c5240433af6defcddf9aa5b80a47b0b5d332bdb1a092cd3fe80912b3e
