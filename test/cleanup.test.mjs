@@ -231,16 +231,29 @@ test('cleanup.enabled false removes nothing and says so [CLEAN-006] [Test-type: 
   assert.deepEqual(branches(r.main).sort(), ['add-feature', 'main']);
 });
 
-test('a remote branch that moved after the merge keeps everything [CLEAN-003] [Test-type: Integration] [Case: remote-moved] [Coverage: boundary]', t => {
+test('a remote branch with commits that are not merged keeps everything [CLEAN-003] [Test-type: Integration] [Case: remote-moved] [Coverage: boundary]', t => {
   const r = repository(t), tree = r.change('add-feature');
   r.mergeAndPush('add-feature');
-  // Someone pushed more work to the branch on origin after it was merged.
-  git(r.main, 'push', '-q', 'origin', 'main:refs/heads/add-feature');
+  // Someone pushed more work to the branch on origin after it was merged; this checkout does not have it.
+  commit(tree, 'more.txt', 'more\n', 'More work');
+  git(tree, 'push', '-q', 'origin', 'add-feature');
+  git(tree, 'reset', '-q', '--hard', 'HEAD~1');
   const result = r.run('add-feature');
   assert.deepEqual(result.report.removed, []);
-  assert.match(result.report.kept[0].reason, /^origin\/add-feature is at [0-9a-f]{7}, not at the merged tip [0-9a-f]{7}; nothing was removed$/);
+  assert.match(result.report.kept[0].reason, /^origin\/add-feature is at [0-9a-f]{7}, which has commits that are not part of origin\/main; nothing was removed$/);
   assert.equal(fs.existsSync(tree), true);
   assert.deepEqual(branches(r.main).sort(), ['add-feature', 'main']);
+});
+
+test('a remote branch that is behind the merged tip is removed [CLEAN-001] [Test-type: Integration] [Case: remote-behind] [Coverage: boundary]', t => {
+  const r = repository(t), tree = r.change('add-feature');
+  // The branch gained a commit that was never pushed to it, then main took the branch as it was.
+  commit(tree, 'later.txt', 'later\n', 'Acceptance and archive');
+  r.mergeAndPush('add-feature');
+  assert.notEqual(git(r.origin, 'rev-parse', 'add-feature'), git(r.main, 'rev-parse', 'add-feature'));
+  const result = r.run('add-feature');
+  assert.deepEqual(kinds(result.report.removed), [`worktree:${tree.replace(/\\/g, '/')}`, 'local-branch:add-feature', 'remote-branch:origin/add-feature']);
+  assert.deepEqual(remoteBranches(r.origin), ['main']);
 });
 
 test('more than one branch name is a usage error and changes nothing [CLEAN-005] [Test-type: Integration] [Case: bad-usage] [Coverage: negative]', t => {

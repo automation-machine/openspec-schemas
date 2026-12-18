@@ -31,12 +31,12 @@ inputs:
   openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
   openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
   openspec/specs/work-scoping/spec.md: f7b0c88d290006350ea722ee42a2e4080cf32f4a3357d8aed9559e0ae0c7bae5
-  schemas/base/instructions/acceptance.md: a5e1e3ee968ad52ace992cfbdfe8b89095a5b484800815a9569d6fd2b118e529
-  schemas/base/instructions/closure.md: 538ddadbda95049453e416b36192fee755e9db634712c1dbdd89ed186b5a51d5
-  src/cleanup.ts: 9a25796316b836c545d7b73c30736cba5495d50c2510e5d71da5cf35e405bf43
+  schemas/base/instructions/acceptance.md: fc9449f2a0126cd631e0819bcbdd3dbf8f9f058cc09214da92b42d169cfc341d
+  schemas/base/instructions/closure.md: bd07c88ed40923dbfecfb4d83d3d99f6b6fc39e013481d6319c6bd070c1d5594
+  src/cleanup.ts: c2bdac292b8427156a30d4ed56aa76b2b2588a30e394615fcc1f9b84797faf17
   src/cli.ts: 1188d617b9ae40ff4f8a579d8f6f25e1f7b998a51f7331edc51dd839e2daee55
   src/core.ts: 1db03a51490920de2999a13b87a465744c6b1601d0e48dcf745e7d789dfe74c1
-  test/cleanup.test.mjs: 34c0cb30ed63ff2076ca005c1dc2ef5e0df7f8c1995863fa044f8961b5bdc420
+  test/cleanup.test.mjs: c92d009b4aa49c915f4990fcbc7afdb2928f1c3688c2f024bfa2d863389b4778
   test/closure.test.mjs: 178e52e50e5d97b7ab63f80b5f80fc79cb3c390818e051f0da87684dfaacfeee
 effectiveness:
 - scenario: CLEAN-001
@@ -97,6 +97,26 @@ effectiveness:
   - \[CLEAN-001\]
   - test/cleanup.test.mjs
   observation: The remote-gone case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-001
+  cases:
+  - remote-behind
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A remote branch that is behind the merged tip is removed with the rest.
+  defect: Require the remote branch tip to equal the local tip exactly, as before the agent trial.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-001\]
+  - test/cleanup.test.mjs
+  observation: The remote-behind case failed on its assertion; restoring the source made every test in the file pass again.
   failureKind: behavior
   status: reviewed
 - scenario: CLEAN-002
@@ -187,8 +207,8 @@ effectiveness:
   sourceFiles:
   - src/cleanup.ts
   method: controlled-fault
-  assertion: A remote branch that moved after the merge keeps everything.
-  defect: Delete the remote branch without comparing its tip with the merged tip.
+  assertion: A remote branch with commits that are not part of the integration branch keeps everything.
+  defect: Delete the remote branch without checking that its tip is part of the integration branch.
   command:
   - node
   - --test

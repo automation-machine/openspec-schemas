@@ -95,7 +95,12 @@ export function cleanup(root: string, branchArgument: string | undefined, option
     if (files.length) return keep('worktree', linked.path, `has uncommitted or untracked files: ${files.slice(0, 3).map(l => l.slice(3)).join(', ')}${files.length > 3 ? `, and ${files.length - 3} more` : ''}`);
   }
   const remote = first(git(root, ['ls-remote', '--heads', 'origin', branch]).stdout).split(/\s+/)[0];
-  if (remote && remote !== tip) return keep('remote-branch', `origin/${branch}`, `origin/${branch} is at ${remote.slice(0, 7)}, not at the merged tip ${tip.slice(0, 7)}; nothing was removed`);
+  // The remote branch may be behind the merged tip, such as when the acceptance and archive commits
+  // were never pushed to it. That loses nothing, because every commit is already on the integration
+  // branch. Commits that are not there stay, so someone else's pushed work is never deleted.
+  if (remote && remote !== tip && git(root, ['merge-base', '--is-ancestor', remote, `refs/remotes/origin/${integration}`]).status !== 0) {
+    return keep('remote-branch', `origin/${branch}`, `origin/${branch} is at ${remote.slice(0, 7)}, which has commits that are not part of origin/${integration}; nothing was removed`);
+  }
 
   const remove = (kind: CleanupEntry['kind'], name: string, run: () => {status: number; stderr: string}): boolean => {
     if (options.dryRun) { report.removed.push({kind, name}); return true; }

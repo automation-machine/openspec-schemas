@@ -142,7 +142,7 @@ A branch is finished when its tip is part of `origin/main`, or when GitHub repor
 | `has uncommitted or untracked files: ...` | The worktree holds work that Git would lose. The first three files are named. |
 | `this is the checkout the command runs in` | Switch to `main`, or run the command from the main checkout. |
 | `main is the integration branch` | The integration branch is never removed. |
-| `origin/BRANCH is at ..., not at the merged tip` | Someone pushed more commits to the remote branch after the merge. |
+| `origin/BRANCH is at ..., which has commits that are not part of origin/main` | Someone pushed commits to the remote branch that were never merged. A remote branch that is only behind the merged tip is removed. |
 
 The text report lists what was removed, what was already gone on `origin` and what was kept with the reason. `--json` prints the same as `removed`, `gone`, `kept` and `notes`. `--dry-run` lists what it would remove and removes nothing. The command exits 0 when it keeps work or when cleanup is turned off, and 2 for a usage error such as an unknown branch. [Turn cleanup off](../configuration.md#cleanup-after-closure) with `cleanup.enabled: false`.
 
