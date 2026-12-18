@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change clean-up-after-closure. Update Purpose after archive.
+Remove a finished change's worktree and its local and remote branch after integration, keep anything that is not provably finished, and report what happened the same way in every agent.
 
 ## Requirements
 
