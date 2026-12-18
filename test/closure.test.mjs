@@ -291,3 +291,27 @@ test('guidance that repairs moved links anywhere is reported [CLOSE-006] [Test-t
   const repairAnywhere = closure.replace(/repair links inside the archived change/g, 'repair affected moved-file links');
   assert.deepEqual(changeLinkProblems(writing, repairAnywhere), ['closure: repair links inside the archived change', 'closure: repairs moved-file links outside the archived change']);
 });
+
+// After integration the agent runs `automa cleanup` and shows its output unchanged, so every
+// agent leaves the same result behind. Both the acceptance guidance and the closure reference say so.
+const cleanupRules = ['automa cleanup BRANCH', 'show its output unchanged'];
+export function cleanupProblems(acceptance, closure) {
+  const flat = text => text.replace(/\s+/g, ' ');
+  return [['acceptance', acceptance], ['closure', closure]].flatMap(([name, text]) => cleanupRules.filter(rule => !flat(text).includes(rule)).map(rule => `${name}: ${rule}`));
+}
+const cleanupGuidance = () => ['acceptance', 'closure'].map(file => fs.readFileSync(path.join(project, `schemas/base/instructions/${file}.md`), 'utf8'));
+
+test('guidance runs cleanup after integration [CLEAN-007] [Test-type: Unit] [Case: runs-cleanup] [Coverage: positive]', t => {
+  assert.deepEqual(cleanupProblems(...cleanupGuidance()), []);
+  const root = temporary(t);
+  for (const d of ['openspec/specs', 'openspec/changes']) fs.mkdirSync(path.join(root, d), {recursive: true});
+  init(root, false, false);
+  const delivery = parse(read(root, 'openspec/schemas/automa-delivery/schema.yaml'));
+  assert.deepEqual(cleanupProblems(delivery.apply.instruction, read(root, reference)), []);
+});
+
+test('guidance without the cleanup step is reported [CLEAN-007] [Test-type: Unit] [Case: missing-cleanup] [Coverage: negative]', () => {
+  const [acceptance, closure] = cleanupGuidance();
+  assert.deepEqual(cleanupProblems(acceptance.replace(/automa cleanup BRANCH/g, 'tidy up'), closure), ['acceptance: automa cleanup BRANCH']);
+  assert.deepEqual(cleanupProblems(acceptance, closure.replace(/show its output unchanged/g, 'summarize it')), ['closure: show its output unchanged']);
+});

@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { applyProfile, checkReport, exportSpecs, lifecycle, uninstall, nextId, renamePrefix, capabilityForPrefix, recover, version } from './core.js';
 import {selectSetupProfile} from './setup-profile.js';
+import {cleanup, cleanupText} from './cleanup.js';
 
 const args = process.argv.slice(2);
 const wantsJson = args.includes('--json');
@@ -26,13 +27,13 @@ try {
   if ((concurrent || sharedReview || enableReview) && command !== 'init' && command !== 'profile') throw Error('Setup options are supported only by init and profile');
   if ((concurrent || sharedReview || enableReview) && command === 'init' && profile === undefined) throw Error('Use setup options with --profile solo or --profile team');
   if (enableReview && (!sharedReview || (command === 'profile' && !apply))) throw Error('--enable-review requires --shared-review and an applying command');
-  if (dry && !['init', 'update', 'uninstall', 'specs'].includes(command ?? '')) throw Error('--dry-run is supported only by init, update, uninstall, and specs export');
+  if (dry && !['init', 'update', 'uninstall', 'specs', 'cleanup'].includes(command ?? '')) throw Error('--dry-run is supported only by init, update, uninstall, specs export, and cleanup');
   if (replacement !== undefined && command !== 'uninstall') throw Error('--default-schema is supported only by uninstall');
   if (makeDefault && command !== 'init') throw Error('--default is supported only by init');
   if (change && command !== 'check') throw Error('--change is supported only by check');
   if (failPending && command !== 'check') throw Error('--fail-on-pending is supported only by check');
   if (change && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) throw Error('Change must be a kebab-case name');
-  if (json && !['init', 'profile', 'update', 'uninstall', 'check', 'docs', 'ci', 'evidence', 'decision', 'specs'].includes(command ?? '')) throw Error('--json is supported only by init, profile, update, uninstall, check, docs check, ci inspect, evidence compose, decision, and specs export');
+  if (json && !['init', 'profile', 'update', 'uninstall', 'check', 'docs', 'ci', 'evidence', 'decision', 'specs', 'cleanup'].includes(command ?? '')) throw Error('--json is supported only by init, profile, update, uninstall, check, docs check, ci inspect, evidence compose, decision, specs export, and cleanup');
   if (capability && command !== 'check' && (command !== 'ac' || args[0] !== 'next')) throw Error('--capability is supported only by check and ac next');
   if (command === 'evidence') {
     if (args.shift() !== 'compose' || args.some(file => file.startsWith('--'))) throw Error('Use evidence compose REPORT REPORT [...]');
@@ -47,6 +48,11 @@ try {
     const result = inspectCI(root);
     console.log(json ? JSON.stringify(result, null, 2) : ciSummary(result));
     process.exitCode = result.exitCode;
+  }
+  else if (command === 'cleanup') {
+    if (args.length > 1) throw Error('Use cleanup [BRANCH] [--dry-run] [--json] [--root PATH]');
+    const report = cleanup(root, args[0], {dryRun: dry});
+    console.log(json ? JSON.stringify(report, null, 2) : cleanupText(report));
   }
   else if (command === 'specs') {
     if (args.length !== 1 || args[0] !== 'export') throw Error('Use specs export [--dry-run] [--json] [--root PATH]');
@@ -157,7 +163,7 @@ try {
     ].join('\n'));
     if (!json && result.error !== undefined) console.error(result.error);
     process.exitCode = result.error === undefined ? (result.ok ? 0 : 1) : 2;
-  } else if (!command || command === '--help') console.log('automa\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nspecs export [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision withdraw ID --reason TEXT [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
+  } else if (!command || command === '--help') console.log('automa\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nspecs export [--dry-run] [--json]\ncleanup [BRANCH] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision withdraw ID --reason TEXT [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {
   const message = e instanceof Error ? e.message : String(e);

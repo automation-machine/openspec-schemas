@@ -1,0 +1,463 @@
+version: 1
+scope:
+  change: clean-up-after-closure
+baseline: 532a9ec2e47b4676d7f7023e063f81d656ee816b
+inputs:
+  .automa/config.yaml: 0b730aa1ebaa62407a4f845c6b479d8f00d9bfdaf187347f4c25938cae4b388b
+  openspec/changes/clean-up-after-closure/specs/closure-cleanup/spec.md: 2f7540633086e52e8539cb8f59f8a8935d8c5608509c54d2a7c3fe3afdfd8600
+  openspec/changes/clean-up-after-closure/tasks.md: dd06e8c26b9828f9cb2d315c183039fa47139b5c11f60b3e6341c24958f39cf7
+  src/cleanup.ts: 9a25796316b836c545d7b73c30736cba5495d50c2510e5d71da5cf35e405bf43
+  src/core.ts: 1db03a51490920de2999a13b87a465744c6b1601d0e48dcf745e7d789dfe74c1
+  src/cli.ts: 1188d617b9ae40ff4f8a579d8f6f25e1f7b998a51f7331edc51dd839e2daee55
+  schemas/base/instructions/acceptance.md: a5e1e3ee968ad52ace992cfbdfe8b89095a5b484800815a9569d6fd2b118e529
+  schemas/base/instructions/closure.md: 538ddadbda95049453e416b36192fee755e9db634712c1dbdd89ed186b5a51d5
+  test/cleanup.test.mjs: 43161169114cee591371b8210ab6d323997852b6e2d26bced55e42c3f21449c2
+  test/closure.test.mjs: 178e52e50e5d97b7ab63f80b5f80fc79cb3c390818e051f0da87684dfaacfeee
+  openspec/specs/acceptance-id-coordination/spec.md: 0884478db685abe4474e0dad655c92367f69f8bbc7545e4526e66d9fd2d47ae8
+  openspec/specs/change-acceptance/spec.md: f60eb7860184eb815e5129a2f310b1b4c820729537f71db47c9aa7f06e202296
+  openspec/specs/change-closure/spec.md: 0b348cf2fbe6ce9a316ea8b8177365b90990d929ff5e0d59066f6f338a41ae5c
+  openspec/specs/ci-enforcement-inspection/spec.md: a7877035471aceba7a5ecbec755354b11fa8a41508395c8f2c4ff3dd736f0e5c
+  openspec/specs/decision-capture/spec.md: e9b9ed3937d309a8a3f430beda7c4de6ac624aad9e816786e20118484d674cde
+  openspec/specs/decision-queue/spec.md: 7f53cf407597ea02d237b05dbe569e482b62b8c1728d26f86331ecbca10e9343
+  openspec/specs/documentation-consistency/spec.md: 3633c76cd0d971ff0f59a739bc2bef0049be32c66e6d52e12ea96f6604e8cdea
+  openspec/specs/evidence-first-verification/spec.md: 53d36a5061862e98de0099831c84c589034cd5bd9ed2baade3b1d5c872420d30
+  openspec/specs/factual-writing/spec.md: 07c5e0a8eff313763bcf9f874435a890ce9fc5b57557783eac269b04136b7db4
+  openspec/specs/human-verification/spec.md: f839abc505f700061b26da58ab803ecc40879bbe1e954bc04b2bbcaef079230c
+  openspec/specs/installation-upgrades/spec.md: ba72eee08f7ed6558f74515de9e4b0aa6147787037d59d0ff06426437c2237c5
+  openspec/specs/operations-guidance/spec.md: 0c45ffcd325825dfc750fabdf81353d1f9bf7a4becbd892dfc4c8784966dff14
+  openspec/specs/optional-humanizer/spec.md: 4aacf5dd0733c3cd968fda8fad739d9eee688d30285f36280504c9a3a20f8222
+  openspec/specs/product-context/spec.md: 73510b375bd02e35b45536e6fd8ab17c72a4813b8ef20e32a3d5b1c54c4d23eb
+  openspec/specs/product-identity/spec.md: 685c9e50dd415d039bf3c19441e8bace8492d6ee4247e11afa982ac56c3cff3e
+  openspec/specs/project-context-selection/spec.md: 359150f3993e905f8d1f018f434d0c8b65a4f9bf07ce8dcb7e71ff21c8f5f0f3
+  openspec/specs/project-learnings/spec.md: c509fe416444681e02f4fff1dfc28d0cbf3fc67323b042c82aa80fe45c01c35a
+  openspec/specs/project-planning/spec.md: 6ba1b2f4653704647ad381d19f829e17dd86fdcb7aea26f19e7d5fadf0686835
+  openspec/specs/project-release-notes/spec.md: 5f0f9126c2338b748ae25126c76549e83737c828eefa01c511303abf38b6b502
+  openspec/specs/project-setup-profiles/spec.md: 30b127f8588fb2748c13300dd61536b86f002db69567217d8cb231e464b6273e
+  openspec/specs/prototype-experiments/spec.md: 3f34f9879f35b8cd3e352e94654569f304647b88ba53fc3a28ffb9ada8b2f9f3
+  openspec/specs/spec-export/spec.md: d47f421f679bb77873dd49e8d7324e15cef7789127ea023dc02e5c2c1015eaff
+  openspec/specs/test-lifecycle/spec.md: 8fc00bac245403f9bb164a6c38e8b4d576d6f6dcb6a90cc3f5b4741f6b5a7d5a
+  openspec/specs/test-quality-policy/spec.md: d0168f2dc0cc58b738671cf508e778f1bcb7842f7386db5548849be56bf94b00
+  openspec/specs/work-scoping/spec.md: f7b0c88d290006350ea722ee42a2e4080cf32f4a3357d8aed9559e0ae0c7bae5
+effectiveness:
+- scenario: CLEAN-001
+  cases:
+  - merged-removed
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A merged change loses its worktree and both branches.
+  defect: Never treat the ancestry check as merged.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-001\]
+  - test/cleanup.test.mjs
+  observation: The merged-removed case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-001
+  cases:
+  - unmerged-kept
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A branch that is not merged keeps everything.
+  defect: Treat every branch as merged.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-001\]
+  - test/cleanup.test.mjs
+  observation: The unmerged-kept case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-001
+  cases:
+  - remote-gone
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A remote branch the host already deleted is reported as gone.
+  defect: Never treat the ancestry check as merged.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-001\]
+  - test/cleanup.test.mjs
+  observation: The remote-gone case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-002
+  cases:
+  - pr-merged
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A squash-merged pull request counts as merged.
+  defect: Ignore the GitHub pull request result.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-002\]
+  - test/cleanup.test.mjs
+  observation: The pr-merged case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-002
+  cases:
+  - pr-unconfirmed
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A pull request with another tip, or no answer from GitHub, keeps the branch.
+  defect: Accept any pull request without comparing its head with the branch tip.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-002\]
+  - test/cleanup.test.mjs
+  observation: The pr-unconfirmed case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-003
+  cases:
+  - dirty-kept
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A worktree with untracked or modified files keeps the branch.
+  defect: Skip the check for uncommitted or untracked files.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-003\]
+  - test/cleanup.test.mjs
+  observation: The dirty-kept case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-003
+  cases:
+  - clean-beside-dirty
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A clean worktree is removed while a dirty one beside it stays.
+  defect: Skip the clean-worktree check and force the removal.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-003\]
+  - test/cleanup.test.mjs
+  observation: The clean-beside-dirty case failed on its assertion; the first fault alone is stopped by Git, so the combined fault was used; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-003
+  cases:
+  - remote-moved
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A remote branch that moved after the merge keeps everything.
+  defect: Delete the remote branch without comparing its tip with the merged tip.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-003\]
+  - test/cleanup.test.mjs
+  observation: The remote-moved case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-004
+  cases:
+  - protected
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: The integration branch stays.
+  defect: Drop the integration-branch guard.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-004\]
+  - test/cleanup.test.mjs
+  observation: The protected case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-004
+  cases:
+  - protected
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: The checkout the command runs in stays.
+  defect: Drop the current-checkout guard.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-004\]
+  - test/cleanup.test.mjs
+  observation: The protected case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-004
+  cases:
+  - protected
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A branch checked out in the main checkout stays.
+  defect: Treat the main checkout as a linked worktree.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-004\]
+  - test/cleanup.test.mjs
+  observation: The protected case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-004
+  cases:
+  - from-main
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: Running from the main checkout with the branch name removes the worktree.
+  defect: Never treat the ancestry check as merged.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-004\]
+  - test/cleanup.test.mjs
+  observation: The from-main case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-004
+  cases:
+  - unknown-branch
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: An unknown branch is a usage error.
+  defect: Skip the unknown-branch error.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-004\]
+  - test/cleanup.test.mjs
+  observation: The unknown-branch case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-005
+  cases:
+  - json-report
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: The report lists removed work for a merged branch and kept work for an unmerged one.
+  defect: Treat every branch as merged.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-005\]
+  - test/cleanup.test.mjs
+  observation: The json-report case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-005
+  cases:
+  - dry-run
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: A dry run removes nothing.
+  defect: Run the removals during a dry run.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-005\]
+  - test/cleanup.test.mjs
+  observation: The dry-run case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-006
+  cases:
+  - default-on
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/core.ts
+  method: controlled-fault
+  assertion: Cleanup is on when the setting is absent.
+  defect: Default cleanup.enabled to false.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-006\]
+  - test/cleanup.test.mjs
+  observation: The default-on case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-006
+  cases:
+  - reject-invalid
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/core.ts
+  method: controlled-fault
+  assertion: A value that is not a boolean is rejected.
+  defect: Remove the boolean check.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-006\]
+  - test/cleanup.test.mjs
+  observation: The reject-invalid case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-006
+  cases:
+  - 'off'
+  testFiles:
+  - test/cleanup.test.mjs
+  sourceFiles:
+  - src/cleanup.ts
+  method: controlled-fault
+  assertion: cleanup.enabled false removes nothing and says so.
+  defect: Ignore the setting.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-006\]
+  - test/cleanup.test.mjs
+  observation: The off case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-007
+  cases:
+  - runs-cleanup
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - schemas/base/instructions/acceptance.md
+  method: controlled-fault
+  assertion: The acceptance guidance names automa cleanup BRANCH.
+  defect: Replace the command in acceptance.md.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-007\]
+  - test/closure.test.mjs
+  observation: The runs-cleanup case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-007
+  cases:
+  - runs-cleanup
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - schemas/base/instructions/closure.md
+  method: controlled-fault
+  assertion: The closure reference says to show the output unchanged.
+  defect: Replace "show its output unchanged" in closure.md.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-007\]
+  - test/closure.test.mjs
+  observation: The runs-cleanup case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+- scenario: CLEAN-007
+  cases:
+  - missing-cleanup
+  testFiles:
+  - test/closure.test.mjs
+  sourceFiles:
+  - test/closure.test.mjs
+  method: controlled-fault
+  assertion: Guidance without the cleanup step is reported.
+  defect: Stop checking the cleanup rules in the problem check.
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - --test-name-pattern
+  - \[CLEAN-007\]
+  - test/closure.test.mjs
+  observation: The missing-cleanup case failed on its assertion; restoring the source made every test in the file pass again.
+  failureKind: behavior
+  status: reviewed
+lifecycle: []
+exceptions: []

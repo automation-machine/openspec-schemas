@@ -25,7 +25,7 @@ export {version} from './release.js';
 const state = '.automa';
 const features = ['documentation', 'decisions', 'mermaid', 'planning', 'review', 'evidence'];
 export type AcceptanceSettings = {branch: string; integration: 'push' | 'pull-request'};
-export type Config = { review: {maxRounds: number}; decisionPoints: DecisionSettings; acceptance: AcceptanceSettings; ciInspection: CISettings; documentationChecks: DocumentationSettings; contextSelection: {mode: 'off' | 'guided'; roots: string[]; exclude: string[]; maxFiles: number}; readiness: { enabled: boolean; threshold: number }; docsRoot: string; learnings: {enabled: boolean; directory: string}; writing: {humanizer: 'auto' | 'on' | 'off'}; releaseNotes: {mode: 'auto' | 'off'; path: string | null}; features: Record<string, boolean>; evidence: { report: string }; ac: { capabilities: Record<string, string>; padding: number }; testing: QualitySettings & { placement: 'per-task' | 'end-of-change'; types: Record<string, { description: string }> } };
+export type Config = { review: {maxRounds: number}; decisionPoints: DecisionSettings; acceptance: AcceptanceSettings; ciInspection: CISettings; documentationChecks: DocumentationSettings; contextSelection: {mode: 'off' | 'guided'; roots: string[]; exclude: string[]; maxFiles: number}; readiness: { enabled: boolean; threshold: number }; cleanup: {enabled: boolean}; docsRoot: string; learnings: {enabled: boolean; directory: string}; writing: {humanizer: 'auto' | 'on' | 'off'}; releaseNotes: {mode: 'auto' | 'off'; path: string | null}; features: Record<string, boolean>; evidence: { report: string }; ac: { capabilities: Record<string, string>; padding: number }; testing: QualitySettings & { placement: 'per-task' | 'end-of-change'; types: Record<string, { description: string }> } };
 export type Finding = { code: string; severity: 'error' | 'warning' | 'info'; message: string };
 export function local(root: string, relative: string): string {
   if (!relative || path.isAbsolute(relative) || path.win32.parse(relative).root || relative.split(/[\\/]/).includes('..')) throw Error(`Unsafe repository path: ${relative}`);
@@ -47,7 +47,7 @@ const normalize = (s: string) => s.replace(/\r\n/g, '\n');
 const hash = (s: string) => createHash('sha256').update(normalize(s)).digest('hex');
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 export function defaults(): Config {
-  return { review: {maxRounds: 1}, decisionPoints: decisionDefaults(), acceptance: {branch: 'main', integration: 'push'}, ciInspection: ciDefaults(), documentationChecks: documentationDefaults(), contextSelection: {mode: 'guided', roots: [], exclude: [], maxFiles: 8}, readiness: {enabled: true, threshold: 3}, docsRoot: 'docs', learnings: {enabled: true, directory: 'learnings'}, writing: {humanizer: 'auto'}, releaseNotes: {mode: 'auto', path: null}, features: Object.fromEntries(features.map(f => [f, true])), evidence: { report: '.automa/evidence.json' }, ac: { capabilities: {}, padding: 3 }, testing: { ...qualityDefaults(), placement: 'per-task', types: {
+  return { review: {maxRounds: 1}, decisionPoints: decisionDefaults(), acceptance: {branch: 'main', integration: 'push'}, ciInspection: ciDefaults(), documentationChecks: documentationDefaults(), contextSelection: {mode: 'guided', roots: [], exclude: [], maxFiles: 8}, readiness: {enabled: true, threshold: 3}, cleanup: {enabled: true}, docsRoot: 'docs', learnings: {enabled: true, directory: 'learnings'}, writing: {humanizer: 'auto'}, releaseNotes: {mode: 'auto', path: null}, features: Object.fromEntries(features.map(f => [f, true])), evidence: { report: '.automa/evidence.json' }, ac: { capabilities: {}, padding: 3 }, testing: { ...qualityDefaults(), placement: 'per-task', types: {
     Unit: { description: 'Isolated behavior without external dependencies' },
     Integration: { description: 'Interaction between components or dependencies' },
     E2E: { description: 'Complete user or system workflow' }
@@ -63,7 +63,7 @@ export function config(root: string): Config {
 // Parses configuration text, such as the file at a base commit, which
 // acceptance checks read instead of the working tree.
 export function configFrom(root: string, text: string): Config {
-  const raw = parse(text); keys(raw, ['docsRoot', 'learnings', 'writing', 'releaseNotes', 'features', 'evidence', 'ac', 'testing', 'contextSelection', 'documentationChecks', 'ciInspection', 'readiness', 'review', 'decisionPoints', 'acceptance'], 'config');
+  const raw = parse(text); keys(raw, ['docsRoot', 'learnings', 'writing', 'releaseNotes', 'features', 'evidence', 'ac', 'testing', 'contextSelection', 'documentationChecks', 'ciInspection', 'readiness', 'review', 'decisionPoints', 'acceptance', 'cleanup'], 'config');
   const c = defaults();
   if (raw.acceptance !== undefined) {
     keys(raw.acceptance, ['branch', 'integration'], 'acceptance');
@@ -87,6 +87,13 @@ export function configFrom(root: string, text: string): Config {
     if (typeof enabled !== 'boolean') throw Error('readiness.enabled must be boolean');
     if (!Number.isInteger(threshold) || threshold < 2 || threshold > 4) throw Error('readiness.threshold must be an integer from 2 through 4');
     c.readiness = {enabled, threshold};
+  }
+  if (raw.cleanup !== undefined) {
+    keys(raw.cleanup, ['enabled'], 'cleanup');
+    if (raw.cleanup.enabled !== undefined) {
+      if (typeof raw.cleanup.enabled !== 'boolean') throw Error('cleanup.enabled must be boolean');
+      c.cleanup = {enabled: raw.cleanup.enabled};
+    }
   }
   if (raw.learnings !== undefined) {
     keys(raw.learnings, ['enabled', 'directory'], 'learnings');

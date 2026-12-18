@@ -198,6 +198,17 @@ acceptance:
 
 `branch` is the integration branch that `accept-change` requests and `decision check` compare against. `integration` tells the agent what to do after the judge accepts: `push` merges and pushes to the branch, `pull-request` opens a pull request instead. Automa does not change any host rule; see [the change flow](guide/change-flow.md#what-ci-checks) for what happens with and without a required check.
 
+## Cleanup after closure
+
+After a change is integrated, the agent runs `automa cleanup BRANCH`, which removes the change's worktree and its local and remote branch when they are finished ([the command](guide/cli.md#cleanup)). Turn it off with:
+
+```yaml
+cleanup:
+  enabled: false
+```
+
+`enabled` is `true` when the key is absent, so `init` and `update` write nothing for it. With `false`, the command removes nothing and says that cleanup is off. A value that is not a boolean is rejected.
+
 ## Release notes at change closure
 
 The agent checks by default whether delivered changes warrant a release note during the pre-archive review. Set `releaseNotes.path` to an existing repository-relative file or directory to select a destination explicitly. For example:
@@ -246,6 +257,8 @@ acceptance:
 readiness:
   enabled: true
   threshold: 3
+cleanup:
+  enabled: true
 docsRoot: docs
 learnings:
   enabled: true

@@ -2,6 +2,10 @@
 
 Changes that matter to projects using Automa for OpenSpec.
 
+## Unreleased
+
+- After a change is integrated, `automa cleanup BRANCH` removes the change's worktree and its local and remote branch, so agents no longer leave them behind. It removes only a branch that is merged into `main` (or whose GitHub pull request was merged with the same tip) and a worktree with no uncommitted or untracked files; otherwise it removes nothing and says what is in the way. It never removes `main` or the checkout it runs in, exits 0 when it keeps work, and `--dry-run` shows what it would do. Agents run it after the push or the merge, so the result is the same in every agent. Turn it off with `cleanup.enabled: false`. Run `update` to get the new guidance. [cleanup](docs/guide/cli.md#cleanup), [Cleanup after closure](docs/configuration.md#cleanup-after-closure)
+
 ## 0.9.0 (2026-12-17)
 
 - The npm package is `@automation-machine/automa` and the command is `automa`. Project files live in `.automa/`, and the schemas are `automa-delivery`, `automa-discovery` and `automa-all`. The guide is at https://automation-machine.dev/guide/.

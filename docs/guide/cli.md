@@ -124,6 +124,28 @@ Exports the accepted specs as [specs export](#specs-export) does, in the same tr
 
 Output includes `dryRun`, `writes`, and `deletes`. Apply supports recovery and rollback. Missing owned files are tolerated. Edited owned files conflict. The candidate accepts the same manifest versions as [update](#update), and requires a manifest. Success exits 0. Usage, validation, conflict, or operation failures exit 2. See [the uninstall guide](uninstalling.md).
 
+## cleanup
+
+```sh
+automa cleanup BRANCH --dry-run
+automa cleanup BRANCH
+automa cleanup BRANCH --json
+```
+
+Removes a finished change's worktree and its local and remote branch. Run it from a checkout of the integration branch (`acceptance.branch`, default `main`) after the change was pushed or its pull request merged. `BRANCH` defaults to the current branch, but a checkout cannot remove itself, so name the branch and switch to `main` first.
+
+A branch is finished when its tip is part of `origin/main`, or when GitHub reports that its pull request was merged with exactly that tip. The GitHub check uses the `gh` command, as [ci inspect](#ci-inspect) does. A worktree is finished when it has no uncommitted or untracked files. Anything else stays, and nothing is removed for that branch:
+
+| Report line | What it means |
+|---|---|
+| `not merged into main: ...` | The branch tip is not on `origin/main`, and GitHub did not confirm a merged pull request. The text says which check could not. |
+| `has uncommitted or untracked files: ...` | The worktree holds work that Git would lose. The first three files are named. |
+| `this is the checkout the command runs in` | Switch to `main`, or run the command from the main checkout. |
+| `main is the integration branch` | The integration branch is never removed. |
+| `origin/BRANCH is at ..., not at the merged tip` | Someone pushed more commits to the remote branch after the merge. |
+
+The text report lists what was removed, what was already gone on `origin` and what was kept with the reason. `--json` prints the same as `removed`, `gone`, `kept` and `notes`. `--dry-run` lists what it would remove and removes nothing. The command exits 0 when it keeps work or when cleanup is turned off, and 2 for a usage error such as an unknown branch. [Turn cleanup off](../configuration.md#cleanup-after-closure) with `cleanup.enabled: false`.
+
 ## specs export
 
 ```sh

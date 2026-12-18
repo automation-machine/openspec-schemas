@@ -51,3 +51,7 @@ Use existing authorized ticket tools when applicable. Distinguish read access, w
 For delivered behavior with evidence enabled, finish the tracked closure edits and commit the reviewed inputs. Once the permanent specs reflect the change, collect fresh evidence and run Automa check. For one affected capability, use --capability NAME on both the Node adapter and check. Use the whole-project scope when evidence must cover multiple capabilities together. Archive or any later commit makes earlier reports historical. Keep reports ignored and untracked. Report the tested revision and result, including pending verification. No-delivery outcomes retain their own review contract.
 
 Finish with a brief handoff: actual archive location, spec synchronization result, remaining work or pending updates, and relevant verification limits. Use existing records rather than a mandatory new artifact.
+
+## After integration
+
+After the push to the integration branch, or after its pull request is merged, switch to the integration branch and run automa cleanup BRANCH, where BRANCH is the change's branch, and show its output unchanged. It removes the change's worktree and its local and remote branch only when the branch is merged and the worktree has no uncommitted or untracked files, and it says what it kept and why; do not remove a kept item by hand. With cleanup.enabled false in .automa/config.yaml it removes nothing.

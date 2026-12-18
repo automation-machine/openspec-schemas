@@ -35,6 +35,7 @@ flowchart TD
         AR["Sync specs to openspec/specs/<br/>and archive the change"]
     end
     AR --> G["Automa: push or pull request<br/>acceptance.integration"]
+    G --> CL["Automa: clean up worktree and branches<br/>automa cleanup<br/>cleanup.enabled"]
     G --> C{"Automa CI: decision-check"}
     C -- acceptance found --> OK[Run passes]
     C -- acceptance missing --> F["Run fails, or the host rejects the push<br/>when a host rule requires the check"]
@@ -43,7 +44,7 @@ flowchart TD
     classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16;
     classDef judge fill:#fde68a,stroke:#b45309,color:#3b1d00;
     class P1,P2,P3,AP,VE,AR openspec;
-    class EV,G,C,OK,F,X automa;
+    class EV,G,CL,C,OK,F,X automa;
     class J1,J2 judge;
     style PROPOSE fill:#eff6ff,stroke:#1d4ed8
     style APPLY fill:#eff6ff,stroke:#1d4ed8
@@ -76,7 +77,8 @@ If the plan files change after approval, or the result changes after acceptance,
 After `accept`, the agent:
 
 1. runs the OpenSpec archive phase, which updates `openspec/specs/` from the change's specs and moves the change to `openspec/changes/archive/`;
-2. integrates it as `acceptance.integration` says: `push` (the default) pushes to `main`, and `pull-request` opens a pull request.
+2. integrates it as `acceptance.integration` says: `push` (the default) pushes to `main`, and `pull-request` opens a pull request;
+3. after the push, or once the pull request is merged, switches to `main` and runs [`automa cleanup BRANCH`](cli.md#cleanup), which removes the change's worktree and its local and remote branch when they are finished.
 
 Archiving happens only after acceptance. Releases are not part of this flow and still need their own request.
 
