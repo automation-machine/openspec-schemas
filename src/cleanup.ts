@@ -109,7 +109,18 @@ export function cleanup(root: string, branchArgument: string | undefined, option
     keep(kind, name, first(result.stderr) || 'removal failed');
     return false;
   };
-  if (linked && !remove('worktree', linked.path, () => git(root, ['worktree', 'remove', linked.path]))) return report;
+  if (linked) {
+    const removal = remove('worktree', linked.path, () => git(root, ['worktree', 'remove', linked.path]));
+    if (!removal) {
+      // On Windows a process that runs in the folder, such as the agent's own shell, keeps the empty folder
+      // alive after Git deleted its files and registration. The branches are free then, so go on and
+      // keep only the folder.
+      const registered = worktrees(root).some(w => samePath(w.path, linked.path));
+      const entry = report.kept.find(e => e.kind === 'worktree' && e.name === linked.path);
+      if (registered || !entry) return report;
+      entry.reason = `Git removed its files and registration, but the folder itself could not be deleted (${entry.reason}). Delete it when no process uses it.`;
+    }
+  }
   if (!remove('local-branch', branch, () => git(root, ['branch', '-D', branch]))) return report;
   if (remote) remove('remote-branch', `origin/${branch}`, () => git(root, ['push', '-q', 'origin', '--delete', branch]));
   else report.gone.push({kind: 'remote-branch', name: `origin/${branch}`, reason: 'already deleted on origin'});

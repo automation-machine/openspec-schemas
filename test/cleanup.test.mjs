@@ -265,3 +265,24 @@ test('more than one branch name is a usage error and changes nothing [CLEAN-005]
   assert.equal(fs.existsSync(tree), true);
   assert.deepEqual(branches(r.main).sort(), ['add-feature', 'main']);
 });
+
+import {spawn} from 'node:child_process';
+test('a worktree folder held by a running process does not stop the branches from going [CLEAN-001] [Test-type: Integration] [Case: folder-locked] [Coverage: boundary]', async t => {
+  const r = repository(t), tree = r.change('add-feature');
+  r.mergeAndPush('add-feature');
+  // The agent's own shell runs in the worktree. Windows then refuses to delete the folder; elsewhere the removal works.
+  const holder = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {cwd: tree, stdio: 'ignore'});
+  const result = r.run('add-feature');
+  // Stop the holder before the fixture is deleted, or the locked folder would block that cleanup.
+  await new Promise(done => { holder.once('exit', done); holder.kill(); });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(branches(r.main), ['main']);
+  assert.deepEqual(remoteBranches(r.origin), ['main']);
+  assert.equal(git(r.main, 'worktree', 'list', '--porcelain').includes(tree.replace(/\\/g, '/')), false);
+  if (process.platform === 'win32') {
+    assert.deepEqual(kinds(result.report.removed), ['local-branch:add-feature', 'remote-branch:origin/add-feature']);
+    assert.match(result.report.kept[0].reason, /^Git removed its files and registration, but the folder itself could not be deleted \(.*\)\. Delete it when no process uses it\.$/);
+  } else {
+    assert.equal(result.report.removed.length, 3);
+  }
+});
