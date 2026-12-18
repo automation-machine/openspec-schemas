@@ -1,11 +1,11 @@
 ---
 type: decision
 category: product
-status: proposed
+status: accepted
 ---
 # Cleanup removes only what it can prove is finished
 
-<!-- Proposed by the agent while implementing the change clean-up-after-closure. The owner accepts it or changes it. -->
+<!-- Proposed by the agent while implementing the change clean-up-after-closure. The owner accepted it on December 18, 2026, answering "ja" to the question whether to accept the change and this record. -->
 
 ## Context
 

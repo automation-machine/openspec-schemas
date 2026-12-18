@@ -26,6 +26,7 @@ These records capture confirmed choices and explicitly marked proposals. Accepta
 | [Make every feature look the same in every agent](053-features-look-the-same-in-every-agent.md) | What a feature shows comes from the CLI or a fixed template and is shown unchanged; trials compare hosts | Accepted December 17, 2026 |
 | [User documentation describes the current release](054-user-documentation-describes-the-current-release.md) | Guides, configuration reference, README and site describe only the current release; history goes in the CHANGELOG and release records; planned features stay marked as planned | Accepted December 17, 2026 |
 | [Name active changes in plain text](055-name-active-changes-in-plain-text.md) | Documents outside `openspec/changes/` name an active change instead of linking into its folder; closure repairs links only inside the archived change | Accepted December 17, 2026 |
+| [Cleanup removes only what it can prove is finished](056-cleanup-removes-only-what-it-can-prove-is-finished.md) | A remote branch goes only when the integration branch holds all its commits and it is still at the checked commit; a locked worktree folder does not stop the branches; a pull request counts only when merged into the integration branch | Accepted December 18, 2026 |
 | [Keep plans in the repository and collect ideas in one inbox](040-plans-in-repository-and-one-inbox.md) | In-repository plans the judge edits directly; one inbox for ideas, todos, learnings and issues, dated and unnumbered | Accepted December 11, 2026; amended December 12, 2026; not implemented |
 | [Test the CLI contract on every commit and run agent trials for changed guidance](041-change-scoped-agent-trials.md) | Deterministic CLI and JSON tests always; agent trials for changed agent-facing text; full runs on request | Accepted December 11, 2026 |
 | [Inspect required CI checks without changing integration policy](034-advisory-ci-enforcement-inspection.md) | Explicit GitHub.com inspection, advisory defaults, selected check identities and separate bypass visibility | Archived November 19, 2026, after [review corrections and green CI](../testing/ci-enforcement-inspection-001.md) |
@@ -60,12 +61,6 @@ These records capture confirmed choices and explicitly marked proposals. Accepta
 | [015](015-combined-workflow-and-approval-boundaries.md) | Keep combined investigation/delivery behind explicit agreement, with a genuine no-delivery branch | Graph and metadata/evidence checks implemented; authorization and execution history still require review |
 | [016](016-user-projects-and-maintainer-tooling.md) | Serve adopting projects without making maintainer tooling a user requirement | Accepted product boundary; standalone bundles and separate maintainer tools exist; user-project validation remains project-specific |
 | [022: Use targeted agent trials for major changes and each release](022-proportionate-agent-validation.md) | Run targeted major-change trials and at least one representative reviewed success per release cycle | Replaces mandatory full matrices, repetitions, and separate guide-profile quotas; deterministic validation and preserved findings remain |
-
-## Proposed decisions
-
-| Record | Decision | Current scope |
-|---|---|---|
-| [Cleanup removes only what it can prove is finished](056-cleanup-removes-only-what-it-can-prove-is-finished.md) | A remote branch goes only when the integration branch holds all its commits and it is still at the checked commit; a locked worktree folder does not stop the branches; a pull request counts only when merged into the integration branch | Proposed December 18, 2026; the owner accepts or changes it |
 
 ## Superseded decisions
 
