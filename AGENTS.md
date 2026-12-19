@@ -4,9 +4,14 @@
 
 Track active work in `openspec/changes/`. Use the installed Delivery schema for understood changes, Discovery for investigation, and Combined for work that needs both. Open proposals as work becomes actionable. Keep accepted behavior in `openspec/specs/` and completed changes in the OpenSpec archive. Record useful lessons from using the installed workflow in the change or the relevant durable documentation.
 
-Automa is built around its flows ([Flows: the backbone of Automa](docs/architecture/flows.md)). A change to how Automa works starts as a change to a flow. An agent in a clean context, for example `/pr-review`, reviews flows and changes before the owner does.
+This repository develops Automa with Automa, and users who install Automa must get the same experience. Keep the two apart ([Decision 059: Develop Automa with Automa, with the same experience as its users](docs/decisions/059-develop-automa-with-automa.md)): a rule about how work is done belongs in the product, its flows, schemas, installed guidance or CLI; this file holds only what concerns maintaining Automa itself. Drive changes through OpenSpec's workflows and `openspec instructions`, including `explore` for open design conversations, instead of writing change artifacts by hand.
 
-Write what is agreed in conversation into the repository, so it does not depend on one session: choices as decision records, understanding in the architecture or the guide, and work in the plan. Record research findings that will be needed again where they belong, in the architecture when they shape it.
+Automa is built around its flows ([Flows: the backbone of Automa](docs/architecture/flows.md)). A change to how Automa works starts as a change to one of its flows.
+
+Temporary rules, until the product provides them (milestone 6.1 of [the change engine plan](docs/plans/change-engine.md)):
+
+- An agent in a clean context, for example `/pr-review`, reviews flows and changes before the owner does.
+- Write what is agreed in conversation into the repository, so it does not depend on one session: choices as decision records, understanding in the architecture or the guide, and work in the plan. Record research findings that will be needed again where they belong, in the architecture when they shape it.
 
 Update affected documentation, decisions, and tests with the implementation. Use focused deterministic checks for small changes and targeted agent trials for major workflow changes. Each release cycle needs at least one independently reviewed success. See [Decision 022: Use targeted agent trials for major changes and each release](docs/decisions/022-proportionate-agent-validation.md).
 
