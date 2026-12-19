@@ -3,6 +3,8 @@ type: architecture
 ---
 # Implementation architecture
 
+Automa is built around its flows: lifecycles and workflows, defined once, with judges as control points and OpenSpec's hook points as the boundary to the change engine. [Flows: the backbone of Automa](flows.md) explains the model.
+
 ## Technology and OpenSpec integration
 
 Automa follows OpenSpec's toolchain so projects can use the same runtime and package manager. The CLI is written in TypeScript, runs on Node.js and ships through npm. The compatibility target is the platforms OpenSpec supports, subject to [Decision 032 – Require Node 22.12+ and include the Mermaid parser](../decisions/032-node-22-minimum-and-bundled-diagram-checks.md).

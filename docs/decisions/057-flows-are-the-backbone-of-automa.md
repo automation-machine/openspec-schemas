@@ -25,6 +25,7 @@ The owner decided on December 18, 2026:
 
 ## Consequences
 
+- [Flows: the backbone of Automa](../architecture/flows.md) explains the model this decision sets up: lifecycles and workflows, the OpenSpec and Automa layers, judges as control points, subflows and verification from traces.
 - This allows configurable flows, which Decision 042 left out of scope. The rest of Decision 042 stands: OpenSpec owns its phases, and Automa adds no setting that OpenSpec already has.
 - Milestone 6 of [the change engine plan](../plans/change-engine.md) becomes the work that makes flows the backbone. It starts with the prototype.
 - `decision check`, which checks that acceptance came before integration, becomes one case of checking that a flow was followed.

@@ -4,6 +4,10 @@
 
 Track active work in `openspec/changes/`. Use the installed Delivery schema for understood changes, Discovery for investigation, and Combined for work that needs both. Open proposals as work becomes actionable. Keep accepted behavior in `openspec/specs/` and completed changes in the OpenSpec archive. Record useful lessons from using the installed workflow in the change or the relevant durable documentation.
 
+Automa is built around its flows ([Flows: the backbone of Automa](docs/architecture/flows.md)). A change to how Automa works starts as a change to a flow. An agent in a clean context, for example `/pr-review`, reviews flows and changes before the owner does.
+
+Write what is agreed in conversation into the repository, so it does not depend on one session: choices as decision records, understanding in the architecture or the guide, and work in the plan. Record research findings that will be needed again where they belong, in the architecture when they shape it.
+
 Update affected documentation, decisions, and tests with the implementation. Use focused deterministic checks for small changes and targeted agent trials for major workflow changes. Each release cycle needs at least one independently reviewed success. See [Decision 022: Use targeted agent trials for major changes and each release](docs/decisions/022-proportionate-agent-validation.md).
 
 Publish releases when the owner requests it. After each npm publication, install that exact published version in a temporary directory and run its CLI against this repository. Preview `update --dry-run --json`, review the managed writes, and apply `update --json`. Verify the installation manifest matches the published version and a second preview has no pending writes. Preserve the solo profile, project configuration, and authored files. Commit the refreshed installation to `main` before marking the release complete.
