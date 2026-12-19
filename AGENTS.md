@@ -8,10 +8,14 @@ This repository develops Automa with Automa, and users who install Automa must g
 
 Automa is built around its flows ([Flows: the backbone of Automa](docs/architecture/flows.md)). A change to how Automa works starts as a change to one of its flows.
 
-Temporary rules, until the product provides them (milestone 6.1 of [the change engine plan](docs/plans/change-engine.md)):
+Design Automa as simply as possible. When a problem appears, first ask whether Automa created it, for example with a special rule, duplicated state or a difference between schemas, and whether OpenSpec has the same problem. Prefer removing that cause over adding exceptions around it, and compare options by how many special rules they leave.
+
+Temporary rules, until the product provides them ([the change engine plan](docs/plans/change-engine.md), milestones 6.1 and 6.4):
 
 - An agent in a clean context, for example `/pr-review`, reviews flows and changes before the owner does.
 - Write what is agreed in conversation into the repository, so it does not depend on one session: choices as decision records, understanding in the architecture or the guide, and work in the plan. Record research findings that will be needed again where they belong, in the architecture when they shape it.
+- When explaining a workflow, a process or a choice between behaviors, lead with a small flow diagram that shows the order of the steps and where a judge decides, colored by owner (OpenSpec, Automa, judge). Show the current state and the target, not intermediate drafts.
+- When the conversation is in another language than English, keep technical terms and identifiers in English, for example spec, change, decision request, acceptance criteria and subflow.
 
 Update affected documentation, decisions, and tests with the implementation. Use focused deterministic checks for small changes and targeted agent trials for major workflow changes. Each release cycle needs at least one independently reviewed success. See [Decision 022: Use targeted agent trials for major changes and each release](docs/decisions/022-proportionate-agent-validation.md).
 
