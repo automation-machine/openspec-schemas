@@ -1,0 +1,50 @@
+id: change
+initial: propose
+meta:
+  owner: automa
+  extends: openspec-lifecycle
+  schema: automa-delivery
+states:
+  propose:
+    meta: {owner: openspec, phase: propose, trace: "tasks.md first committed in the change folder"}
+    on:
+      PLAN_COMPLETE: approvePlan
+  approvePlan:
+    meta: {kind: judge, decisionPoint: approve-proposal, setting: decisionPoints.approve-proposal.policy, trace: "approve-proposal answered"}
+    on:
+      APPROVE: apply
+      REVISE: propose
+  apply:
+    meta: {owner: openspec, phase: apply, includes: [verify, evidence and closure review], trace: "accept-change requested"}
+    on:
+      RESULT_READY: acceptResult
+      PLAN_CHANGED: approvePlan
+  acceptResult:
+    meta: {kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered"}
+    on:
+      ACCEPT: archive
+      REQUEST_CHANGES: apply
+      REJECT: stopped
+  archive:
+    meta: {owner: openspec, phase: archive, trace: "a commit adds the change under openspec/changes/archive/"}
+    on:
+      RESULT_CHANGED: acceptResult
+      ARCHIVED:
+        - {target: push, guard: integrationIsPush}
+        - {target: pullRequest}
+  push:
+    meta: {owner: automa, setting: acceptance.integration, trace: "the archive commit is on origin/<acceptance.branch>"}
+    on:
+      INTEGRATED: cleanup
+  pullRequest:
+    meta: {owner: automa, setting: acceptance.integration, trace: "the archive commit is on origin/<acceptance.branch> after the merge"}
+    on:
+      INTEGRATED: cleanup
+  cleanup:
+    meta: {owner: automa, setting: cleanup.enabled, trace: none}
+    on:
+      CLEANED: done
+  done:
+    type: final
+  stopped:
+    type: final

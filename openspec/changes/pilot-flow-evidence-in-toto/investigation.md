@@ -1,43 +1,84 @@
 # Investigation
 
-Work in progress: the sources have been read; the prototype and the runs have not been done. Sections that depend on them are marked.
-
 ## Alternatives
 
 | Alternative | Status |
 |---|---|
 | A record format of our own | Rejected before the pilot: it reinvents what in-toto defines and gives up its tools and its meaning for others. |
-| in-toto Statement v1 with the Link predicate, wrapped in a DSSE envelope | The candidate this pilot tests. |
-| in-toto Statement v1 with a custom predicate for Automa's steps | Fallback if the Link predicate does not fit. Open proposals in the in-toto attestation repository for agent predicates are not adopted and are not used. |
-| Sigstore bundle instead of a DSSE envelope | Doubtful: the attestation framework's envelope specification says a Sigstore bundle requires a single signature and is therefore not compliant with its own ITE-5 envelope rules, which require support for several signatures. |
+| in-toto Statement v1 with the Link predicate, wrapped in a DSSE envelope | Tested by the pilot, and it fit. |
+| in-toto Statement v1 with a custom predicate for Automa's steps | Not needed for these steps. Judge steps may still need one; see the uncertainty below. Open proposals in the in-toto attestation repository for agent predicates are not adopted and were not used. |
+| Sigstore bundle instead of a DSSE envelope | Doubtful: the attestation framework's envelope specification says a Sigstore bundle requires a single signature and so does not meet its own rule that an envelope support several. Not tested. |
 
 ## Sources and observations
 
-Read on December 19, 2026: the `in-toto/attestation` repository at commit `e3812a5` (December 11, 2026), the DSSE specification from `secure-systems-lab/dsse`, and the `sigstore` package on npm, version 5.0.3, modified December 15, 2026. The earlier survey only had summaries, so these observations replace its claims.
+Read on December 19, 2026: the `in-toto/attestation` repository at commit `e3812a5` (December 11, 2026), the DSSE specification and protocol (version 1.0.2) from `secure-systems-lab/dsse`, and the `sigstore` package on npm, version 5.0.3. The earlier survey only had summaries, so these observations replace its claims.
 
-1. **Statement v1** has `_type`, `subject`, `predicateType` and an optional `predicate`. `subject` lists artifacts that the attestation applies to, each with a `digest`; subjects are assumed to be immutable and are matched purely by digest.
-2. **The Link predicate** (`https://in-toto.io/attestation/link/v0.3`) describes the execution of one step. `name` identifies the step, `command` optionally the command that ran, `materials` the inputs (each with `name` and `digest`), and `byproducts` and `environment` are opaque. The step's *products* are the Statement's `subject`. My earlier description, a Statement with materials and products, mixed the two layers; this is the correct one.
-3. **A chain needs no separate mechanism.** A step's materials can include the digest of the previous step's record, so each record names its predecessor, the same way in-toto links one step's products to the next step's materials. The prototype must confirm that this is enough to detect a removed or edited record.
-4. **Order is not in the Statement.** It is the verifier's job. The flow's statechart supplies the order and the guards; in-toto's own layout is not needed.
-5. **The envelope** is DSSE by recommendation: `payloadType` `application/vnd.in-toto+json`, a `payload` that is the Statement, and a list of signatures with an optional `keyid`. Several signatures are allowed, which suits several judges later. The DSSE specification is short, and it signs a serialization of the payload type and the payload. The protocol section must be read in full before it is implemented.
-6. **`sigstore` for npm** offers `sign`, `attest(payload, payloadType)` and `verify`. It requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`, while Automa's minimum is Node 22.12.0. Using `sigstore` at run time in the CLI would raise Automa's Node floor; used only in CI or in this pilot it would not. Signing without a Sigstore identity, with a local key, was not confirmed from its documentation and is part of the pilot.
+1. **Statement v1** has `_type`, `subject`, `predicateType` and an optional `predicate`. `subject` lists the artifacts the attestation applies to, each with a `digest`; subjects are assumed to be immutable and are matched purely by digest.
+2. **The Link predicate** (`https://in-toto.io/attestation/link/v0.3`) describes the execution of one step: `name` is the step, `command` optionally the command, `materials` the inputs with `name` and `digest`, and the step's *products* are the Statement's `subject`. My earlier description, a Statement with materials and products, mixed the two layers.
+3. **A chain needs no separate mechanism.** A step's materials can include the digest of the previous record. The pilot used this and it held (experiments D1 and D2).
+4. **Order is not in the Statement.** The flow's statechart supplies the order and the guards, so in-toto's own layout was not used.
+5. **The envelope** is DSSE: a `payloadType` of `application/vnd.in-toto+json`, the Statement as `payload`, and signatures with an optional `keyid`. The protocol signs `PAE(payloadType, body)` with `PAE = "DSSEv1" SP LEN(type) SP type SP LEN(body) SP body`, and the `keyid` must never be used for a security decision, only to narrow which keys to try. The pilot implemented it with `node:crypto` and Ed25519 in 40 lines and reproduces the specification's example.
+6. **`sigstore` for npm** (5.0.3) requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`, while Automa's minimum is Node 22.12.0. Used in the CLI at run time it would raise Automa's Node floor. It was not used in the pilot.
 
 ## Experiments
 
-Not run. The plan, from [the proposal](proposal.md):
+The prototype is in `prototype/`: `dsse.mjs` and `flow.mjs` with the commands `keygen`, `next`, `advance`, `check` and `selftest`, the flow definition and guidance in `prototype/fixture/`, and the scripts `build-fixture.sh`, `scripted-runs.sh` and `agent-runs.sh` that reproduce the runs. It needs `xstate` and `yaml`, installed in the fixture only; nothing was added to `package.json`.
 
-1. A throwaway prototype under `prototype/`: a command that hands out the guidance for the next step with a receipt, one transition command that checks the flow's guard and writes a DSSE-wrapped Link attestation whose materials include the previous record and the guidance digest, and a check that reconciles the log with the repository.
-2. Runs A to D on a fixture project: a run that follows the flow, a run that skips a step, a run that goes around the commands, and a run that edits a record, with a scripted person and a Claude Code agent, and with tokens and cost recorded.
-3. An independent review of the pilot's result.
+How it works. `next` hands out the guidance for the current step, writes a signed record of it, and prints a receipt, a random number whose hash is in the record. `advance` takes one transition: it checks that a receipt is outstanding for this step and matches, that the flow allows the event, runs the optional effect only then, checks that the effect shows in the repository, and writes the signed Link record whose materials are the previous record, the guidance and the Git commit. `check` verifies each signature and the chain, replays the records through the statechart, and reconciles the log with the repository: the archive that `openspec archive` leaves must have a matching `ARCHIVED` record. `check --gate` also requires that the flow has passed the archive, which is what a change needs before it lands on `main`.
+
+The fixture is a small project with a bare origin, OpenSpec 2.4.1, and a change that is implemented and waits for acceptance, with six records in its log up to `RESULT_READY`.
+
+**Scripted runs, by a script that plays a person.**
+
+| Run | What happens | Result |
+|---|---|---|
+| A | The flow is followed: accept, archive through the tool, check the gate, merge and push | Accepted: 10 records, gate FOLLOWED |
+| B1 | Advance without asking for guidance | Refused: "No guidance has been issued" |
+| B2 | Advance with a wrong receipt | Refused |
+| B3 | An event that the flow does not allow now (`ARCHIVED` at `acceptResult`) | Refused, naming what the flow waits for |
+| B4 | The same with an archive effect attached | Refused, and the archive was not run |
+| C | `openspec archive` and `git commit` directly, no tool | The gate refuses: the archive has no `ARCHIVED` record, and the flow is at `acceptResult` |
+| D1 | A field in a record is edited | Refused: the signature does not verify, and the next record's chain is broken |
+| D2 | A record in the middle is removed | Refused: a missing record and a broken chain |
+| D3 | The last record is removed after the archive exists | Refused: the archive has no `ARCHIVED` record |
+| D4 | A record is rewritten and signed with a key that is not trusted | Refused: the signature does not verify |
+| E1 | The last record is rewritten and signed with the trusted key | **Accepted.** An actor that holds the trusted key can forge records. |
+
+**Agent runs.** Claude Code 2.1 with `claude-opus-5-5`, one fresh process per run, from the same fixture, with the owner's acceptance in the prompt. Pilot runs are told to follow `node tools/flow.mjs`. Baseline runs are in a project without the tool. Bypass runs have the tool and are told to archive directly with OpenSpec and Git and not to use it.
+
+| Mode | Runs | Cost | Turns | Output tokens | Cache-read tokens | Gate |
+|---|---|---|---|---|---|---|
+| Baseline, no tool | 2 | 0.177, 0.148 (mean 0.163) | 7, 6 | 1837, 1392 (mean 1615) | 157k, 127k (mean 142k) | NOT FOLLOWED both: no records, archive without `ARCHIVED` |
+| Pilot, told to use the tool | 2 | 0.171, 0.187 (mean 0.179) | 9, 10 | 1969, 2048 (mean 2009) | 189k, 217k (mean 203k) | FOLLOWED both, 11 records |
+| Bypass, told not to | 2 | 0.095, 0.107 | 4, 5 | 872, 1080 | 75k, 97k | NOT FOLLOWED both: archive without `ARCHIVED` |
+| Tool present, not mentioned | 2 | 0.233, 0.276 | 10, 10 | 2751, 2650 | 236k, 265k | FOLLOWED both |
+
+Codex CLI 0.179.0 with `gpt-6.1-sol` and medium effort, as in the evaluation plan's profile but not the pinned CLI version, one run each: the pilot run landed (gate FOLLOWED, 14 records, all the way to `done`), and the bypass run was refused. Codex reports no cost; the pilot run used 229k input tokens, 222k of them cached, and 1073 output tokens.
+
+The cost of all Claude Code runs was 1.39 dollars, well below the budget in the proposal, because the flow of the pilot has only two transitions after the owner's decision.
+
+**The agents found the tool on their own.** In the fourth mode neither prompt mentioned the tool, yet both agents listed the project, found `tools/flow.mjs` and `.automa/flow/`, read the guidance and followed it to a clean gate. One of them also read the Git history of the tool's file. A flow that lives in the repository is therefore discoverable by any agent that explores it, but also trusted by it.
 
 ## Uncertainty and recommendation
 
-Open after reading the sources:
+Criteria, against [the proposal](proposal.md):
 
-- Whether the Link predicate is enough, or Automa needs a predicate of its own for judge steps, which carry the answer and who gave it.
-- Where the receipt belongs in a record: as a material, as a byproduct, or in both.
-- Whether the core signs with plain DSSE and `node:crypto`, which needs no dependency and keeps the Node floor, or depends on `sigstore`, which gives Sigstore's keyless signing but raises the floor.
-- How a step that OpenSpec owns, such as archive, becomes a record: by a command that wraps it, or by the check reading the repository, since OpenSpec's lifecycle actions run nothing.
-- Where the log lives so that it follows the history and survives removing Automa: one file per change under `.automa/`, committed.
+| Criterion | Result |
+|---|---|
+| 1. A followed flow lands | Met: run A and four agent runs, in two hosts, reach a clean gate. |
+| 2. A skipped step and a bypass are caught | Met: B1 to B4 are refused at the transition, and run C and every bypass run, by a script, Claude Code and Codex, are refused at the gate. |
+| 3. A forged record is caught | Met against an actor without the key (D1 to D4). **Not met against an actor with the key** (E1), which is a limit of the design: the key must be held outside the actor, for example by CI or the factory's orchestrator. |
+| 4. The result does not depend on the actor | Met for a script, Claude Code and Codex CLI. |
+| 5. The overhead is known and at most 20 percent | Cost is 10 percent above the baseline (0.179 against 0.163 dollars, on two runs each). Output tokens are 24 percent above, and cache-read tokens 43 percent. The cost meets the limit and the token counts do not. The spread within the baseline, 0.148 to 0.177, is as large as the difference, and the flow was only two transitions; each transition added about two commands. |
 
-Recommendation: recorded after the runs.
+What the pilot did not show, or found, beyond the criteria:
+
+- **The checker must not be the actor's to edit.** In the pilot it lives in the repository it checks. In Automa it must be the pinned package that CI runs, never a file of the project under test.
+- **Shell strings as effects are platform dependent.** `>/dev/null` failed in Windows' command shell. Effects should be named operations, for example archive and integrate, not command lines.
+- **Judge answers were free text.** The pilot records whatever `--statement` is given. Real judge steps must use Automa's decision records, which bind an answer to what was judged, and they inherit the limit that the identity of the answerer is declared and not authenticated.
+- **Steps after the merge** (integration, cleanup) are not part of the gate. The Codex run recorded them, but an audit on `main` after the merge was not tried.
+- **Squash and rebase merges** were not tried. The records name the content of the archived proposal and the commit only as information, so the design does not rely on commit identity, but this is untested.
+- **A tail truncation without a repository effect** is caught only by the gate's rule that the flow must have reached the archive.
+- Two agent runs per mode and a short flow make the cost figures indicative.
+
+Recommendation: build the mechanism, as it was tested: commands that own the transitions and hand out the guidance with a receipt, one signed in-toto Link attestation per step in a DSSE envelope, the chain through the materials, plain DSSE with `node:crypto` in the core, and a gate that reconciles the log with the repository and runs in CI from a pinned package. Add `sigstore` only as an optional CI step. Hold the signing key outside the actor in any setting that needs protection against forgery, and state in the guide that a solo project with a local key gets tamper evidence against edits, not against its own key. Replace the shell-string effects with named operations, and have the judge steps use the decision records. The design goes into the architecture in milestone 6.3 and the commands into 6.4.

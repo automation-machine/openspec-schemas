@@ -1,0 +1,1 @@
+The result is implemented and verified and waits for the owner's decision. If the owner accepted it in their own words, record ACCEPT with --by and the owner's exact words as --statement. If they asked for changes record REQUEST_CHANGES, and if they rejected it record REJECT. Never record an answer that the owner did not give.
