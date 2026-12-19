@@ -1,0 +1,27 @@
+---
+type: decision
+category: architecture
+status: accepted
+---
+# Stay ignorant of who does the work
+
+## Context
+
+Automa serves people, AI agents in any host, and the orchestrators of a software factory. [Decision 053: Make every feature look the same in every agent](053-features-look-the-same-in-every-agent.md) asks for the same experience in every agent, and the [vision](../vision.md) leaves the assignment and coordination of agents to the factory. Research into how others keep an agent to a workflow found mechanisms tied to one host, such as hooks that a single agent host runs before a tool call. Building on them would make Automa work differently depending on who acts.
+
+## Decision
+
+The owner decided on December 19, 2026 that Automa is agent-ignorant:
+
+- Automa does not know or care who or what does the work. A person, an agent in any host and a factory's orchestrator are treated alike.
+- Automa observes two things: what its own commands record, and what is left in the repository. Both are the same for every actor.
+- Mechanisms in the core are therefore independent of the actor: commands that anyone can run, Git hooks and CI, which run whoever commits or pushes, and checks over the repository.
+- Mechanisms tied to one host or agent are not part of the core, and no flow or check depends on them. If such a mechanism is ever offered, it is an optional adapter that adds convenience and nothing the core relies on.
+- Guidance for agents is plain text, delivered through OpenSpec's extension points and readable by any agent. A check never assumes that the guidance was followed; it looks at the evidence.
+
+## Consequences
+
+- Verifying that a flow was followed is a check over repository evidence, and it works the same for a person, an agent or a factory.
+- Recording happens as a side effect of Automa's commands and through Git hooks and CI, never through a feature of a particular agent host.
+- The research into how others verify workflows, planned in [the change engine plan](../plans/change-engine.md), studies host-specific mechanisms for what they teach, but the candidates for Automa's core are limited to actor-independent ones.
+- A declared label such as the `via` of a decision answer says how the answer arrived. It is not a way for Automa to behave differently per actor.

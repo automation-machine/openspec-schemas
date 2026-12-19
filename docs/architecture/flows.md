@@ -54,6 +54,10 @@ A judge step is a control point in a workflow: the route stops until the judge a
 
 A flow should be simple. A top-level flow shows a few large steps; a step that needs detail is a subflow, drawn as a box inside the box, on its own page. When a flow becomes complicated, the design is wrong, and the flow is split or rethought rather than extended. Every flow has a start and final states whose names say how it ended, such as `integrated` or `rejected`.
 
+## Automa does not know who acts
+
+A flow is followed by a person, an agent in any host, or a factory's orchestrator, and Automa treats them alike ([Decision 060: Stay ignorant of who does the work](../decisions/060-stay-ignorant-of-who-does-the-work.md)). It sees only what its own commands record and what is left in the repository, so the core uses mechanisms that do not depend on the actor: commands anyone can run, Git hooks and CI, and checks over the repository. A mechanism tied to one agent host is never required; a check never assumes that guidance was followed.
+
 ## One definition, many outputs
 
 Each flow is defined once, on its own page, as a statechart in XState's machine format written as YAML. XState's format descends from the W3C SCXML standard, and its `meta` field carries Automa's own concepts: owner, judge, setting, trace and hook point. Everything else is derived from that definition:
@@ -87,3 +91,4 @@ Most spec-driven tools have "the loop" at their core. In Automa it belongs to Op
 | Control point | A step where the route waits for a judge |
 | Judge | Whoever answers a control point: a person, a judge agent or a policy |
 | Trace | What a step leaves in the repository, from which a check can tell that it happened |
+| Actor | Whoever does the work: a person, an agent or a factory's orchestrator. Automa does not tell them apart |
