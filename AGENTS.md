@@ -8,6 +8,8 @@ The people who develop Automa are Automa maintainers. "Owner" means the owner of
 
 Automa is built around its flows ([Flows: the backbone of Automa](docs/architecture/flows.md)). A change to how Automa works starts as a change to one of its flows.
 
+Everything Automa does must work on a user's machine. Automa reaches a user's project only through what installs with it and is versioned in that project's repository, such as the schemas, the installed guidance and `openspec/config.yaml`, and through commands the user or their agent runs there. Nothing may depend on setup in each clone, such as a Git hook, on access to the user's host, or on this repository.
+
 Design Automa as simply as possible. When a problem appears, first ask whether Automa created it, for example with a special rule, duplicated state or a difference between schemas, and whether OpenSpec has the same problem. Prefer removing that cause over adding exceptions around it, and compare options by how many special rules they leave.
 
 Temporary rules, until the product provides them ([the change engine plan](docs/plans/change-engine.md), milestones 6.1 and 6.4):

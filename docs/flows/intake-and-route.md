@@ -71,13 +71,18 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 > **Draft.** The target is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified one flow at a time.
 
-One step is added. When an exploration becomes work, what was agreed in the conversation is written into the repository before the route is chosen: choices as decision records, understanding into the architecture or the guide, and work into the plan or the inbox. Today this is a temporary rule in this repository's `AGENTS.md`. The route choice itself stays unrecorded here; the direct flow records it with its reason, and a tracked change is its own record.
+Two steps are added. Intake starts by [cleaning up](closure.md#cleaning-up) work that was integrated since last time, such as a pull request that has been merged. And when an exploration becomes work, what was agreed in the conversation is written into the repository before the route is chosen: choices as decision records, understanding into the architecture or the guide, and work into the plan or the inbox. Today this is a temporary rule in this repository's `AGENTS.md`. The route choice itself stays unrecorded here; the direct flow records it with its reason, and a tracked change is its own record.
 
 ```yaml flow
 id: intake-target
-initial: readIntent
+initial: cleanUp
 meta: {by: automa}
 states:
+  cleanUp:
+    meta: {label: Clean up finished work, subflow: cleanup, setting: cleanup.enabled}
+    on:
+      CLEANED: readIntent
+      NOTHING_TO_DO: readIntent
   readIntent:
     meta: {label: "Read vision, goals and relevant learnings", hook: schema, setting: contextSelection.mode, trace: none, next: READ}
     on:
@@ -109,11 +114,14 @@ states:
 <!-- flow-diagram:intake-target:start -->
 ```mermaid
 stateDiagram-v2
+  cleanUp : Clean up finished work<br/>subflow: cleanup
   readIntent : Read vision, goals and relevant learnings
   explore : Explore the idea<br/>optional
   capture : Write down what was agreed
   chooseRoute : Choose the route
-  [*] --> readIntent
+  [*] --> cleanUp
+  cleanUp --> readIntent : CLEANED
+  cleanUp --> readIntent : NOTHING_TO_DO
   readIntent --> chooseRoute : READ
   readIntent --> explore : EXPLORE
   explore --> capture : EXPLORED
@@ -130,7 +138,7 @@ stateDiagram-v2
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class explore openspec
-  class readIntent,capture automa
+  class cleanUp,readIntent,capture automa
   class chooseRoute judge
 ```
 

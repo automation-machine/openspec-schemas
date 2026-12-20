@@ -31,6 +31,10 @@ Each step is colored by who performs it.
 
 A step may also show a `subflow`, which is a flow on its own page; a `decision point`, where the flow waits for a judge; and a `record`, which is what the step leaves in the trace of the run. In the YAML, `hook` names the [hook point](openspec-hook-points.md) a step attaches to, `setting` the configuration that controls it, and `trace` what can be observed afterwards; `trace: none` marks a step that leaves nothing to check.
 
+## Work and bookkeeping
+
+A record explains the work of a run: code, tests, specs, documentation and the project's configuration. Automa's own bookkeeping about the run is not work: decision files, review records and the trace. Bookkeeping may be written at any step, also after the last record, and the flow check does not ask a record to explain it. The acceptance check already works this way.
+
 ## Asking again
 
 One rule holds for every flow and is not drawn in any diagram: when what a judge approved or accepted changes before it lands, the judge is asked again, and the flow waits where it is.

@@ -72,9 +72,9 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** Not accepted. The order below, with the closing edits before the last record, amends [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md), which said that work after the archive needs a run of its own. One point is still open: fresh evidence is bound to the final commit, so it can only be collected after the last record is committed. The flow check must therefore let evidence and review records follow the last record, as the acceptance check does today.
+> **Draft.** Not accepted. The order below, with the closing edits before the last record, amends [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md), which said that work after the archive needs a run of its own.
 
-The archive leaves a record at each of OpenSpec's two archive hooks. The first notes that the result was accepted and the tasks were done at that moment. The second is written when the closing edits are finished, so it sees everything closure changed: Automa's instruction at `change.archive.completed` says to finish the closing edits and then record. The [flow check](flow-check.md) runs before integration and includes today's acceptance check as one of its cases.
+The archive leaves a record at each of OpenSpec's two archive hooks. The first notes that the result was accepted and the tasks were done at that moment. The second is written when the closing edits are finished, so it sees everything closure changed: Automa's instruction at `change.archive.completed` says to finish the closing edits and then record. Fresh evidence comes after the last record, because it is bound to the final commit; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping). The [flow check](flow-check.md) runs before integration and includes today's acceptance check as one of its cases.
 
 Closure ends when the change is pushed or its pull request is opened. [Cleaning up](#cleaning-up) is a flow of its own.
 
@@ -154,9 +154,11 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Cleaning up
 
-Removing a finished change's branch and worktree is not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and for a pull request when the merge is seen, at the latest when the next piece of work starts. `cleanup.enabled` turns it off.
+Removing a finished change's branch and worktree is not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and again as the first step of [intake](intake-and-route.md), when the next piece of work starts; that catches a pull request merged in the meantime. `cleanup.enabled` turns it off.
 
-> **Draft.** When cleanup runs for a merged pull request is not decided; "when the next piece of work starts" is a proposal. Cleanup is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
+Automa installs no Git hook for this. A hook lives in each clone and is not shared through the repository, so it could not reach every user, and many projects already manage their hooks with a tool of their own. A user who wants cleanup right after a pull can call `automa cleanup` from their own `post-merge` hook, and the host can delete the remote branch of a merged pull request itself.
+
+> **Draft.** Cleanup at intake is not built. Cleanup after a push is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
 
 ```yaml flow
 id: cleanup

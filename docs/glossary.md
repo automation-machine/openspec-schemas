@@ -39,6 +39,8 @@ Example: in a team of three, one developer writes a change (actor and user), a c
 | Record | One entry in a run's trace, written by an Automa command. It notes what the repository shows at that step and does not take the actor's word. |
 | Trace | The records of a run, kept in the repository. From it a check can tell which steps happened and in what order. |
 | Flow check | The check that compares a range of commits with its records and with the repository. It reports work that no run recorded and steps that are missing or out of order. Planned as `automa flow check`. |
+| Work | What a project owns and a run changes: code, tests, specs, documentation and the project's configuration. Every piece of work belongs to a run and is explained by a record. |
+| Bookkeeping | What Automa writes about a run: decision files, review records and the trace itself. Bookkeeping is not work and needs no record to explain it. |
 | Evidence | What shows that an acceptance criterion holds for the revision under review, such as a test result linked to the criterion. Evidence supports a judge's decision; whether it is sufficient is the judge's call. |
 | Acceptance criterion | A scenario in a spec that states one checkable behavior. Its acceptance ID, such as `PRICE-001`, links it to tests and evidence. |
 
