@@ -30,7 +30,7 @@ An acceptance ID, such as `PRICE-001`, links an acceptance criterion to its test
 - one authority handles allocation, prefix ownership and renames;
 - an ID is returned only after the reservation is confirmed and saved locally;
 - a request can be retried and recovered, and a published number is never reclaimed;
-- when the authority cannot be reached, is in an invalid state or Git cannot be found as expected, allocation fails instead of falling back to local numbers;
+- when the authority cannot be reached, is in an invalid state or Git cannot locate the repository's own runtime directory, allocation fails instead of falling back to local numbers;
 - local writers take turns, and a lock left by an interrupted writer is not taken over automatically;
 - the coordination settings belong to the project and are kept apart from the feature settings.
 
