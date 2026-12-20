@@ -23,19 +23,23 @@ An acceptance ID, such as `PRICE-001`, links an acceptance criterion to its test
 
 **IDs are allocated when specs are written** and never reclaimed. Allocation goes through a registry that is committed with the project. Renaming a prefix with `automa ac rename-prefix` changes the configuration and the registry in one step that can be recovered: after `EXP-017`, renaming to `EXPORT` gives `EXPORT-018`, and existing scenarios and tests keep their IDs. A prefix that a capability has used stays reserved to it, also after the mapping is removed, and a retired prefix allocates nothing.
 
+**Existing numbers survive.** Earlier counters are never discarded, and adopting coordination keeps existing sequences, registry paths, reserved prefixes and IDs.
+
 **Local by default, shared by choice.** A project allocates locally until it chooses Git-backed coordination with `automa ac coordinate`, which previews before it publishes a shared authority. The number of people is not the test: one developer can run several agents at once, and a team can take turns. With coordination on:
 
 - one authority handles allocation, prefix ownership and renames;
 - an ID is returned only after the reservation is confirmed and saved locally;
 - a request can be retried and recovered, and a published number is never reclaimed;
-- when the authority cannot be reached or is in an invalid state, allocation fails instead of falling back to local numbers;
-- local writers take turns, and a lock left by an interrupted writer is not taken over automatically.
+- when the authority cannot be reached, is in an invalid state or Git cannot be found as expected, allocation fails instead of falling back to local numbers;
+- local writers take turns, and a lock left by an interrupted writer is not taken over automatically;
+- the coordination settings belong to the project and are kept apart from the feature settings.
 
-**An existing ID authority wins.** A project that already allocates IDs keeps its authority, and Automa does not start a competing counter ([Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md)).
+**An existing ID authority wins.** A project that already allocates acceptance IDs keeps its authority, and Automa does not start a competing counter. [Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md) states the same rule for existing ledgers in general.
 
 ## Consequences
 
 - A mismatch between configuration and registry stops allocation, and `automa check` reports it.
+- In local mode, two clones or branches can still hand out the same number; resolving that is the user's job, or the reason to turn coordination on.
 - Every client in a coordinated project needs a release with the coordination commands. Rewriting the allocator's Git history breaks its guarantee.
 - Adapters for an existing project's own registry, offline ranges and external providers are not built.
 - The lifecycle of an acceptance ID is one of the flows drawn in milestone 6.1 of [the change engine plan](../plans/change-engine.md); the steps here are checked again then.

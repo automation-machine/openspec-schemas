@@ -28,11 +28,13 @@ Automa runs on Node and on its change engine, OpenSpec. A project needs to know 
 
 When the trace of [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md) is built, the OpenSpec minimum rises to 2.3.0, where lifecycle hooks were introduced.
 
-**A release states its minimums before it writes anything.** `init`, `update` and `recover` reject an unsupported runtime before they change a file. A release may raise a minimum, and says so in the changelog. Releases already published keep their own requirements.
+**A release states its minimums before it writes anything.** `init` and `update` reject an unsupported Node or OpenSpec version before they change a file, including before they recover an interrupted transaction. A release may raise a minimum, and says so in the changelog. Releases already published keep their own requirements.
 
 **Upgrading is the project's action.** Automa never installs or upgrades Node, OpenSpec or any other tool. Checking a project installs nothing.
 
-**What Automa needs ships with it.** The Mermaid parser for `automa docs check` is a dependency of the package, so diagram checks need no separate setup.
+**Newer minor versions are expected to work.** A feature that needs a later minor version stays optional until the minimum rises to it.
+
+**What Automa needs ships with it.** The Mermaid parser for `automa docs check` is a dependency of the package, so diagram checks need no separate setup. The diagram check stays a setting of its own ([Decision 033: Check documentation with independent advisory defaults](033-read-only-documentation-checks.md)).
 
 **A minimum is tested, not assumed.** Each minimum is tested on the exact version on Windows and Linux, together with a newer one; passing on a newer version alone does not show that the minimum works. Each release records the OpenSpec version it was developed and tested on ([Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](058-keep-openspec-a-replaceable-change-engine.md)).
 
@@ -49,4 +51,4 @@ This record supersedes:
 - [Decision 032: Require Node 22.12+ and include the Mermaid parser](032-node-22-minimum-and-bundled-diagram-checks.md)
 - [Decision 048: Require OpenSpec 2 or newer](048-require-openspec-2.md), with its amendment of December 20, 2026
 
-It carries the rule from [Decision 023: Extend OpenSpec through its conventions](023-openspec-native-planning-and-closure.md), which [Decision 063: Build on a change engine through its hook points](063-build-on-a-change-engine-through-its-hook-points.md) held until now, that a release states its minimums before `init` or `update` writes and that upgrading stays the project's action.
+It carries the rule from [Decision 023: Extend OpenSpec through its conventions](023-openspec-native-planning-and-closure.md), which [Decision 063: Build on a change engine through its hook points](063-build-on-a-change-engine-through-its-hook-points.md) held until this record, that a release states its minimums before `init` or `update` writes and that upgrading stays the project's action.

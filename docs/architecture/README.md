@@ -7,7 +7,7 @@ Automa is built around its flows: lifecycles and workflows, defined once, with j
 
 ## Technology and OpenSpec integration
 
-Automa follows OpenSpec's toolchain so projects can use the same runtime and package manager. The CLI is written in TypeScript, runs on Node.js and ships through npm. The compatibility target is the platforms OpenSpec supports, subject to [Decision 032 – Require Node 22.12+ and include the Mermaid parser](../decisions/032-node-22-minimum-and-bundled-diagram-checks.md).
+Automa follows OpenSpec's toolchain so projects can use the same runtime and package manager. The CLI is written in TypeScript, runs on Node.js and ships through npm. The compatibility target is the platforms OpenSpec supports, subject to [Decision 069: Supported Node and OpenSpec versions](../decisions/069-supported-node-and-openspec-versions.md).
 
 Custom schemas define which artifacts a change produces, their order and the instructions for preparing them. The CLI handles checks and decisions that require more than artifact instructions. [Decision 063: Build on a change engine through its hook points](../decisions/063-build-on-a-change-engine-through-its-hook-points.md) describes the intended boundary, including the [decision requests defined in Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md).
 

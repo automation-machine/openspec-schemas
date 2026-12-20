@@ -50,7 +50,7 @@ Automa covers the same work as spec-driven development and makes it verifiable; 
 - A person or agent who uses OpenSpec the normal way stays inside Automa's flows, because the steps arrive through OpenSpec's own hook points.
 - What Automa needs from any change engine is short: a change whose state shows in the repository, hook points at create, apply and archive, and accepted specs in readable files ([Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](058-keep-openspec-a-replaceable-change-engine.md)).
 - A step reaches the actor as an instruction, so it can be skipped. The planned flow check will report what was skipped; nothing prevents it.
-- Where the judge steps sit and what each answer authorizes is in [Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md). The minimum versions are in [Decision 048: Require OpenSpec 2 or newer](048-require-openspec-2.md). A release may raise its minimums and must state them before `init` or `update` writes anything; upgrading the change engine stays the project's own action. That rule moves to the record on supported versions when it is written.
+- Where the judge steps sit and what each answer authorizes is in [Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md). The minimum versions, and the rule that a release states them before it writes anything, are in [Decision 069: Supported Node and OpenSpec versions](069-supported-node-and-openspec-versions.md).
 
 ## Related records
 

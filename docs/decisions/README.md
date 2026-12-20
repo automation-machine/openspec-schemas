@@ -91,7 +91,7 @@ The schemas, what Automa installs, and its other commands.
 
 ### How this repository tests Automa and publishes its guide
 
-These six are a plan for this repository and not decisions about the product. Their content moves to the maintainer documentation in batch 2 of the rewrite.
+These six are a plan for this repository and not decisions about the product. Batch 2 moves their content to [the rules for validating Automa](../testing/agent-evaluation.md#when-to-run-trials) and [the publishing rules](../guide/development.md#publishing-rules).
 
 | Record | Decision | Current scope |
 |---|---|---|
@@ -115,6 +115,11 @@ The work these records ordered is complete.
 
 | Record | Decision | Current scope |
 |---|---|---|
+| [067: Acceptance IDs belong to capabilities](067-acceptance-ids-belong-to-capabilities.md) | A capability owns its ID sequence; IDs allocated when specs are written and never reclaimed; local by default, Git coordination by choice | Proposed December 20, 2026, batch 2 of the rewrite; supersedes Decisions 005 and 029 when accepted |
+| [068: Clear writing and diagrams in everything an agent writes](068-clear-writing-and-diagrams-in-everything-an-agent-writes.md) | One writing rule and one diagram rule for every text an agent writes | Proposed December 20, 2026, batch 2 of the rewrite; supersedes Decisions 011 and 012 when accepted |
+| [069: Supported Node and OpenSpec versions](069-supported-node-and-openspec-versions.md) | Node 22.12.0 and OpenSpec 2.0.0, rising to 2.3.0 with the trace; checked before writing; upgrades are the project's | Proposed December 20, 2026, batch 2 of the rewrite; supersedes Decisions 032 and 048 when accepted |
+| [070: Select focused context by default](070-select-focused-context-by-default.md) | Guided selection by default, starting from the change engine's inventories and the project's own indexes | Proposed December 20, 2026, batch 2 of the rewrite; supersedes Decisions 030 and 031 when accepted |
+| [071: Optional skills and learnings above a fixed baseline](071-optional-skills-and-learnings-above-a-fixed-baseline.md) | Automa works without skills; skills are optional and never installed by Automa; learnings on by default, index first | Proposed December 20, 2026, batch 2 of the rewrite; supersedes Decisions 020 and 051 when accepted |
 | [061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) | Commands own the transitions and hand out guidance with a receipt; each step writes a signed in-toto Link attestation in a DSSE envelope, chained to the previous record; a gate from a pinned package reconciles the log with the repository and reports, with enforcement left to the project; trusted keys and the flow definition are pinned outside the project; signing gives tamper evidence, and key custody is open | Proposed December 20, 2026, from the investigation pilot-flow-evidence-in-toto; further investigation of key custody and a complete flow before acceptance; the owner accepts or changes it |
 
 ## Superseded decisions

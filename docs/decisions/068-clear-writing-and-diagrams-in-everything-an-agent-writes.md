@@ -33,7 +33,8 @@ Text an agent writes tends to grow long, technical and full of references nobody
 
 ## Consequences
 
-- The installed instructions of every workflow carry these rules. They guide agents; they cannot enforce quality.
+- The installed writing and diagram instructions of every workflow hold the full rules, such as correcting contradictions and reviewing for clarity before finishing, keeping accepted contracts apart from observed behavior, and naming what each check that was run establishes. They guide agents; they cannot enforce quality.
+- A claim about a measurement follows [Decision 065: Agree the evidence before the code, and say what it proves](065-agree-the-evidence-before-the-code.md).
 - `features.mermaid`, on by default, turns the Mermaid guidance on or off; plain-text diagrams remain either way. Turning off a documentation facility does not turn off the writing rules.
 - `automa docs check` checks links and Mermaid syntax; it says nothing about clarity or how a diagram renders ([Decision 033: Check documentation with independent advisory defaults](033-read-only-documentation-checks.md)).
 - A project can add a writing skill such as Humanizer ([Decision 071: Optional skills and learnings above a fixed baseline](071-optional-skills-and-learnings-above-a-fixed-baseline.md)).
