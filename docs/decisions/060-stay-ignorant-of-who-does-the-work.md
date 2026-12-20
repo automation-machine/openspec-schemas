@@ -28,4 +28,6 @@ The owner decided on December 19, 2026 that Automa is agent-ignorant:
 
 ## Amendment: guidance from Automa commands (December 20, 2026)
 
+Withdrawn the same day by [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md): OpenSpec hands out the instruction at each lifecycle hook, so Automa commands neither wrap OpenSpec-owned steps nor hand out step guidance. The text below is kept for history.
+
 The owner decided on December 20, 2026, from the investigation `pilot-flow-evidence-in-toto`: guidance for a flow step may be plain text handed out by an Automa command for that step, with a receipt, as [Decision 061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) proposes, as well as through OpenSpec's extension points. The rest of this decision stands: commands, Git and CI stay actor-independent, and a check never assumes that the guidance was followed.

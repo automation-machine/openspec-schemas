@@ -18,3 +18,7 @@ Cliewen requires OpenSpec 2.0.0 or newer. It is tested with OpenSpec 2.4.1, the 
 - A project on OpenSpec 1.x upgrades OpenSpec before it upgrades Cliewen. Published Cliewen versions keep their own requirements.
 - The 1.15.0 and 1.17.0 routes leave the tests, and the documentation names OpenSpec 2.0.0 as the minimum.
 - The Node requirement does not change with this decision. OpenSpec 2.1.1 and newer need Node 22.20 or newer on their own.
+
+## Amendment: OpenSpec 2.3 for the trace (December 20, 2026)
+
+[Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md) records each step through lifecycle actions, which OpenSpec introduced in 2.3. When the trace is built, the minimum rises from 2.0.0 to 2.3.0.

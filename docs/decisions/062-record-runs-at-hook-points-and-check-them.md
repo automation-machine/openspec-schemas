@@ -1,11 +1,11 @@
 ---
 type: decision
 category: architecture
-status: proposed
+status: accepted
 ---
 # Record every run at the change engine's hook points and check it against the repository
 
-<!-- Proposed by the agent from the investigation define-the-heart-of-automa. The owner accepts or changes it. -->
+Accepted by the owner on December 20, 2026 ("ja"), from [the investigation that defined the heart of Automa](../../openspec/changes/archive/2026-12-20-define-the-heart-of-automa/decision.md).
 
 ## Context
 
@@ -38,7 +38,7 @@ The owner's vision of December 20, 2026 makes one check the heart of Automa: was
 
 ## Related records
 
-- Replaces [Decision 043: Let the judge choose the route without a record](043-the-judge-chooses-the-route.md) when accepted.
+- Supersedes [Decision 043: Let the judge choose the route without a record](043-the-judge-chooses-the-route.md).
 - Amends [Decision 048: Require OpenSpec 2 or newer](048-require-openspec-2.md): lifecycle actions need OpenSpec 2.3.
 - Amends [Decision 044: Keep the vision and goals in known places](044-vision-and-goals-in-known-places.md) where adoption drafts a missing vision and goals.
 - Amends [Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](045-attach-cliewen-steps-to-openspec-operations.md): lifecycle actions carry the trace.

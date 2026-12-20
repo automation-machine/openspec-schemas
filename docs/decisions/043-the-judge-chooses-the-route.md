@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Let the judge choose the route without a record
+
+Superseded on December 20, 2026 by [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md): the direct route stays, and it leaves one record with the reason for the change and the paths it changed.
 
 ## Context
 

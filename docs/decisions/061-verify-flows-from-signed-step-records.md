@@ -5,7 +5,7 @@ status: proposed
 ---
 # Verify that a flow was followed from signed step records
 
-<!-- Proposed by the agent from the investigation pilot-flow-evidence-in-toto. It remains proposed while a follow-up investigation tests key custody and the cost of a complete flow; the owner accepts or changes it. -->
+<!-- Proposed by the agent from the investigation pilot-flow-evidence-in-toto. Since December 20, 2026, Decision 062 decides how steps are recorded: at OpenSpec's lifecycle hooks, without Automa commands owning the transitions. What remains open here is signing those records and key custody, which waits until the unsigned trace is in the product. The owner accepts or changes it. -->
 
 ## Context
 

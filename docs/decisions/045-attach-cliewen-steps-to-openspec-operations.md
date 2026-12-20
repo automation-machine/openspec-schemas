@@ -29,3 +29,7 @@ Cliewen does not use lifecycle actions or ship as a preset for now. Lifecycle ac
 ## Amendment: apply uses the schema's instruction (December 14, 2026)
 
 Checking what each OpenSpec skill receives, [the change that adds archive operations guidance](../../openspec/changes/archive/2026-12-14-add-archive-operations-guidance/design.md) found that OpenSpec's apply skill already reads the schema's apply instruction, while its archive skill reads nothing from the schema. The apply step therefore needs no `operations.apply` entry: the plan approval check goes into the apply instruction of Delivery and Combined. Only the archive step is written under `operations.archive`, as one entry that starts with "Cliewen:". The rest of this decision stands.
+
+## Amendment: lifecycle actions carry the trace (December 20, 2026)
+
+[Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md) amends this record. Automa attaches an action to OpenSpec's lifecycle hooks so that each step of a tracked change leaves a record. The steps written as operations guidance stay as they are.

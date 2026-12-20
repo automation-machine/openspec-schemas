@@ -39,4 +39,6 @@ Open for the architecture in milestone 6.3: whether Automa depends on XState or 
 
 ## Amendment: commands may wrap OpenSpec-owned steps (December 20, 2026)
 
+Withdrawn the same day by [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md): OpenSpec hands out the instruction at each lifecycle hook, so Automa commands neither wrap OpenSpec-owned steps nor hand out step guidance. The text below is kept for history.
+
 The owner decided on December 20, 2026, from the investigation `pilot-flow-evidence-in-toto`: an Automa command may run an OpenSpec-owned step, such as `openspec archive`, as the effect of a flow transition, so the step can leave a signed record, and may hand out the guidance for that step. OpenSpec still owns its lifecycle and processes, and the read-only description of that layer stands; [Decision 061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) proposes the mechanism and remains proposed.
