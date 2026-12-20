@@ -1,0 +1,40 @@
+version: 1
+id: pilot-flow-evidence-in-toto-accept-change
+point: accept-change
+title: Accept the result of "Pilot flow evidence with in-toto"
+question: Accept this investigation and its recommendation of further investigation?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes. Decision 061 stays proposed; Decisions 057, 058 and 060 keep the December 20 amendments; the follow-up investigation starts as a separate change.
+  - id: request-changes
+    effect: The agent revises the investigation as you direct and asks again.
+  - id: reject
+    effect: The pilot stays open; the agent asks how to close the change.
+evidence:
+  - A throwaway prototype records each flow step as a signed in-toto Link attestation in a DSSE envelope, chains records through materials, hands out guidance with a receipt, and reconciles the log with the repository; scripted runs A-E and agent runs with Claude Code and Codex CLI behaved as reported.
+  - "The owner chose further investigation before Decision 061 is accepted: criterion 3 fails against a key holder and the prototype's trust list and flow definition sit in the project tree; criterion 5 is 24 percent over in output tokens and was measured on a two-transition flow, not a complete one."
+  - "Owner decisions recorded: the gate reports with an exit code under Decision 047; trusted keys and the flow definition are pinned outside the project; signing gives tamper evidence and key custody is open; commands may wrap OpenSpec-owned steps and hand out guidance, amending Decisions 057, 058 and 060."
+  - An independent OpenCode pr-review round found 2 decisions, 1 medium and 7 nits; all were fixed in faa0ba9. Scripted runs A-E and the DSSE selftest pass, the multi-signature check passes, automa docs check has no findings on the changed files, openspec validate passes, and all relative links resolve.
+risks:
+  - The reported agent-run costs come from two runs per mode on a short flow; the fourth mode, present, is now reproducible from agent-runs.sh but was not re-run after the fixes.
+  - The prototype still reads trusted keys and the flow definition from the project tree and runs shell-string effects; these are left to the follow-up investigation and milestone 6.3/6.4.
+  - Decision 061 remains proposed and is not accepted by this change.
+recommendation:
+  option: accept
+  reason: The investigation answers its question, records the owner's decisions, and hands the remaining key-custody and full-flow cost questions to a separate investigation before the architecture is bound.
+subject:
+  change: pilot-flow-evidence-in-toto
+  base: fe7c19d40588fcc293035a6ccbec63d8a948635f
+  candidate: faa0ba9e3cfab5da6dbffe3966331e14f0b8773a
+  tree: 32520fc592a2e50a44733d5511e2f5204653b77b10dfe86e3968fb34853a4fc0
+requested:
+  by: opencode
+  at: "2026-12-20T12:46:43.537Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, accepter piloten og åbn hjertet som Discovery change.
+  reason: The owner accepted the investigation and its recommendation of further investigation; the next investigation defines the trace model before key custody.
+  at: "2026-12-20T14:39:45.706Z"
+  request: sha256:d1a3c26a49ee19a04e27b732e29ece13ad68071983a04885bf2c6bb0b91e27b7
