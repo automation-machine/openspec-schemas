@@ -89,6 +89,7 @@ Most spec-driven tools have "the loop" at their core. In Automa it belongs to Op
 | Subflow | A step of a flow that is a flow of its own, drawn as a box inside the box |
 | Hook point | A place in OpenSpec where Automa may attach; the boundary to the change engine |
 | Control point | A step where the route waits for a judge |
-| Judge | Whoever answers a control point: a person, a judge agent or a policy |
+| Judge | Whoever answers a control point: a person, a judge agent or a policy. The judge is always the one who decides |
+| User | A developer, typically a person, who uses Automa alone or as a member of a team that all use Automa. A solo developer is both user and judge |
 | Trace | What a step leaves in the repository, from which a check can tell that it happened |
 | Actor | Whoever does the work: a person, an agent or a factory's orchestrator. Automa does not tell them apart |

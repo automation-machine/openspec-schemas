@@ -8,7 +8,7 @@ Three ways to handle the old records were compared.
 |---|---|---|
 | Edit every record in place to say Automa | 62 records, the same overlaps, and history that no longer matches what was decided at the time | Conflicts with Decision 049, which keeps the old text |
 | Leave everything and add records only for new choices | 62 records plus new ones; the reader still cannot tell which bind Automa | None now, and the confusion grows |
-| Replace groups of old records with one Automa record each | About 35 current records; the old ones are marked superseded and stay readable as history | Twelve new records to write and accept |
+| Replace groups of old records with one Automa record each | About 30 current records; the old ones are marked superseded and stay readable as history | Ten new records to write and accept |
 
 The third was used for the triage below.
 
@@ -17,8 +17,9 @@ The third was used for the triage below.
 Read on `main` at commit `d141a02`: the decision section of all 62 records and [the decision index](../../../docs/decisions/README.md). After an independent review, the records in groups A, B, C, E and F and every record in the conflict table were read in full.
 
 - 36 records name Cliewen. The name alone is no reason to replace a record: Decision 049 keeps old records as they are.
-- 33 records fall into 12 subjects, with two to four records each.
-- 19 records hold a choice that still binds Automa and need no change. 2 more stand with an amendment.
+- 27 records fall into 10 subjects, with two to four records each.
+- 6 records are about how this repository tests Automa and publishes its guide. The owner said on December 20, 2026 that these read as a plan and not as decisions about the product.
+- 17 records hold a choice that still binds Automa and need no change. 4 more stand with an amendment.
 - 2 records describe finished one-time work.
 - 5 records are already superseded, and 1 is proposed.
 
@@ -28,10 +29,10 @@ No experiment was run. The method was reading and grouping; the result is the ta
 
 ```mermaid
 flowchart LR
-  T[Triage accepted] --> B1[Batch 1<br/>A, E, C, F<br/>and the amendments to 040 and 060]
-  B1 --> B2[Batch 2<br/>D, G, I, J, K, L, M]
+  T[Triage accepted] --> B1[Batch 1<br/>A, E, C, F<br/>and the four amendments]
+  B1 --> B2[Batch 2<br/>D, G, I, J, K<br/>and the move to maintainer documentation]
   B2 --> F61[Milestone 6.1<br/>flows drawn]
-  F61 --> B3[Batch 3<br/>B, and the flow parts of C, D, E, F, L]
+  F61 --> B3[Batch 3<br/>B, and the flow parts of C, D, E, F]
   B1 -.-> J{{Owner accepts each record}}
   B2 -.-> J
   B3 -.-> J
@@ -39,7 +40,7 @@ flowchart LR
 
 Each batch ends with the owner accepting or changing each new record. An old record is marked superseded only then.
 
-### Replace with a new Automa record (33 records, 12 new records)
+### Replace with a new Automa record (27 records, 10 new records)
 
 The last column says whether the record depends on a flow that milestone 6.1 draws. *Revisit* means the choice can be written now and the part about steps is checked again when the flow exists. *Wait* means the whole record describes a flow.
 
@@ -55,23 +56,28 @@ The last column says whether the record depends on a flow that milestone 6.1 dra
 | I. Supported Node and OpenSpec versions | 032 Require Node 22.12+ and include the Mermaid parser; 048 Require OpenSpec 2 or newer | The two minimums, with OpenSpec rising to 2.3 for the trace; a release states its minimums before it writes anything (from 023); the Mermaid parser ships with Automa; checking a project never installs or upgrades tools | No |
 | J. Select focused context by default | 030 Make focused context selection optional and native-first; 031 Enable focused context selection by default | Native-first selection, guided by default, explicit off preserved | No |
 | K. Optional skills above a fixed baseline, and learnings | 020 Add optional project learnings and Humanizer support; 051 Lean on maintained skills above a fixed baseline | Automa works without add-ons and uses them when enabled; learnings are on by default, as Decision 050 already says | No |
-| L. Validate Automa with deterministic tests and targeted agent trials | 009 Evaluate fixed agent profiles and start with OpenCode pay-as-you-go; 018 Exercise guides with fresh coding-agent sessions; 022 Use targeted agent trials for major changes and each release; 041 Test the CLI contract on every commit and run agent trials for changed guidance | Deterministic tests on every commit; a targeted trial for a major change; one independently reviewed success per release | Revisit: the release flow |
-| M. Publish the guide with the product | 010 Publish user documentation on GitHub Pages during development; 027 Host the introduction and guide at the organization address | Documentation is part of finishing a feature and of accepting a release; one source per explanation. The addresses themselves are in Decision 049. | No |
 
-### Stands as it is (19 records)
+### Move to maintainer documentation (6 records)
+
+The owner decided on December 20, 2026 that these are not decisions about the product. Their content moves to the maintainer documentation under `docs/testing/` and to the plan, and each record is marked superseded with a link to where its content went.
+
+| Subject | Records | Content that moves |
+|---|---|---|
+| How this repository validates Automa | 009 Evaluate fixed agent profiles and start with OpenCode pay-as-you-go; 018 Exercise guides with fresh coding-agent sessions; 022 Use targeted agent trials for major changes and each release; 041 Test the CLI contract on every commit and run agent trials for changed guidance | Deterministic tests on every commit; a targeted trial for a major change; one independently reviewed success per release. `AGENTS.md` links to Decision 022 and is updated with the move. |
+| How this repository publishes the guide | 010 Publish user documentation on GitHub Pages during development; 027 Host the introduction and guide at the organization address | Documentation is part of finishing a feature and of accepting a release; one source per explanation. The addresses are in Decision 049. |
+
+### Stands as it is (17 records)
 
 | Record | Still binds Automa because |
 |---|---|
 | 014 Own generated resources and recover failed installation changes | `init`, `update` and `recover` work this way. It is revisited when the installation flow is drawn. |
 | 016 Serve user projects with a clear boundary for maintainer tooling | Automa must work without this repository; the changelog is written for adopting projects; an internal tool becomes a user feature only by a decision. |
-| 024 Use optional prototypes to resolve consequential uncertainty | The user chooses whether to prototype, and the heart investigation used exactly this. |
 | 033 Check documentation with independent advisory defaults | `automa docs check` works this way. |
 | 034 Inspect required CI checks without changing integration policy | `automa ci inspect` works this way. |
 | 035 Consolidate Cliewen into this repository as a change engine | No long-lived version branch, and the Go tool is archived after migration. It binds until milestone 7 is done. |
 | 046 Export accepted specs when a team leaves OpenSpec | The owner confirmed on December 20, 2026 that specs are copied only on migration. |
 | 047 Follow OpenSpec: report and guide, and leave enforcement to the project | The flow check of Decision 062 reports and does not block. |
 | 049 Rename Cliewen to Automa | It holds the names in use and the rule that old records keep their text. |
-| 050 Record product decisions as decision records | It is how this triage's new records come about. |
 | 052 Make every part of Cliewen configurable | The vision's projects differ; every step of a flow is a setting. |
 | 053 Make every feature look the same in every agent | Automa does not depend on one agent harness. |
 | 054 User documentation describes the current release | The guide rewrite in milestone 6.5 follows it. |
@@ -82,11 +88,13 @@ The last column says whether the record depends on a flow that milestone 6.1 dra
 | 059 Develop Automa with Automa, with the same experience as its users | The rule for where a working rule belongs. |
 | 062 Record every run at the change engine's hook points and check it against the repository | The heart. |
 
-### Stands with an amendment (2 records)
+### Stands with an amendment (4 records)
 
 | Record | Amendment, written in batch 1 |
 |---|---|
 | 040 Keep plans in the repository and collect ideas in one inbox | It says the judge changes a plan directly, that "Git history records the change", and that "the same principle as Decision 043 applies: the judge's choice needs no record of its own". Decision 043 is superseded. A plan edit becomes a direct run with a record like any other, with no exception. |
+| 024 Use optional prototypes to resolve consequential uncertainty | "The user decides whether to undertake a prototype experiment" and "Obtain user agreement". Deciding is the judge's part, so both say the judge. |
+| 050 Record product decisions as decision records | A record is accepted when "the user" states, chooses or confirms it. Accepting a decision is the judge's part, so it says the judge. |
 | 060 Stay ignorant of who does the work | It names "commands that anyone can run, Git hooks and CI, which run whoever commits or pushes" as core mechanisms, and says recording happens "through Git hooks and CI". Decision 047 says Automa installs no Git hook and ships no CI, and Decision 062 records through Automa commands at the change engine's hooks. Both sentences are corrected. |
 
 ### Finished work (2 records)
@@ -101,6 +109,10 @@ They keep the status `accepted` and get a note that the work is complete. `super
 ### Already settled (6 records)
 
 Decisions 004, 013, 038, 039 and 043 are superseded. Decision 061, on signing the records, stays proposed until the unsigned trace is in the product.
+
+### Who is who
+
+The owner settled the terms on December 20, 2026. The judge is always the one who decides. The user is typically a developer, a person, who uses Automa alone or as a member of a team that all use Automa. The two are roles: a solo developer is both the user and the judge of their own work, and in a factory an agent may be the judge. The new records and the amendments use "judge" wherever something is decided and "user" for the developer who installs, configures and works with Automa. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry both.
 
 ### Conflicts with the vision or Decision 062
 
@@ -121,17 +133,15 @@ Decisions 004, 013, 038, 039 and 043 are superseded. Decision 061, on signing th
 
 Recommended: accept the grouping, write the new records in three batches, and mark each old record superseded as its replacement is accepted.
 
-1. **Batch 1: A, E, C and F, and the amendments to 040 and 060.** They carry the heart: the change engine boundary, the judge, evidence, and where intent lives.
-2. **Batch 2: D, G, I, J, K, L and M.** They are small.
-3. **Batch 3, after milestone 6.1: B,** and a second look at the flow parts of C, D, E, F and L.
+1. **Batch 1: A, E, C and F, and the amendments to 024, 040, 050 and 060.** They carry the heart: the change engine boundary, the judge, evidence, and where intent lives.
+2. **Batch 2: D, G, I, J and K, and the move of six records to maintainer documentation.** They are small.
+3. **Batch 3, after milestone 6.1: B,** and a second look at the flow parts of C, D, E and F.
 
 The plan puts this rewrite before the flows so that the flows rest on Automa's own decisions. That works because a decision record states a choice and a flow shows the steps: the choices can be written now, and only record B is mostly steps.
 
 What is uncertain:
 
-- **Each rewrite must read its old records in full.** The review found choices that a working title alone would have lost; the third column now lists them, and it may still be incomplete for the groups that were not read in full (D, G, I, J, K, L, M).
-- **Whether L and M are decision records at all.** They are choices about how this repository is run. They are kept because the repository conventions point to Decision 022, and because the project is also Automa's first user.
-- **"The user" in standing records.** Decisions 024 and 050 ask for the user's agreement. In a factory the judge may be an agent; whether those two need the same wording change as 007 and 026 is the owner's call.
+- **Each rewrite must read its old records in full.** The review found choices that a working title alone would have lost; the third column now lists them, and it may still be incomplete for the groups that were not read in full (D, G, I, J, K).
 - **Specs and goals.** Decision 044 keeps specs and goals unlinked, and the vision says the trace links goals to specs. The amendment allows a change to link to its goal; whether that is enough is open.
 - **Links to replaced records.** `AGENTS.md`, the vision and standing records link to Decisions 022, 023, 036 and 042. Each rewrite updates the links to its replaced records.
-- **Twelve is a proposal.** The owner may merge further, for example G into F, or keep some old records standing.
+- **Ten is a proposal.** The owner may merge further, for example G into F, or keep some old records standing.
