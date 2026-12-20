@@ -25,3 +25,7 @@ The owner decided on December 19, 2026 that Automa is agent-ignorant:
 - Recording happens as a side effect of Automa's commands and through Git hooks and CI, never through a feature of a particular agent host.
 - The research into how others verify workflows, planned in [the change engine plan](../plans/change-engine.md), studies host-specific mechanisms for what they teach, but the candidates for Automa's core are limited to actor-independent ones.
 - A declared label such as the `via` of a decision answer says how the answer arrived. It is not a way for Automa to behave differently per actor.
+
+## Amendment: guidance from Automa commands (December 20, 2026)
+
+The owner decided on December 20, 2026, from the investigation `pilot-flow-evidence-in-toto`: guidance for a flow step may be plain text handed out by an Automa command for that step, with a receipt, as [Decision 061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) proposes, as well as through OpenSpec's extension points. The rest of this decision stands: commands, Git and CI stay actor-independent, and a check never assumes that the guidance was followed.

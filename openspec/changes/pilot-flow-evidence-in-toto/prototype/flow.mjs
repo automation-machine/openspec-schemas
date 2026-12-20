@@ -4,7 +4,7 @@
 //   keygen --out KEYFILE            create a signing key and trust its public key
 //   next --change C                 hand out the guidance for the current step, with a receipt
 //   advance --change C --event E --receipt R [--by NAME] [--statement TEXT] [--effect "COMMAND"]
-//                                   take one transition; the effect, if any, runs first and only if allowed
+//                                   take one transition; the effect, if any, runs only if allowed and the key is readable
 //   check --change C [--gate]       verify the log and reconcile it with the repository
 //   selftest                        check the DSSE encoding against the specification's example
 //
@@ -95,7 +95,14 @@ function replay(records, def) {
   return {snapshot, machine, problems, state: String(snapshot.value), issued};
 }
 
-function append(records, step, kind, statement) {
+function signingKey() {
+  const file = process.env.FLOW_KEY;
+  if (!file) fail('Set FLOW_KEY to the signing key file.');
+  try { return crypto.createPrivateKey(fs.readFileSync(file)); }
+  catch (e) { fail(`Cannot read the signing key file from FLOW_KEY: ${e.message}`); }
+}
+
+function append(privateKey, records, step, kind, statement) {
   const previous = records.at(-1)?.digest;
   const head = git('rev-parse', 'HEAD');
   statement.predicate.materials = [
@@ -103,7 +110,6 @@ function append(records, step, kind, statement) {
     ...(head ? [{name: 'git-head', digest: {gitCommit: head}}] : []),
     ...(statement.predicate.materials ?? []),
   ];
-  const privateKey = crypto.createPrivateKey(fs.readFileSync(process.env.FLOW_KEY ?? fail('Set FLOW_KEY to the signing key file.')));
   fs.mkdirSync(logDir, {recursive: true});
   const file = `${String(records.length + 1).padStart(4, '0')}-${kind}.json`;
   fs.writeFileSync(path.join(logDir, file), JSON.stringify(sign(statement, privateKey), null, 2) + '\n');
@@ -142,7 +148,7 @@ else if (command === 'next') {
   const guidance = fs.existsSync(guidanceFile) ? fs.readFileSync(guidanceFile) : Buffer.from(`No guidance for ${state}.`);
   const nonce = crypto.randomBytes(16).toString('hex');
   const allowed = Object.keys(def.states[state].on ?? {});
-  append(records, `guidance:${state}`, 'guidance', statementOf(`guidance:${state}`, [{name: `guidance/${state}.md`, digest: {sha256: sha256(guidance)}}], {state, allowedEvents: allowed, receiptSha256: sha256(nonce)}));
+  append(signingKey(), records, `guidance:${state}`, 'guidance', statementOf(`guidance:${state}`, [{name: `guidance/${state}.md`, digest: {sha256: sha256(guidance)}}], {state, allowedEvents: allowed, receiptSha256: sha256(nonce)}));
   console.log(`# Step "${state}" of change ${change}\n\n${guidance.toString().trim()}\n\nAllowed events: ${allowed.join(', ')}\nReceipt: ${nonce}\nPass --receipt ${nonce} to "advance".`);
 }
 
@@ -152,13 +158,14 @@ else if (command === 'advance') {
   if (!issued || issued.state !== state) fail(`No guidance has been issued for "${state}". Run "flow next --change ${change}" first.`);
   if (sha256(opt('receipt') ?? '') !== issued.receipt) fail('The receipt does not match the guidance that was issued. Run "flow next" and use its receipt.');
   if (!snapshot.can({type: event})) fail(`${event} is not allowed at "${state}". The flow waits for: ${Object.keys(def.states[state].on ?? {}).join(', ')}.`);
+  const key = signingKey();
   const to = String(transition(machine, snapshot, {type: event})[0].value);
   const effect = opt('effect');
   if (effect && spawnSync(effect, {shell: true, cwd: root, stdio: 'inherit'}).status !== 0) fail(`The effect failed; nothing was recorded.`);
   const probe = probes[event]?.(change);
   if (probes[event] && !probe) fail(`After ${event} the repository does not show its effect; nothing was recorded.`);
   const subject = [probe ?? {name: `transition:${state}->${to}`, digest: {sha256: sha256(`${change}:${records.length}:${state}:${event}:${to}`)}}];
-  const file = append(records, `${state}:${event}`, 'transition', statementOf(`${state}:${event}`, subject, {event, from: state, to, by: opt('by'), statement: opt('statement'), receiptSha256: issued.receipt}));
+  const file = append(key, records, `${state}:${event}`, 'transition', statementOf(`${state}:${event}`, subject, {event, from: state, to, by: opt('by'), statement: opt('statement'), receiptSha256: issued.receipt}));
   console.log(`${state} -> ${to} (${event}); recorded in ${file}`);
 }
 
