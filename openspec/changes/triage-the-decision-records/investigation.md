@@ -112,9 +112,17 @@ Decisions 004, 013, 038, 039 and 043 are superseded. Decision 061, on signing th
 
 ### Who is who
 
-The owner settled the terms on December 20, 2026. The judge is always the one who decides. The user is typically a developer, a person, who uses Automa alone or as a member of a team that all use Automa. The two are roles: a solo developer is both the user and the judge of their own work, and in a factory an agent may be the judge. The new records and the amendments use "judge" wherever something is decided and "user" for the developer who installs, configures and works with Automa. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry both.
+The owner settled the terms on December 20, 2026. They are three roles, and one person can hold all of them.
 
-The owner is neither. The owner is the lead developer of Automa itself, in this repository, and the word is not used for a role in a project that uses Automa. Product text uses it that way today: the installed guidance in `schemas/base/instructions/product-context.md` and `planning.md` says "the owner" for the person who states a project's vision and goals, as the amendment to Decision 044 does, and several guide pages use the word. Record F and the guidance it governs say the user states the vision and goals and the judge confirms what is asked of them; the guidance and the guide are corrected in a Delivery change after batch 1.
+| Role | Meaning |
+|---|---|
+| Owner | Someone who owns the product that a project builds, and states its vision and goals. A product can have several owners. |
+| User | A developer, typically a person, who uses Automa alone or as a member of a team that all use Automa. |
+| Judge | Whoever decides at a control point: a person, a judge agent or a policy. The judge is always the one who decides. |
+
+The roles apply on two levels that must not be mixed up. In this repository the product is Automa: its lead developer is the owner, uses Automa to build Automa, and is the judge of a change such as this triage. In a project that uses Automa, that project's product has its own owners, users and judges, and Automa's owner has no role there.
+
+The new records and the amendments use "judge" wherever something is decided, "user" for the developer who installs, configures and works with Automa, and "owner" for whoever states a product's vision and goals. The installed guidance already uses "the owner" this way. Maintainer text, such as the plan and `AGENTS.md`, says "the owner" for Automa's owner, and a record must make clear which level it speaks about. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry all three.
 
 ### Conflicts with the vision or Decision 062
 
