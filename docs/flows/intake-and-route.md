@@ -69,6 +69,8 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
+> **Draft.** The target is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified one flow at a time.
+
 One step is added. When an exploration becomes work, what was agreed in the conversation is written into the repository before the route is chosen: choices as decision records, understanding into the architecture or the guide, and work into the plan or the inbox. Today this is a temporary rule in this repository's `AGENTS.md`. The route choice itself stays unrecorded here; the direct flow records it with its reason, and a tracked change is its own record.
 
 ```yaml flow

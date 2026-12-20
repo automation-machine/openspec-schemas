@@ -96,6 +96,8 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
+> **Draft.** The target is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified one flow at a time.
+
 Three things are added, all decided already.
 
 - **Records.** The run starts with a record right after OpenSpec creates the change folder, and [implementation](#implementation-in-the-target) records its start and its end ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). A Discovery change has no implementation and so no records of it.
@@ -147,7 +149,7 @@ states:
         - {target: plan}
       REJECT: rejected
   closure:
-    meta: {label: Close and integrate, subflow: closure-target}
+    meta: {label: Close and integrate, subflow: closure}
     on:
       INTEGRATED: integrated
       RESULT_CHANGED: acceptResult
@@ -170,7 +172,7 @@ stateDiagram-v2
   implement : Implement and verify<br/>subflow: implementation-target
   reviewResult : Review the result in a clean context
   acceptResult : Accept the result<br/>decision point: accept-change
-  closure : Close and integrate<br/>subflow: closure-target
+  closure : Close and integrate<br/>subflow: closure
   [*] --> create
   create --> plan : CREATED
   plan --> reviewPlan : PLAN_COMPLETE

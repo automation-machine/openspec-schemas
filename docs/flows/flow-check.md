@@ -3,6 +3,8 @@ type: flow
 ---
 # The flow check
 
+> **Draft.** This flow is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified with the other flows.
+
 Target only; nothing of this exists today. The flow check compares a range of commits with the records in it and with the repository ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). It reports and does not block. When it finds something, a judge decides from a decision request with the findings as evidence: repair and check again, let the work stand with a recorded reason, or take the work out ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)).
 
 One finding does not go to the judge of flow findings: a result that changed after it was accepted. Acceptance binds to what was judged, so that goes back to the control point for acceptance.

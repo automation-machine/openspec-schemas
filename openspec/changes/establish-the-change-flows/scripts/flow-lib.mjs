@@ -40,20 +40,27 @@ export const performer = (definition, state) => state.meta?.kind === 'judge' ? '
 
 // A state that names a subflow is replaced by that flow's states. The subflow's final states become
 // exits: the parent's transition on the event with the final state's name (upper case) is followed.
-export function flatten(flows, id) {
+// A step may name one subflow for today and another for the target (`subflowTarget`); `variant` picks.
+const subflowOf = (state, variant) => (variant === 'target' && state.meta?.subflowTarget) || state.meta?.subflow;
+const exitName = name => name.replace(/[A-Z]/g, c => '_' + c).toUpperCase();
+
+export function flatten(flows, id, variant = 'today') {
   const top = flows.get(id);
   if (!top) throw Error(`No flow is called ${id}`);
   const states = {};
-  const entry = name => { const s = top.states[name]; return s?.meta?.subflow ? `${name}.${flatten(flows, s.meta.subflow).initial}` : name; };
+  const entry = name => { const s = top.states[name]; return s && subflowOf(s, variant) ? `${name}.${flatten(flows, subflowOf(s, variant), variant).initial}` : name; };
   for (const [name, state] of Object.entries(top.states)) {
-    if (!state.meta?.subflow) { states[name] = {...state, on: mapTargets(state.on, entry)}; continue; }
-    const sub = flatten(flows, state.meta.subflow);
+    if (!subflowOf(state, variant)) { states[name] = {...state, on: mapTargets(state.on, entry)}; continue; }
+    const sub = flatten(flows, subflowOf(state, variant), variant);
+    // Exits of either variant are not events of the inner steps.
+    const exits = new Set([state.meta.subflow, state.meta.subflowTarget].filter(Boolean).flatMap(f => Object.entries(flows.get(f).states).filter(([, s]) => s.type === 'final').map(([n]) => exitName(n))));
     for (const [inner, innerState] of Object.entries(sub.states)) {
       if (innerState.type === 'final') {
-        const exit = [].concat(state.on?.[inner.replace(/[A-Z]/g, c => '_' + c).toUpperCase()] ?? [])[0];
-        if (!exit) throw Error(`${id}.${name} has no transition for the final state ${inner} of ${state.meta.subflow}`);
+        const exit = [].concat(state.on?.[exitName(inner)] ?? [])[0];
+        // An end that only the other variant can reach needs no way out here; it stays a dead end.
+        if (!exit) { states[`${name}.${inner}`] = {type: 'final'}; continue; }
         states[`${name}.${inner}`] = {meta: {trace: 'none', next: 'EXIT'}, on: {EXIT: entry(typeof exit === 'string' ? exit : exit.target)}};
-      } else states[`${name}.${inner}`] = {...innerState, on: {...mapTargets(innerState.on, t => `${name}.${t}`), ...mapTargets(Object.fromEntries(Object.entries(state.on ?? {}).filter(([event]) => !Object.keys(sub.states).some(f => f.replace(/[A-Z]/g, c => '_' + c).toUpperCase() === event))), entry)}};
+      } else states[`${name}.${inner}`] = {...innerState, on: {...mapTargets(innerState.on, t => `${name}.${t}`), ...mapTargets(Object.fromEntries(Object.entries(state.on ?? {}).filter(([event]) => !exits.has(event))), entry)}};
     }
   }
   return {...top, initial: entry(top.initial), states};
@@ -70,7 +77,7 @@ export function mermaid(definition) {
   for (const [id, state] of Object.entries(definition.states)) {
     if (state.type === 'final') continue;
     const m = state.meta ?? {};
-    const label = [m.label ?? id, m.subflow ? `subflow: ${m.subflow}` : '', m.kind === 'judge' && m.decisionPoint ? `decision point: ${m.decisionPoint}` : '', m.record ? `record: ${m.record}` : '', m.optional ? 'optional' : ''].filter(Boolean).join('<br/>');
+    const label = [m.label ?? id, m.subflow ? `subflow: ${m.subflow}${m.subflowTarget ? `, target: ${m.subflowTarget}` : ''}` : '', m.kind === 'judge' && m.decisionPoint ? `decision point: ${m.decisionPoint}` : '', m.record ? `record: ${m.record}` : '', m.optional ? 'optional' : ''].filter(Boolean).join('<br/>');
     lines.push(`  ${id} : ${label}`);
     (groups[performer(definition, state)] ??= []).push(id);
   }
