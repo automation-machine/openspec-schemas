@@ -9,18 +9,17 @@ import {readAll} from './flow-lib.mjs';
 const [dir, pkg] = process.argv.slice(2);
 const yaml = createRequire(path.join(process.env.FLOW_TOOLS, 'package.json'))('yaml');
 const flows = readAll(dir);
-const hookPage = fs.readFileSync(path.join(dir, 'openspec-hook-points.md'), 'utf8');
+const hookPage = fs.readFileSync(path.join(dir, 'openspec.md'), 'utf8');
 const listed = yaml.parse(/```yaml hooks\r?\n([\s\S]*?)```/.exec(hookPage)[1]);
 
 export function problems(installed) {
   const out = [];
-  const lifecycle = flows.get('openspec-change-lifecycle');
-  const placed = new Set([...(lifecycle.meta.outsideLifecycle ?? []), ...Object.values(lifecycle.states).flatMap(s => s.meta?.workflows ?? [])]);
-  for (const id of ['openspec-change-lifecycle', 'openspec-create', 'openspec-apply', 'openspec-archive'])
-    if (flows.get(id).meta.openspec !== installed.version) out.push(`${id} is described for OpenSpec ${flows.get(id).meta.openspec}, installed is ${installed.version}`);
+  const lifecycle = flows.get('openspec-change');
+  const placed = new Set(Object.values(lifecycle.states).flatMap(s => s.meta?.workflows ?? []));
+  if (lifecycle.meta.openspec !== installed.version) out.push(`the states of a change are described for OpenSpec ${lifecycle.meta.openspec}, installed is ${installed.version}`);
   if (listed.openspec !== installed.version) out.push(`the hook points are described for OpenSpec ${listed.openspec}, installed is ${installed.version}`);
-  for (const w of installed.workflows) if (!placed.has(w)) out.push(`OpenSpec workflow "${w}" has no place in the lifecycle`);
-  for (const w of placed) if (!installed.workflows.includes(w)) out.push(`the lifecycle names "${w}", which OpenSpec does not have`);
+  for (const w of installed.workflows) if (!placed.has(w)) out.push(`OpenSpec workflow "${w}" has no place among the states of a change`);
+  for (const w of placed) if (!installed.workflows.includes(w)) out.push(`the page names the workflow "${w}", which OpenSpec does not have`);
   const ids = new Set(listed.hookPoints.map(h => h.id));
   const lifecycleHooks = listed.hookPoints.filter(h => h.id.startsWith('change.')).map(h => h.id);
   for (const h of installed.hooks) if (!ids.has(h)) out.push(`OpenSpec lifecycle hook "${h}" is not in the list of hook points`);

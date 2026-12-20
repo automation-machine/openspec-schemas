@@ -1,25 +1,18 @@
 closure.md: closure loads; 5 steps; ends in integrated
-closure.md: closure-target loads; 7 steps; ends in integrated, rejected
-closure.md: cleanup loads; 2 steps; ends in cleaned, nothingToDo
-direct.md: direct loads; 3 steps; ends in integrated, becameTracked
-direct.md: direct-target loads; 6 steps; ends in integrated, becameTracked, rejected
-flow-check.md: flow-check loads; 3 steps; ends in clear, rejected
-intake-and-route.md: intake loads; 3 steps; ends in direct, tracked, dropped
-intake-and-route.md: intake-target loads; 5 steps; ends in direct, tracked, dropped
-openspec-change-lifecycle.md: openspec-change-lifecycle loads; 7 steps; ends in archived
-openspec-processes.md: openspec-create loads; 2 steps; ends in planned
-openspec-processes.md: openspec-apply loads; 4 steps; ends in applied, paused
-openspec-processes.md: openspec-archive loads; 4 steps; ends in archived, notArchived
-tracked-change.md: tracked-change loads; 5 steps; ends in integrated, rejected
+closure.md: closure-target loads; 8 steps; ends in integrated, rejected
+direct.md: direct-target loads; 3 steps; ends in integrated
+openspec.md: openspec-change loads; 2 steps; ends in archived
+tracked-change.md: tracked-change loads; 6 steps; ends in integrated, rejected
 tracked-change.md: tracked-change-target loads; 6 steps; ends in integrated, rejected
+tracked-change.md: create-target loads; 3 steps; ends in created
 tracked-change.md: apply-target loads; 4 steps; ends in implemented
 
 installed OpenSpec: matches
-OpenSpec adds a workflow "review": OpenSpec workflow "review" has no place in the lifecycle
-OpenSpec drops "verify": the lifecycle names "verify", which OpenSpec does not have
+OpenSpec adds a workflow "review": OpenSpec workflow "review" has no place among the states of a change
+OpenSpec drops "verify": the page names the workflow "verify", which OpenSpec does not have
 OpenSpec drops the hook change.archive.completed: the list names the lifecycle hook "change.archive.completed", which OpenSpec does not have
 OpenSpec adds a hook change.verify.completed: OpenSpec lifecycle hook "change.verify.completed" is not in the list of hook points
-OpenSpec 2.5.0: openspec-change-lifecycle is described for OpenSpec 2.4.1, installed is 2.5.0; openspec-create is described for OpenSpec 2.4.1, installed is 2.5.0; openspec-apply is described for OpenSpec 2.4.1, installed is 2.5.0; openspec-archive is described for OpenSpec 2.4.1, installed is 2.5.0; the hook points are described for OpenSpec 2.4.1, installed is 2.5.0
+OpenSpec 2.5.0: the states of a change are described for OpenSpec 2.4.1, installed is 2.5.0; the hook points are described for OpenSpec 2.4.1, installed is 2.5.0
 
 clean-up-after-closure (delivery): PLANNED > APPROVE > IMPLEMENTED > ACCEPT > ARCHIVED > INTEGRATED
   followed; ended in integrated
@@ -28,7 +21,7 @@ rename-to-automa (delivery): PLANNED > APPROVE > PLAN_CHANGED > APPROVE > IMPLEM
 add-vision-and-goals (all): PLANNED > APPROVE > IMPLEMENTED > ACCEPT > ARCHIVED > RESULT_CHANGED > ACCEPT > INTEGRATED
   followed; ended in integrated
 add-candidate-bound-acceptance (all): APPROVE > PLAN_CHANGED > APPROVE > PLANNED > IMPLEMENTED > ACCEPT > ARCHIVED > INTEGRATED
-  NOT followed: APPROVE (add-candidate-bound-acceptance-approve-proposal answered approve) arrived while the flow waited at plan
+  NOT followed: APPROVE (add-candidate-bound-acceptance-approve-proposal answered approve) arrived while the flow waited at create, before plan
 name-active-changes-in-plain-text (delivery): PLANNED > APPROVE > IMPLEMENTED > ACCEPT > ARCHIVED > INTEGRATED
   followed; ended in integrated
 record-product-decisions (delivery): PLANNED > APPROVE > IMPLEMENTED > ACCEPT > ARCHIVED > INTEGRATED
@@ -58,19 +51,19 @@ assess-existing-project-adoption (discovery): PLANNED > IMPLEMENTED > ACCEPT > A
 deduplicate-schema-instructions (delivery): PLANNED > IMPLEMENTED > ACCEPT > ARCHIVED > INTEGRATED
   NOT followed: IMPLEMENTED (deduplicate-schema-instructions-accept-change requested) arrived while the flow waited at approvePlan
 add-enforcement-agreement (all): IMPLEMENTED > ACCEPT > ARCHIVED > INTEGRATED
-  NOT followed: IMPLEMENTED (add-enforcement-agreement-accept-change requested) arrived while the flow waited at plan
+  NOT followed: IMPLEMENTED (add-enforcement-agreement-accept-change requested) arrived while the flow waited at create, before plan
 
 claude-code.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  followed as far as the records go; reached closure.flowCheck.check
+  followed as far as the records go; reached closure.flowCheck
 codex-cli-2.trace.jsonl: create.completed > apply.before > archive.before > archive.completed
-  NOT followed: APPLY_START_RECORDED (record change.apply.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)
+  NOT followed: APPLY_START_RECORDED (record change.apply.before) arrived while the flow waited at create.created, before approvePlan (decision point approve-proposal)
 opencode.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  followed as far as the records go; reached closure.flowCheck.check
+  followed as far as the records go; reached closure.flowCheck
 scripted-A.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  followed as far as the records go; reached closure.flowCheck.check
+  followed as far as the records go; reached closure.flowCheck
 scripted-B-direct.jsonl: direct
-  followed as far as the records go; reached flowCheck.check
+  followed as far as the records go; reached integrate
 scripted-C.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
   NOT followed: ARCHIVE_START_RECORDED (record change.archive.before) arrived while the flow waited at apply.collectEvidence, before acceptResult (decision point accept-change)
 scripted-D.jsonl: create.completed > archive.before > archive.completed
-  NOT followed: ACCEPT (record change.archive.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)
+  NOT followed: ACCEPT (record change.archive.before) arrived while the flow waited at create.created, before approvePlan (decision point approve-proposal)

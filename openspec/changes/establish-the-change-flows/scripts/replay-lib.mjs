@@ -45,7 +45,7 @@ export function replay(flow, events, guards = {}) {
 export function verdict(result) {
   if (!result.followed) return `NOT followed: ${result.problem}`;
   if (result.final) return `followed; ended in ${result.state}`;
-  return /flowCheck\.check$/.test(result.state) ? `followed as far as the records go; reached ${result.state}` : `incomplete: fits so far and stopped at ${result.state}`;
+  return /(flowCheck|integrate)$/.test(result.state) ? `followed as far as the records go; reached ${result.state}` : `incomplete: fits so far and stopped at ${result.state}`;
 }
 function waitingFor(flow, state, guards) {
   let at = state;

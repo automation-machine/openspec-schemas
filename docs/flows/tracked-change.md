@@ -3,7 +3,7 @@ type: flow
 ---
 # The tracked route
 
-Work that goes through an OpenSpec change. OpenSpec's phases carry it, and Automa adds the judge's two control points and [closure](closure.md). One flow serves the three schemas. They differ in one thing that matters to the route: whether the change has tasks, which is what the schema's `apply.tracks` says.
+Work that goes through an OpenSpec change. OpenSpec's workflows carry it, and Automa adds the judge's two control points and [closure](closure.md). One flow serves the three schemas. They differ in one thing that matters to the route: whether the change has tasks, which is what the schema's `apply.tracks` says.
 
 | Schema | Planning artifacts | Has tasks | What the judge sees |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Three rules hold here and are not drawn: [asking again](README.md#asking-again),
 
 ## Today
 
-The plan is approved once every planning artifact of the schema exists. All three schemas then go through OpenSpec's apply: a change with tasks is implemented and verified there, and a Discovery change is reviewed and closed there. Acceptance is requested from apply, and the result is accepted before archive.
+The actor creates the change with OpenSpec, which is also where its schema is chosen: the default from `openspec/config.yaml`, or one the user names. Automa's guidance first reaches the actor here, through the instruction for the proposal: reading the vision, the goals and relevant learnings, and judging whether the work needs a change at all. The plan is approved once every planning artifact of the schema exists. All three schemas then go through OpenSpec's apply: a change with tasks is implemented and verified there, and a Discovery change is reviewed and closed there. Acceptance is requested from apply, and the result is accepted before archive.
 
 Three things in today's product do not fit the drawing, and each is listed for correction:
 
@@ -27,9 +27,13 @@ A change that is stopped before its plan is approved has no exit here. Removing 
 
 ```yaml flow
 id: tracked-change
-initial: plan
+initial: create
 meta: {by: automa}
 states:
+  create:
+    meta: {label: Create the change and choose its schema, by: openspec, hook: config.schema, trace: none, next: CREATED}
+    on:
+      CREATED: plan
   plan:
     meta: {label: Write the planning artifacts, by: openspec, phase: propose, hook: schema, trace: "the last planning artifact of the schema is committed"}
     on:
@@ -65,12 +69,14 @@ states:
 <!-- flow-diagram:tracked-change:start -->
 ```mermaid
 stateDiagram-v2
+  create : Create the change and choose its schema
   plan : Write the planning artifacts
   approvePlan : Approve the plan<br/>decision point: approve-proposal
   apply : Apply the change: implement and verify, or close the investigation
   acceptResult : Accept the result<br/>decision point: accept-change
   closure : Close and integrate<br/>subflow: closure
-  [*] --> plan
+  [*] --> create
+  create --> plan : CREATED
   plan --> approvePlan : PLANNED [tracksTasks]
   plan --> apply : PLANNED
   approvePlan --> apply : APPROVE
@@ -87,7 +93,7 @@ stateDiagram-v2
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class plan,apply openspec
+  class create,plan,apply openspec
   class closure automa
   class approvePlan,acceptResult judge
 ```
@@ -99,17 +105,17 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 > **Draft.** The target is not accepted until every flow has been reviewed. It follows the choices an Automa maintainer made on December 20, 2026 while the flows were reviewed one at a time; the decision records that these choices amend are written when the review is complete.
 
-The route keeps its steps. Two things are added ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)): the run starts with a record right after OpenSpec creates the change, and apply becomes a subflow that records its start and its end.
+The route keeps its steps. Creating the change and applying it each become a subflow, OpenSpec's own operation with an Automa step at each of its two hooks ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). [Closure](closure.md) does the same for the archive.
 
 ```yaml flow
 id: tracked-change-target
-initial: recordCreate
+initial: create
 meta: {by: automa}
 states:
-  recordCreate:
-    meta: {label: "Record: change created", hook: change.create.completed, record: change.create.completed}
+  create:
+    meta: {label: Create the change, by: openspec, subflow: create-target}
     on:
-      CREATE_RECORDED: plan
+      CREATED: plan
   plan:
     meta: {label: Write the planning artifacts, by: openspec, phase: propose, hook: schema, trace: none, next: PLANNED}
     on:
@@ -146,14 +152,14 @@ states:
 <!-- flow-diagram:tracked-change-target:start -->
 ```mermaid
 stateDiagram-v2
-  recordCreate : Record: change created<br/>record: change.create.completed
+  create : Create the change<br/>subflow: create-target
   plan : Write the planning artifacts
   approvePlan : Approve the plan<br/>decision point: approve-proposal
   apply : Apply the change<br/>subflow: apply-target
   acceptResult : Accept the result<br/>decision point: accept-change
   closure : Close and integrate<br/>subflow: closure-target
-  [*] --> recordCreate
-  recordCreate --> plan : CREATE_RECORDED
+  [*] --> create
+  create --> plan : CREATED
   plan --> approvePlan : PLANNED [tracksTasks]
   plan --> apply : PLANNED
   approvePlan --> apply : APPROVE
@@ -171,13 +177,60 @@ stateDiagram-v2
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class plan,apply openspec
-  class recordCreate,closure automa
+  class create,plan,apply openspec
+  class closure automa
   class approvePlan,acceptResult judge
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:tracked-change-target:end -->
+
+### Creating the change in the target
+
+Before OpenSpec creates the change, Automa's action at that hook has the actor clean up work that was integrated since last time, such as a pull request that has been merged, and run the [flow check](closure.md#the-flow-check) on what has landed since. That is where a direct change without a record is found. Findings go to a judge as a decision request and do not hold up the new change. Right after the change folder exists, and before any planning artifact, the run gets its first record.
+
+```yaml flow
+id: create-target
+initial: prepare
+meta: {by: openspec}
+states:
+  prepare:
+    meta: {label: "Clean up finished work and check what has landed", by: automa, hook: change.create.before, setting: cleanup.enabled, trace: none, next: PREPARED}
+    on:
+      PREPARED: createChange
+  createChange:
+    meta: {label: Create the change and choose its schema, hook: config.schema, trace: none, next: CHANGE_CREATED}
+    on:
+      CHANGE_CREATED: recordCreate
+  recordCreate:
+    meta: {label: "Record: change created", by: automa, hook: change.create.completed, record: change.create.completed}
+    on:
+      CREATE_RECORDED: created
+  created:
+    type: final
+```
+
+<!-- flow-diagram:create-target:start -->
+```mermaid
+stateDiagram-v2
+  prepare : Clean up finished work and check what has landed
+  createChange : Create the change and choose its schema
+  recordCreate : Record: change created<br/>record: change.create.completed
+  [*] --> prepare
+  prepare --> createChange : PREPARED
+  createChange --> recordCreate : CHANGE_CREATED
+  recordCreate --> created : CREATE_RECORDED
+  created --> [*]
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
+  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
+  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
+  class createChange openspec
+  class prepare,recordCreate automa
+```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
+<!-- flow-diagram:create-target:end -->
 
 ### Apply in the target
 

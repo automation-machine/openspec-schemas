@@ -9,14 +9,16 @@ A page shows a flow as it works **today** and, where it will change, its **targe
 
 | Page | Flows | Who owns it |
 |---|---|---|
-| [OpenSpec: the lifecycle of a change](openspec-change-lifecycle.md) | The six phases of a change | OpenSpec, read-only |
-| [OpenSpec: the processes Automa relies on](openspec-processes.md) | Creating a change, the apply loop, archiving | OpenSpec, read-only |
-| [OpenSpec: hook points](openspec-hook-points.md) | A list, not a flow: where Automa may attach, and what it attaches | OpenSpec, read-only |
-| [Intake and route](intake-and-route.md) | How a piece of work becomes a direct run or a tracked change | Automa |
+| [OpenSpec: the change and its hook points](openspec.md) | The three states of a change, its workflows and its hook points | OpenSpec, read-only |
 | [The direct route](direct.md) | Small work without a plan | Automa |
-| [The tracked route](tracked-change.md) | A change through OpenSpec's phases, for Delivery, Discovery and Combined | Automa |
-| [Closure](closure.md) | Archive, integration and cleanup after acceptance | Automa |
-| [The flow check](flow-check.md) | Checking a run against its records, and what a judge does with findings | Automa, target only |
+| [The tracked route](tracked-change.md) | A change through OpenSpec's workflows, for Delivery, Discovery and Combined | Automa |
+| [Closure](closure.md) | Archive and integration after acceptance, with the flow check and cleanup | Automa |
+
+## Choosing the route
+
+There is no flow before a run starts. The actor judges one thing: does the work change accepted behavior or need a plan that someone should approve? If so it becomes a [tracked change](tracked-change.md); otherwise it takes the [direct route](direct.md). This is the actor's assessment and not a control point ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)). The direct route's record states the reason, so a judge can see afterwards that the route was chosen deliberately.
+
+Today Automa's guidance does not reach the actor before a change exists. Reading the vision, the goals and relevant learnings, and judging whether the work needs a change, come with the instruction for the proposal, after the change is created. A project can add a rule to its own agent file to read them earlier. Exploring an idea first is OpenSpec's own workflow.
 
 ## How to read a diagram
 
@@ -29,15 +31,15 @@ Each step is colored by who performs it.
 | Yellow | A judge |
 | Gray | The actor, with no part played by OpenSpec or Automa |
 
-A step may also show a `subflow`, which is a flow on its own page; a `decision point`, where the flow waits for a judge; and a `record`, which is what the step leaves in the trace of the run. In the YAML, `hook` names the [hook point](openspec-hook-points.md) a step attaches to, `setting` the configuration that controls it, and `trace` what can be observed afterwards; `trace: none` marks a step that leaves nothing to check.
+A step may also show a `subflow`, which is a flow on its own page; a `decision point`, where the flow waits for a judge; and a `record`, which is what the step leaves in the trace of the run. In the YAML, `hook` names the [hook point](openspec.md#hook-points) a step attaches to, `setting` the configuration that controls it, and `trace` what can be observed afterwards; `trace: none` marks a step that leaves nothing to check.
 
 ## How to write a flow
 
 These rules come from writing and reviewing the first flows.
 
 1. **Draw a straight line first.** A flow is its main path with the control points on it. Add an arrow back only for a judge's answer or for something that really sends the work back.
-2. **Make a repeated pattern a rule.** What recurs in several flows is stated once on this page and not drawn in any diagram. The rules so far: asking again, a review before a judge is asked, applying again, and writing down what was agreed.
-3. **Use a subflow only for a real process.** A subflow is a process of its own with at least three steps, or one that several flows use. Two steps in a row are not a subflow.
+2. **Make a repeated pattern a rule.** What recurs in several flows is stated once on this page and not drawn in any diagram. The rules so far: work and bookkeeping, asking again, a review before a judge is asked, applying again, and writing down what was agreed.
+3. **Use a subflow only for a real process.** A subflow is a process of its own with at least three steps, such as one of OpenSpec's operations with an Automa step at each of its hooks. Two steps in a row are not a subflow, and one step is not a flow.
 4. **Draw today from the product.** Each step of today's flow is checked against the installed schemas, the installed guidance or the code, and not against memory or the guide. Where the product contradicts itself, the page says so.
 5. **The target follows the accepted decisions.** A step that no decision asks for is a question for an Automa maintainer, marked on the page, and not a step in the diagram.
 6. **Nothing without something behind it.** Every step, arrow and end has code, guidance or a decision that makes it happen.
@@ -71,7 +73,7 @@ This is one review, on by default and turned off with `features.review`. It belo
 
 > **Draft.** Target; today this is a temporary rule in this repository's `AGENTS.md`.
 
-When a conversation settles something, it is written into the repository before the flow goes on: a choice as a decision record, understanding into the architecture or the guide, and work into the plan or the inbox. This holds at every step, most often when an exploration becomes work and while the planning artifacts are written.
+When a conversation settles something, it is written into the repository before the flow goes on: a choice as a decision record, understanding into the architecture or the guide, and work into the plan or the inbox. This holds at every step, most often when an exploration becomes work and while the planning artifacts are written. The schemas' instructions carry the rule to the actor.
 
 ## Applying again
 

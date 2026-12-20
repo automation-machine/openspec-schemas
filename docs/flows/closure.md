@@ -74,7 +74,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 > **Draft.** Not accepted. The order below, with the closing edits before the last record, amends [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md), which said that work after the archive needs a run of its own.
 
-The archive leaves a record at each of OpenSpec's two archive hooks. The first notes that the result was accepted and the tasks were done at that moment. The second is written when the closing edits are finished, so it sees everything closure changed: Automa's instruction at `change.archive.completed` says to finish the closing edits and then record. Fresh evidence comes after the last record, because it is bound to the final commit; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping). The [flow check](flow-check.md) runs before integration and includes today's acceptance check as one of its cases.
+The archive leaves a record at each of OpenSpec's two archive hooks. The first notes that the result was accepted and the tasks were done at that moment. The second is written when the closing edits are finished, so it sees everything closure changed: Automa's instruction at `change.archive.completed` says to finish the closing edits and then record. Fresh evidence comes after the last record, because it is bound to the final commit; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping). [The flow check](#the-flow-check) runs before integration and includes today's acceptance check as one of its cases.
 
 Closure ends when the change is pushed or its pull request is opened. [Cleaning up](#cleaning-up) is not a step of closure.
 
@@ -104,10 +104,16 @@ states:
     on:
       REFRESHED: flowCheck
   flowCheck:
-    meta: {label: Check the flow, subflow: flow-check}
+    meta: {label: Check the run against its records, command: automa flow check}
     on:
-      CLEAR: integrate
-      REJECTED: rejected
+      NO_FINDINGS: integrate
+      FINDINGS: decideFindings
+  decideFindings:
+    meta: {label: Decide on the findings, kind: judge, decisionPoint: flow-findings, setting: decisionPoints.flow-findings.policy}
+    on:
+      WAIVE: integrate
+      REPAIR: closingEdits
+      REVERT: rejected
   integrate:
     meta: {label: Push or open a pull request, setting: acceptance.integration, trace: "the archive commit is on the integration branch"}
     on:
@@ -127,7 +133,8 @@ stateDiagram-v2
   closingEdits : Finish the closing edits: links and lessons
   recordArchiveEnd : Record: archive completed<br/>record: change.archive.completed
   refreshEvidence : Collect fresh evidence<br/>optional
-  flowCheck : Check the flow<br/>subflow: flow-check
+  flowCheck : Check the run against its records
+  decideFindings : Decide on the findings<br/>decision point: flow-findings
   integrate : Push or open a pull request
   [*] --> recordArchiveStart
   recordArchiveStart --> archive : ARCHIVE_START_RECORDED
@@ -135,8 +142,11 @@ stateDiagram-v2
   closingEdits --> recordArchiveEnd : EDITS_DONE
   recordArchiveEnd --> refreshEvidence : ARCHIVE_END_RECORDED
   refreshEvidence --> flowCheck : REFRESHED
-  flowCheck --> integrate : CLEAR
-  flowCheck --> rejected : REJECTED
+  flowCheck --> integrate : NO_FINDINGS
+  flowCheck --> decideFindings : FINDINGS
+  decideFindings --> integrate : WAIVE
+  decideFindings --> closingEdits : REPAIR
+  decideFindings --> rejected : REVERT
   integrate --> integrated : INTEGRATED
   integrate --> flowCheck : BRANCH_MOVED
   integrated --> [*]
@@ -147,16 +157,37 @@ stateDiagram-v2
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class archive openspec
   class recordArchiveStart,closingEdits,recordArchiveEnd,refreshEvidence,flowCheck,integrate automa
+  class decideFindings judge
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:closure-target:end -->
 
+## The flow check
+
+> **Draft.** Nothing of this exists today. Two points are open: where a judge's waiver is kept, so that a later check does not report the same findings again, and where the decision is kept when the work is taken out and its branch dropped.
+
+The flow check compares a range of commits with the records in it and with the repository ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). It reports and does not block. It runs in three places:
+
+- in closure, before a tracked change is integrated;
+- when the next change is created, on what has landed since last time, which is where a direct change without a record is found;
+- wherever the project chooses to run it, such as its own CI ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../decisions/047-report-and-guide-enforcement-is-the-projects.md)).
+
+When it finds something, a judge decides from a decision request with the findings as evidence ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)):
+
+| Answer | What happens |
+|---|---|
+| Repair | The actor completes what is missing and the check runs again. In closure that means back to the closing edits and the last record. A missing record of an earlier step cannot be repaired afterwards; a record written late would note that the work already existed. |
+| Waive | The work stands as it is, and the judge's reason is recorded with the findings. |
+| Revert | The work does not stay on the integration branch. Before integration that means it is not integrated, and the flow ends in `rejected`. After integration it means a commit that takes the work out, which is a direct run with its own record. |
+
+A result that changed after it was accepted is not a flow finding. The judge who accepted is asked again ([asking again](README.md#asking-again)).
+
 ## Cleaning up
 
-Removing a finished change's branch and worktree is one command, `automa cleanup`, and not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and again as the first step of [intake](intake-and-route.md), when the next piece of work starts; that catches a pull request merged in the meantime. `cleanup.enabled` turns it off.
+Removing a finished change's branch and worktree is one command, `automa cleanup`, and not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and again when the next change is created, through Automa's action at OpenSpec's `change.create.before` hook; that catches a pull request merged in the meantime. The command that records a direct change runs it too. `cleanup.enabled` turns it off.
 
 Automa installs no Git hook for this. A hook lives in each clone and is not shared through the repository, so it could not reach every user, and many projects already manage their hooks with a tool of their own. A user who wants cleanup right after a pull can call `automa cleanup` from their own `post-merge` hook, and the host can delete the remote branch of a merged pull request itself.
 
-> **Draft.** Cleanup at intake is not built. Cleanup after a push is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
+> **Draft.** Cleanup when a change is created is not built. Cleanup after a push is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
 
