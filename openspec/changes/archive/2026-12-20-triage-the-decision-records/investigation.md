@@ -14,7 +14,7 @@ The third was used for the triage below.
 
 ## Sources and observations
 
-Read on `main` at commit `d141a02`: the decision section of all 62 records and [the decision index](../../../docs/decisions/README.md). After an independent review, the records in groups A, B, C, E and F and every record in the conflict table were read in full.
+Read on `main` at commit `d141a02`: the decision section of all 62 records and [the decision index](../../../../docs/decisions/README.md). After an independent review, the records in groups A, B, C, E and F and every record in the conflict table were read in full.
 
 - 36 records name Cliewen. The name alone is no reason to replace a record: Decision 049 keeps old records as they are.
 - 27 records fall into 10 subjects, with two to four records each.
@@ -122,7 +122,7 @@ The Automa maintainer settled the terms on December 20, 2026. They are three rol
 
 The people who develop Automa itself are called **Automa maintainers**, so they are not mixed up with the owners of the products that Automa's users build. In this repository the maintainers are also the owners of the product Automa, its users and the judges of changes such as this triage; text here calls them maintainers.
 
-Documents written before this, including the plan, the decision records and this change's proposal, say "the owner" for the Automa maintainer. They keep their text. New text says "an Automa maintainer", and uses "owner" only for a product owner. The installed guidance already uses "the owner" for the product owner of the user's project and stays as it is. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry the four words.
+Documents written before this, including the plan, the decision records and this change's proposal, say "the owner" for the Automa maintainer. They keep their text. New text says "an Automa maintainer", and uses "owner" only for a product owner. The installed guidance already uses "the owner" for the product owner of the user's project and stays as it is. [The terms of the flow model](../../../../docs/architecture/flows.md#terms) carry the four words.
 
 ### Conflicts with the vision or Decision 062
 

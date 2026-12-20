@@ -20,7 +20,7 @@ Five groups were triaged from the decision section of each record, not every lin
 
 - The rewrite runs in three batches: the four records that carry the heart with the amendments to Decisions 024, 040, 050 and 060, then five small ones and the move of six records to maintainer documentation, then the one that waits for the change flows in milestone 6.1, with a second look at the flow parts of four others.
 - Each new record is proposed by the agent and accepted by the owner. An old record is marked superseded only when its replacement is accepted.
-- [The change engine plan](../../../docs/plans/change-engine.md) records the batches under milestone 6.2.
+- [The change engine plan](../../../../docs/plans/change-engine.md) records the batches under milestone 6.2.
 
 ## Durable record
 
