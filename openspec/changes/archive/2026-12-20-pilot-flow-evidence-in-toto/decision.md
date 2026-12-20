@@ -12,10 +12,10 @@ The owner decided on December 20, 2026 to investigate further before the archite
 
 Owner decisions recorded with this investigation:
 
-- The flow gate reports with an exit code; enforcement stays the project's choice, as [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) says. A bypass or a forgery is seen after it lands unless the project sets a CI or host rule.
+- The flow gate reports with an exit code; enforcement stays the project's choice, as [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) says. A bypass or a forgery is seen after it lands unless the project sets a CI or host rule.
 - Trusted public keys and the flow definition come from outside the project under test, like the checker.
 - Signing gives tamper evidence against edits; protection against forgery depends on a custody design that the next round tests.
-- Automa commands may wrap OpenSpec-owned steps such as archive and hand out step guidance; [Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md), [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) and [Decision 060: Stay ignorant of who does the work](../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) record that amendment, and [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md) remains proposed.
+- Automa commands may wrap OpenSpec-owned steps such as archive and hand out step guidance; [Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md), [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) and [Decision 060: Stay ignorant of who does the work](../../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) record that amendment, and [Decision 061: Verify that a flow was followed from signed step records](../../../../docs/decisions/061-verify-flows-from-signed-step-records.md) remains proposed.
 
 ## Evidence and remaining uncertainty
 
@@ -31,12 +31,12 @@ The checker must be a pinned package that CI runs and not a file of the project 
 
 ## Consequences and follow-up
 
-- [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md) remains proposed; this change records the owner's decisions and does not accept the mechanism.
-- [Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md), [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) and [Decision 060: Stay ignorant of who does the work](../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) record the owner's decision of December 20, 2026 that Automa commands may wrap OpenSpec-owned steps and hand out step guidance; Decision 061 remains proposed.
+- [Decision 061: Verify that a flow was followed from signed step records](../../../../docs/decisions/061-verify-flows-from-signed-step-records.md) remains proposed; this change records the owner's decisions and does not accept the mechanism.
+- [Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md), [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) and [Decision 060: Stay ignorant of who does the work](../../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) record the owner's decision of December 20, 2026 that Automa commands may wrap OpenSpec-owned steps and hand out step guidance; Decision 061 remains proposed.
 - Milestone 6.3 draws the design and milestone 6.4 builds it after the follow-up investigation, with the judge steps on the existing decision records.
 - The replay from artifacts in the earlier prototype remains for history from before the log exists.
 - The prototype stays with this change as the worked example; it is not product code.
 
 ## Durable record
 
-[Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md) stays proposed and is carried into the follow-up investigation. Decisions 057, 058 and 060 are amended as recorded above.
+[Decision 061: Verify that a flow was followed from signed step records](../../../../docs/decisions/061-verify-flows-from-signed-step-records.md) stays proposed and is carried into the follow-up investigation. Decisions 057, 058 and 060 are amended as recorded above.
