@@ -39,4 +39,4 @@ Shared guidance, installer ownership, and guide examples are implemented in deve
 
 <!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
 
-Where this record says that the user decides whether to prototype, and that the agent obtains user agreement, read the judge: deciding is the judge's part, whoever the judge is ([Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md)). The user is the developer who works with Automa, and is often the same person. The rest of this record stands.
+Where this record says that the user decides whether to prototype, and that the agent obtains user agreement, read the judge: deciding is the judge's part, whoever the judge is ([Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md)). The user is the developer who works with Automa, and is often the same person. Choosing to prototype is not a control point and needs no decision request. The rest of this record stands.

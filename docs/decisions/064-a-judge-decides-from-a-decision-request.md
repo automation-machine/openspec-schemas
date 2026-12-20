@@ -23,7 +23,7 @@ A [judge](../glossary.md#who-is-who) is whoever decides at a control point: a pe
 
 **The judge answers through one command.** The answer records who answered, through what, and why. Automa does not tell a person in a terminal from an agent acting for a person or a factory's judge agent. The identity is declared, not verified.
 
-**The project says who judges each point.** Each control point has a policy: `ask` waits for an answer, and `auto` decides when stated conditions hold. A new installation sets every point to `ask`. An automatic decision writes the same record with its reason and evidence. Sending anything outside the repository, such as reporting an issue upstream, is always a decision.
+**The project says who judges each point.** Each control point has a policy: `ask` waits for an answer, and `auto` decides when stated conditions hold. A new installation sets every point to `ask`. Today neither existing point defines conditions, so `auto` cannot be set yet, and the configuration says whether a point asks, not which person or agent answers. An automatic decision writes the same record with its reason and evidence. Sending anything outside the repository, such as reporting an issue upstream, is always a decision.
 
 **An answer binds to what was judged.** Plan approval binds to the files of the plan, and acceptance binds to the tree that lands. A changed plan or result needs a new answer.
 
@@ -37,9 +37,9 @@ A [judge](../glossary.md#who-is-who) is whoever decides at a control point: a pe
 
 Choosing the route is not a control point: the direct route leaves a record with its reason instead (Decision 062).
 
-**No gate without a decision in it.** A step that needs no judgment gets no request. Before asking a person to do something by hand, the actor automates what the available tools allow, and asks only for the judgment, access or authority that remains.
+**No gate without a decision in it.** A step that needs no judgment gets no request. Before asking a person to do something by hand, the actor automates what the available tools allow, and asks only for the judgment, access or authority that remains. Missing access or failed automation is reported as a limit; it does not show that a task needs a person. Automation does not replace a person's own impression of the product, and it does not get around an authorization that is required. Manual steps are looked at again as tools improve.
 
-**Observations keep their source.** What a person or an agent observed is recorded with who observed it, what was checked, on which version, and its limits. An observation, an acceptance and a release authorization are three different things.
+**Observations keep their source.** What a person or an agent observed is recorded with who observed it, what was checked, on which version, and its limits. Details that are not known are marked unknown, examples are marked as examples, and an agent's observation is not presented as a person's. When later changes make an observation historical, it keeps the context it was made in. A note about an observation does not prove that it happened, and it does not count as automated verification. Observing that something works, accepting a change and authorizing a release are three different acts, and one does not imply another.
 
 ## Consequences
 
@@ -55,4 +55,4 @@ When accepted, this record supersedes:
 - [Decision 026: Make human review useful without routine approval gates](026-meaningful-human-review-and-verification.md). Its wording "human involvement" becomes the judge.
 - [Decision 036: Present every decision point as an explicit decision request](036-explicit-decision-requests.md). Its `auto` policy for choosing the direct route is not carried over.
 
-It carries two choices from records that other new records replace: that judge steps sit at phase boundaries, from Decision 042, and what an agreement authorizes, from [Decision 015: Keep combined investigation and delivery behind explicit agreement](015-combined-workflow-and-approval-boundaries.md). Decision 015 said that archive needs its own authorization after implementation is agreed; that still holds, and acceptance is that authorization.
+It carries two choices from records that other new records replace: that judge steps sit at phase boundaries, from Decision 042, and what an agreement authorizes, from [Decision 015: Keep combined investigation and delivery behind explicit agreement](015-combined-workflow-and-approval-boundaries.md). Decision 015 said that agreement to implement authorizes neither archive, push nor a pull request, and that still holds for plan approval. This record changes one point and replaces Decision 015's sentence on it: acceptance of the result now authorizes the archive and the integration together, by push or by pull request as the project's `acceptance.integration` setting says. This is how the installed closure guidance already works. Decision 015 itself stays accepted until its own rewrite in batch 3.
