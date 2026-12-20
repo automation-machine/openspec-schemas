@@ -1,0 +1,75 @@
+closure.md: closure loads; 7 steps; ends in integrated, resultChanged
+closure.md: closure-target loads; 8 steps; ends in integrated, resultChanged, reverted
+direct.md: direct loads; 3 steps; ends in integrated, becameTracked
+direct.md: direct-target loads; 6 steps; ends in integrated, becameTracked, reverted
+flow-check.md: flow-check loads; 3 steps; ends in clear, reverted
+intake-and-route.md: intake loads; 3 steps; ends in direct, tracked, dropped
+intake-and-route.md: intake-target loads; 4 steps; ends in direct, tracked, dropped
+openspec-change-lifecycle.md: openspec-change-lifecycle loads; 7 steps; ends in archived
+openspec-processes.md: openspec-create loads; 2 steps; ends in planned
+openspec-processes.md: openspec-apply loads; 3 steps; ends in applied, paused
+openspec-processes.md: openspec-archive loads; 3 steps; ends in archived, notArchived
+tracked-change.md: tracked-change loads; 5 steps; ends in integrated, rejected
+tracked-change.md: tracked-change-target loads; 8 steps; ends in integrated, rejected, reverted
+tracked-change.md: implementation-target loads; 3 steps; ends in implemented
+
+installed OpenSpec: matches
+OpenSpec adds a workflow "review": OpenSpec workflow "review" has no place in the lifecycle
+OpenSpec drops "verify": the lifecycle names "verify", which OpenSpec does not have
+OpenSpec drops the hook change.archive.completed: the list names the lifecycle hook "change.archive.completed", which OpenSpec does not have
+OpenSpec adds a hook change.verify.completed: OpenSpec lifecycle hook "change.verify.completed" is not in the list of hook points
+OpenSpec 2.5.0: openspec-change-lifecycle is described for OpenSpec 2.4.1, installed is 2.5.0; openspec-create is described for OpenSpec 2.4.1, installed is 2.5.0; openspec-apply is described for OpenSpec 2.4.1, installed is 2.5.0; openspec-archive is described for OpenSpec 2.4.1, installed is 2.5.0; the hook points are described for OpenSpec 2.4.1, installed is 2.5.0
+
+clean-up-after-closure (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+rename-to-automa (delivery): PLAN_COMPLETE > APPROVE > PLAN_CHANGED > APPROVE > RESULT_READY > ACCEPT > RESULT_CHANGED > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+add-vision-and-goals (all): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > RESULT_CHANGED > ACCEPT > INTEGRATED
+  followed; ended in integrated
+add-candidate-bound-acceptance (all): APPROVE > PLAN_CHANGED > APPROVE > PLAN_COMPLETE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  NOT followed: APPROVE (add-candidate-bound-acceptance-approve-proposal answered approve) arrived while the flow waited at plan
+name-active-changes-in-plain-text (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+record-product-decisions (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+let-the-owner-own-vision-and-goals (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+require-openspec-2-and-export-specs (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+fix-decision-queue-gaps (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+add-archive-operations-guidance (delivery): PLAN_COMPLETE > APPROVE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+prototype-flow-format (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+pilot-flow-evidence-in-toto (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+define-the-heart-of-automa (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+triage-the-decision-records (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+hook-into-openspec-lifecycle (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+capture-decisions (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+assess-existing-project-adoption (discovery): PLAN_COMPLETE > ACCEPT > ARCHIVED > INTEGRATED
+  followed; ended in integrated
+deduplicate-schema-instructions (delivery): PLAN_COMPLETE > RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  NOT followed: RESULT_READY (deduplicate-schema-instructions-accept-change requested) arrived while the flow waited at approvePlan
+add-enforcement-agreement (all): RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
+  NOT followed: RESULT_READY (add-enforcement-agreement-accept-change requested) arrived while the flow waited at plan
+
+claude-code.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
+  followed; reached closure.flowCheck.check
+codex-cli-2.trace.jsonl: create.completed > apply.before > archive.before > archive.completed
+  NOT followed: STARTED (record change.apply.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)
+opencode.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
+  followed; reached closure.flowCheck.check
+scripted-A.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
+  followed; reached closure.flowCheck.check
+scripted-B-direct.jsonl: direct
+  followed; reached flowCheck.check
+scripted-C.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
+  NOT followed: ARCHIVE_STARTED (record change.archive.before) arrived while the flow waited at implement.implemented, before acceptResult (decision point accept-change)
+scripted-D.jsonl: create.completed > archive.before > archive.completed
+  NOT followed: ACCEPT (record change.archive.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)

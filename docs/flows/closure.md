@@ -7,7 +7,7 @@ What happens after the judge accepts a result. Acceptance authorizes the archive
 
 ## Today
 
-OpenSpec archives the change. The actor then repairs the links inside the archived change, which now sits one folder deeper, and for a Delivery change collects fresh evidence, because the archive is a new commit. `automa decision check` confirms that what is about to land is what was accepted; if other files changed after acceptance, the judge is asked again. The change is integrated by push or by pull request, and the finished branch and worktree are removed.
+OpenSpec archives the change. The actor then repairs the links inside the archived change, which now sits one folder deeper, and for a Delivery change collects fresh evidence, because the archive is a new commit. `automa decision check` confirms that what is about to land is what was accepted. If the result changed after acceptance, the judge is asked again: before the archive that leads back to the control point of the tracked route, and after the archive the judge accepts the changed result here, because the change cannot be archived twice. The change is integrated by push or by pull request, and the finished branch and worktree are removed.
 
 ```yaml flow
 id: closure
@@ -18,6 +18,7 @@ states:
     meta: {label: Archive the change, by: openspec, phase: archive, hook: operations.archive, trace: "a commit adds the change under openspec/changes/archive/"}
     on:
       ARCHIVED: closeOut
+      RESULT_CHANGED: resultChanged
   closeOut:
     meta: {label: "Repair links, keep lessons", trace: none, next: CLOSED_OUT}
     on:
@@ -30,7 +31,12 @@ states:
     meta: {label: Check that the accepted result lands, command: automa decision check, trace: none, next: PASSED}
     on:
       PASSED: integrate
-      FAILED: resultChanged
+      RESULT_CHANGED: acceptAgain
+  acceptAgain:
+    meta: {label: Accept the changed result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered again"}
+    on:
+      ACCEPT: acceptanceCheck
+      REQUEST_CHANGES: closeOut
   integrate:
     meta: {label: Push or open a pull request, setting: acceptance.integration, trace: "the archive commit is on the integration branch"}
     on:
@@ -52,14 +58,18 @@ stateDiagram-v2
   closeOut : Repair links, keep lessons
   refreshEvidence : Collect fresh evidence<br/>optional
   acceptanceCheck : Check that the accepted result lands
+  acceptAgain : Accept the changed result<br/>decision point: accept-change
   integrate : Push or open a pull request
   cleanup : Remove the finished branch and worktree
   [*] --> archive
   archive --> closeOut : ARCHIVED
+  archive --> resultChanged : RESULT_CHANGED
   closeOut --> refreshEvidence : CLOSED_OUT
   refreshEvidence --> acceptanceCheck : REFRESHED
   acceptanceCheck --> integrate : PASSED
-  acceptanceCheck --> resultChanged : FAILED
+  acceptanceCheck --> acceptAgain : RESULT_CHANGED
+  acceptAgain --> acceptanceCheck : ACCEPT
+  acceptAgain --> closeOut : REQUEST_CHANGES
   integrate --> cleanup : INTEGRATED
   cleanup --> integrated : CLEANED
   integrated --> [*]
@@ -70,6 +80,7 @@ stateDiagram-v2
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class archive openspec
   class closeOut,refreshEvidence,acceptanceCheck,integrate,cleanup automa
+  class acceptAgain judge
 ```
 <!-- flow-diagram:closure:end -->
 
@@ -86,6 +97,7 @@ states:
     meta: {label: Start the archive, by: openspec, phase: archive, hook: change.archive.before, record: change.archive.before}
     on:
       ARCHIVE_STARTED: archive
+      RESULT_CHANGED: resultChanged
   archive:
     meta: {label: Archive the change, by: openspec, phase: archive, hook: operations.archive, trace: none, next: ARCHIVED}
     on:
@@ -117,6 +129,8 @@ states:
       CLEANED: integrated
   integrated:
     type: final
+  resultChanged:
+    type: final
   reverted:
     type: final
 ```
@@ -134,6 +148,7 @@ stateDiagram-v2
   cleanup : Remove the finished branch and worktree
   [*] --> startArchive
   startArchive --> archive : ARCHIVE_STARTED
+  startArchive --> resultChanged : RESULT_CHANGED
   archive --> closeOut : ARCHIVED
   closeOut --> recordClosed : CLOSED_OUT
   recordClosed --> refreshEvidence : RECORDED
@@ -143,6 +158,7 @@ stateDiagram-v2
   integrate --> cleanup : INTEGRATED
   cleanup --> integrated : CLEANED
   integrated --> [*]
+  resultChanged --> [*]
   reverted --> [*]
   classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
   classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f

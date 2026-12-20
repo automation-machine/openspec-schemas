@@ -5,7 +5,7 @@ type: architecture
 
 Automa is built around its flows. A flow is a fixed route that everyone can see and follow, much like a CI pipeline: people talk about Automa in terms of its flows, a change to how Automa works starts as a change to a flow, and Automa can check afterwards whether a change followed its route. This page explains the model. [Decision 057: Make flows the backbone of Automa](../decisions/057-flows-are-the-backbone-of-automa.md) records the choice, and [the change engine plan](../plans/change-engine.md), milestone 6, orders the work to get there.
 
-**Status.** Today the flows exist as agent guidance in the schemas, decision points in the CLI and a hand-drawn diagram in [the change flow guide](../guide/change-flow.md). The format for writing them down was proven by the investigation `prototype-flow-format` (archived December 18, 2026). Writing every flow in that format, deriving the guidance and the CLI from it, and checking changes against it are planned in milestones 6.1 to 6.5.
+**Status.** Today the flows exist as agent guidance in the schemas, decision points in the CLI and a hand-drawn diagram in [the change flow guide](../guide/change-flow.md). The flows of the OpenSpec layer and the change core are written down under [docs/flows](../flows/README.md), each as it works today and as its target. The format for writing them down was proven by the investigation `prototype-flow-format` (archived December 18, 2026). Writing every flow in that format, deriving the guidance and the CLI from it, and checking changes against it are planned in milestones 6.1 to 6.5.
 
 ## Why flows
 

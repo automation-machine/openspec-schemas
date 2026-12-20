@@ -1,0 +1,1 @@
+{"v":1,"run":"direct-20261220210451-5b81a7","route":"direct","step":"direct","why":"Fix a typo in the README; no behavior changes.","links":[],"observed":{"head":"549b44e41020d00ac2e2002d246a434c277789fc","paths":["README.md"]},"at":"2026-12-20T21:04:51.107Z","by":"Trial Owner","prev":null}
