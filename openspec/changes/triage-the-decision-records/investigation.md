@@ -114,6 +114,8 @@ Decisions 004, 013, 038, 039 and 043 are superseded. Decision 061, on signing th
 
 The owner settled the terms on December 20, 2026. The judge is always the one who decides. The user is typically a developer, a person, who uses Automa alone or as a member of a team that all use Automa. The two are roles: a solo developer is both the user and the judge of their own work, and in a factory an agent may be the judge. The new records and the amendments use "judge" wherever something is decided and "user" for the developer who installs, configures and works with Automa. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry both.
 
+The owner is neither. The owner is the lead developer of Automa itself, in this repository, and the word is not used for a role in a project that uses Automa. Product text uses it that way today: the installed guidance in `schemas/base/instructions/product-context.md` and `planning.md` says "the owner" for the person who states a project's vision and goals, as the amendment to Decision 044 does, and several guide pages use the word. Record F and the guidance it governs say the user states the vision and goals and the judge confirms what is asked of them; the guidance and the guide are corrected in a Delivery change after batch 1.
+
 ### Conflicts with the vision or Decision 062
 
 | Record | Sentence | Conflict | Proposed handling |
