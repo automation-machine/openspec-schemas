@@ -52,6 +52,7 @@ In a software factory, Automa provides the development workflow, checks and deci
 ## What success looks like
 
 - A reviewer can [explain the purpose of a change and identify gaps in the evidence](goals/accepted-work-is-traceable.md) without the original conversation.
+- A project can [check that every change followed its flow](goals/every-change-follows-its-flow.md), whoever did the work.
 - A team can start with one feature in an established project. A year later, [the documentation still reflects the team's intent](goals/docs-are-the-source-of-truth.md).
 - A team can [remove Automa and OpenSpec](goals/knowledge-outlives-the-tool.md) and still explain why a behavior was accepted.
 
