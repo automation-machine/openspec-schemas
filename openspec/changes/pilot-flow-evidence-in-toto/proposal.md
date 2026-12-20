@@ -14,12 +14,12 @@ The survey was a web search that read summaries, not the specifications. The fir
 
 ## Scope and constraints
 
-- One flow: the change flow for Delivery, as written in `prototype-flow-format`, with its two judge control points, integration and cleanup.
+- One flow: the change flow for Delivery, as written in `prototype-flow-format`, with its two judge control points, plan approval (`approvePlan`) and result acceptance (`acceptResult`), and its steps after acceptance: integration (`push` or `pullRequest`) and cleanup.
 - A throwaway prototype under `prototype/` in this change folder. No product code changes and no dependency in `package.json`; tools are installed in a temporary directory.
 - The parts of in-toto that may be used: Statement v1 with a predicate, DSSE envelopes, and signing and verification through the `sigstore` npm package. Which predicate fits, the Link predicate or a custom one, is decided from the specification.
 - The prototype implements only what the runs need: a command that hands out the guidance for the next step with a receipt, one transition command that checks that the transition is allowed, writes a record and extends the chain, and a check that reconciles the log with the repository.
 - Out of scope: a transparency log such as Rekor, signing identities for several judges, OpenSpec's own hook points, and any host-specific mechanism ([Decision 060](../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md)).
-- The runs use a small fixture project with a bare origin and worktrees, as in the trials of the cleanup change.
+- The runs use a small fixture project with a bare origin and a single checkout, not worktrees; the tested steps up to and including the archive do not need a worktree.
 
 ## Decision criteria and investigation limits
 

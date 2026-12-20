@@ -22,8 +22,8 @@ The owner decided on December 18, 2026:
 - The review of a new OpenSpec version is a maintainer workflow, written with the other flows in milestone 6.1, and a scheduled check runs the read-only checks of the OpenSpec layer against the newest OpenSpec.
 - The architecture in milestone 6.3 draws the boundary between Automa and its change engine at the hook points.
 - This extends [Decision 046: Export accepted specs when a team leaves OpenSpec](046-export-accepted-specs-when-leaving.md), which keeps a team's specs readable without OpenSpec, to Automa's own flows.
+- The vision's constraint to build on OpenSpec's conventions still holds for now; this decision keeps the dependency explicit and bounded.
 
 ## Amendment: commands may wrap OpenSpec-owned steps (December 20, 2026)
 
 The owner decided on December 20, 2026, from the investigation `pilot-flow-evidence-in-toto`: an Automa command may run an OpenSpec-owned step, such as `openspec archive`, as the effect of a flow transition, so the step can leave a signed record, and may hand out the guidance for that step. [Decision 061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) proposes that mechanism and remains proposed. The boundary otherwise stands: Automa's workflows attach to OpenSpec through its hook points, so another change engine, or Automa itself, could provide the same lifecycle and hook points.
-- The vision's constraint to build on OpenSpec's conventions still holds for now; this decision keeps the dependency explicit and bounded.

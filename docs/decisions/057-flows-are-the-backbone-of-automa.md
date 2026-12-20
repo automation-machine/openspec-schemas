@@ -36,3 +36,7 @@ The owner decided on December 18, 2026:
 The investigation `prototype-flow-format` chose the format, and the owner accepted it on December 18, 2026. A flow is a statechart in XState's machine format, written as YAML in a `yaml flow` block on the flow's own page, with the Mermaid diagram generated onto the same page. The prototype loaded OpenSpec's lifecycle and the change flow in XState 5, generated diagrams that passed Automa's Mermaid check, noticed simulated changes in OpenSpec's workflows, and replayed four real changes from this repository, reporting simulated steps out of order. Replaying real history also found two transitions the first change flow had missed, which shows why each flow is replayed as part of its review.
 
 Open for the architecture in milestone 6.3: whether Automa depends on XState or reads the format itself, and how a check handles steps without a trace, an unknown push time and withdrawn requests.
+
+## Amendment: commands may wrap OpenSpec-owned steps (December 20, 2026)
+
+The owner decided on December 20, 2026, from the investigation `pilot-flow-evidence-in-toto`: an Automa command may run an OpenSpec-owned step, such as `openspec archive`, as the effect of a flow transition, so the step can leave a signed record, and may hand out the guidance for that step. OpenSpec still owns its lifecycle and processes, and the read-only description of that layer stands; [Decision 061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) proposes the mechanism and remains proposed.

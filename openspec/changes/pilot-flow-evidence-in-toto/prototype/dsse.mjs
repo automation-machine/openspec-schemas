@@ -25,8 +25,11 @@ export function verify(envelope, trustedKeys) {
   if (!Array.isArray(envelope.signatures) || !envelope.signatures.length) throw Error('no signature');
   const body = Buffer.from(envelope.payload, 'base64');
   const message = pae(envelope.payloadType, body);
-  const hinted = envelope.signatures.flatMap(s => (trustedKeys[s.keyid] ? [[trustedKeys[s.keyid], s]] : []));
-  const candidates = hinted.length ? hinted : envelope.signatures.flatMap(s => Object.values(trustedKeys).map(k => [k, s]));
+  const candidates = envelope.signatures.flatMap(s => {
+    const hinted = trustedKeys[s.keyid];
+    const keys = hinted ? [hinted, ...Object.values(trustedKeys).filter(k => k !== hinted)] : Object.values(trustedKeys);
+    return keys.map(k => [k, s]);
+  });
   if (!candidates.some(([key, s]) => crypto.verify(null, message, key, Buffer.from(s.sig, 'base64')))) throw Error('the signature does not verify');
   return JSON.parse(body.toString('utf8'));
 }

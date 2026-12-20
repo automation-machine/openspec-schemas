@@ -44,7 +44,7 @@ flowchart TB
 
 - **The OpenSpec layer** is OpenSpec's lifecycle of a change and its processes. Automa does not control them; it describes them read-only, so its own flows can name where they attach and a check notices when a new OpenSpec version changes something Automa relies on.
 - **Hook points** are the places where Automa may attach: the schemas Automa supplies, `context` and `rules`, `operations.apply` and `operations.archive` guidance, lifecycle actions and presets. They are the boundary between Automa and its change engine. [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../decisions/058-keep-openspec-a-replaceable-change-engine.md) keeps that boundary narrow, so that another engine, or Automa itself, could provide the same lifecycle and hook points. Each Automa release records the OpenSpec version it was developed and tested on, and every new OpenSpec version is reviewed against the read-only description. A planned architecture page lists each hook point with the OpenSpec version that introduced it.
-- **The Automa layer** holds Automa's own lifecycles and workflows. Each workflow names the hook point it attaches to.
+- **The Automa layer** holds Automa's own lifecycles and workflows. Each workflow names the hook point it attaches to. As [Decision 061: Verify that a flow was followed from signed step records](../decisions/061-verify-flows-from-signed-step-records.md) proposes, not yet accepted, an Automa command may also run an OpenSpec-owned step such as archive as the effect of a flow transition and hand out the guidance for that step; OpenSpec still owns the step and its lifecycle.
 
 ## Judges are control points
 
