@@ -69,9 +69,9 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** The target is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified one flow at a time.
+> **Draft.** The target is not accepted until every flow has been reviewed.
 
-Two steps are added. Intake starts by [cleaning up](closure.md#cleaning-up) work that was integrated since last time, such as a pull request that has been merged. And when an exploration becomes work, what was agreed in the conversation is written into the repository before the route is chosen: choices as decision records, understanding into the architecture or the guide, and work into the plan or the inbox. Today this is a temporary rule in this repository's `AGENTS.md`. The route choice itself stays unrecorded here; the direct flow records it with its reason, and a tracked change is its own record.
+One step is added: intake starts by [cleaning up](closure.md#cleaning-up) work that was integrated since last time, such as a pull request that has been merged. The route choice itself stays unrecorded here; the direct flow records it with its reason, and a tracked change is its own record. What an exploration settled is written down under the rule on [writing down what was agreed](README.md#writing-down-what-was-agreed).
 
 ```yaml flow
 id: intake-target
@@ -79,10 +79,9 @@ initial: cleanUp
 meta: {by: automa}
 states:
   cleanUp:
-    meta: {label: Clean up finished work, subflow: cleanup, setting: cleanup.enabled}
+    meta: {label: Clean up finished work, command: automa cleanup, setting: cleanup.enabled, trace: none, next: CLEANED}
     on:
       CLEANED: readIntent
-      NOTHING_TO_DO: readIntent
   readIntent:
     meta: {label: "Read vision, goals and relevant learnings", hook: schema, setting: contextSelection.mode, trace: none, next: READ}
     on:
@@ -91,12 +90,8 @@ states:
   explore:
     meta: {label: Explore the idea, by: openspec, optional: true, trace: none, next: EXPLORED}
     on:
-      EXPLORED: capture
+      EXPLORED: chooseRoute
       DROPPED: dropped
-  capture:
-    meta: {label: Write down what was agreed, setting: to be named, trace: none, next: CAPTURED}
-    on:
-      CAPTURED: chooseRoute
   chooseRoute:
     meta: {label: Choose the route, kind: judge, trace: none}
     on:
@@ -114,19 +109,16 @@ states:
 <!-- flow-diagram:intake-target:start -->
 ```mermaid
 stateDiagram-v2
-  cleanUp : Clean up finished work<br/>subflow: cleanup
+  cleanUp : Clean up finished work
   readIntent : Read vision, goals and relevant learnings
   explore : Explore the idea<br/>optional
-  capture : Write down what was agreed
   chooseRoute : Choose the route
   [*] --> cleanUp
   cleanUp --> readIntent : CLEANED
-  cleanUp --> readIntent : NOTHING_TO_DO
   readIntent --> chooseRoute : READ
   readIntent --> explore : EXPLORE
-  explore --> capture : EXPLORED
+  explore --> chooseRoute : EXPLORED
   explore --> dropped : DROPPED
-  capture --> chooseRoute : CAPTURED
   chooseRoute --> direct : DIRECT
   chooseRoute --> tracked : TRACKED
   chooseRoute --> dropped : DROP
@@ -138,7 +130,7 @@ stateDiagram-v2
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class explore openspec
-  class cleanUp,readIntent,capture automa
+  class cleanUp,readIntent automa
   class chooseRoute judge
 ```
 

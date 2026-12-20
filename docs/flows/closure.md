@@ -76,7 +76,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 The archive leaves a record at each of OpenSpec's two archive hooks. The first notes that the result was accepted and the tasks were done at that moment. The second is written when the closing edits are finished, so it sees everything closure changed: Automa's instruction at `change.archive.completed` says to finish the closing edits and then record. Fresh evidence comes after the last record, because it is bound to the final commit; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping). The [flow check](flow-check.md) runs before integration and includes today's acceptance check as one of its cases.
 
-Closure ends when the change is pushed or its pull request is opened. [Cleaning up](#cleaning-up) is a flow of its own.
+Closure ends when the change is pushed or its pull request is opened. [Cleaning up](#cleaning-up) is not a step of closure.
 
 ```yaml flow
 id: closure-target
@@ -154,49 +154,9 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Cleaning up
 
-Removing a finished change's branch and worktree is not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and again as the first step of [intake](intake-and-route.md), when the next piece of work starts; that catches a pull request merged in the meantime. `cleanup.enabled` turns it off.
+Removing a finished change's branch and worktree is one command, `automa cleanup`, and not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and again as the first step of [intake](intake-and-route.md), when the next piece of work starts; that catches a pull request merged in the meantime. `cleanup.enabled` turns it off.
 
 Automa installs no Git hook for this. A hook lives in each clone and is not shared through the repository, so it could not reach every user, and many projects already manage their hooks with a tool of their own. A user who wants cleanup right after a pull can call `automa cleanup` from their own `post-merge` hook, and the host can delete the remote branch of a merged pull request itself.
 
 > **Draft.** Cleanup at intake is not built. Cleanup after a push is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
 
-```yaml flow
-id: cleanup
-initial: find
-meta: {by: automa}
-states:
-  find:
-    meta: {label: Find branches whose work is integrated, command: automa cleanup, setting: cleanup.enabled, trace: none, next: FOUND}
-    on:
-      FOUND: remove
-      NOTHING_FINISHED: nothingToDo
-  remove:
-    meta: {label: Remove each finished branch and worktree, trace: none, next: REMOVED}
-    on:
-      REMOVED: cleaned
-  cleaned:
-    type: final
-  nothingToDo:
-    type: final
-```
-
-<!-- flow-diagram:cleanup:start -->
-```mermaid
-stateDiagram-v2
-  find : Find branches whose work is integrated
-  remove : Remove each finished branch and worktree
-  [*] --> find
-  find --> remove : FOUND
-  find --> nothingToDo : NOTHING_FINISHED
-  remove --> cleaned : REMOVED
-  cleaned --> [*]
-  nothingToDo --> [*]
-  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
-  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
-  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
-  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class find,remove automa
-```
-
-Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:cleanup:end -->
