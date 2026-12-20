@@ -21,9 +21,12 @@ export function replay(flow, events, guards = {}) {
   // Asking again: a changed plan or result sends no step back. The flow waits where it is for the judge's new
   // answer; an answer that is not a renewed approval or acceptance leads where it leads from the control point.
   const asks = {PLAN_CHANGED: 'approvePlan', RESULT_CHANGED: 'acceptResult'};
-  let asked = null;
+  let asked = null, lastRecord = null;
   for (const event of events) {
     if (asks[event.type]) { asked = asks[event.type]; continue; }
+    // OpenSpec may hand out a hook again; the same record twice in a row is one step.
+    if (event.type.endsWith('_RECORDED') && event.type === lastRecord) continue;
+    if (event.type.endsWith('_RECORDED')) lastRecord = event.type;
     if (asked) {
       const point = asked; asked = null;
       if (event.type === 'APPROVE' || event.type === 'ACCEPT') continue;

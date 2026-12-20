@@ -77,12 +77,12 @@ states:
   verify:
     meta: {label: Verify it, trace: none, next: VERIFIED}
     on:
-      VERIFIED: record
+      VERIFIED: recordDirect
       FAILED: change
-  record:
-    meta: {label: Record the reason and the changed paths, by: automa, record: direct}
+  recordDirect:
+    meta: {label: "Record: the reason and the changed paths", by: automa, record: direct}
     on:
-      RECORDED: commit
+      DIRECT_RECORDED: commit
   commit:
     meta: {label: Commit the change with its record, trace: none, next: COMMITTED}
     on:
@@ -109,16 +109,16 @@ states:
 stateDiagram-v2
   change : Make the change
   verify : Verify it
-  record : Record the reason and the changed paths<br/>record: direct
+  recordDirect : Record: the reason and the changed paths<br/>record: direct
   commit : Commit the change with its record
   flowCheck : Check the flow<br/>subflow: flow-check
   integrate : Integrate
   [*] --> change
   change --> verify : CHANGED
   change --> becameTracked : NEEDS_A_PLAN
-  verify --> record : VERIFIED
+  verify --> recordDirect : VERIFIED
   verify --> change : FAILED
-  record --> commit : RECORDED
+  recordDirect --> commit : DIRECT_RECORDED
   commit --> flowCheck : COMMITTED
   flowCheck --> integrate : CLEAR
   flowCheck --> rejected : REJECTED
@@ -130,7 +130,7 @@ stateDiagram-v2
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class record,flowCheck automa
+  class recordDirect,flowCheck automa
   class change,verify,commit,integrate actor
 ```
 

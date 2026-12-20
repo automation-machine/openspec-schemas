@@ -17,22 +17,22 @@ for (const change of changes) {
   const folder = fs.readdirSync(path.join(root, 'openspec/changes/archive')).find(n => n.replace(/^\d{4}-\d{2}-\d{2}-/, '') === change);
   const base = folder ? `openspec/changes/archive/${folder}` : `openspec/changes/${change}`;
   const schema = yaml.parse(fs.readFileSync(path.join(root, base, '.openspec.yaml'), 'utf8')).schema;
-  const hasTasks = !schema.endsWith('-discovery');
+  const tracksTasks = !schema.endsWith('-discovery');
   const events = [];
   const add = (type, at, source) => at && events.push({type, at: new Date(at), source});
-  const last = hasTasks ? 'tasks.md' : 'decision.md';
+  const last = tracksTasks ? 'tasks.md' : 'decision.md';
   const planned = firstCommit(`openspec/changes/${change}/${last}`) ?? firstCommit(`openspec/changes/archive/*-${change}/${last}`);
-  add('PLAN_COMPLETE', planned?.[1], `${last} first committed`);
+  add('PLANNED', planned?.[1], `${last} first committed`);
   const rounds = point => fs.readdirSync(path.join(root, '.automa/decisions')).map(f => new RegExp(`^${change}-${point}(?:-(\\d+))?\\.yaml$`).exec(f)).filter(Boolean)
     .sort((a, b) => Number(a[1] ?? 1) - Number(b[1] ?? 1)).map(m => yaml.parse(fs.readFileSync(path.join(root, '.automa/decisions', m[0]), 'utf8')));
   let previous;
   rounds('approve-proposal').forEach((d, i) => {
-    if (i > 0) add(previous === 'revise' ? 'PLAN_COMPLETE' : 'PLAN_CHANGED', d.requested?.at, `${d.id} requested again after ${previous}`);
+    if (i > 0) add(previous === 'revise' ? 'PLANNED' : 'PLAN_CHANGED', d.requested?.at, `${d.id} requested again after ${previous}`);
     previous = d.answer?.option; add({approve: 'APPROVE', revise: 'REVISE'}[previous], d.answer?.at, `${d.id} answered ${previous}`);
   });
   previous = undefined;
   rounds('accept-change').forEach((d, i) => {
-    if (hasTasks || i > 0) add(i === 0 || previous === 'request-changes' ? 'RESULT_READY' : 'RESULT_CHANGED', d.requested?.at, `${d.id} requested`);
+    add(i === 0 || previous === 'request-changes' ? 'IMPLEMENTED' : 'RESULT_CHANGED', d.requested?.at, `${d.id} requested`);
     previous = d.answer?.option; add({accept: 'ACCEPT', 'request-changes': 'REQUEST_CHANGES', reject: 'REJECT'}[previous], d.answer?.at, `${d.id} answered ${previous}`);
   });
   const archived = firstCommit(`openspec/changes/archive/*-${change}/proposal.md`);
@@ -41,7 +41,7 @@ for (const change of changes) {
   if (archived && git('branch', '-r', '--contains', archived[0]).includes('origin/main'))
     events.sort((a, b) => a.at - b.at), events.push({type: 'INTEGRATED', source: 'archive commit is on origin/main'});
   else events.sort((a, b) => a.at - b.at);
-  const result = replay(flow, events, {schemaHasTasks: hasTasks});
+  const result = replay(flow, events, {tracksTasks});
   console.log(`${change} (${schema.replace(/^(automa|cliewen)-/, '')}): ${events.map(e => e.type).join(' > ')}`);
   console.log(`  ${verdict(result)}`);
 }

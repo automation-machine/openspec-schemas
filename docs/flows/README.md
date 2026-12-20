@@ -44,4 +44,18 @@ One rule holds for every flow and is not drawn in any diagram: when what a judge
 
 Drawing this in each flow took a way back from every later step to the control point. The rule replaces those arrows.
 
+## A review before a judge is asked
+
+> **Draft.** Target; today the review is part of closure and is done by the same actor.
+
+Before a judge is asked, the request and what it covers are reviewed in a clean context: a fresh context that sees only the repository and the draft of the request. The actor opens it with the agent host's own means, such as a subagent or a new session. What the review found goes into a review record, and the request names it, so the judge sees it. If the host offers no clean context, the request says so and the flow goes on. Findings are fixed where the work was done, in planning or in apply, before the judge is asked.
+
+This is one review, on by default and turned off with `features.review`. It belongs to the flow of the decision request, which is not written yet, and it replaces today's review at closure.
+
+## Applying again
+
+> **Draft.** Target.
+
+Every return to implementation runs OpenSpec's apply again, whether it comes from a review finding, a judge who asks for changes or a plan that was approved again. Apply's two records are then written again, so no work is done between records.
+
 The flows of the decision request, verification and acceptance IDs, installation and the maintainer workflows are not written yet; they are the remaining groups of milestone 6.1 of [the change engine plan](../plans/change-engine.md).

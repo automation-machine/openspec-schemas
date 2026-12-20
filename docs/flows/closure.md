@@ -80,13 +80,13 @@ Closure ends when the change is pushed or its pull request is opened. [Cleaning 
 
 ```yaml flow
 id: closure-target
-initial: recordStart
+initial: recordArchiveStart
 meta: {by: automa}
 states:
-  recordStart:
-    meta: {label: Record the start of the archive, hook: change.archive.before, record: change.archive.before}
+  recordArchiveStart:
+    meta: {label: "Record: archive started", hook: change.archive.before, record: change.archive.before}
     on:
-      ARCHIVE_STARTED: archive
+      ARCHIVE_START_RECORDED: archive
   archive:
     meta: {label: Archive the change, by: openspec, phase: archive, hook: operations.archive, trace: none, next: ARCHIVED}
     on:
@@ -94,11 +94,11 @@ states:
   closingEdits:
     meta: {label: "Finish the closing edits: links and lessons", trace: none, next: EDITS_DONE}
     on:
-      EDITS_DONE: recordEnd
-  recordEnd:
-    meta: {label: Record what closure changed, hook: change.archive.completed, record: change.archive.completed}
+      EDITS_DONE: recordArchiveEnd
+  recordArchiveEnd:
+    meta: {label: "Record: archive completed", hook: change.archive.completed, record: change.archive.completed}
     on:
-      ARCHIVE_RECORDED: refreshEvidence
+      ARCHIVE_END_RECORDED: refreshEvidence
   refreshEvidence:
     meta: {label: Collect fresh evidence, optional: true, setting: features.evidence, trace: none, next: REFRESHED}
     on:
@@ -122,18 +122,18 @@ states:
 <!-- flow-diagram:closure-target:start -->
 ```mermaid
 stateDiagram-v2
-  recordStart : Record the start of the archive<br/>record: change.archive.before
+  recordArchiveStart : Record: archive started<br/>record: change.archive.before
   archive : Archive the change
   closingEdits : Finish the closing edits: links and lessons
-  recordEnd : Record what closure changed<br/>record: change.archive.completed
+  recordArchiveEnd : Record: archive completed<br/>record: change.archive.completed
   refreshEvidence : Collect fresh evidence<br/>optional
   flowCheck : Check the flow<br/>subflow: flow-check
   integrate : Push or open a pull request
-  [*] --> recordStart
-  recordStart --> archive : ARCHIVE_STARTED
+  [*] --> recordArchiveStart
+  recordArchiveStart --> archive : ARCHIVE_START_RECORDED
   archive --> closingEdits : ARCHIVED
-  closingEdits --> recordEnd : EDITS_DONE
-  recordEnd --> refreshEvidence : ARCHIVE_RECORDED
+  closingEdits --> recordArchiveEnd : EDITS_DONE
+  recordArchiveEnd --> refreshEvidence : ARCHIVE_END_RECORDED
   refreshEvidence --> flowCheck : REFRESHED
   flowCheck --> integrate : CLEAR
   flowCheck --> rejected : REJECTED
@@ -146,7 +146,7 @@ stateDiagram-v2
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class archive openspec
-  class recordStart,closingEdits,recordEnd,refreshEvidence,flowCheck,integrate automa
+  class recordArchiveStart,closingEdits,recordArchiveEnd,refreshEvidence,flowCheck,integrate automa
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.

@@ -14,15 +14,15 @@ for (const file of files) {
   for (const record of records) {
     const seen = record.observed?.decisions ?? {};
     // A record notes the judge's answer at that moment; the answer is replayed just before the step it allows.
-    if (record.step === 'direct') add('RECORDED', record);
-    if (record.step === 'change.create.completed') add('CREATED', record);
-    if (record.step === 'change.apply.before') { if (seen.plan === 'approve') add('APPROVE', record); add('STARTED', record); }
-    if (record.step === 'change.apply.completed') add('FINISHED', record);
-    if (record.step === 'change.archive.before') { if (seen.acceptance === 'accept') add('ACCEPT', record); add('ARCHIVE_STARTED', record); }
-    if (record.step === 'change.archive.completed') add('ARCHIVE_RECORDED', record);
+    if (record.step === 'direct') add('DIRECT_RECORDED', record);
+    if (record.step === 'change.create.completed') add('CREATE_RECORDED', record);
+    if (record.step === 'change.apply.before') { if (seen.plan === 'approve') add('APPROVE', record); add('APPLY_START_RECORDED', record); }
+    if (record.step === 'change.apply.completed') add('APPLY_END_RECORDED', record);
+    if (record.step === 'change.archive.before') { if (seen.acceptance === 'accept') add('ACCEPT', record); add('ARCHIVE_START_RECORDED', record); }
+    if (record.step === 'change.archive.completed') add('ARCHIVE_END_RECORDED', record);
   }
   const isDirect = records[0]?.route === 'direct';
-  const result = replay(isDirect ? direct : tracked, events, {schemaHasTasks: true});
+  const result = replay(isDirect ? direct : tracked, events, {tracksTasks: true});
   console.log(`${file.split(/[\\/]/).pop()}: ${records.map(r => r.step.replace('change.', '')).join(' > ')}`);
   console.log(`  ${verdict(result)}`);
 }

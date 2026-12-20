@@ -3,7 +3,7 @@ type: flow
 ---
 # The tracked route
 
-Work that goes through an OpenSpec change. OpenSpec's phases carry it, and Automa adds the judge's two control points and [closure](closure.md). One flow serves the three schemas; they differ only in whether the change has tasks to implement.
+Work that goes through an OpenSpec change. OpenSpec's phases carry it, and Automa adds the judge's two control points and [closure](closure.md). One flow serves the three schemas. They differ in one thing that matters to the route: whether the change has tasks, which is what the schema's `apply.tracks` says.
 
 | Schema | Planning artifacts | Has tasks | What the judge sees |
 |---|---|---|---|
@@ -11,11 +11,19 @@ Work that goes through an OpenSpec change. OpenSpec's phases carry it, and Autom
 | Combined | proposal, investigation, decision, specs, tasks | Yes | Approves the plan, then accepts the result. A decision for no change leaves only closing tasks. |
 | Discovery | proposal, investigation, decision | No | Accepts the investigation and its recommendation. There is no plan to approve, because the artifacts are the result. |
 
-Combined and Discovery also hold a decision artifact with a status of its own, `proposed` until a judge agrees. That agreement is given outside a control point today and is not drawn; whether it should become one is an open question of the investigation that established these flows.
+Three rules hold here and are not drawn: [asking again](README.md#asking-again), [a review before a judge is asked](README.md#a-review-before-a-judge-is-asked) and [applying again](README.md#applying-again).
 
 ## Today
 
-The plan is approved once every planning artifact of the schema exists, and the result is accepted before archive. When the plan changes after its approval, or the result after its acceptance, the judge is asked again; that rule holds for every flow and is not drawn ([asking again](README.md#asking-again)). Verification, evidence and the closure review happen inside implementation, by the same actor.
+The plan is approved once every planning artifact of the schema exists. All three schemas then go through OpenSpec's apply: a change with tasks is implemented and verified there, and a Discovery change is reviewed and closed there. Acceptance is requested from apply, and the result is accepted before archive.
+
+Three things in today's product do not fit the drawing, and each is listed for correction:
+
+- **The closing review sits after acceptance.** The installed guidance asks for the code review, the scope review and the documentation work "before archive", which is after the judge has accepted. Most of that work edits files that the acceptance check then rejects.
+- **Combined stops a third time.** Its apply instruction stops while the change's `decision.md` is still `proposed`. That is a judge's decision outside any control point. An Automa maintainer decided on December 20, 2026 to fold it into the control points: plan approval binds `decision.md` for Combined, and acceptance does for Discovery.
+- **A rejected change stays in `openspec/changes/`.** The guidance only says to stop the change.
+
+A change that is stopped before its plan is approved has no exit here. Removing an unapproved change is direct work, and the record of the [direct route](direct.md) holds the reason.
 
 ```yaml flow
 id: tracked-change
@@ -25,26 +33,24 @@ states:
   plan:
     meta: {label: Write the planning artifacts, by: openspec, phase: propose, hook: schema, trace: "the last planning artifact of the schema is committed"}
     on:
-      PLAN_COMPLETE:
-        - {target: approvePlan, guard: schemaHasTasks}
-        - {target: acceptResult}
+      PLANNED:
+        - {target: approvePlan, guard: tracksTasks}
+        - {target: apply}
   approvePlan:
     meta: {label: Approve the plan, kind: judge, decisionPoint: approve-proposal, setting: decisionPoints.approve-proposal.policy, trace: "approve-proposal answered"}
     on:
-      APPROVE: implement
+      APPROVE: apply
       REVISE: plan
       REJECT: rejected
-  implement:
-    meta: {label: "Implement, verify and review", by: openspec, phase: apply, hook: schema.apply, trace: "accept-change requested"}
+  apply:
+    meta: {label: "Apply the change: implement and verify, or close the investigation", by: openspec, phase: apply, hook: schema.apply, trace: "accept-change requested"}
     on:
-      RESULT_READY: acceptResult
+      IMPLEMENTED: acceptResult
   acceptResult:
     meta: {label: Accept the result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered"}
     on:
       ACCEPT: closure
-      REQUEST_CHANGES:
-        - {target: implement, guard: schemaHasTasks}
-        - {target: plan}
+      REQUEST_CHANGES: apply
       REJECT: rejected
   closure:
     meta: {label: Close and integrate, subflow: closure}
@@ -61,19 +67,18 @@ states:
 stateDiagram-v2
   plan : Write the planning artifacts
   approvePlan : Approve the plan<br/>decision point: approve-proposal
-  implement : Implement, verify and review
+  apply : Apply the change: implement and verify, or close the investigation
   acceptResult : Accept the result<br/>decision point: accept-change
   closure : Close and integrate<br/>subflow: closure
   [*] --> plan
-  plan --> approvePlan : PLAN_COMPLETE [schemaHasTasks]
-  plan --> acceptResult : PLAN_COMPLETE
-  approvePlan --> implement : APPROVE
+  plan --> approvePlan : PLANNED [tracksTasks]
+  plan --> apply : PLANNED
+  approvePlan --> apply : APPROVE
   approvePlan --> plan : REVISE
   approvePlan --> rejected : REJECT
-  implement --> acceptResult : RESULT_READY
+  apply --> acceptResult : IMPLEMENTED
   acceptResult --> closure : ACCEPT
-  acceptResult --> implement : REQUEST_CHANGES [schemaHasTasks]
-  acceptResult --> plan : REQUEST_CHANGES
+  acceptResult --> apply : REQUEST_CHANGES
   acceptResult --> rejected : REJECT
   closure --> integrated : INTEGRATED
   integrated --> [*]
@@ -82,7 +87,7 @@ stateDiagram-v2
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class plan,implement openspec
+  class plan,apply openspec
   class closure automa
   class approvePlan,acceptResult judge
 ```
@@ -92,41 +97,40 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** The target is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified one flow at a time.
+> **Draft.** The target is not accepted until every flow has been reviewed. It follows the choices an Automa maintainer made on December 20, 2026 while the flows were reviewed one at a time; the decision records that these choices amend are written when the review is complete.
 
-The five steps stay the same. What is added sits inside two of them, each a subflow, and inside [closure](closure.md):
-
-- **Records.** [Planning](#planning-in-the-target) starts with a record, and [implementation](#implementation-in-the-target) records its start and its end ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)).
-- **A review in a clean context before each control point.** An actor that did not do the work reviews the plan, and later the result, before the judge is asked. Today this is a temporary rule in this repository's `AGENTS.md`, and the review inside implementation is done by the same actor.
+The route keeps its steps. Two things are added ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)): the run starts with a record right after OpenSpec creates the change, and apply becomes a subflow that records its start and its end.
 
 ```yaml flow
 id: tracked-change-target
-initial: plan
+initial: recordCreate
 meta: {by: automa}
 states:
+  recordCreate:
+    meta: {label: "Record: change created", hook: change.create.completed, record: change.create.completed}
+    on:
+      CREATE_RECORDED: plan
   plan:
-    meta: {label: Plan the change, by: openspec, phase: propose, subflow: planning-target}
+    meta: {label: Write the planning artifacts, by: openspec, phase: propose, hook: schema, trace: none, next: PLANNED}
     on:
       PLANNED:
-        - {target: approvePlan, guard: schemaHasTasks}
-        - {target: acceptResult}
+        - {target: approvePlan, guard: tracksTasks}
+        - {target: apply}
   approvePlan:
     meta: {label: Approve the plan, kind: judge, decisionPoint: approve-proposal, setting: decisionPoints.approve-proposal.policy, trace: "approve-proposal answered"}
     on:
-      APPROVE: implement
+      APPROVE: apply
       REVISE: plan
       REJECT: rejected
-  implement:
-    meta: {label: Implement the plan, by: openspec, phase: apply, subflow: implementation-target}
+  apply:
+    meta: {label: Apply the change, by: openspec, phase: apply, subflow: apply-target}
     on:
       IMPLEMENTED: acceptResult
   acceptResult:
     meta: {label: Accept the result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered"}
     on:
       ACCEPT: closure
-      REQUEST_CHANGES:
-        - {target: implement, guard: schemaHasTasks}
-        - {target: plan}
+      REQUEST_CHANGES: apply
       REJECT: rejected
   closure:
     meta: {label: Close and integrate, subflow: closure-target}
@@ -142,21 +146,22 @@ states:
 <!-- flow-diagram:tracked-change-target:start -->
 ```mermaid
 stateDiagram-v2
-  plan : Plan the change<br/>subflow: planning-target
+  recordCreate : Record: change created<br/>record: change.create.completed
+  plan : Write the planning artifacts
   approvePlan : Approve the plan<br/>decision point: approve-proposal
-  implement : Implement the plan<br/>subflow: implementation-target
+  apply : Apply the change<br/>subflow: apply-target
   acceptResult : Accept the result<br/>decision point: accept-change
   closure : Close and integrate<br/>subflow: closure-target
-  [*] --> plan
-  plan --> approvePlan : PLANNED [schemaHasTasks]
-  plan --> acceptResult : PLANNED
-  approvePlan --> implement : APPROVE
+  [*] --> recordCreate
+  recordCreate --> plan : CREATE_RECORDED
+  plan --> approvePlan : PLANNED [tracksTasks]
+  plan --> apply : PLANNED
+  approvePlan --> apply : APPROVE
   approvePlan --> plan : REVISE
   approvePlan --> rejected : REJECT
-  implement --> acceptResult : IMPLEMENTED
+  apply --> acceptResult : IMPLEMENTED
   acceptResult --> closure : ACCEPT
-  acceptResult --> implement : REQUEST_CHANGES [schemaHasTasks]
-  acceptResult --> plan : REQUEST_CHANGES
+  acceptResult --> apply : REQUEST_CHANGES
   acceptResult --> rejected : REJECT
   closure --> integrated : INTEGRATED
   closure --> rejected : REJECTED
@@ -166,118 +171,65 @@ stateDiagram-v2
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class plan,implement openspec
-  class closure automa
+  class plan,apply openspec
+  class recordCreate,closure automa
   class approvePlan,acceptResult judge
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:tracked-change-target:end -->
 
-### Planning in the target
+### Apply in the target
 
-OpenSpec creates the change and Automa records the start of the run at the hook that follows, before any planning artifact exists. The artifacts are written in the order of the schema, and the plan is reviewed in a clean context before the judge sees it. A Discovery change has no later step, so this review is also the review of its result.
+OpenSpec's apply, with a record at each of its two hooks. The first record notes that the plan was approved at that moment; the second notes the paths that apply changed. Evidence is collected after the second record, because it is bound to the final commit; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
 
-```yaml flow
-id: planning-target
-initial: recordStart
-meta: {by: openspec}
-states:
-  recordStart:
-    meta: {label: Record the start of the run, by: automa, hook: change.create.completed, record: change.create.completed}
-    on:
-      CREATED: writeArtifacts
-  writeArtifacts:
-    meta: {label: Write the planning artifacts, hook: schema, trace: none, next: ARTIFACTS_WRITTEN}
-    on:
-      ARTIFACTS_WRITTEN: review
-  review:
-    meta: {label: Review the plan in a clean context, by: automa, setting: to be named, trace: none, next: REVIEWED}
-    on:
-      REVIEWED: planned
-      REVIEW_FINDINGS: writeArtifacts
-  planned:
-    type: final
-```
-
-<!-- flow-diagram:planning-target:start -->
-```mermaid
-stateDiagram-v2
-  recordStart : Record the start of the run<br/>record: change.create.completed
-  writeArtifacts : Write the planning artifacts
-  review : Review the plan in a clean context
-  [*] --> recordStart
-  recordStart --> writeArtifacts : CREATED
-  writeArtifacts --> review : ARTIFACTS_WRITTEN
-  review --> planned : REVIEWED
-  review --> writeArtifacts : REVIEW_FINDINGS
-  planned --> [*]
-  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
-  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
-  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
-  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class writeArtifacts openspec
-  class recordStart,review automa
-```
-
-Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:planning-target:end -->
-
-### Implementation in the target
-
-OpenSpec's apply loop, with a record at each of its two hooks and a review in a clean context at the end. The first record notes that the plan was approved at that moment; the second notes the paths that implementation changed. OpenSpec hands out the start hook again when a paused apply is resumed, and only the completion hook when apply starts with every task done, so both can repeat.
+OpenSpec may hand out either hook again, for example when a paused apply is resumed. Each time, its record is written again.
 
 ```yaml flow
-id: implementation-target
-initial: recordStart
+id: apply-target
+initial: recordApplyStart
 meta: {by: openspec}
 states:
-  recordStart:
-    meta: {label: Record the start, by: automa, hook: change.apply.before, record: change.apply.before}
+  recordApplyStart:
+    meta: {label: "Record: apply started", by: automa, hook: change.apply.before, record: change.apply.before}
     on:
-      STARTED: tasks
-      FINISHED: review
+      APPLY_START_RECORDED: tasks
   tasks:
-    meta: {label: "Implement and verify each task", hook: schema.apply, trace: none, next: TASKS_DONE}
+    meta: {label: "Implement and verify each task, or close the investigation", hook: schema.apply, trace: none, next: TASKS_DONE}
     on:
-      TASKS_DONE: recordEnd
-      STARTED: tasks
-  recordEnd:
-    meta: {label: Record the end, by: automa, hook: change.apply.completed, record: change.apply.completed}
+      TASKS_DONE: recordApplyEnd
+  recordApplyEnd:
+    meta: {label: "Record: apply completed", by: automa, hook: change.apply.completed, record: change.apply.completed}
     on:
-      FINISHED: review
-  review:
-    meta: {label: Review the result in a clean context, by: automa, setting: to be named, trace: none, next: REVIEWED}
+      APPLY_END_RECORDED: collectEvidence
+  collectEvidence:
+    meta: {label: Collect evidence, by: automa, optional: true, setting: features.evidence, trace: none, next: EVIDENCE_COLLECTED}
     on:
-      REVIEWED: implemented
-      REVIEW_FINDINGS: tasks
+      EVIDENCE_COLLECTED: implemented
   implemented:
     type: final
 ```
 
-<!-- flow-diagram:implementation-target:start -->
+<!-- flow-diagram:apply-target:start -->
 ```mermaid
 stateDiagram-v2
-  recordStart : Record the start<br/>record: change.apply.before
-  tasks : Implement and verify each task
-  recordEnd : Record the end<br/>record: change.apply.completed
-  review : Review the result in a clean context
-  [*] --> recordStart
-  recordStart --> tasks : STARTED
-  recordStart --> review : FINISHED
-  tasks --> recordEnd : TASKS_DONE
-  tasks --> tasks : STARTED
-  recordEnd --> review : FINISHED
-  review --> implemented : REVIEWED
-  review --> tasks : REVIEW_FINDINGS
+  recordApplyStart : Record: apply started<br/>record: change.apply.before
+  tasks : Implement and verify each task, or close the investigation
+  recordApplyEnd : Record: apply completed<br/>record: change.apply.completed
+  collectEvidence : Collect evidence<br/>optional
+  [*] --> recordApplyStart
+  recordApplyStart --> tasks : APPLY_START_RECORDED
+  tasks --> recordApplyEnd : TASKS_DONE
+  recordApplyEnd --> collectEvidence : APPLY_END_RECORDED
+  collectEvidence --> implemented : EVIDENCE_COLLECTED
   implemented --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class tasks openspec
-  class recordStart,recordEnd,review automa
+  class recordApplyStart,recordApplyEnd,collectEvidence automa
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:implementation-target:end -->
+<!-- flow-diagram:apply-target:end -->
