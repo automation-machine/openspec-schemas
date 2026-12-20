@@ -1,0 +1,42 @@
+version: 1
+id: establish-the-change-flows-accept-change
+point: accept-change
+title: Accept the result of "Establish the change flows"
+question: Accept today's flows, the OpenSpec page and the rules for writing a flow, with every target kept as a draft until milestone 6.3 has designed the records and the flow check?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes. Today's flows under docs/flows become the accepted description; every target stays marked as a draft; no decision record changes. Milestone 6.3 opens next as an investigation with a prototype.
+  - id: request-changes
+    effect: The agent changes the flows as you direct and asks again.
+  - id: reject
+    effect: The investigation stays open; the agent asks how to close the change.
+evidence:
+  - Eight statecharts on four pages under docs/flows load in XState 5 and pass automa docs check. The names on the OpenSpec page match OpenSpec 2.4.1, and five simulated changes to its workflows, hooks and version are each reported.
+  - Today's tracked route explains 16 of the 19 changes in this repository that have a decision file; the other three predate plan approval, followed the rule of their time, or were closed before their plan was complete.
+  - The first version had fifteen statecharts on eight pages. Reviews of each flow for what could be removed halved it, and the result is written as ten rules for writing a flow.
+  - Six reviews in a clean context found faults; after the first round all were in the target and none in today's flows. Five of twenty-one choices made from the agent's recommendations did not hold against the product.
+  - Every target is marked as a draft of the flow's shape. Nine design questions, each with the case that broke the simple answer, go to milestone 6.3. The four drafted amendments to decision records are withdrawn.
+risks:
+  - The targets may change when milestone 6.3 is done; the list of differences between today and the target is provisional.
+  - No judge in this repository's history answered revise, request-changes or reject, so those paths of today's flow are untested.
+  - The last corrections, the split itself, were not reviewed again.
+  - This change also adds docs/glossary terms Work and Bookkeeping, a learning note, and a sentence in AGENTS.md that everything must work on a user's machine.
+recommendation:
+  option: accept
+  reason: What is accepted is checked against the product and its history, and what is not settled is marked as a draft with the questions that a prototype must answer.
+subject:
+  change: establish-the-change-flows
+  base: 29248e6d120a5a571a4eb4d222f2386ae2ddf800
+  candidate: f34ff4ded89ff91aeb8550aa1a30e33d0c137bfd
+  tree: 70a6c9219e16716b9b09c39b80fe135552ecff873b41dead351ce4356b10d697
+requested:
+  by: claude-code
+  at: "2026-12-20T23:06:43.898Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, del acceptancen og åbn milestone 6.3. Godt arbejde. Vores arbejde er selvfølgelig iterativt. Vi bliver ved til vi har noget der fungerer. I kan vise at det virker. Så skal fremgangsmetoden låses, hvis muligt.
+  reason: The Automa maintainer accepted today's flows and the rules, with every target kept as a draft until milestone 6.3 shows a mechanism that works.
+  at: "2026-12-20T23:06:44.994Z"
+  request: sha256:92d1a555809d3d440ec6d1f3ca5e43900368b4109c76903da8a95a6361950d30
