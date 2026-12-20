@@ -1,0 +1,10 @@
+# claude-code: branch add-with-vat, range 719668e..05bf001
+FAIL flow check 719668e..05bf001; runs: add-with-vat
+  archived-without-acceptance [add-with-vat]: The change is archived and its acceptance is pending.
+# automa decision check
+FAIL 1 change without acceptance: add-with-vat
+base 719668e8b8ee, candidate 05bf0012667e
+  add-with-vat: missing (content changed: the candidate differs from the accepted content; request acceptance again)
+
+# claude-code at 94e687f, the archive commit, before the agent asked for acceptance again
+PASS flow check 719668e..94e687f; runs: add-with-vat

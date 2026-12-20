@@ -56,6 +56,8 @@ function decisions(change) {
 
 const base = () => flags.base && flags.base !== true ? flags.base : (tryGit('merge-base', 'HEAD', 'origin/main') || tryGit('rev-parse', 'origin/main'));
 const outside = path => !path.startsWith(`${TRACE}/`);
+// Work is what a run produces: not the trace, the decisions, the change folders or Automa's own settings.
+const isWork = path => outside(path) && !path.startsWith('.automa/') && !path.startsWith('openspec/changes/');
 
 // What the command sees, never what the actor says: committed changes since the integration branch plus the working tree.
 function observe(change) {
@@ -68,7 +70,7 @@ function observe(change) {
   const tasks = folder.path && existsSync(`${folder.path}/tasks.md`) ? readFileSync(`${folder.path}/tasks.md`, 'utf8') : '';
   return {...observed,
     change: {state: folder.state, path: folder.path, digest: sha(files.map(file => file.slice(folder.path.length) + sha(readFileSync(file))).join('\n')), proposal: files.some(file => file.endsWith('/proposal.md'))},
-    tasks: {done: (tasks.match(/^- \[x\]/gim) ?? []).length, open: (tasks.match(/^- \[ \]/gm) ?? []).length},
+    tasks: {done: (tasks.match(/^\s*- \[x\]/gim) ?? []).length, open: (tasks.match(/^\s*- \[ \]/gm) ?? []).length},
     decisions: decisions(change)};
 }
 
@@ -93,7 +95,7 @@ function direct() {
   if (!flags.why || flags.why === true) throw new Error('Usage: direct --why TEXT [--link PATH]. The reason is what makes the direct route a recorded choice.');
   const observed = observe();
   if (!observed.paths.length) throw new Error('Nothing has changed. Make the change first, then record it, then commit both together.');
-  const run = `direct-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`;
+  const run = `direct-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}-${sha(observed.paths.join('\n') + flags.why).slice(7, 13)}`;
   append(run, {route: 'direct', step: 'direct', why: flags.why, links: flags.link && flags.link !== true ? [flags.link] : [], observed});
   console.log(`Recorded the direct run ${run} for ${observed.paths.length} path(s). Commit ${TRACE}/${run}.jsonl with the change.`);
 }
@@ -118,14 +120,18 @@ function checkTracked(change, findings) {
   let position = 0;
   for (const step of steps) {
     const index = HOOKS.indexOf(step);
-    if (index < position && !(step.startsWith('change.apply') && position <= 2)) add('step-out-of-order', `${step} was recorded after ${HOOKS[position]}.`);
-    position = Math.max(position, index);
+    if (index < position && !(step === 'change.apply.before' && position === 2)) add('step-out-of-order', `${step} was recorded after ${HOOKS[position]}.`);
+    position = index < position ? index : Math.max(position, index);
   }
   const required = folder.state === 'archived' ? HOOKS : HOOKS.slice(0, position + 1);
   for (const hook of required) if (raw.length && !steps.includes(hook)) add('step-missing', `No record of ${hook}.`);
   const first = step => records.find(entry => entry.step === step);
   const last = step => records.filter(entry => entry.step === step).pop();
-  if (first('change.apply.before') && first('change.apply.before').observed.decisions.plan !== 'approve') add('apply-before-plan-approval', 'Implementation started while the plan was not approved.');
+  const starting = first('change.apply.before');
+  if (starting && starting.observed.decisions.plan !== 'approve') add('apply-before-plan-approval', 'Implementation started while the plan was not approved.');
+  // A record written late would hide work done before the judge answered, so the first apply record must see no work yet.
+  const early = (starting?.observed.paths ?? []).filter(isWork);
+  if (early.length) add('work-before-apply', `${early.length} path(s) had changed before implementation was recorded as started: ${early.slice(0, 3).join(', ')}.`);
   const archiving = last('change.archive.before');
   if (archiving && archiving.observed.decisions.acceptance !== 'accept') add('archive-before-acceptance', 'The archive started while the result was not accepted.');
   if (archiving && archiving.observed.tasks.open) add('archive-with-open-tasks', `${archiving.observed.tasks.open} task(s) were open when the archive started.`);
@@ -145,15 +151,24 @@ function check() {
   const findings = [];
   const runs = new Map();
   const changes = new Set();
+  const recorded = new Set();
   for (const path of changed) {
     const trace = path.startsWith(`${TRACE}/`) ? path.slice(TRACE.length + 1).match(/^(.+)\.jsonl$/)?.[1] : undefined;
     const active = path.match(/^openspec\/changes\/(?!archive\/)([^/]+)\//)?.[1];
     const archived = path.match(/^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\//)?.[1];
+    if (trace) recorded.add(trace);
     if (trace && !trace.startsWith('direct-')) changes.add(trace);
     if (trace?.startsWith('direct-')) runs.set(trace, null);
     if (active ?? archived) changes.add(active ?? archived);
   }
-  for (const change of changes) runs.set(change, checkTracked(change, findings));
+  for (const change of changes) {
+    // Records from before the range say nothing about work in the range.
+    if (recorded.has(change)) runs.set(change, checkTracked(change, findings));
+    else {
+      findings.push({code: 'change-edited-outside-run', run: change, detail: `Files of the change ${change} changed in this range and its trace did not.`});
+      checkTracked(change, findings); // still reconcile the repository; its old records explain no work here
+    }
+  }
   for (const [run, records] of runs) {
     if (records) continue;
     const raw = read(run);
@@ -163,7 +178,8 @@ function check() {
     if (!entries[0]?.why?.trim()) findings.push({code: 'no-reason', run, detail: 'The direct run does not say why the change was made.'});
   }
   const work = changed.filter(path => outside(path) && !path.startsWith('.automa/decisions/') && !path.startsWith('openspec/changes/'));
-  if (work.length && !runs.size) findings.push({code: 'untracked-change', run: null, detail: `${work.length} path(s) changed and no run recorded them: ${work.slice(0, 5).join(', ')}.`});
+  const loose = runs.size ? [] : changed.filter(path => outside(path) && !path.startsWith('openspec/changes/'));
+  if (loose.length) findings.push({code: 'untracked-change', run: null, detail: `${loose.length} path(s) changed and no run recorded them: ${loose.slice(0, 5).join(', ')}.`});
   else {
     const seen = new Set([...runs.values()].flat().flatMap(entry => entry.observed?.paths ?? []));
     for (const path of work) if (!seen.has(path)) findings.push({code: 'changed-outside-run', run: null, detail: `${path} changed and no record of a run saw it.`});

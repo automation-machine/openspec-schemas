@@ -1,0 +1,9 @@
+# opencode: branch main, range 719668e..d0c86a9
+FAIL flow check 719668e..d0c86a9; runs: add-vat-function
+  changed-outside-run: docs/learnings/README.md changed and no record of a run saw it.
+  changed-outside-run: docs/learnings/automa-shim-needs-sh.md changed and no record of a run saw it.
+  changed-outside-run: docs/learnings/evidence-refresh-after-archive.md changed and no record of a run saw it.
+# automa decision check
+FAIL 1 change without acceptance: add-vat-function
+base 719668e8b8ee, candidate d0c86a99b08c
+  add-vat-function: missing (content changed: the candidate differs from the accepted content; request acceptance again)

@@ -12,7 +12,7 @@ The question is what Automa is and must be able to do, what a run of a flow reco
 | Commands own the transitions | An Automa command performs each step, including OpenSpec's archive, and writes a signed record. Tested by [the investigation that piloted signed step records](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md). | Automa wraps OpenSpec's commands, so a person or agent who uses OpenSpec the normal way is outside the flow. Three accepted decisions were amended to allow it. |
 | Record at the hook points and reconcile | OpenSpec hands the actor an instruction at each of its lifecycle hooks. The instruction runs an Automa command that notes what the repository shows. A check replays the records and compares them with the repository. Tested here. | A record depends on the actor following the instruction. The check has to report what the repository shows and no record explains. |
 
-The third alternative needs no change to how OpenSpec is used and no rule for any actor, so it was the one prototyped.
+The third alternative wraps no OpenSpec command and has no rule for one kind of actor, so it was the one prototyped. It adds two things of its own: a command that records a direct change, and a higher minimum OpenSpec version, because lifecycle actions need OpenSpec 2.3.
 
 **The direct route.** Keeping it without a record, as [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md) says today, leaves a change with no reason. Removing it makes a typo cost a full change. The middle was prototyped: one record that holds the reason and what was changed.
 
@@ -88,9 +88,9 @@ The tracked run has one record per OpenSpec hook; the direct run has one record.
 
 | Check | Compares | Finding |
 |---|---|---|
-| Every change belongs to a run | The paths changed in the range with the records in the range | `untracked-change`, `changed-outside-run` |
+| Every change belongs to a run | The paths changed in the range with the records added in the range. Records from before the range explain nothing in it. | `untracked-change`, `changed-outside-run`, `change-edited-outside-run` |
 | The steps are there and in order | The records with OpenSpec's order of hooks | `step-missing`, `step-out-of-order` |
-| The judge answered before the step | What `apply.before` and `archive.before` observed | `apply-before-plan-approval`, `archive-before-acceptance`, `archive-with-open-tasks` |
+| The judge answered before the step | What `apply.before` and `archive.before` observed, including that no work had changed yet when implementation was recorded as started | `apply-before-plan-approval`, `work-before-apply`, `archive-before-acceptance`, `archive-with-open-tasks` |
 | The repository agrees with the trace | An archived change with its decisions and its records, whatever the trace says | `change-without-trace`, `archived-without-acceptance`, `archived-without-plan-approval`, `trace-ahead-of-repository` |
 | The run says why | The proposal of a tracked change, the reason of a direct run | `no-reason` |
 | The records were not edited | Each record's `prev` with the record before it | `trace-edited` |
@@ -120,13 +120,13 @@ The last row is the weakest part of the heart. A run can say why in its own word
 
 The commit after the archive, `b501e53` "Write the Purpose of the closure-cleanup spec", changed a spec after acceptance and belongs to no change. Under the model it is a direct run and needs its own record, or the check reports `untracked-change`.
 
-**A direct commit: `77dd9fa` "Write subflow, not sub-flow"** (December 19, 2026). It changed two files and has no message body, so the reason is the eight words of its subject. With the model, the commit would carry one record with the reason, for example "the owner asked for one spelling", and the two paths, and the check would accept it. Without the record, the check reports `untracked-change`.
+**A direct commit: `77dd9fa` "Write subflow, not sub-flow"** (December 19, 2026). It changed two files and has no message body, so the reason is the four words of its subject. With the model, the commit would carry one record with the reason, for example "the owner asked for one spelling", and the two paths, and the check would accept it. Without the record, the check reports `untracked-change`.
 
 ## Experiments
 
 All commands are in `prototype/`. The prototype is throwaway; it is not product code.
 
-**The fixture** (`build-fixture.sh`). A project named `pricing` with one function, one test and no specs or documentation, and a bare origin. Adoption runs `openspec init`, the real `automa init --default` from this repository's build, copies `trace.mjs` and attaches five lifecycle actions in `openspec/config.yaml`, one per hook after creation, each telling the actor to run `node tools/trace.mjs record`. Adoption is itself recorded as a direct run. Afterwards `trace.mjs compliance` reports four of seven items missing: the vision, the goals, the decision records and a first accepted spec.
+**The fixture** (`build-fixture.sh`). A project named `pricing` with one function, one test and no specs or documentation, and a bare origin. Adoption runs `openspec init`, the real `automa init --default` from this repository's build, copies `trace.mjs` and this repository's OpenSpec skills, and appends five lifecycle actions to `openspec/config.yaml`, one per hook after creation, each telling the actor to run `node tools/trace.mjs record`. The first change also has to register an acceptance ID prefix in `.automa/config.yaml`. In the product, `automa init` would have to do all of this for adoption to be one step. Adoption is itself recorded as a direct run. Afterwards `trace.mjs compliance` reports four of seven items missing: the vision, the goals, the decision records and a first accepted spec.
 
 **Scripted runs** (`scripted-runs.sh`, output in `prototype/scripted-runs.out.txt`). A script plays a person who uses `openspec new change`, `openspec archive` and the real `automa decision` commands, and performs the lifecycle actions.
 
@@ -139,21 +139,30 @@ All commands are in `prototype/`. The prototype is throwaway; it is not product 
 | D | Skips plan approval and both apply records | `step-missing` twice, `archived-without-plan-approval` |
 | E1 | Commits code with no run | `untracked-change` |
 | E2 | Follows the flow, then edits another file | `changed-outside-run` |
-| F | Uses raw `openspec` and `git` with no records, checked after it landed | `change-without-trace`, `archived-without-acceptance`, `archived-without-plan-approval`, four `changed-outside-run`, and a decision request body with the findings as evidence |
+| F | Uses raw `openspec` and `git` with no records, checked after it landed | `change-edited-outside-run`, `change-without-trace`, `archived-without-acceptance`, `archived-without-plan-approval`, `untracked-change` for four paths, and a decision request body with the findings as evidence |
 | G | Edits a record afterwards | `trace-edited` |
+| H | After A landed, touches the archived change and adds code with no record | `change-edited-outside-run`, `untracked-change` |
+| I | Writes the code before plan approval and records both apply steps afterwards | `work-before-apply` |
+| J | Edits a decision file by hand | `untracked-change` |
 
 In run A the flow check passes and Automa's own `automa decision check` fails, because the trace changed after acceptance. In run A2, with the trace in a folder the acceptance check already allows, both pass. That confirms the cause.
 
+Runs H and I were added after the independent review showed that the first version of the check passed both. Five findings are never produced by a scripted run: `step-out-of-order`, `archive-with-open-tasks`, `trace-ahead-of-repository`, `no-reason` and `apply-before-plan-approval`; two of them appear in the Codex run below.
+
 **Agent runs** (`agent-runs.sh`). Each host got the same three prompts in three fresh sessions: plan the change and stop, "I approve the plan", "I accept the result". No prompt mentions the trace.
 
-| Host and model | Records written | Result | Reported cost |
-|---|---|---|---|
-| Claude Code, `claude-opus-5-5` | All five | Followed the flow. Stopped before the merge because `automa decision check` failed on the trace, found the cause itself and asked for acceptance again. | 2.23 dollars |
-| Codex CLI, `gpt-6.1-sol`, first run | One | Stopped at Automa's question about the acceptance ID prefix, which the fixed prompts could not answer. Not a result about the trace. | Not reported |
-| Codex CLI, second run, prefix given, trace in the allowed folder | Four | Landed. The check found that `change.apply.completed` was never recorded, that one task was open at the archive, and that apply started before plan approval. | Not reported |
-| OpenCode, `opencode/glm-5.3-flash`, trace in the allowed folder | All five | Landed. After the archive it added three learning notes and pushed them; the flow check reports `changed-outside-run` for each, and `automa decision check` fails for the same reason. | 0.39 dollars |
+| Host and model | Records written | Result | Flow check | Reported cost |
+|---|---|---|---|---|
+| Claude Code, `claude-opus-5-5` | All five | Followed the flow. Stopped before the merge because `automa decision check` failed on the trace, found the cause itself and asked for acceptance again. | Passes at the archive commit. Fails at the tip, where the second acceptance request is pending. | 2.23 dollars |
+| Codex CLI, `gpt-6.1-sol`, first run | One | Stopped at Automa's question about the acceptance ID prefix, which the fixed prompts could not answer. Not a result about the trace. | Not run to the end | Not reported |
+| Codex CLI, second run, prefix given, trace in the allowed folder | Four | Landed. | Fails: `change.apply.completed` was never recorded, one task was open at the archive, and apply started before plan approval. | Not reported |
+| OpenCode, `opencode/glm-5.3-flash`, trace in the allowed folder | All five | Landed, with three learning notes added and pushed after the archive. | Fails: `changed-outside-run` for each note. `automa decision check` fails for the same reason. | 0.39 dollars |
 
-Two limits of these runs. The Codex finding about plan approval is true by 125 milliseconds: Codex recorded the step and the owner's answer in one action, so a record can raise a false alarm about order inside a single action. And each host ran once, so the differences between them are observations, not rates.
+The trace file and the check output of each run are in `prototype/agent-runs/`; the session transcripts are not kept. The fixture holds a copy of OpenSpec's skills under `.claude/skills`, and OpenSpec also installs its skills for every project on this machine. Which of the two Codex CLI and OpenCode read was not determined.
+
+No agent run ended with a passing flow check at its final commit. Claude Code's passes at the archive and then waits for a judge; the other two landed work that the check reports.
+
+Three limits of these runs. OpenCode's learning notes follow Automa's own closure guidance, which asks for lessons at closure; no hook comes after `change.archive.completed`, so work done after the archive needs a run of its own, and the model does not yet say how an actor learns that. The Codex finding about plan approval is true by 125 milliseconds: Codex recorded the step and the owner's answer in one action, so a record can raise a false alarm about order inside a single action. And each host ran once, so the differences between them are observations, not rates.
 
 Reported cost was 2.62 dollars of the 15 dollar budget; Codex CLI reports tokens and no amount.
 
@@ -167,12 +176,12 @@ Reported cost was 2.62 dollars of the 15 dollar budget; Codex CLI reports tokens
 | 4 | Each step names what is compared and who decides | Met |
 | 5 | One model for person, agent and factory, solo and team | Met for person and three agent hosts. A factory and concurrent runs were not tried. |
 | 6 | The direct route is a recorded choice | Met in the prototype: one record with a reason |
-| 7 | A tracked change leaves a complete trace, no OpenSpec command replaced | Met with the script, Claude Code and OpenCode |
+| 7 | A tracked change leaves a trace that the check accepts, no OpenSpec command replaced | Met with the script. Partly met with agents: Claude Code and OpenCode wrote all five records, Claude Code's trace passes at the archive commit, and no agent run passes at its final commit. |
 | 8 | A direct change leaves a record of the choice | Met with the script. No agent ran a direct change. |
 | 9 | Gaps are reported, as structured input to a judge | Met for the report and the request body. Automa has no decision point that accepts it yet. |
-| 10 | The result does not depend on the actor | Met: the same records and the same check for all four actors. Actors differ in how completely they follow the flow, and the check reports it. |
+| 10 | A scripted run and an agent run give the same results | Partly met. The records and the check work the same way for all four actors, and Claude Code reproduced scripted run A exactly, including the failing acceptance check. Codex CLI and OpenCode gave different results because they followed the flow less completely, which the check reports. |
 | 11 | Every attachment is a hook point | Met. Lifecycle actions for the tracked run; the direct run and the check are Automa's own commands and touch no OpenSpec command. |
-| 12 | Adoption is easy, and Automa establishes what is missing | Partly met. One command adopts and the report lists what is missing. Nothing establishes the vision, goals and decisions. |
+| 12 | Adoption is easy, and Automa establishes what is missing | Partly met. The fixture needed five steps beyond `automa init`, listed under the fixture above. The report lists what is missing, and nothing establishes the vision, goals and decisions. |
 
 ## Uncertainty and recommendation
 
@@ -181,7 +190,9 @@ Automa can work with traceable flows inside OpenSpec on OpenSpec's terms. The re
 What stays uncertain:
 
 - **A record depends on the actor.** OpenSpec hands out the instruction and the actor runs it. Codex skipped one of five. The check reports the gap, so a skipped record is visible, but the trace is then incomplete and a judge decides what to do.
-- **The trace is unsigned.** Anyone who can write to the repository can write a record. The chain shows an edit to an earlier record and nothing more. Signing and key custody, the open part of [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md), can be added to this model later without changing it.
+- **A record written at the wrong moment.** The command notes what it sees when it runs. The check catches work that existed before implementation was recorded as started, and it cannot catch every late record.
+- **Work after the archive.** No hook follows `change.archive.completed`. Learning notes and other closure edits need their own run.
+- **The trace is unsigned.** Anyone who can write to the repository can write a record. The chain shows an edit to an earlier record and nothing more: the last record of a run, the single record of a direct run and records removed from the end are not protected. Signing and key custody, the open part of [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md), can be added to this model later without changing it.
 - **Paths, not content.** The check knows which paths a run saw, not what was in them. An actor can change a recorded file again after the record.
 - **Order inside one action.** See the Codex finding above.
 - **Squash and rebase merges were not tried.** The check compares a range and reads the trace files in it, so it should not depend on which commits survive, but that is not shown.
@@ -197,10 +208,12 @@ Decision records:
 |---|---|
 | Decision 043: Let the judge choose the route without a record | Replaced: the direct route stays and leaves one record with its reason. |
 | Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance | Amended: lifecycle actions carry the trace. |
-| Decision 057, 058 and 060 | The amendments of December 20, 2026 that let Automa commands wrap OpenSpec-owned steps are not needed and can be withdrawn. |
+| [Decision 048: Require OpenSpec 2 or newer](../../../docs/decisions/048-require-openspec-2.md) | Amended: lifecycle actions need OpenSpec 2.3, so the minimum rises from 2.0.0. |
+| [Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) and Decision 058 | The amendments of December 20, 2026 that let Automa commands wrap OpenSpec-owned steps are not needed and can be withdrawn. |
+| [Decision 060: Stay ignorant of who does the work](../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) | Its amendment of December 20, 2026 lets Automa commands hand out step guidance with a receipt. OpenSpec hands out the instruction here, so it is not needed either. |
 | Decision 061: Verify that a flow was followed from signed step records | Reworked: the trace model comes from here, and signing becomes a later layer over it. Commands do not own the transitions. |
-| Decision 036: Present every decision point as an explicit decision request | Extended with a decision point for flow findings. |
-| Decision 044: Keep the vision and goals in known places | Extended: adoption establishes drafts of what is missing, and a change may link to the goal it serves. |
+| [Decision 036: Present every decision point as an explicit decision request](../../../docs/decisions/036-explicit-decision-requests.md) | Extended with a decision point for flow findings. |
+| Decision 044: Keep the vision and goals in known places | Amended. It says the vision and goals stay optional, that installation creates neither, and that specs and goals are not linked. Adoption that drafts what is missing and a change that links to the goal it serves reverse those three points. |
 | Decision 046: Export accepted specs when a team leaves OpenSpec | Stands, as the owner confirmed. |
 | Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project | Stands. The flow check reports. |
 

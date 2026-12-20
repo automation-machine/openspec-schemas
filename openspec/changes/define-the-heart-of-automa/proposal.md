@@ -21,7 +21,7 @@ The owner added four points the same day:
 
 The owner also stated that Automa must not depend on one agent harness, such as Claude Code, Copilot CLI, Codex CLI, Cursor or OpenCode, and should support most of them, and that the models agents run on should be reasoning ("thinking") models. The owner asked whether accepted specs should live under `<docsRoot>/specs` instead of `openspec/specs/` while OpenSpec is used.
 
-The owner agreed that Automa's scope is the same work as spec-driven development, from intent to an accepted and integrated change, and that Automa is the layer that makes it verifiable, not a spec-driven framework itself. The owner is The owner expects to rewrite the decision records, many of which date from the predecessor, once the heart is defined.
+The owner agreed that Automa's scope is the same work as spec-driven development, from intent to an accepted and integrated change, and that Automa is the layer that makes it verifiable, not a spec-driven framework itself. The owner expects to rewrite the decision records, many of which date from the predecessor, once the heart is defined.
 
 Until the heart is defined, later work is built on a moving base: the plan's remaining milestones, the review of every decision record, and the guide and site.
 

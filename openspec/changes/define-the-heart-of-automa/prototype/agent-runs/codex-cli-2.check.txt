@@ -1,0 +1,9 @@
+# codex-cli-2: branch main, range 719668e..661b539
+FAIL flow check 719668e..661b539; runs: add-vat-pricing
+  step-missing [add-vat-pricing]: No record of change.apply.completed.
+  apply-before-plan-approval [add-vat-pricing]: Implementation started while the plan was not approved.
+  archive-with-open-tasks [add-vat-pricing]: 1 task(s) were open when the archive started.
+# automa decision check
+PASS Every change that needs acceptance is accepted for this base and content.
+base 719668e8b8ee, candidate 661b53928bfc
+  add-vat-pricing: accepted (accepted, then archived: only changes, openspec/specs/ and decisions changed after acceptance)

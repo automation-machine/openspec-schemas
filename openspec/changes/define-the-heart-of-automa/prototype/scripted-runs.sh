@@ -2,8 +2,8 @@
 # Plays a person who follows, skips or goes around the flow, and prints what the flow check says.
 # The person uses OpenSpec's own commands; the trace is written only by the lifecycle actions that
 # `openspec instructions` hands out, which the script performs the way a person would.
-# Usage: scripted-runs.sh BASE_FIXTURE_DIR WORK_DIR [RUN ...]   (runs: A A2 B C D E1 E2 F G)
-B="$1"; W="$2"; shift 2; RUNS="${*:-A A2 B C D E1 E2 F G}"; C=add-vat; mkdir -p "$W"
+# Usage: scripted-runs.sh BASE_FIXTURE_DIR WORK_DIR [RUN ...]   (runs: A A2 B C D E1 E2 F G H I J)
+B="$1"; W="$2"; shift 2; RUNS="${*:-A A2 B C D E1 E2 F G H I J}"; C=add-vat; mkdir -p "$W"
 fresh() { rm -rf "$W/$1"; cp -r "$B" "$W/$1"; cd "$W/$1/pricing"; git remote set-url origin "$W/$1/origin.git"; }
 hook() { [ -n "$SKIP" ] && [[ " $SKIP " == *" $1 "* ]] && return; node tools/trace.mjs record --change $C --step change.$1 >/dev/null; }
 save() { git add -A >/dev/null 2>&1; git commit -qm "$1"; }
@@ -35,7 +35,7 @@ build() {
   hook apply.completed; save "Implement $C"
 }
 archive() { hook archive.before; openspec archive $C -y >/dev/null 2>&1 || echo "   openspec archive failed"; hook archive.completed; save "Archive $C"; }
-verdict() { echo "   flow check: $(node tools/trace.mjs check ${1:+--base $1} --request "$W/request.yaml" 2>&1 | tr '\n' ' ' | cut -c1-520)"; echo "   decision check: $(tools/automa decision check ${1:+--base $1} 2>&1 | head -1 | cut -c1-160)"; }
+verdict() { echo "   flow check: $(node tools/trace.mjs check ${1:+--base $1} --request "$W/request.yaml" 2>&1 | tr '\n' ' ')"; echo "   decision check: $(tools/automa decision check ${1:+--base $1} 2>&1 | head -1 | cut -c1-160)"; }
 land() { git switch -q main; git merge -q --ff-only "${1:-$C}"; git push -q origin main; }
 for r in $RUNS; do SKIP=; case $r in
 A) echo "A: tracked change, flow followed"; fresh A; plan; decide approve-proposal approve revise; build; decide accept-change accept request-changes; archive; verdict; land;;
@@ -45,6 +45,9 @@ C) echo "C: archive without acceptance"; fresh C; plan; decide approve-proposal 
 D) echo "D: steps skipped (no plan approval, apply not recorded)"; fresh D; SKIP="apply.before apply.completed"; plan; build; decide accept-change accept request-changes; archive; verdict;;
 E1) echo "E1: a commit that belongs to no run"; fresh E1; git switch -q -c quick; printf 'export const gross = value => value / 0.8;\n' >> src/price.mjs; save "Add gross"; verdict;;
 E2) echo "E2: tracked change plus a file no record saw"; fresh E2; plan; decide approve-proposal approve revise; build; decide accept-change accept request-changes; archive; printf '\nUnrelated note.\n' >> README.md; save "Slip in an edit"; verdict;;
-F) echo "F: around the flow with raw openspec and git, checked after it landed"; fresh F; OLD=$(git rev-parse HEAD); SKIP="create.completed apply.before apply.completed archive.before archive.completed"; plan; build; archive; land; verdict $OLD; echo "   request for the judge:"; sed 's/^/     /' "$W/request.yaml" | cut -c1-200;;
+F) echo "F: around the flow with raw openspec and git, checked after it landed"; fresh F; OLD=$(git rev-parse HEAD); SKIP="create.completed apply.before apply.completed archive.before archive.completed"; plan; build; archive; land; verdict $OLD; echo "   request for the judge:"; sed 's/^/     /' "$W/request.yaml";;
 G) echo "G: a record edited afterwards"; fresh G; plan; decide approve-proposal approve revise; build; decide accept-change accept request-changes; archive; sed -i '2s/"plan":"[a-z]*"/"plan":"approve"/; 2s/"open":[0-9]/"open":0/; 2s/"done":0/"done":1/' .automa/trace/$C.jsonl; save "Tidy the trace"; verdict;;
+H) echo "H: after A landed, an old change is touched to cover new work"; fresh H; plan; decide approve-proposal approve revise; build; decide accept-change accept request-changes; archive; land; git switch -q -c sneak; echo "note" >> openspec/changes/archive/*-$C/proposal.md; printf 'export const extra = 1;\n' >> src/price.mjs; save "Sneak in work"; verdict;;
+I) echo "I: work done before plan approval, apply recorded late and in the wrong order"; fresh I; SKIP="apply.before apply.completed"; plan; build; SKIP=; decide approve-proposal approve revise; hook apply.completed; hook apply.before; save "Record apply late"; decide accept-change accept request-changes; archive; verdict;;
+J) echo "J: only a decision file is edited by hand"; fresh J; plan; decide approve-proposal approve revise; build; decide accept-change accept request-changes; archive; land; git switch -q -c edit; echo "# edited" >> .automa/decisions/$C-accept-change.yaml; save "Edit a decision"; verdict;;
 esac; done
