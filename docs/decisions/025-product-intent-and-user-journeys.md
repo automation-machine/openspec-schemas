@@ -1,9 +1,11 @@
 ---
 type: decision
 category: architecture
-status: accepted
+status: superseded
 ---
 # Explain intent and journeys without duplicating specs
+
+Superseded on December 20, 2026 by [Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md).
 
 ## Context
 

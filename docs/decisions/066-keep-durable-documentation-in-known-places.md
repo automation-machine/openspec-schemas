@@ -1,11 +1,11 @@
 ---
 type: decision
 category: architecture
-status: proposed
+status: accepted
 ---
 # Keep durable documentation in known places
 
-<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026 ("ja, jeg accepterer").
 
 ## Context
 
@@ -30,7 +30,7 @@ When the reasons for a change disappear with a conversation, the next contributo
 
 Accepted specs are the exception: they stay with the change engine, in `openspec/specs/` today, and are copied to `docsRoot` only when a project leaves it ([Decision 046: Export accepted specs when a team leaves OpenSpec](046-export-accepted-specs-when-leaving.md)).
 
-**The owner states the vision and goals.** A vision and goals are optional: a project works without them. An agent asks the owner and proposes wording, and never derives them from the code or other existing sources. A draft by an agent starts with a note that names its sources, and only the owner's confirmation removes it. A goal is an outcome for the product, never a feature, a plan item or a process step. Unknown intent stays unknown. Only the owner changes the vision and goals: when work keeps pointing beyond them, the agent points out the shift, proposes a change and asks the owner.
+**The owner states the vision and goals.** A vision and goals are optional: a project works without them. An agent asks the owner and proposes wording, and never derives them from the code or other existing sources. A draft by an agent starts with a note that says what the wording is based on, such as the owner's own statements, and only the owner's confirmation removes it. A goal is an outcome for the product, never a feature, a plan item or a process step. Unknown intent stays unknown. Only the owner changes the vision and goals: when work keeps pointing beyond them, the agent points out the shift, proposes a change and asks the owner.
 
 **A decision record holds a choice of the project.** Its status is `proposed`, `accepted`, `rejected` or `superseded`, and `inferred` for a decision an agent derived from the existing system, with its evidence named ([Decision 050: Record product decisions as decision records](050-record-product-decisions.md)). The judge of the decision accepts it. A superseded record keeps its reasoning and links to its replacement, and the replacement links back.
 
@@ -51,9 +51,9 @@ Accepted specs are the exception: they stay with the change engine, in `openspec
 
 ## Related records
 
-When accepted, this record supersedes:
+This record supersedes:
 
 - [Decision 006: Preserve existing project authorities and document addresses](006-preserve-existing-project-authorities-and-paths.md)
 - [Decision 007: Keep durable knowledge in lightweight Markdown records](007-durable-documents-and-general-decision-records.md). Its "human agreement is required for acceptance" becomes the judge of the decision. Its diagram rule stays in Decision 011 until that is rewritten.
 - [Decision 025: Explain intent and journeys without duplicating specs](025-product-intent-and-user-journeys.md). A journey across capabilities may be described when it helps a consequential decision: the starting need, the steps, how failure is recovered, the intended outcome and links to the specs. It stays optional.
-- [Decision 044: Keep the vision and goals in known places](044-vision-and-goals-in-known-places.md), with its amendments of December 13 and December 20, 2026.
+- [Decision 044: Keep the vision and goals in known places](044-vision-and-goals-in-known-places.md), with its amendments of December 13 and December 20, 2026. The December 20 amendment said adoption drafts a missing vision, goals and decision records for the owner to confirm. This record narrows that: for the vision and goals the agent asks the owner and proposes wording, and decision records that adoption infers are confirmed by a judge.

@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Extend OpenSpec through its conventions
+
+Superseded on December 20, 2026 by [Decision 063: Build on a change engine through its hook points](063-build-on-a-change-engine-through-its-hook-points.md).
 
 ## Context
 

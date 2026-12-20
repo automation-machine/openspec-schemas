@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Use spec-driven development with evidence-first verification
+
+Superseded on December 20, 2026 by [Decision 065: Agree the evidence before the code, and say what it proves](065-agree-the-evidence-before-the-code.md).
 
 ## Context
 

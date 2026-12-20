@@ -1,9 +1,11 @@
 ---
 type: decision
 category: architecture
-status: accepted
+status: superseded
 ---
 # Attach Cliewen's apply and archive steps to OpenSpec's operations guidance
+
+Superseded on December 20, 2026 by [Decision 063: Build on a change engine through its hook points](063-build-on-a-change-engine-through-its-hook-points.md).
 
 ## Context
 

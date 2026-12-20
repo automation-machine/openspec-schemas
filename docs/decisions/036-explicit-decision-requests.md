@@ -1,9 +1,11 @@
 ---
 type: decision
 category: architecture
-status: accepted
+status: superseded
 ---
 # Present every decision point as an explicit decision request
+
+Superseded on December 20, 2026 by [Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md).
 
 ## Context
 

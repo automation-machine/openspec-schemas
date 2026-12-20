@@ -13,7 +13,7 @@ These are roles. One person can hold several of them, and a text still says whic
 |---|---|
 | Owner | The product owner: someone who owns the product that a project builds, and states its vision and goals. A product can have several owners. |
 | User | A developer, typically a person, who uses Automa alone or as a member of a team that all use Automa. |
-| Judge | Whoever decides at a control point: a person, a judge agent or a policy. The judge is always the one who decides. A solo developer is user and judge of the same work. |
+| Judge | Whoever decides: a person, a judge agent or a policy. At a control point the judge decides from a decision request; a judge also decides smaller things outside one, such as accepting a decision record. The judge is always the one who decides. A solo developer is user and judge of the same work. |
 | Actor | Whoever does the work: a person, an agent or a factory's orchestrator. Automa does not tell them apart. |
 | Automa maintainer | Someone who develops Automa itself. The word keeps them apart from the owners of the products that Automa's users build. Documents written before December 20, 2026 say "the owner" for the Automa maintainer. |
 

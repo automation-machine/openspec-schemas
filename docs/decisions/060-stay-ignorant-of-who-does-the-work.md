@@ -34,6 +34,6 @@ The owner decided on December 20, 2026, from the investigation `pilot-flow-evide
 
 ## Amendment: commands and checks, no Git hooks or shipped CI (December 20, 2026)
 
-<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026.
 
 This record names "commands that anyone can run, Git hooks and CI" as the mechanisms of the core, and says recording happens through Git hooks and CI. Automa installs no Git hook and ships no CI ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](047-report-and-guide-enforcement-is-the-projects.md)). The mechanisms of the core are commands that anyone can run and checks over the repository; recording happens through Automa's commands at the change engine's hook points ([Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md)). A project may run the checks in its own CI or Git hooks. The rest of this record stands.

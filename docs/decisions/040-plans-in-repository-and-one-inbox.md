@@ -27,6 +27,6 @@ This narrows Decision 023's planning choice to in-repository plans and extends [
 
 ## Amendment: a plan edit is a direct run (December 20, 2026)
 
-<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026.
 
-This record says the judge changes a plan directly, that Git history records the change, and that, as in Decision 043, the judge's choice needs no record of its own. Decision 043 is superseded by [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md). The sentence that the judge's choice needs no record of its own no longer holds. A plan edit is still not a decision request, and it is a direct run like any other: once the record command of Decision 062 exists, it leaves one record with its reason. The rest of this record stands.
+This record says the judge changes a plan directly, that Git history records the change, and that, as in Decision 043, the judge's choice needs no record of its own. Decision 043 is superseded by [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md). The sentence that the judge's choice needs no record of its own no longer holds once the record command exists. A plan edit is still not a decision request, and it is a direct run like any other: once the record command of Decision 062 exists, it leaves one record with its reason. The rest of this record stands.

@@ -1,9 +1,11 @@
 ---
 type: decision
 category: architecture
-status: accepted
+status: superseded
 ---
 # Let OpenSpec own the format and the engine own decisions
+
+Superseded on December 20, 2026 by [Decision 063: Build on a change engine through its hook points](063-build-on-a-change-engine-through-its-hook-points.md).
 
 ## Context
 

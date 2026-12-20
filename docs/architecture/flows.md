@@ -48,7 +48,7 @@ flowchart TB
 
 ## Judges are control points
 
-A judge step is a control point in a workflow: the route stops until the judge answers. Today there are two in a change: plan approval after planning, and acceptance of the result before archive. Who answers is a setting of the control point, not part of the route: a person in spec-driven development, a judge agent in a factory, or a policy that decides automatically. The decision record is the same in each case, so traceability does not depend on who judged. An answer is bound to exactly what was judged; when the plan or the result changes afterwards, the answer no longer applies and the judge is asked again. [Decision 036: Present every decision point as an explicit decision request](../decisions/036-explicit-decision-requests.md) describes the requests.
+A judge step is a control point in a workflow: the route stops until the judge answers. Today there are two in a change: plan approval after planning, and acceptance of the result before archive. Who answers is a setting of the control point, not part of the route: a person in spec-driven development, a judge agent in a factory, or a policy that decides automatically. The decision record is the same in each case, so traceability does not depend on who judged. An answer is bound to exactly what was judged; when the plan or the result changes afterwards, the answer no longer applies and the judge is asked again. [Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md) describes the requests.
 
 ## Keep every flow simple
 

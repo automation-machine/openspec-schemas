@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Separate test coverage, effectiveness, and lifecycle review
+
+Superseded on December 20, 2026 by [Decision 065: Agree the evidence before the code, and say what it proves](065-agree-the-evidence-before-the-code.md).
 
 [Decision 019: Use spec-driven development with evidence-first verification](019-evidence-first-verification.md) retains these policies while retiring TDD-specific ordering and record-method requirements. Its implementation must preserve relevant observed-failure evidence and migrate existing records; development source now uses behavior-failure in place of the retired method, with migration diagnostics for existing records.
 

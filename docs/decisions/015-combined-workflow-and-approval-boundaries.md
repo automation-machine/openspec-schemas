@@ -30,3 +30,7 @@ The alpha installs this graph and checks decision metadata, outcome consistency,
 The allocator does not enforce change approval, and the checker cannot prove that a human agreed or that closure tasks and research are sound. An accepted field alone is insufficient. Adopting projects must review the actual source of agreement and relevant execution history. Optional TDD completion checks now assess captured commands and declared-file sequences under [013: Enforce TDD for behavior changes with explicit task exceptions](013-tdd-enforcement-and-task-exceptions.md); they do not authenticate human agreement or control all writes.
 
 The [combined workflow guide](../guide/all.md) explains user commands and defaults. Maintainer agent trials assess instruction behavior; they do not approve work in an adopting project.
+
+## Amendment: acceptance authorizes archive and integration (December 20, 2026)
+
+[Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md), accepted by an Automa maintainer on December 20, 2026, replaces one sentence here. This record says that archive requires its own authorization and that agreement to implement authorizes neither archive, push nor a pull request. That still holds for plan approval. Acceptance of the result now authorizes the archive and the integration together, as the project's `acceptance.integration` setting says. The rest of this record stands.

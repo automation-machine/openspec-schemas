@@ -1,11 +1,11 @@
 ---
 type: decision
 category: architecture
-status: proposed
+status: accepted
 ---
 # A judge decides from a decision request
 
-<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026 ("ja, jeg accepterer").
 
 ## Context
 
@@ -23,7 +23,7 @@ A [judge](../glossary.md#who-is-who) is whoever decides at a control point: a pe
 
 **The judge answers through one command.** The answer records who answered, through what, and why. Automa does not tell a person in a terminal from an agent acting for a person or a factory's judge agent. The identity is declared, not verified.
 
-**The project says who judges each point.** Each control point has a policy: `ask` waits for an answer, and `auto` decides when stated conditions hold. A new installation sets every point to `ask`. Today neither existing point defines conditions, so `auto` cannot be set yet, and the configuration says whether a point asks, not which person or agent answers. An automatic decision writes the same record with its reason and evidence. Sending anything outside the repository, such as reporting an issue upstream, is always a decision.
+**The project sets a policy for each point.** Each control point has a policy: `ask` waits for an answer, and `auto` decides when stated conditions hold. A new installation sets every point to `ask`. Today neither existing point defines conditions, so `auto` cannot be set yet, and the configuration says whether a point asks, not which person or agent answers. An automatic decision writes the same record with its reason and evidence. Sending anything outside the repository, such as reporting an issue upstream, is always a decision.
 
 **An answer binds to what was judged.** Plan approval binds to the files of the plan, and acceptance binds to the tree that lands. A changed plan or result needs a new answer.
 
@@ -34,6 +34,8 @@ A [judge](../glossary.md#who-is-who) is whoever decides at a control point: a pe
 | Plan approval | At the end of planning, once every planning artifact of the change's schema exists | Implementation of that plan, and nothing after it |
 | Acceptance of the result | After verification and review, before archive | Archive and integration, as the project's integration setting says, without asking again |
 | Flow findings | When the flow check reports findings ([Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md)) | Repair, waive with a reason, or revert. Planned; this point does not exist yet. |
+
+A judge also decides outside control points, for example when accepting a decision record or choosing to prototype; those need no decision request.
 
 Choosing the route is not a control point: the direct route leaves a record with its reason instead (Decision 062).
 
@@ -50,7 +52,7 @@ Choosing the route is not a control point: the direct route leaves a record with
 
 ## Related records
 
-When accepted, this record supersedes:
+This record supersedes:
 
 - [Decision 026: Make human review useful without routine approval gates](026-meaningful-human-review-and-verification.md). Its wording "human involvement" becomes the judge.
 - [Decision 036: Present every decision point as an explicit decision request](036-explicit-decision-requests.md). Its `auto` policy for choosing the direct route is not carried over.

@@ -1,11 +1,11 @@
 ---
 type: decision
 category: architecture
-status: proposed
+status: accepted
 ---
 # Build on a change engine through its hook points
 
-<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026 ("ja, jeg accepterer").
 
 ## Context
 
@@ -49,18 +49,18 @@ Automa covers the same work as spec-driven development and makes it verifiable; 
 
 - A person or agent who uses OpenSpec the normal way stays inside Automa's flows, because the steps arrive through OpenSpec's own hook points.
 - What Automa needs from any change engine is short: a change whose state shows in the repository, hook points at create, apply and archive, and accepted specs in readable files ([Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](058-keep-openspec-a-replaceable-change-engine.md)).
-- A step reaches the actor as an instruction, so it can be skipped. The flow check reports what was skipped; nothing prevents it.
+- A step reaches the actor as an instruction, so it can be skipped. The planned flow check will report what was skipped; nothing prevents it.
 - Where the judge steps sit and what each answer authorizes is in [Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md). The minimum versions are in [Decision 048: Require OpenSpec 2 or newer](048-require-openspec-2.md). A release may raise its minimums and must state them before `init` or `update` writes anything; upgrading the change engine stays the project's own action. That rule moves to the record on supported versions when it is written.
 
 ## Related records
 
-When accepted, this record supersedes:
+This record supersedes:
 
 - [Decision 023: Extend OpenSpec through its conventions](023-openspec-native-planning-and-closure.md)
 - [Decision 037: Let OpenSpec own the format and the engine own decisions](037-openspec-owns-format-engine-owns-decisions.md)
 - [Decision 042: Let the OpenSpec lifecycle govern every flow](042-flows-follow-the-openspec-lifecycle.md). Its rule that flows stay fixed in code is not carried over: [Decision 057: Make flows the backbone of Automa](057-flows-are-the-backbone-of-automa.md) derives the code from the flow definitions.
 - [Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](045-attach-cliewen-steps-to-openspec-operations.md)
 
-When acceptance IDs are allocated, at the time specs are written, goes to the record on acceptance IDs in batch 2; until then Decision 042 is the source for it.
+The rule that acceptance IDs are allocated when specs are written moves to the record on acceptance IDs in batch 2. Until then that sentence of Decision 042 still applies.
 
 Not carried over from Decision 023: keeping future work in one planning authority, which [Decision 040: Keep plans in the repository and collect ideas in one inbox](040-plans-in-repository-and-one-inbox.md) covers, and maintaining documentation around archive, which [Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md) covers.

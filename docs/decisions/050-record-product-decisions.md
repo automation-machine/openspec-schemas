@@ -34,6 +34,6 @@ The agent's handoff names each record it wrote or updated, with its status and p
 
 ## Amendment: the judge accepts (December 20, 2026)
 
-<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026.
 
 Where this record says a decision is `accepted` when the user states, chooses or confirms it, and that the user is asked to accept a proposed record or confirm an inferred one, read the judge of the decision ([Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md)). In a project with one developer that is the user; in a factory it may be a judge agent. Accepting a decision record is not a control point and needs no decision request. The installed guidance and the record template still say "user" and are brought in line with the product change that follows. The rest of this record stands.

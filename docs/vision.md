@@ -43,11 +43,11 @@ In a software factory, Automa provides the development workflow, checks and deci
 
 ## Constraints on direction
 
-- Build on [OpenSpec's conventions](decisions/023-openspec-native-planning-and-closure.md) through [custom schemas](architecture/README.md#technology-and-openspec-integration). Use the CLI for checks and decisions that schemas cannot express.
+- Build on [OpenSpec's conventions](decisions/063-build-on-a-change-engine-through-its-hook-points.md) through [custom schemas](architecture/README.md#technology-and-openspec-integration). Use the CLI for checks and decisions that schemas cannot express.
 - Keep product knowledge in readable, documented formats that remain usable without either tool.
 - Keep the work proportional to the change. A small correction should require only the context, documentation and checks it affects.
 - Distinguish recorded claims, verified facts and judgments about whether the evidence is sufficient. State what remains unverified.
-- The project decides who may judge intent and accept work. A person or an authorized agent can answer a [decision request](decisions/036-explicit-decision-requests.md). When policy allows an automatic decision, the record must still explain the outcome.
+- The project decides who may judge intent and accept work. A person or an authorized agent can answer a [decision request](decisions/064-a-judge-decides-from-a-decision-request.md). When policy allows an automatic decision, the record must still explain the outcome.
 
 ## What success looks like
 

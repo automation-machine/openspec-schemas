@@ -1,9 +1,11 @@
 ---
 type: decision
 category: architecture
-status: accepted
+status: superseded
 ---
 # Preserve existing project authorities and document addresses
+
+Superseded on December 20, 2026 by [Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md).
 
 ## Context
 
