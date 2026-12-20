@@ -112,17 +112,17 @@ Decisions 004, 013, 038, 039 and 043 are superseded. Decision 061, on signing th
 
 ### Who is who
 
-The owner settled the terms on December 20, 2026. They are three roles, and one person can hold all of them.
+The Automa maintainer settled the terms on December 20, 2026. They are three roles in any project, and one person can hold all of them.
 
 | Role | Meaning |
 |---|---|
-| Owner | Someone who owns the product that a project builds, and states its vision and goals. A product can have several owners. |
+| Owner | The product owner: someone who owns the product that a project builds, and states its vision and goals. A product can have several owners. |
 | User | A developer, typically a person, who uses Automa alone or as a member of a team that all use Automa. |
 | Judge | Whoever decides at a control point: a person, a judge agent or a policy. The judge is always the one who decides. |
 
-The roles apply on two levels that must not be mixed up. In this repository the product is Automa: its lead developer is the owner, uses Automa to build Automa, and is the judge of a change such as this triage. In a project that uses Automa, that project's product has its own owners, users and judges, and Automa's owner has no role there.
+The people who develop Automa itself are called **Automa maintainers**, so they are not mixed up with the owners of the products that Automa's users build. In this repository the maintainers are also the owners of the product Automa, its users and the judges of changes such as this triage; text here calls them maintainers.
 
-The new records and the amendments use "judge" wherever something is decided, "user" for the developer who installs, configures and works with Automa, and "owner" for whoever states a product's vision and goals. The installed guidance already uses "the owner" this way. Maintainer text, such as the plan and `AGENTS.md`, says "the owner" for Automa's owner, and a record must make clear which level it speaks about. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry all three.
+Documents written before this, including the plan, the decision records and this change's proposal, say "the owner" for the Automa maintainer. They keep their text. New text says "an Automa maintainer", and uses "owner" only for a product owner. The installed guidance already uses "the owner" for the product owner of the user's project and stays as it is. [The terms of the flow model](../../../docs/architecture/flows.md#terms) carry the four words.
 
 ### Conflicts with the vision or Decision 062
 

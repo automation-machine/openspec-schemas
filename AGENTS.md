@@ -4,7 +4,7 @@
 
 Track active work in `openspec/changes/`. Use the installed Delivery schema for understood changes, Discovery for investigation, and Combined for work that needs both. Open proposals as work becomes actionable. Keep accepted behavior in `openspec/specs/` and completed changes in the OpenSpec archive. Record useful lessons from using the installed workflow in the change or the relevant durable documentation.
 
-This repository develops Automa with Automa, and users who install Automa must get the same experience. Keep the two apart ([Decision 059: Develop Automa with Automa, with the same experience as its users](docs/decisions/059-develop-automa-with-automa.md)): a rule about how work is done belongs in the product, its flows, schemas, installed guidance or CLI; this file holds only what concerns maintaining Automa itself. Drive changes through OpenSpec's workflows and `openspec instructions`, including `explore` for open design conversations, instead of writing change artifacts by hand.
+The people who develop Automa are Automa maintainers. "Owner" means the owner of the product a project builds, the product owner; older documents here say "the owner" for the Automa maintainer, and new text does not. This repository develops Automa with Automa, and users who install Automa must get the same experience. Keep the two apart ([Decision 059: Develop Automa with Automa, with the same experience as its users](docs/decisions/059-develop-automa-with-automa.md)): a rule about how work is done belongs in the product, its flows, schemas, installed guidance or CLI; this file holds only what concerns maintaining Automa itself. Drive changes through OpenSpec's workflows and `openspec instructions`, including `explore` for open design conversations, instead of writing change artifacts by hand.
 
 Automa is built around its flows ([Flows: the backbone of Automa](docs/architecture/flows.md)). A change to how Automa works starts as a change to one of its flows.
 
@@ -12,16 +12,16 @@ Design Automa as simply as possible. When a problem appears, first ask whether A
 
 Temporary rules, until the product provides them ([the change engine plan](docs/plans/change-engine.md), milestones 6.1 and 6.4):
 
-- An agent in a clean context, for example `/pr-review`, reviews flows and changes before the owner does.
+- An agent in a clean context, for example `/pr-review`, reviews flows and changes before an Automa maintainer judges them.
 - Write what is agreed in conversation into the repository, so it does not depend on one session: choices as decision records, understanding in the architecture or the guide, and work in the plan. Record research findings that will be needed again where they belong, in the architecture when they shape it.
-- When explaining a workflow, a process or a choice between behaviors, lead with a small flow diagram that shows the order of the steps and where a judge decides, colored by owner (OpenSpec, Automa, judge). Show the current state and the target, not intermediate drafts.
+- When explaining a workflow, a process or a choice between behaviors, lead with a small flow diagram that shows the order of the steps and where a judge decides, colored by who performs each step (OpenSpec, Automa, judge). Show the current state and the target, not intermediate drafts.
 - When the conversation is in another language than English, keep technical terms and identifiers in English, for example spec, change, decision request, acceptance criteria and subflow.
 
 Update affected documentation, decisions, and tests with the implementation. Use focused deterministic checks for small changes and targeted agent trials for major workflow changes. Each release cycle needs at least one independently reviewed success. See [Decision 022: Use targeted agent trials for major changes and each release](docs/decisions/022-proportionate-agent-validation.md).
 
-Publish releases when the owner requests it. After each npm publication, install that exact published version in a temporary directory and run its CLI against this repository. Preview `update --dry-run --json`, review the managed writes, and apply `update --json`. Verify the installation manifest matches the published version and a second preview has no pending writes. Preserve the solo profile, project configuration, and authored files. Commit the refreshed installation to `main` before marking the release complete.
+Publish releases when an Automa maintainer requests it. After each npm publication, install that exact published version in a temporary directory and run its CLI against this repository. Preview `update --dry-run --json`, review the managed writes, and apply `update --json`. Verify the installation manifest matches the published version and a second preview has no pending writes. Preserve the solo profile, project configuration, and authored files. Commit the refreshed installation to `main` before marking the release complete.
 
-The [OpenSpec introduction](docs/community/openspec-introduction.md) is approved for future use. Wait for the owner's go-ahead before contacting OpenSpec, then refresh the release facts and submission instructions.
+The [OpenSpec introduction](docs/community/openspec-introduction.md) is approved for future use. Wait for an Automa maintainer's go-ahead before contacting OpenSpec, then refresh the release facts and submission instructions.
 
 Write all repository content in US English, including documentation, examples, prompts, comments, and user-facing messages. Conversation with a user may use the user's preferred language.
 
