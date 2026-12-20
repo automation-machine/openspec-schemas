@@ -5,14 +5,15 @@ direct.md: direct loads; 3 steps; ends in integrated, becameTracked
 direct.md: direct-target loads; 6 steps; ends in integrated, becameTracked, rejected
 flow-check.md: flow-check loads; 3 steps; ends in clear, rejected
 intake-and-route.md: intake loads; 3 steps; ends in direct, tracked, dropped
-intake-and-route.md: intake-target loads; 4 steps; ends in direct, tracked, dropped
+intake-and-route.md: intake-target loads; 5 steps; ends in direct, tracked, dropped
 openspec-change-lifecycle.md: openspec-change-lifecycle loads; 7 steps; ends in archived
 openspec-processes.md: openspec-create loads; 2 steps; ends in planned
 openspec-processes.md: openspec-apply loads; 4 steps; ends in applied, paused
 openspec-processes.md: openspec-archive loads; 4 steps; ends in archived, notArchived
 tracked-change.md: tracked-change loads; 5 steps; ends in integrated, rejected
-tracked-change.md: tracked-change-target loads; 8 steps; ends in integrated, rejected
-tracked-change.md: implementation-target loads; 3 steps; ends in implemented
+tracked-change.md: tracked-change-target loads; 5 steps; ends in integrated, rejected
+tracked-change.md: planning-target loads; 3 steps; ends in planned
+tracked-change.md: implementation-target loads; 4 steps; ends in implemented
 
 installed OpenSpec: matches
 OpenSpec adds a workflow "review": OpenSpec workflow "review" has no place in the lifecycle
@@ -63,7 +64,7 @@ add-enforcement-agreement (all): RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
 claude-code.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
   followed as far as the records go; reached closure.flowCheck.check
 codex-cli-2.trace.jsonl: create.completed > apply.before > archive.before > archive.completed
-  NOT followed: STARTED (record change.apply.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)
+  NOT followed: STARTED (record change.apply.before) arrived while the flow waited at plan.writeArtifacts, before approvePlan (decision point approve-proposal)
 opencode.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
   followed as far as the records go; reached closure.flowCheck.check
 scripted-A.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
@@ -71,6 +72,6 @@ scripted-A.jsonl: create.completed > apply.before > apply.completed > archive.be
 scripted-B-direct.jsonl: direct
   followed as far as the records go; reached flowCheck.check
 scripted-C.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  NOT followed: ARCHIVE_STARTED (record change.archive.before) arrived while the flow waited at implement.implemented, before acceptResult (decision point accept-change)
+  NOT followed: ARCHIVE_STARTED (record change.archive.before) arrived while the flow waited at implement.review, before acceptResult (decision point accept-change)
 scripted-D.jsonl: create.completed > archive.before > archive.completed
-  NOT followed: ACCEPT (record change.archive.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)
+  NOT followed: ACCEPT (record change.archive.before) arrived while the flow waited at plan.writeArtifacts, before approvePlan (decision point approve-proposal)
