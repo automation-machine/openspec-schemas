@@ -5,6 +5,8 @@ type: flow
 
 Target only; nothing of this exists today. The flow check compares a range of commits with the records in it and with the repository ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). It reports and does not block. When it finds something, a judge decides from a decision request with the findings as evidence: repair and check again, let the work stand with a recorded reason, or take the work out ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)).
 
+One finding is not the judge of flow findings' to settle: a result that changed after it was accepted. Acceptance binds to what was judged, so that goes back to the control point for acceptance.
+
 The direct route and closure both use it as a subflow.
 
 ```yaml flow
@@ -17,6 +19,7 @@ states:
     on:
       NO_FINDINGS: clear
       FINDINGS: decideFindings
+      RESULT_CHANGED: resultChanged
   decideFindings:
     meta: {label: Decide on the findings, kind: judge, decisionPoint: flow-findings, setting: decisionPoints.flow-findings.policy}
     on:
@@ -28,6 +31,8 @@ states:
     on:
       REPAIRED: check
   clear:
+    type: final
+  resultChanged:
     type: final
   reverted:
     type: final
@@ -42,18 +47,22 @@ stateDiagram-v2
   [*] --> check
   check --> clear : NO_FINDINGS
   check --> decideFindings : FINDINGS
+  check --> resultChanged : RESULT_CHANGED
   decideFindings --> repair : REPAIR
   decideFindings --> clear : WAIVE
   decideFindings --> reverted : REVERT
   repair --> check : REPAIRED
   clear --> [*]
+  resultChanged --> [*]
   reverted --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class check automa
   class decideFindings judge
   class repair actor
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:flow-check:end -->

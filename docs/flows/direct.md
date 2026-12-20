@@ -48,12 +48,14 @@ stateDiagram-v2
   integrate --> integrated : INTEGRATED
   integrated --> [*]
   becameTracked --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class change,verify,integrate actor
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:direct:end -->
 
 ## Target
@@ -87,6 +89,7 @@ states:
     meta: {label: Check the flow, by: automa, subflow: flow-check}
     on:
       CLEAR: integrate
+      RESULT_CHANGED: change
       REVERTED: reverted
   integrate:
     meta: {label: Integrate, trace: "the commit is on the integration branch"}
@@ -117,16 +120,19 @@ stateDiagram-v2
   record --> commit : RECORDED
   commit --> flowCheck : COMMITTED
   flowCheck --> integrate : CLEAR
+  flowCheck --> change : RESULT_CHANGED
   flowCheck --> reverted : REVERTED
   integrate --> integrated : INTEGRATED
   integrated --> [*]
   becameTracked --> [*]
   reverted --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class record,flowCheck automa
   class change,verify,commit,integrate actor
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:direct-target:end -->

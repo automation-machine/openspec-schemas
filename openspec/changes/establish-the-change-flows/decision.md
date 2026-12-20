@@ -8,19 +8,25 @@ status: proposed
 
 Delivery handoff: the flows under [docs/flows](../../../docs/flows/README.md) are the definition of the OpenSpec layer and the change core, as they work today and as their target.
 
-Fourteen statecharts on eight pages load in XState and render as diagrams. The read-only OpenSpec pages match the installed OpenSpec 2.4.1, and a simulated change to its workflows, hooks or version is reported. Today's tracked route explains sixteen of the nineteen changes in this repository that have a decision file; the other three are real deviations, and writing the flows down found two gaps in the first definitions, which are fixed. The target flows accept the followed runs of the proof of concept and report the runs with skipped steps at the step that was skipped.
+Fifteen statecharts on seven pages load in XState and render as diagrams. The names in the read-only OpenSpec pages match the installed OpenSpec 2.4.1, and a simulated change to its workflows, hooks or version is reported. Today's tracked route explains sixteen of the nineteen changes in this repository that have a decision file. Of the other three, one predates plan approval, one followed the rule of its time, and one was closed before its plan was complete. Replaying history found two gaps in the first definitions, which are fixed. The target flows accept the followed runs of the proof of concept and report the runs with skipped steps at the step that was skipped.
 
 One flow serves Delivery, Discovery and Combined. They differ in one thing that matters to the route: whether the change has tasks to implement.
 
 ## Evidence and remaining uncertainty
 
-[The investigation](investigation.md) has the checks, their output and the list of differences between today and the target. All seven criteria of [the proposal](proposal.md) are met, with one limit on criterion 4: a replay stops at the first step that does not fit, so a run with two deviations shows only the first.
+[The investigation](investigation.md) has the checks, their output and the list of differences between today and the target. Six of the seven criteria of [the proposal](proposal.md) are met, and one in part:
 
-Seven questions came up that no decision answers. They are listed in the investigation with a recommendation each, and none is drawn as decided. The two that shape the code most are where the last record of a tracked change is written, given that OpenSpec has no hook after the archive, and what happens to a result that changed after the archive.
+- Criterion 3 asked for a change whose plan was revised. No judge in this repository's history answered `revise`, `request-changes` or `reject`; the closest case is a plan approved again after it changed.
+- Criterion 4 holds with a limit: a replay stops at the first step that does not fit, so a run with two deviations shows only the first.
+- Criterion 7, the review in a clean context, was done and asked for changes. It found that the first target contradicted Decisions 062 and 064 in closure and that OpenSpec's apply hooks were described wrongly. All its findings were applied, and the corrections were not reviewed again.
+
+The proposal also asked for the OpenSpec version that introduced each hook point. That is known only for the lifecycle hooks, which came with 2.3.
+
+Ten questions came up that no decision answers. They are listed in the investigation, and none is drawn as decided: where an accepted decision already points one way, the target follows it. The ones that shape the code most are where closing edits are recorded, given that OpenSpec has no built-in hook after the archive, and what repeated apply records mean.
 
 ## Consequences and follow-up
 
-- The seven questions are answered by an Automa maintainer before the target is built; each answer that matters for the product becomes a decision record.
+- The ten questions are answered by an Automa maintainer before the target is built; each answer that matters for the product becomes a decision record.
 - The remaining four groups of milestone 6.1 follow in their own changes: the decision request lifecycle, verification and acceptance IDs, installation, and the maintainer workflows.
 - Batch 3 of the rewrite of the decision records can start: the record on the three workflows, and the flow parts of Decisions 064 to 067.
 - Milestone 6.3 decides where the rendering and replay scripts live in the product and whether Automa depends on XState. The scripts here are throwaway.
@@ -28,4 +34,4 @@ Seven questions came up that no decision answers. They are listed in the investi
 
 ## Durable record
 
-The flow pages under `docs/flows/` are the durable record. No decision record is added by this change: the flows draw what Decisions 057, 062, 063 and 064 already decided, and the open questions are not decided yet.
+The flow pages under `docs/flows/` are the durable record. No decision record is added by this change: the flows draw what Decisions 057, 059, 062, 063 and 064 already decided, and the open questions are not decided yet.

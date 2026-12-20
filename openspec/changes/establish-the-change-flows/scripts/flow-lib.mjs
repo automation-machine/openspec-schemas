@@ -77,7 +77,7 @@ export function mermaid(definition) {
   lines.push(`  [*] --> ${definition.initial}`);
   for (const t of transitions(definition)) lines.push(`  ${t.from} --> ${t.to} : ${t.event}${t.guard ? ` [${t.guard}]` : ''}`);
   for (const [id, state] of Object.entries(definition.states)) if (state.type === 'final') lines.push(`  ${id} --> [*]`);
-  lines.push('  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16', '  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f', '  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00', '  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827');
+  lines.push('  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f', '  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16', '  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00', '  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827');
   for (const [cls, ids] of Object.entries(groups)) if (ids.length) lines.push(`  class ${ids.join(',')} ${cls}`);
   return lines.join('\n');
 }

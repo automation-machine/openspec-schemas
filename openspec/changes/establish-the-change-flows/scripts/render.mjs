@@ -18,7 +18,7 @@ for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.md')).sort()) {
     const finals = Object.entries(definition.states).filter(([, s]) => s.type === 'final').map(([id]) => id);
     console.log(`${name}: ${definition.id} loads; ${steps} steps; ends in ${finals.join(', ') || 'no final state'}`);
     const start = `<!-- flow-diagram:${definition.id}:start -->`, end = `<!-- flow-diagram:${definition.id}:end -->`;
-    const block = `${start}\n\`\`\`mermaid\n${mermaid(definition)}\n\`\`\`\n${end}`;
+    const block = `${start}\n\`\`\`mermaid\n${mermaid(definition)}\n\`\`\`\n\nBlue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.\n${end}`;
     if (!text.includes(start)) { problems++; console.log(`${name}: no diagram markers for ${definition.id}`); continue; }
     text = text.slice(0, text.indexOf(start)) + block + text.slice(text.indexOf(end) + end.length);
   }

@@ -5,7 +5,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {readAll, flatten} from './flow-lib.mjs';
-import {replay} from './replay-lib.mjs';
+import {replay, verdict} from './replay-lib.mjs';
 
 const [root, dir, ...changes] = process.argv.slice(2);
 const yaml = createRequire(path.join(process.env.FLOW_TOOLS, 'package.json'))('yaml');
@@ -38,10 +38,10 @@ for (const change of changes) {
   const archived = firstCommit(`openspec/changes/archive/*-${change}/proposal.md`);
   add('ARCHIVED', archived?.[1], `archive commit ${archived?.[0]?.slice(0, 7)}`);
   // Git does not record when a push happened, only that the commit is there now; it is replayed last.
-  if (archived && git('merge-base', '--is-ancestor', archived[0], 'origin/main') !== null && git('branch', '-r', '--contains', archived[0]).includes('origin/main'))
+  if (archived && git('branch', '-r', '--contains', archived[0]).includes('origin/main'))
     events.sort((a, b) => a.at - b.at), events.push({type: 'INTEGRATED', source: 'archive commit is on origin/main'});
   else events.sort((a, b) => a.at - b.at);
   const result = replay(flow, events, {schemaHasTasks: hasTasks});
   console.log(`${change} (${schema.replace(/^(automa|cliewen)-/, '')}): ${events.map(e => e.type).join(' > ')}`);
-  console.log(`  ${result.followed ? `followed; ended in ${result.state}` : `NOT followed: ${result.problem}`}`);
+  console.log(`  ${verdict(result)}`);
 }

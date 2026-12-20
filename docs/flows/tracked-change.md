@@ -11,6 +11,8 @@ Work that goes through an OpenSpec change. OpenSpec's phases carry it, and Autom
 | Combined | proposal, investigation, decision, specs, tasks | Yes | Approves the plan, then accepts the result. A decision for no change leaves only closing tasks. |
 | Discovery | proposal, investigation, decision | No | Accepts the investigation and its recommendation. There is no plan to approve, because the artifacts are the result. |
 
+Combined and Discovery also hold a decision artifact with a status of its own, `proposed` until a judge agrees. That agreement is given outside a control point today and is not drawn; whether it should become one is an open question of the investigation that established these flows.
+
 ## Today
 
 The plan is approved once every planning artifact of the schema exists, and the result is accepted before archive. When the plan changes after its approval, or the result after its acceptance, the answer no longer applies and the judge is asked again. Verification, evidence and the closure review happen inside implementation, by the same actor.
@@ -31,6 +33,7 @@ states:
     on:
       APPROVE: implement
       REVISE: plan
+      REJECT: rejected
   implement:
     meta: {label: "Implement, verify and review", by: openspec, phase: apply, hook: schema.apply, trace: "accept-change requested"}
     on:
@@ -68,6 +71,7 @@ stateDiagram-v2
   plan --> acceptResult : PLAN_COMPLETE
   approvePlan --> implement : APPROVE
   approvePlan --> plan : REVISE
+  approvePlan --> rejected : REJECT
   implement --> acceptResult : RESULT_READY
   implement --> approvePlan : PLAN_CHANGED
   acceptResult --> closure : ACCEPT
@@ -78,14 +82,16 @@ stateDiagram-v2
   closure --> acceptResult : RESULT_CHANGED
   integrated --> [*]
   rejected --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class plan,implement openspec
   class closure automa
   class approvePlan,acceptResult judge
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:tracked-change:end -->
 
 ## Target
@@ -94,7 +100,7 @@ Three things are added, all decided already.
 
 - **Records.** The run starts with a record when the change folder is created, and [implementation](#implementation-in-the-target) records its start and its end ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). A Discovery change has no implementation and so no records of it.
 - **A review in a clean context before each control point.** An actor that did not do the work reviews the plan, and later the result, before the judge is asked. Today this is a temporary rule in this repository's `AGENTS.md`, and the review inside implementation is done by the same actor.
-- **The flow check in closure.**
+- **The flow check.** Closure checks the run against its records before it integrates.
 
 ```yaml flow
 id: tracked-change-target
@@ -102,7 +108,7 @@ initial: create
 meta: {by: automa}
 states:
   create:
-    meta: {label: Create the change, by: openspec, phase: propose, hook: change.create.completed, record: change.create.completed}
+    meta: {label: Create the change and record the start, phase: propose, hook: change.create.completed, record: change.create.completed}
     on:
       CREATED: plan
   plan:
@@ -115,12 +121,13 @@ states:
       REVIEWED:
         - {target: approvePlan, guard: schemaHasTasks}
         - {target: acceptResult}
-      FINDINGS: plan
+      REVIEW_FINDINGS: plan
   approvePlan:
     meta: {label: Approve the plan, kind: judge, decisionPoint: approve-proposal, setting: decisionPoints.approve-proposal.policy, trace: "approve-proposal answered"}
     on:
       APPROVE: implement
       REVISE: plan
+      REJECT: rejected
   implement:
     meta: {label: Implement and verify, by: openspec, phase: apply, subflow: implementation-target}
     on:
@@ -130,7 +137,7 @@ states:
     meta: {label: Review the result in a clean context, setting: to be named, trace: none, next: REVIEWED}
     on:
       REVIEWED: acceptResult
-      FINDINGS: implement
+      REVIEW_FINDINGS: implement
   acceptResult:
     meta: {label: Accept the result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered"}
     on:
@@ -156,7 +163,7 @@ states:
 <!-- flow-diagram:tracked-change-target:start -->
 ```mermaid
 stateDiagram-v2
-  create : Create the change<br/>record: change.create.completed
+  create : Create the change and record the start<br/>record: change.create.completed
   plan : Write the planning artifacts
   reviewPlan : Review the plan in a clean context
   approvePlan : Approve the plan<br/>decision point: approve-proposal
@@ -169,13 +176,14 @@ stateDiagram-v2
   plan --> reviewPlan : PLAN_COMPLETE
   reviewPlan --> approvePlan : REVIEWED [schemaHasTasks]
   reviewPlan --> acceptResult : REVIEWED
-  reviewPlan --> plan : FINDINGS
+  reviewPlan --> plan : REVIEW_FINDINGS
   approvePlan --> implement : APPROVE
   approvePlan --> plan : REVISE
+  approvePlan --> rejected : REJECT
   implement --> reviewResult : IMPLEMENTED
   implement --> approvePlan : PLAN_CHANGED
   reviewResult --> acceptResult : REVIEWED
-  reviewResult --> implement : FINDINGS
+  reviewResult --> implement : REVIEW_FINDINGS
   acceptResult --> closure : ACCEPT
   acceptResult --> implement : REQUEST_CHANGES [schemaHasTasks]
   acceptResult --> plan : REQUEST_CHANGES
@@ -186,19 +194,21 @@ stateDiagram-v2
   integrated --> [*]
   rejected --> [*]
   reverted --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class create,plan,implement openspec
-  class reviewPlan,reviewResult,closure automa
+  class plan,implement openspec
+  class create,reviewPlan,reviewResult,closure automa
   class approvePlan,acceptResult judge
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:tracked-change-target:end -->
 
 ### Implementation in the target
 
-OpenSpec's apply loop, with a record before the first edit and one when all tasks are done. The first record notes that the plan was approved at that moment and that no work had changed yet; the second notes the paths that implementation changed.
+OpenSpec's apply loop, with a record at each of its two hooks. The first record notes that the plan was approved at that moment; the second notes the paths that implementation changed. OpenSpec hands out the start hook again when a paused apply is resumed, and only the completion hook when apply starts with every task done, so both can repeat.
 
 ```yaml flow
 id: implementation-target
@@ -206,15 +216,17 @@ initial: start
 meta: {by: openspec}
 states:
   start:
-    meta: {label: Start implementation, hook: change.apply.before, record: change.apply.before}
+    meta: {label: Record the start, by: automa, hook: change.apply.before, record: change.apply.before}
     on:
       STARTED: tasks
+      FINISHED: implemented
   tasks:
     meta: {label: "Implement and verify each task", hook: schema.apply, trace: none, next: TASKS_DONE}
     on:
       TASKS_DONE: finish
+      STARTED: tasks
   finish:
-    meta: {label: Finish implementation, hook: change.apply.completed, record: change.apply.completed}
+    meta: {label: Record the end, by: automa, hook: change.apply.completed, record: change.apply.completed}
     on:
       FINISHED: implemented
   implemented:
@@ -224,18 +236,23 @@ states:
 <!-- flow-diagram:implementation-target:start -->
 ```mermaid
 stateDiagram-v2
-  start : Start implementation<br/>record: change.apply.before
+  start : Record the start<br/>record: change.apply.before
   tasks : Implement and verify each task
-  finish : Finish implementation<br/>record: change.apply.completed
+  finish : Record the end<br/>record: change.apply.completed
   [*] --> start
   start --> tasks : STARTED
+  start --> implemented : FINISHED
   tasks --> finish : TASKS_DONE
+  tasks --> tasks : STARTED
   finish --> implemented : FINISHED
   implemented --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class start,tasks,finish openspec
+  class tasks openspec
+  class start,finish automa
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:implementation-target:end -->

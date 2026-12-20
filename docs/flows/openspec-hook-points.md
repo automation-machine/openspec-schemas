@@ -1,5 +1,5 @@
 ---
-type: flow
+type: reference
 ---
 # OpenSpec: hook points
 
@@ -19,6 +19,7 @@ hookPoints:
   - {id: change.apply.completed, since: "2.3"}
   - {id: change.archive.before, since: "2.3"}
   - {id: change.archive.completed, since: "2.3"}
+  - {id: custom, since: "2.3"}
   - {id: preset}
 ```
 
@@ -35,6 +36,7 @@ hookPoints:
 | `change.apply.completed` | Lifecycle hook, since 2.3 | Not used | Record what implementation changed |
 | `change.archive.before` | Lifecycle hook, since 2.3 | Not used | Record that the result was accepted and the tasks were done |
 | `change.archive.completed` | Lifecycle hook, since 2.3 | Not used | Record what the archive changed |
+| `custom.<name>` | A lifecycle hook a project defines itself, since 2.3; a project's own workflow invokes it | Not used | Not used |
 | `preset` | A preset packages schemas and configuration | Not used | Not used |
 
-Two properties of the lifecycle hooks shape Automa's flows. OpenSpec hands the instruction to the actor and runs nothing itself, so a step can be skipped. And no hook follows `change.archive.completed`, so work done after the archive belongs to a run of its own. Which OpenSpec version introduced the hook points other than the lifecycle hooks was not determined.
+Three properties of the lifecycle hooks shape Automa's flows. OpenSpec hands the instruction to the actor and runs nothing itself, so a step can be skipped. The apply hooks can come more than once for one change. And no built-in hook follows `change.archive.completed`, so work done after the archive belongs to a run of its own ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). Which OpenSpec version introduced the hook points other than the lifecycle hooks was not determined.

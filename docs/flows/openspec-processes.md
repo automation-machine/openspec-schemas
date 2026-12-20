@@ -37,17 +37,21 @@ stateDiagram-v2
   writeArtifact --> writeArtifact : NEXT_ARTIFACT
   writeArtifact --> planned : ALL_WRITTEN
   planned --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class createFolder,writeArtifact openspec
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:openspec-create:end -->
 
 ## The apply loop
 
-Apply reads the change's apply instructions, which say whether the change is blocked, ready or already done. It then implements the tasks one by one, checking each off, until all are done or it has to pause. `change.apply.before` is handled once before the first edit, and `change.apply.completed` once when all tasks are done, never when the work is blocked or paused.
+Apply reads the change's apply instructions, which say whether the change is blocked, ready or already done. It then implements the tasks one by one, checking each off, until all are done or it has to pause.
+
+The two hooks do not come exactly once per change. `change.apply.before` is handled once per start or resume, so a paused apply that is taken up again handles it again. `change.apply.completed` is handled when all tasks are done, never when the work is blocked or paused; an apply that starts with every task already done skips `before` and handles `completed` again. A schema without tasks, such as Discovery, is always ready and completes as soon as apply finishes without pausing.
 
 ```yaml flow
 id: openspec-apply
@@ -55,18 +59,22 @@ initial: readInstructions
 meta: {by: openspec, readOnly: true, openspec: 2.4.1}
 states:
   readInstructions:
-    meta: {label: Read the apply instructions, hooks: [schema.apply, operations.apply, change.apply.before]}
+    meta: {label: Read the apply instructions, hooks: [schema.apply, operations.apply]}
     on:
       BLOCKED: paused
-      READY: implementTask
-      ALL_DONE: implemented
+      READY: start
+      ALL_DONE: completed
+  start:
+    meta: {label: Start or resume, hooks: [change.apply.before]}
+    on:
+      STARTED: implementTask
   implementTask:
     meta: {label: Implement the next task and check it off}
     on:
       NEXT_TASK: implementTask
       PAUSE: paused
-      ALL_DONE: implemented
-  implemented:
+      ALL_DONE: completed
+  completed:
     meta: {label: Report completion, hooks: [change.apply.completed]}
     on:
       DONE: applied
@@ -80,29 +88,33 @@ states:
 ```mermaid
 stateDiagram-v2
   readInstructions : Read the apply instructions
+  start : Start or resume
   implementTask : Implement the next task and check it off
-  implemented : Report completion
+  completed : Report completion
   [*] --> readInstructions
   readInstructions --> paused : BLOCKED
-  readInstructions --> implementTask : READY
-  readInstructions --> implemented : ALL_DONE
+  readInstructions --> start : READY
+  readInstructions --> completed : ALL_DONE
+  start --> implementTask : STARTED
   implementTask --> implementTask : NEXT_TASK
   implementTask --> paused : PAUSE
-  implementTask --> implemented : ALL_DONE
-  implemented --> applied : DONE
+  implementTask --> completed : ALL_DONE
+  completed --> applied : DONE
   applied --> [*]
   paused --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class readInstructions,implementTask,implemented openspec
+  class readInstructions,start,implementTask,completed openspec
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:openspec-apply:end -->
 
 ## Archiving
 
-Archive checks that the artifacts and tasks are complete, decides whether the change's spec deltas must be merged into the accepted specs, and moves the change folder under `openspec/changes/archive/` with the date in front. `change.archive.before` is handled once before anything is written, and `change.archive.completed` once after the move.
+Archive checks that the artifacts and tasks are complete, decides whether the change's spec deltas must be merged into the accepted specs, and moves the change folder under `openspec/changes/archive/` with the date in front. `change.archive.before` is handled once after the checks and the choice about the specs, just before anything is written, and `change.archive.completed` once after the move.
 
 ```yaml flow
 id: openspec-archive
@@ -110,12 +122,12 @@ initial: checkComplete
 meta: {by: openspec, readOnly: true, openspec: 2.4.1}
 states:
   checkComplete:
-    meta: {label: Check artifacts and tasks, hooks: [operations.archive, change.archive.before]}
+    meta: {label: Check artifacts and tasks, hooks: [operations.archive]}
     on:
       COMPLETE: syncSpecs
       STOP: notArchived
   syncSpecs:
-    meta: {label: Merge spec deltas into the accepted specs, optional: true}
+    meta: {label: Merge spec deltas into the accepted specs, optional: true, hooks: [change.archive.before]}
     on:
       SYNCED: moveFolder
       SKIPPED: moveFolder
@@ -143,10 +155,12 @@ stateDiagram-v2
   moveFolder --> archived : MOVED
   archived --> [*]
   notArchived --> [*]
-  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
-  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class checkComplete,syncSpecs,moveFolder openspec
 ```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
 <!-- flow-diagram:openspec-archive:end -->

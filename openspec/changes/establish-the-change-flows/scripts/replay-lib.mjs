@@ -20,18 +20,26 @@ export function replay(flow, events, guards = {}) {
   };
   for (const event of events) {
     const reached = walk(event.type);
-    if (!reached) return {followed: false, state, path, problem: `${event.type} (${event.source}) arrived while the flow waited at ${state}${waitingFor(flow, state)}`};
+    if (!reached) return {followed: false, state, path, problem: `${event.type} (${event.source}) arrived while the flow waited at ${state}${waitingFor(flow, state, guards)}`};
     state = pick(reached.at, event.type); path.push(...reached.seen, state);
   }
   const end = walk(null); state = end.at; path.push(...end.seen);
   return {followed: true, state, path, final: flow.states[state].type === 'final'};
 }
-function waitingFor(flow, state) {
+
+// A run that fits so far and has not reached an end is incomplete, not followed. A replay of records ends at the
+// flow check, because nothing after it is in the trace.
+export function verdict(result) {
+  if (!result.followed) return `NOT followed: ${result.problem}`;
+  if (result.final) return `followed; ended in ${result.state}`;
+  return /flowCheck\.check$/.test(result.state) ? `followed as far as the records go; reached ${result.state}` : `incomplete: fits so far and stopped at ${result.state}`;
+}
+function waitingFor(flow, state, guards) {
   let at = state;
   for (let i = 0; i < 20; i++) {
     const m = flow.states[at].meta ?? {};
     if (m.trace !== 'none' || !m.next) return at === state ? '' : `, before ${at}${m.record ? ` (record ${m.record})` : m.decisionPoint ? ` (decision point ${m.decisionPoint})` : ''}`;
-    const target = [].concat(flow.states[at].on?.[m.next] ?? [])[0]; at = typeof target === 'string' ? target : target.target;
+    const target = [].concat(flow.states[at].on?.[m.next] ?? []).find(t => typeof t === 'string' || !t.guard || guards[t.guard]); at = typeof target === 'string' ? target : target.target;
   }
   return '';
 }

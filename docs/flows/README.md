@@ -11,7 +11,7 @@ A page shows a flow as it works **today** and, where it will change, its **targe
 |---|---|---|
 | [OpenSpec: the lifecycle of a change](openspec-change-lifecycle.md) | The six phases of a change | OpenSpec, read-only |
 | [OpenSpec: the processes Automa relies on](openspec-processes.md) | Creating a change, the apply loop, archiving | OpenSpec, read-only |
-| [OpenSpec: hook points](openspec-hook-points.md) | Where Automa may attach, and what it attaches | OpenSpec, read-only |
+| [OpenSpec: hook points](openspec-hook-points.md) | A list, not a flow: where Automa may attach, and what it attaches | OpenSpec, read-only |
 | [Intake and route](intake-and-route.md) | How a piece of work becomes a direct run or a tracked change | Automa |
 | [The direct route](direct.md) | Small work without a plan | Automa |
 | [The tracked route](tracked-change.md) | A change through OpenSpec's phases, for Delivery, Discovery and Combined | Automa |
@@ -24,8 +24,8 @@ Each step is colored by who performs it.
 
 | Color | Performed by |
 |---|---|
-| Green | OpenSpec, or the actor following OpenSpec's own workflow |
-| Blue | Automa: a command, or guidance Automa installed |
+| Blue | OpenSpec, or the actor following OpenSpec's own workflow |
+| Green | Automa: a command, or guidance Automa installed |
 | Yellow | A judge |
 | Gray | The actor, with no part played by OpenSpec or Automa |
 
