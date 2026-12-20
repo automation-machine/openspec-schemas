@@ -8,9 +8,9 @@ status: proposed
 
 Delivery handoff for what is checked, further investigation for what is not.
 
-**Accepted with this change:** today's flows of the change core, the page on OpenSpec's change and its hook points, and the ten rules for writing a flow, all under [docs/flows](../../../docs/flows/README.md). They are eight statecharts on four pages. One tracked route serves Delivery, Discovery and Combined; they differ in whether the change has tasks. Today's flows are drawn from the installed schemas, guidance and code, and sixteen of the nineteen changes in this repository's history follow them.
+**Accepted with this change:** today's flows of the change core, the page on OpenSpec's change and its hook points, and the ten rules for writing a flow, all under [docs/flows](../../../../docs/flows/README.md). They are eight statecharts on four pages. One tracked route serves Delivery, Discovery and Combined; they differ in whether the change has tasks. Today's flows are drawn from the installed schemas, guidance and code, and sixteen of the nineteen changes in this repository's history follow them.
 
-**Kept as drafts:** every target. A target shows the shape of its flow: the steps, the control points and where records are written. The mechanism underneath, the records and the flow check, is designed in milestone 6.3 of [the change engine plan](../../../docs/plans/change-engine.md) with a prototype.
+**Kept as drafts:** every target. A target shows the shape of its flow: the steps, the control points and where records are written. The mechanism underneath, the records and the flow check, is designed in milestone 6.3 of [the change engine plan](../../../../docs/plans/change-engine.md) with a prototype.
 
 The first version was twice the size, and an Automa maintainer would not accept it with ten questions open. Reviewing each flow for what could be removed halved it. The same reviews kept finding faults in the target, and none in today's flows, because the target's open points are design questions that diagrams do not settle. [The investigation](investigation.md) lists nine of them, each with the case that broke the simple answer.
 
@@ -26,8 +26,8 @@ Drawing today's flow from the product found three faults in the installed guidan
 - No decision record changes with this investigation. Amendments to Decisions 056, 062, 063 and 064 that the agent had drafted are withdrawn; the choices behind them that held are listed in the investigation.
 - The remaining four groups of milestone 6.1 follow in their own changes, written by the ten rules.
 - Batch 3 of the rewrite of the decision records waits for milestone 6.3, because the record on the three workflows depends on the target.
-- [The change flow guide](../../../docs/guide/change-flow.md) still draws today's flow by hand; milestone 6.5 replaces it with the generated diagrams.
+- [The change flow guide](../../../../docs/guide/change-flow.md) still draws today's flow by hand; milestone 6.5 replaces it with the generated diagrams.
 
 ## Durable record
 
-The flow pages under `docs/flows/` are the durable record, with the lesson in [A flow gets simpler when a repeated pattern becomes one rule](../../../docs/learnings/flows-get-simpler-with-rules.md).
+The flow pages under `docs/flows/` are the durable record, with the lesson in [A flow gets simpler when a repeated pattern becomes one rule](../../../../docs/learnings/flows-get-simpler-with-rules.md).

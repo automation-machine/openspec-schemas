@@ -1,10 +1,10 @@
 # Investigation
 
-The flows of the OpenSpec layer and the change core are written under [docs/flows](../../../docs/flows/README.md): eight statecharts on four pages. This page says how they got there, how they were checked, what differs between today and the target, and why the targets stay drafts.
+The flows of the OpenSpec layer and the change core are written under [docs/flows](../../../../docs/flows/README.md): eight statecharts on four pages. This page says how they got there, how they were checked, what differs between today and the target, and why the targets stay drafts.
 
 ## Alternatives
 
-**How much to draw.** The first version had fifteen statecharts on eight pages. It drew OpenSpec as six phases with three processes, gave intake and the flow check flows of their own, and drew a way back to the control point from every later step. An Automa maintainer found it too complicated, and each flow was then reviewed in a clean context with one question: which step, arrow or end can be removed? The result is about half the size and holds the same behavior. What made the difference is written as ten rules under [How to write a flow](../../../docs/flows/README.md#how-to-write-a-flow):
+**How much to draw.** The first version had fifteen statecharts on eight pages. It drew OpenSpec as six phases with three processes, gave intake and the flow check flows of their own, and drew a way back to the control point from every later step. An Automa maintainer found it too complicated, and each flow was then reviewed in a clean context with one question: which step, arrow or end can be removed? The result is about half the size and holds the same behavior. What made the difference is written as ten rules under [How to write a flow](../../../../docs/flows/README.md#how-to-write-a-flow):
 
 - a pattern that recurs in several flows became a rule stated once, such as asking the judge again;
 - a subflow is used only for a real process, such as one of OpenSpec's operations with an Automa step at each of its hooks;
@@ -21,7 +21,7 @@ The flows of the OpenSpec layer and the change core are written under [docs/flow
 - **The three installed schemas.** All three have an apply block. Delivery and Combined track tasks; Discovery tracks none, and its apply closes the investigation. The plan approval step lives in the instructions of the schemas with tasks.
 - **The installed guidance.** Automa's guidance first reaches the actor through the instruction for the proposal, after a change exists. It places the closing review "before archive", which is after acceptance, and asks for lessons and plan updates at closure; the acceptance check rejects those edits. It stops a Combined change a third time while `decision.md` says `proposed`.
 - **This repository's history:** the decision files, the archive commits and the integration branch.
-- **The traces of the proof of concept** in [the investigation that defined the heart of Automa](../archive/2026-12-20-define-the-heart-of-automa/investigation.md): three agent runs kept there, and four scripted runs regenerated from its prototype.
+- **The traces of the proof of concept** in [the investigation that defined the heart of Automa](../2026-12-20-define-the-heart-of-automa/investigation.md): three agent runs kept there, and four scripted runs regenerated from its prototype.
 
 ## Experiments
 
@@ -80,7 +80,7 @@ Git does not record when a push happened, so the replay places integration last,
 | All | A review before a judge is asked | One review in a clean context, in place of the review at closure | Decision 064 |
 | All | Asking again | One rule, stated once | Decision 064 |
 
-Outside the flows the product needs: the six lifecycle actions written by `init` and `update`, OpenSpec 2.3 as the minimum ([Decision 069: Supported Node and OpenSpec versions](../../../docs/decisions/069-supported-node-and-openspec-versions.md)), the record commands, the flow check with its decision point, a cleanup that finds every finished branch, and corrections to the installed guidance where it contradicts the acceptance check.
+Outside the flows the product needs: the six lifecycle actions written by `init` and `update`, OpenSpec 2.3 as the minimum ([Decision 069: Supported Node and OpenSpec versions](../../../../docs/decisions/069-supported-node-and-openspec-versions.md)), the record commands, the flow check with its decision point, a cleanup that finds every finished branch, and corrections to the installed guidance where it contradicts the acceptance check.
 
 ## Uncertainty and recommendation
 
