@@ -114,7 +114,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Archiving
 
-Archive checks that the artifacts and tasks are complete, decides whether the change's spec deltas must be merged into the accepted specs, and moves the change folder under `openspec/changes/archive/` with the date in front. `change.archive.before` is handled once after the checks and the choice about the specs, just before anything is written, and `change.archive.completed` once after the move.
+Archive checks that the artifacts and tasks are complete, decides whether the change's spec deltas must be merged into the accepted specs, and moves the change folder under `openspec/changes/archive/` with the date in front. `change.archive.before` is handled once after the checks and the choice about the specs, just before anything is written and whether or not the specs are merged, and `change.archive.completed` once after the move.
 
 ```yaml flow
 id: openspec-archive
@@ -124,13 +124,18 @@ states:
   checkComplete:
     meta: {label: Check artifacts and tasks, hooks: [operations.archive]}
     on:
-      COMPLETE: syncSpecs
+      COMPLETE: start
       STOP: notArchived
+  start:
+    meta: {label: Start writing, hooks: [change.archive.before]}
+    on:
+      STARTED: syncSpecs
   syncSpecs:
-    meta: {label: Merge spec deltas into the accepted specs, optional: true, hooks: [change.archive.before]}
+    meta: {label: Merge spec deltas into the accepted specs, optional: true}
     on:
       SYNCED: moveFolder
       SKIPPED: moveFolder
+      STOP: notArchived
   moveFolder:
     meta: {label: Move the change to the archive, hooks: [change.archive.completed]}
     on:
@@ -145,13 +150,16 @@ states:
 ```mermaid
 stateDiagram-v2
   checkComplete : Check artifacts and tasks
+  start : Start writing
   syncSpecs : Merge spec deltas into the accepted specs<br/>optional
   moveFolder : Move the change to the archive
   [*] --> checkComplete
-  checkComplete --> syncSpecs : COMPLETE
+  checkComplete --> start : COMPLETE
   checkComplete --> notArchived : STOP
+  start --> syncSpecs : STARTED
   syncSpecs --> moveFolder : SYNCED
   syncSpecs --> moveFolder : SKIPPED
+  syncSpecs --> notArchived : STOP
   moveFolder --> archived : MOVED
   archived --> [*]
   notArchived --> [*]
@@ -159,7 +167,7 @@ stateDiagram-v2
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class checkComplete,syncSpecs,moveFolder openspec
+  class checkComplete,start,syncSpecs,moveFolder openspec
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.

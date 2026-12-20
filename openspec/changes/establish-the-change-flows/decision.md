@@ -14,15 +14,15 @@ One flow serves Delivery, Discovery and Combined. They differ in one thing that 
 
 ## Evidence and remaining uncertainty
 
-[The investigation](investigation.md) has the checks, their output and the list of differences between today and the target. Six of the seven criteria of [the proposal](proposal.md) are met, and one in part:
+[The investigation](investigation.md) has the checks, their output and the list of differences between today and the target. Criteria 1, 2, 5, 6 and 7 of [the proposal](proposal.md) are met. Criterion 3 is met in part and criterion 4 with a limit:
 
 - Criterion 3 asked for a change whose plan was revised. No judge in this repository's history answered `revise`, `request-changes` or `reject`; the closest case is a plan approved again after it changed.
 - Criterion 4 holds with a limit: a replay stops at the first step that does not fit, so a run with two deviations shows only the first.
-- Criterion 7, the review in a clean context, was done and asked for changes. It found that the first target contradicted Decisions 062 and 064 in closure and that OpenSpec's apply hooks were described wrongly. All its findings were applied, and the corrections were not reviewed again.
+- Criterion 7, the review in a clean context, was done and asked for changes. It found that the first target contradicted Decisions 062 and 064 in closure and that OpenSpec's apply hooks were described wrongly. All its findings were applied. A second review of the corrections recommended approval with small fixes, which were applied too.
 
 The proposal also asked for the OpenSpec version that introduced each hook point. That is known only for the lifecycle hooks, which came with 2.3.
 
-Ten questions came up that no decision answers. They are listed in the investigation, and none is drawn as decided: where an accepted decision already points one way, the target follows it. The ones that shape the code most are where closing edits are recorded, given that OpenSpec has no built-in hook after the archive, and what repeated apply records mean.
+Ten questions came up that no decision answers. They are listed in the investigation. Where an accepted decision already points one way, the target follows it, except for plan approval of a Discovery change, where the target keeps today's behavior and the question says so. The ones that shape the code most are where closing edits are recorded, given that OpenSpec has no built-in hook after the archive, and what repeated apply records mean.
 
 ## Consequences and follow-up
 

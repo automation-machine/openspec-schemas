@@ -9,7 +9,7 @@ intake-and-route.md: intake-target loads; 4 steps; ends in direct, tracked, drop
 openspec-change-lifecycle.md: openspec-change-lifecycle loads; 7 steps; ends in archived
 openspec-processes.md: openspec-create loads; 2 steps; ends in planned
 openspec-processes.md: openspec-apply loads; 4 steps; ends in applied, paused
-openspec-processes.md: openspec-archive loads; 3 steps; ends in archived, notArchived
+openspec-processes.md: openspec-archive loads; 4 steps; ends in archived, notArchived
 tracked-change.md: tracked-change loads; 5 steps; ends in integrated, rejected
 tracked-change.md: tracked-change-target loads; 8 steps; ends in integrated, rejected, reverted
 tracked-change.md: implementation-target loads; 3 steps; ends in implemented

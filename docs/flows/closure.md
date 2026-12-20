@@ -97,7 +97,7 @@ Two things change, both decided in [Decision 062: Record every run at the change
 - **The archive leaves two records,** drawn as [the archive in the target](#the-archive-in-the-target).
 - **The [flow check](flow-check.md) runs before integration.** It includes today's acceptance check as one of its cases. A result that changed after acceptance still goes to the judge for a new acceptance, as Decision 064 requires.
 
-Work after the last record is not part of this run. Decision 062 says that work after the archive, such as learning notes, needs a run of its own, and the target is drawn that way. Whether the last record should instead come after the closing edits is an open question of the investigation that established these flows; it would amend Decision 062.
+Two steps are kept from today and come after the last record: repairing links and collecting fresh evidence. Decision 062 says that work after the archive, such as learning notes, needs a run of its own. Until that is settled, whatever these two steps change is not explained by a record: the flow check would report it, or the actor would record it as a direct run. Whether the last record should instead come after the closing edits is an open question of the investigation that established these flows; it would amend Decision 062.
 
 ```yaml flow
 id: closure-target

@@ -98,7 +98,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 Three things are added, all decided already.
 
-- **Records.** The run starts with a record when the change folder is created, and [implementation](#implementation-in-the-target) records its start and its end ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). A Discovery change has no implementation and so no records of it.
+- **Records.** The run starts with a record right after OpenSpec creates the change folder, and [implementation](#implementation-in-the-target) records its start and its end ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). A Discovery change has no implementation and so no records of it.
 - **A review in a clean context before each control point.** An actor that did not do the work reviews the plan, and later the result, before the judge is asked. Today this is a temporary rule in this repository's `AGENTS.md`, and the review inside implementation is done by the same actor.
 - **The flow check.** Closure checks the run against its records before it integrates.
 
@@ -108,7 +108,7 @@ initial: create
 meta: {by: automa}
 states:
   create:
-    meta: {label: Create the change and record the start, phase: propose, hook: change.create.completed, record: change.create.completed}
+    meta: {label: Record the start of the run, phase: propose, hook: change.create.completed, record: change.create.completed}
     on:
       CREATED: plan
   plan:
@@ -163,7 +163,7 @@ states:
 <!-- flow-diagram:tracked-change-target:start -->
 ```mermaid
 stateDiagram-v2
-  create : Create the change and record the start<br/>record: change.create.completed
+  create : Record the start of the run<br/>record: change.create.completed
   plan : Write the planning artifacts
   reviewPlan : Review the plan in a clean context
   approvePlan : Approve the plan<br/>decision point: approve-proposal

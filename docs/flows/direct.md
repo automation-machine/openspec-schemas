@@ -60,7 +60,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). An Automa command writes the record after the change is made and before it is committed: the reason for the change and the paths that changed. The record is committed with the change, and the [flow check](flow-check.md) runs on the commit before it is integrated.
+The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). An Automa command writes the record after the change is made and before it is committed: the reason for the change and the paths that changed. The record is committed with the change, and the [flow check](flow-check.md) runs on the commit before it is integrated. The flow check's exit for a result that changed after acceptance cannot occur here, because a direct run has no acceptance; it is drawn only so that every exit of the subflow has a place to go.
 
 ```yaml flow
 id: direct-target
