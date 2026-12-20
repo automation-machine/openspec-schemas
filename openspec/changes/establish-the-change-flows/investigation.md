@@ -35,7 +35,7 @@ The scripts are in `scripts/`, the traces in `traces/` and the complete output i
 | A hook `change.verify.completed` is added | Reported |
 | OpenSpec 2.5.0 | Reported for all four flows and the hook list |
 
-**3. Today's flows against history.** `replay-history.mjs` replays every change that has a decision file, nineteen in all, through today's tracked route with closure. Sixteen follow the flow to `integrated`: nine Delivery, one Combined and seven Discovery changes. They include `rename-to-automa`, whose plan was approved twice and whose acceptance was asked twice, and `add-vision-and-goals`, whose acceptance was asked again after the archive.
+**3. Today's flows against history.** `replay-history.mjs` replays every change that has a decision file, nineteen in all, through today's tracked route with closure. Sixteen follow the flow to `integrated`: eight Delivery, one Combined and seven Discovery changes. They include `rename-to-automa`, whose plan was approved twice and whose acceptance was asked twice, and `add-vision-and-goals`, whose acceptance was asked again after the archive.
 
 The first run found two gaps in the definitions, both fixed:
 
