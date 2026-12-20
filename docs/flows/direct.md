@@ -7,7 +7,7 @@ Small work that needs no plan: a typo, a link, a plan entry. It does not go thro
 
 ## Today
 
-Automa takes no part in the work itself: the actor makes the change, commits it and integrates it, and the only trace is the commit. No Automa command or record is involved. Where a project runs `automa decision check`, it passes a direct change unless the change touches the files of a change that is approved and not yet accepted. One step needs no diagram.
+Automa takes no part in the work itself: the actor makes the change, commits it and integrates it, and the only trace is the commit. No Automa command or record is involved. Where a project runs `automa decision check`, it passes a direct change unless the change touches the folder of a change that needs acceptance, which includes an archived one. One step needs no diagram.
 
 ## Target
 
@@ -15,7 +15,7 @@ Automa takes no part in the work itself: the actor makes the change, commits it 
 
 The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). After making the change, the actor runs one Automa command, which writes the reason for the change and the paths that changed. The record is committed with the change. That is one command and no question to a judge.
 
-The [flow check](closure.md#the-flow-check) does not run on this route. It finds a forgotten record when the next change is created, and wherever the project runs its checks. Work that turns out to need a plan becomes a [tracked change](tracked-change.md) before any record is written.
+The [flow check](closure.md#the-flow-check) does not run on this route. It finds a direct change without a record in the closure of the next tracked change, and wherever the project runs its checks. Work that turns out to need a plan becomes a [tracked change](tracked-change.md) before any record is written.
 
 ```yaml flow
 id: direct-target

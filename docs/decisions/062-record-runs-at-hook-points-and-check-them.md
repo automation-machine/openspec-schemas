@@ -49,10 +49,9 @@ The owner's vision of December 20, 2026 makes one check the heart of Automa: was
 
 <!-- Proposed by the agent from the investigation establish-the-change-flows, from choices an Automa maintainer made on December 20, 2026 while the flows were reviewed. An Automa maintainer accepts or changes it. -->
 
-Writing the flows under [docs/flows](../flows/README.md) settled five points of this record.
+Writing the flows under [docs/flows](../flows/README.md) settled four points of this record.
 
-- **Closing edits come before the last record.** This record said that work after the archive needs a run of its own. Instead, Automa's instruction at `change.archive.completed` has the actor finish the closing edits, such as repairing links and keeping lessons, and then write the record, so the record sees them.
-- **Bookkeeping is not work.** A record explains the work of a run: code, tests, specs, documentation and the project's configuration. Decision files, review records and the trace itself are Automa's bookkeeping; they may be written at any step and need no record to explain them.
-- **A record can repeat.** OpenSpec may hand out a hook again, for example when a paused apply is resumed. Each time its record is written again, and every return to implementation runs OpenSpec's apply again, so no work is done between records.
-- **Where the flow check runs.** In closure before a tracked change is integrated; when the next change is created, on what has landed since last time; and wherever the project chooses. It does not run on the direct route, which stays one command: the record.
-- **The action at `change.create.before`** has the actor clean up finished work and run the flow check on what has landed. `init` and `update` attach it with the five record actions, all in `auto` mode.
+- **Bookkeeping is not work.** A record explains the work of a run: code, tests, specs, documentation and the project's configuration. Decision files, review records, the trace and the run's own change folder are Automa's bookkeeping; they may be written at any step and need no record to explain them. Lessons and plan updates are work, so they are written before acceptance and not after the archive. The rule that work after the archive needs a run of its own stands.
+- **The last record explains the run.** Each record notes every path that differs from the integration branch, so the last record also explains work done between earlier records. A record can repeat when OpenSpec hands out a hook again.
+- **Where the flow check runs.** In closure, before a tracked change is integrated, and wherever the project chooses. It does not run on the direct route, which stays one command: the record. A direct change without a record is found from the repository alone: the commits on the integration branch after the newest record are the ones without one.
+- **The action at `change.create.before`** has the actor clean up finished work. `init` and `update` attach it with the five record actions, all in `auto` mode. The action at `change.apply.before` writes its record only when the plan is approved; otherwise the actor asks for approval and stops.

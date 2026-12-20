@@ -29,7 +29,7 @@ Example: in a team of three, one developer writes a change (actor and user), a c
 | Subflow | A step of a flow that is a flow of its own, drawn as a box inside the box. |
 | Control point | A step where the flow waits for a judge. A change has two today: plan approval and acceptance of the result. |
 | Decision request | What a judge decides from: a title, a question, the options with their effects, evidence, risks and a recommendation. |
-| Route | The way a piece of work goes through the change flow: *direct* for small work, *tracked* for work that goes through a change with a plan. Both are recorded. |
+| Route | The way a piece of work goes through the change flow: *direct* for small work, *tracked* for work that goes through a change with a plan. Both will be recorded; today only the tracked route leaves decision files. |
 
 ## Tracing
 

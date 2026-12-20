@@ -52,7 +52,7 @@ A judge step is a control point in a workflow: the route stops until the judge a
 
 ## Keep every flow simple
 
-A flow should be simple. A top-level flow shows a few large steps; a step that needs detail is a subflow, drawn as a box inside the box, on its own page. When a flow becomes complicated, the design is wrong, and the flow is split or rethought rather than extended. Every flow has a start and final states whose names say how it ended, such as `integrated` or `rejected`.
+A flow should be simple. A top-level flow shows a few large steps; a step that needs detail is a subflow, a flow of its own. When a flow becomes complicated, the design is wrong, and the flow is split or rethought rather than extended. Every flow has a start and final states whose names say how it ended, such as `integrated` or `rejected`.
 
 ## Automa does not know who acts
 

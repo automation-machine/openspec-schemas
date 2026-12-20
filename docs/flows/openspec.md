@@ -21,7 +21,6 @@ states:
   active:
     meta: {label: Active change, workflows: [continue, update, apply, verify, sync, archive, bulk-archive]}
     on:
-      WORK: active
       ARCHIVE: archived
   archived:
     type: final
@@ -34,7 +33,6 @@ stateDiagram-v2
   active : Active change
   [*] --> absent
   absent --> active : CREATE
-  active --> active : WORK
   active --> archived : ARCHIVE
   archived --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
@@ -92,7 +90,7 @@ hookPoints:
 | `config.context`, `config.rules` | `context` and `rules.<artifact>` in `openspec/config.yaml` | With every instruction | Not used | Not used |
 | `operations.apply` | `operations.apply.guidance` in `openspec/config.yaml` | Each time apply runs | Not used | Not used |
 | `operations.archive` | `operations.archive.guidance` in `openspec/config.yaml` | Each time archive runs | Archive only an accepted result, then close and integrate | Same |
-| `change.create.before` | `lifecycle` in `openspec/config.yaml` | Before `openspec new change` | Not used | Clean up finished work and check what has landed |
+| `change.create.before` | `lifecycle` in `openspec/config.yaml` | By `openspec instructions create`, before the skill runs `openspec new change` | Not used | Clean up finished work |
 | `change.create.completed` | Same | After the change folder exists and before any artifact is written | Not used | Record that the run started |
 | `change.apply.before` | Same | Once per start or resume of apply. Skipped when apply is blocked or finds every task done. For a schema without tasks, every run. | Not used | Record that apply started and that the plan was approved |
 | `change.apply.completed` | Same | When apply finishes without pausing, also when it starts with every task done | Not used | Record what apply changed |
@@ -106,7 +104,8 @@ A lifecycle action has a mode. With `auto` the actor follows the instruction wit
 ## What Automa must allow for
 
 - **OpenSpec runs nothing itself.** `openspec instructions` hands the actions to the actor, who carries them out. A step can therefore be skipped.
-- **Some ways of working hand out no hooks at all:** the `openspec archive` command run without OpenSpec's archive skill, an `openspec instructions` lookup that fails, which the archive skill is told never to let block the archive, and an action in `suggest` mode that the user declines.
-- **A broken lifecycle configuration stops apply and archive.** That includes an action defined both in a preset and in the project.
+- **Only OpenSpec's skills hand out hooks.** The commands `openspec new change` and `openspec archive` run on their own hand out none, and neither does implementing without the apply skill. A change made that way has no records, and the flow check reports them as missing.
+- **Two more cases hand out no hook:** an `openspec instructions` lookup that fails, which the archive skill is told never to let block the archive, and an action in `suggest` mode that the user declines.
+- **A broken lifecycle configuration stops creating, applying and archiving a change.** That includes an action defined both in a preset and in the project.
 - **The apply hooks repeat,** as the table says.
 - **No built-in hook follows the archive.**

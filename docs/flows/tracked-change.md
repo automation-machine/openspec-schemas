@@ -11,7 +11,7 @@ Work that goes through an OpenSpec change. OpenSpec's workflows carry it, and Au
 | Combined | proposal, investigation, decision, specs, tasks | Yes | Approves the plan, then accepts the result. A decision for no change leaves only closing tasks. |
 | Discovery | proposal, investigation, decision | No | Accepts the investigation and its recommendation. There is no plan to approve, because the artifacts are the result. |
 
-Three rules hold here and are not drawn: [asking again](README.md#asking-again), [a review before a judge is asked](README.md#a-review-before-a-judge-is-asked) and [applying again](README.md#applying-again).
+Two rules hold here and are not drawn: [asking again](README.md#asking-again) and [a review before a judge is asked](README.md#a-review-before-a-judge-is-asked).
 
 ## Today
 
@@ -21,7 +21,7 @@ Three things in today's product do not fit the drawing, and each is listed for c
 
 - **The closing review sits after acceptance.** The installed guidance asks for the code review, the scope review and the documentation work "before archive", which is after the judge has accepted. Most of that work edits files that the acceptance check then rejects.
 - **Combined stops a third time.** Its apply instruction stops while the change's `decision.md` is still `proposed`. That is a judge's decision outside any control point. An Automa maintainer decided on December 20, 2026 to fold it into the control points: plan approval binds `decision.md` for Combined, and acceptance does for Discovery.
-- **A rejected change stays in `openspec/changes/`.** The guidance only says to stop the change.
+- **A rejected change stays in `openspec/changes/`.** The guidance only says to stop the change. What should happen to it is open; removing an approved change as direct work fails the acceptance check.
 
 A change that is stopped before its plan is approved has no exit here. Removing an unapproved change is direct work, and the record of the [direct route](direct.md) holds the reason.
 
@@ -103,7 +103,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** The target is not accepted until every flow has been reviewed. It follows the choices an Automa maintainer made on December 20, 2026 while the flows were reviewed one at a time; the decision records that these choices amend are written when the review is complete.
+> **Draft.** The target is not accepted yet. It follows the choices an Automa maintainer made on December 20, 2026 while the flows were reviewed one at a time; the amendments to Decisions 056, 062, 063 and 064 record them.
 
 The route keeps its steps. Creating the change and applying it each become a subflow, OpenSpec's own operation with an Automa step at each of its two hooks ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). [Closure](closure.md) does the same for the archive.
 
@@ -187,7 +187,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ### Creating the change in the target
 
-Before OpenSpec creates the change, Automa's action at that hook has the actor clean up work that was integrated since last time, such as a pull request that has been merged, and run the [flow check](closure.md#the-flow-check) on what has landed since. That is where a direct change without a record is found. Findings go to a judge as a decision request and do not hold up the new change. Right after the change folder exists, and before any planning artifact, the run gets its first record.
+Before OpenSpec creates the change, Automa's action at that hook has the actor [clean up](closure.md#cleaning-up) work that was integrated since last time, such as a pull request that has been merged. Right after the change folder exists, and before any planning artifact, the run gets its first record. A change created with the `openspec new change` command alone, without OpenSpec's skill, gets neither.
 
 ```yaml flow
 id: create-target
@@ -195,7 +195,7 @@ initial: prepare
 meta: {by: openspec}
 states:
   prepare:
-    meta: {label: "Clean up finished work and check what has landed", by: automa, hook: change.create.before, setting: cleanup.enabled, trace: none, next: PREPARED}
+    meta: {label: Clean up finished work, by: automa, hook: change.create.before, command: automa cleanup, setting: cleanup.enabled, trace: none, next: PREPARED}
     on:
       PREPARED: createChange
   createChange:
@@ -213,7 +213,7 @@ states:
 <!-- flow-diagram:create-target:start -->
 ```mermaid
 stateDiagram-v2
-  prepare : Clean up finished work and check what has landed
+  prepare : Clean up finished work
   createChange : Create the change and choose its schema
   recordCreate : Record: change created<br/>record: change.create.completed
   [*] --> prepare
@@ -234,9 +234,9 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ### Apply in the target
 
-OpenSpec's apply, with a record at each of its two hooks. The first record notes that the plan was approved at that moment; the second notes the paths that apply changed. Evidence is collected after the second record, because it is bound to the final commit; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
+OpenSpec's apply, with a record at each of its two hooks. Automa's action at the first hook checks that the plan is approved: if it is not, the actor asks for approval and stops, and no record is written. The first record therefore notes an approved plan; the second notes the paths that apply changed. Lessons and plan updates are written here, before acceptance is requested, because they are work and the judge accepts them with the rest. Evidence is collected after the second record, because it is bound to the commit the judge accepts; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
 
-OpenSpec may hand out either hook again, for example when a paused apply is resumed. Each time, its record is written again.
+OpenSpec may hand out either hook again, for example when a paused apply is resumed, and then its record is written again. When a judge asks for changes and every task is already done, OpenSpec hands out only the second hook. Either way the records of the archive note every path that changed, so no work goes unexplained.
 
 ```yaml flow
 id: apply-target
@@ -248,7 +248,7 @@ states:
     on:
       APPLY_START_RECORDED: tasks
   tasks:
-    meta: {label: "Implement and verify each task, or close the investigation", hook: schema.apply, trace: none, next: TASKS_DONE}
+    meta: {label: "Implement and verify each task, or close the investigation; keep lessons", hook: schema.apply, trace: none, next: TASKS_DONE}
     on:
       TASKS_DONE: recordApplyEnd
   recordApplyEnd:
@@ -267,7 +267,7 @@ states:
 ```mermaid
 stateDiagram-v2
   recordApplyStart : Record: apply started<br/>record: change.apply.before
-  tasks : Implement and verify each task, or close the investigation
+  tasks : Implement and verify each task, or close the investigation; keep lessons
   recordApplyEnd : Record: apply completed<br/>record: change.apply.completed
   collectEvidence : Collect evidence<br/>optional
   [*] --> recordApplyStart
