@@ -1,12 +1,9 @@
-closure.md: closure loads; 3 steps; ends in integrated, resultChanged, reverted
-closure.md: closure-archive loads; 2 steps; ends in archived, resultChanged
-closure.md: closure-archive-target loads; 4 steps; ends in archived, resultChanged
-closure.md: closure-confirm loads; 3 steps; ends in confirmed
-closure.md: closure-confirm-target loads; 3 steps; ends in confirmed, reverted
-closure.md: closure-integrate loads; 2 steps; ends in integrated
+closure.md: closure loads; 5 steps; ends in integrated
+closure.md: closure-target loads; 7 steps; ends in integrated, rejected
+closure.md: cleanup loads; 2 steps; ends in cleaned, nothingToDo
 direct.md: direct loads; 3 steps; ends in integrated, becameTracked
-direct.md: direct-target loads; 6 steps; ends in integrated, becameTracked, reverted
-flow-check.md: flow-check loads; 3 steps; ends in clear, resultChanged, reverted
+direct.md: direct-target loads; 6 steps; ends in integrated, becameTracked, rejected
+flow-check.md: flow-check loads; 3 steps; ends in clear, rejected
 intake-and-route.md: intake loads; 3 steps; ends in direct, tracked, dropped
 intake-and-route.md: intake-target loads; 4 steps; ends in direct, tracked, dropped
 openspec-change-lifecycle.md: openspec-change-lifecycle loads; 7 steps; ends in archived
@@ -14,7 +11,7 @@ openspec-processes.md: openspec-create loads; 2 steps; ends in planned
 openspec-processes.md: openspec-apply loads; 4 steps; ends in applied, paused
 openspec-processes.md: openspec-archive loads; 4 steps; ends in archived, notArchived
 tracked-change.md: tracked-change loads; 5 steps; ends in integrated, rejected
-tracked-change.md: tracked-change-target loads; 8 steps; ends in integrated, rejected, reverted
+tracked-change.md: tracked-change-target loads; 8 steps; ends in integrated, rejected
 tracked-change.md: implementation-target loads; 3 steps; ends in implemented
 
 installed OpenSpec: matches
@@ -64,13 +61,13 @@ add-enforcement-agreement (all): RESULT_READY > ACCEPT > ARCHIVED > INTEGRATED
   NOT followed: RESULT_READY (add-enforcement-agreement-accept-change requested) arrived while the flow waited at plan
 
 claude-code.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  followed as far as the records go; reached closure.confirm.flowCheck.check
+  followed as far as the records go; reached closure.flowCheck.check
 codex-cli-2.trace.jsonl: create.completed > apply.before > archive.before > archive.completed
   NOT followed: STARTED (record change.apply.before) arrived while the flow waited at plan, before approvePlan (decision point approve-proposal)
 opencode.trace.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  followed as far as the records go; reached closure.confirm.flowCheck.check
+  followed as far as the records go; reached closure.flowCheck.check
 scripted-A.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed
-  followed as far as the records go; reached closure.confirm.flowCheck.check
+  followed as far as the records go; reached closure.flowCheck.check
 scripted-B-direct.jsonl: direct
   followed as far as the records go; reached flowCheck.check
 scripted-C.jsonl: create.completed > apply.before > apply.completed > archive.before > archive.completed

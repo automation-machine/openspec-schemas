@@ -62,7 +62,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 > **Draft.** The target is not accepted. It rests on open questions of the investigation that established these flows, and it is reviewed and simplified one flow at a time.
 
-The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). An Automa command writes the record after the change is made and before it is committed: the reason for the change and the paths that changed. The record is committed with the change, and the [flow check](flow-check.md) runs on the commit before it is integrated. The flow check's exit for a result that changed after acceptance cannot occur here, because a direct run has no acceptance; it is drawn only so that every exit of the subflow has a place to go.
+The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). An Automa command writes the record after the change is made and before it is committed: the reason for the change and the paths that changed. The record is committed with the change, and the [flow check](flow-check.md) runs on the commit before it is integrated.
 
 ```yaml flow
 id: direct-target
@@ -91,8 +91,7 @@ states:
     meta: {label: Check the flow, by: automa, subflow: flow-check}
     on:
       CLEAR: integrate
-      RESULT_CHANGED: change
-      REVERTED: reverted
+      REJECTED: rejected
   integrate:
     meta: {label: Integrate, trace: "the commit is on the integration branch"}
     on:
@@ -101,7 +100,7 @@ states:
     type: final
   becameTracked:
     type: final
-  reverted:
+  rejected:
     type: final
 ```
 
@@ -122,12 +121,11 @@ stateDiagram-v2
   record --> commit : RECORDED
   commit --> flowCheck : COMMITTED
   flowCheck --> integrate : CLEAR
-  flowCheck --> change : RESULT_CHANGED
-  flowCheck --> reverted : REVERTED
+  flowCheck --> rejected : REJECTED
   integrate --> integrated : INTEGRATED
   integrated --> [*]
   becameTracked --> [*]
-  reverted --> [*]
+  rejected --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00

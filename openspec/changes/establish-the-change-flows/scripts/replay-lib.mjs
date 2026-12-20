@@ -18,7 +18,17 @@ export function replay(flow, events, guards = {}) {
     }
     return null;
   };
+  // Asking again: a changed plan or result sends no step back. The flow waits where it is for the judge's new
+  // answer; an answer that is not a renewed approval or acceptance leads where it leads from the control point.
+  const asks = {PLAN_CHANGED: 'approvePlan', RESULT_CHANGED: 'acceptResult'};
+  let asked = null;
   for (const event of events) {
+    if (asks[event.type]) { asked = asks[event.type]; continue; }
+    if (asked) {
+      const point = asked; asked = null;
+      if (event.type === 'APPROVE' || event.type === 'ACCEPT') continue;
+      if (pick(point, event.type) !== undefined) { state = pick(point, event.type); path.push(state); continue; }
+    }
     const reached = walk(event.type);
     if (!reached) return {followed: false, state, path, problem: `${event.type} (${event.source}) arrived while the flow waited at ${state}${waitingFor(flow, state, guards)}`};
     state = pick(reached.at, event.type); path.push(...reached.seen, state);

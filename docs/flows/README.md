@@ -31,4 +31,13 @@ Each step is colored by who performs it.
 
 A step may also show a `subflow`, which is a flow on its own page; a `decision point`, where the flow waits for a judge; and a `record`, which is what the step leaves in the trace of the run. In the YAML, `hook` names the [hook point](openspec-hook-points.md) a step attaches to, `setting` the configuration that controls it, and `trace` what can be observed afterwards; `trace: none` marks a step that leaves nothing to check.
 
+## Asking again
+
+One rule holds for every flow and is not drawn in any diagram: when what a judge approved or accepted changes before it lands, the judge is asked again, and the flow waits where it is.
+
+- If the judge approves or accepts again, the flow goes on from where it waited.
+- If the judge asks for changes or rejects, the flow goes where that answer leads from the control point. After the archive there is no implementation step to return to, so the actor makes the changes in place and the judge is asked once more.
+
+Drawing this in each flow took a way back from every later step to the control point. The rule replaces those arrows.
+
 The flows of the decision request, verification and acceptance IDs, installation and the maintainer workflows are not written yet; they are the remaining groups of milestone 6.1 of [the change engine plan](../plans/change-engine.md).

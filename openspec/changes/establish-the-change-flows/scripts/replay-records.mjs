@@ -6,7 +6,7 @@ import {replay, verdict} from './replay-lib.mjs';
 
 const [dir, ...files] = process.argv.slice(2);
 const flows = readAll(dir);
-const tracked = flatten(flows, 'tracked-change-target', 'target'), direct = flatten(flows, 'direct-target', 'target');
+const tracked = flatten(flows, 'tracked-change-target'), direct = flatten(flows, 'direct-target');
 for (const file of files) {
   const records = fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   const events = [];

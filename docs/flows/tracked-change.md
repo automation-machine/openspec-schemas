@@ -15,7 +15,7 @@ Combined and Discovery also hold a decision artifact with a status of its own, `
 
 ## Today
 
-The plan is approved once every planning artifact of the schema exists, and the result is accepted before archive. When the plan changes after its approval, or the result after its acceptance, the answer no longer applies and the judge is asked again. Verification, evidence and the closure review happen inside implementation, by the same actor.
+The plan is approved once every planning artifact of the schema exists, and the result is accepted before archive. When the plan changes after its approval, or the result after its acceptance, the judge is asked again; that rule holds for every flow and is not drawn ([asking again](README.md#asking-again)). Verification, evidence and the closure review happen inside implementation, by the same actor.
 
 ```yaml flow
 id: tracked-change
@@ -38,7 +38,6 @@ states:
     meta: {label: "Implement, verify and review", by: openspec, phase: apply, hook: schema.apply, trace: "accept-change requested"}
     on:
       RESULT_READY: acceptResult
-      PLAN_CHANGED: approvePlan
   acceptResult:
     meta: {label: Accept the result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered"}
     on:
@@ -51,7 +50,6 @@ states:
     meta: {label: Close and integrate, subflow: closure}
     on:
       INTEGRATED: integrated
-      RESULT_CHANGED: acceptResult
   integrated:
     type: final
   rejected:
@@ -73,13 +71,11 @@ stateDiagram-v2
   approvePlan --> plan : REVISE
   approvePlan --> rejected : REJECT
   implement --> acceptResult : RESULT_READY
-  implement --> approvePlan : PLAN_CHANGED
   acceptResult --> closure : ACCEPT
   acceptResult --> implement : REQUEST_CHANGES [schemaHasTasks]
   acceptResult --> plan : REQUEST_CHANGES
   acceptResult --> rejected : REJECT
   closure --> integrated : INTEGRATED
-  closure --> acceptResult : RESULT_CHANGED
   integrated --> [*]
   rejected --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
@@ -134,7 +130,6 @@ states:
     meta: {label: Implement and verify, by: openspec, phase: apply, subflow: implementation-target}
     on:
       IMPLEMENTED: reviewResult
-      PLAN_CHANGED: approvePlan
   reviewResult:
     meta: {label: Review the result in a clean context, setting: to be named, trace: none, next: REVIEWED}
     on:
@@ -149,16 +144,13 @@ states:
         - {target: plan}
       REJECT: rejected
   closure:
-    meta: {label: Close and integrate, subflow: closure}
+    meta: {label: Close and integrate, subflow: closure-target}
     on:
       INTEGRATED: integrated
-      RESULT_CHANGED: acceptResult
-      REVERTED: reverted
+      REJECTED: rejected
   integrated:
     type: final
   rejected:
-    type: final
-  reverted:
     type: final
 ```
 
@@ -172,7 +164,7 @@ stateDiagram-v2
   implement : Implement and verify<br/>subflow: implementation-target
   reviewResult : Review the result in a clean context
   acceptResult : Accept the result<br/>decision point: accept-change
-  closure : Close and integrate<br/>subflow: closure
+  closure : Close and integrate<br/>subflow: closure-target
   [*] --> create
   create --> plan : CREATED
   plan --> reviewPlan : PLAN_COMPLETE
@@ -183,7 +175,6 @@ stateDiagram-v2
   approvePlan --> plan : REVISE
   approvePlan --> rejected : REJECT
   implement --> reviewResult : IMPLEMENTED
-  implement --> approvePlan : PLAN_CHANGED
   reviewResult --> acceptResult : REVIEWED
   reviewResult --> implement : REVIEW_FINDINGS
   acceptResult --> closure : ACCEPT
@@ -191,11 +182,9 @@ stateDiagram-v2
   acceptResult --> plan : REQUEST_CHANGES
   acceptResult --> rejected : REJECT
   closure --> integrated : INTEGRATED
-  closure --> acceptResult : RESULT_CHANGED
-  closure --> reverted : REVERTED
+  closure --> rejected : REJECTED
   integrated --> [*]
   rejected --> [*]
-  reverted --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00

@@ -5,7 +5,13 @@ type: flow
 
 What happens after the judge accepts a result. Acceptance authorizes the archive and the integration together ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)). The [tracked route](tracked-change.md) uses closure as a subflow for all three schemas.
 
-Closure has three steps, and each is a subflow. The three steps are the same today and in the target; what changes is inside the first two.
+If the result changes after acceptance, the judge is asked again and closure waits where it is ([asking again](README.md#asking-again)).
+
+## Today
+
+OpenSpec archives the change: it merges the spec changes into the accepted specs and moves the change folder. The actor repairs the links inside the archived change, which now sits one folder deeper. For a change with tasks, the actor collects fresh evidence, because the archive is a new commit. `automa decision check` confirms that what is about to land is what the judge accepted, and the change is integrated by push or by pull request, as `acceptance.integration` says. When the integration branch has moved in the meantime, the actor merges it and the check runs again.
+
+After acceptance only files under `openspec/`, decision files and review records may change. The installed guidance also asks the actor to keep useful lessons and to reassess plan items at closure, and either edit makes the check fail; the guidance contradicts itself on both. A failed or partial archive is handled by the guidance and is not drawn.
 
 ```yaml flow
 id: closure
@@ -13,176 +19,13 @@ initial: archive
 meta: {by: automa}
 states:
   archive:
-    meta: {label: Archive the change, by: openspec, subflow: closure-archive, subflowTarget: closure-archive-target}
-    on:
-      ARCHIVED: confirm
-      RESULT_CHANGED: resultChanged
-  confirm:
-    meta: {label: Confirm what lands, subflow: closure-confirm, subflowTarget: closure-confirm-target}
-    on:
-      CONFIRMED: integrate
-      REVERTED: reverted
-  integrate:
-    meta: {label: Integrate and clean up, subflow: closure-integrate}
-    on:
-      INTEGRATED: integrated
-  integrated:
-    type: final
-  resultChanged:
-    type: final
-  reverted:
-    type: final
-```
-
-<!-- flow-diagram:closure:start -->
-```mermaid
-stateDiagram-v2
-  archive : Archive the change<br/>subflow: closure-archive, target: closure-archive-target
-  confirm : Confirm what lands<br/>subflow: closure-confirm, target: closure-confirm-target
-  integrate : Integrate and clean up<br/>subflow: closure-integrate
-  [*] --> archive
-  archive --> confirm : ARCHIVED
-  archive --> resultChanged : RESULT_CHANGED
-  confirm --> integrate : CONFIRMED
-  confirm --> reverted : REVERTED
-  integrate --> integrated : INTEGRATED
-  integrated --> [*]
-  resultChanged --> [*]
-  reverted --> [*]
-  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
-  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
-  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
-  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class archive openspec
-  class confirm,integrate automa
-```
-
-Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:closure:end -->
-
-Closure ends in one of three ways. `integrated`: the change is on the integration branch. `resultChanged`: the result changed after acceptance and before the archive, so the tracked route asks the judge again. `reverted`: a judge took the work out after the flow check; this end exists only in the target.
-
-## Archive the change
-
-### Today
-
-OpenSpec archives the change: it merges the spec changes into the accepted specs and moves the change folder. The actor then repairs the links inside the archived change, which now sits one folder deeper.
-
-```yaml flow
-id: closure-archive
-initial: archive
-meta: {by: openspec}
-states:
-  archive:
-    meta: {label: Merge the specs and move the change, phase: archive, hook: operations.archive, trace: "a commit adds the change under openspec/changes/archive/"}
+    meta: {label: Archive the change, by: openspec, phase: archive, hook: operations.archive, trace: "a commit adds the change under openspec/changes/archive/"}
     on:
       ARCHIVED: repairLinks
-      RESULT_CHANGED: resultChanged
   repairLinks:
-    meta: {label: Repair links inside the archived change, by: automa, trace: none, next: LINKS_REPAIRED}
+    meta: {label: Repair links inside the archived change, trace: none, next: LINKS_REPAIRED}
     on:
-      LINKS_REPAIRED: archived
-  archived:
-    type: final
-  resultChanged:
-    type: final
-```
-
-<!-- flow-diagram:closure-archive:start -->
-```mermaid
-stateDiagram-v2
-  archive : Merge the specs and move the change
-  repairLinks : Repair links inside the archived change
-  [*] --> archive
-  archive --> repairLinks : ARCHIVED
-  archive --> resultChanged : RESULT_CHANGED
-  repairLinks --> archived : LINKS_REPAIRED
-  archived --> [*]
-  resultChanged --> [*]
-  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
-  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
-  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
-  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class archive openspec
-  class repairLinks automa
-```
-
-Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:closure-archive:end -->
-
-### Target
-
-> **Draft.** Not accepted. Open: whether the second record comes before or after the link repair (question 1 of the investigation that established these flows).
-
-The archive leaves a record at each of OpenSpec's two archive hooks ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). The first notes that the result was accepted and the tasks were done at that moment. The second notes what the archive changed, such as the accepted specs. The link repair comes after the second record, so no record explains it; Decision 062 says work after the archive needs a run of its own.
-
-```yaml flow
-id: closure-archive-target
-initial: recordStart
-meta: {by: openspec}
-states:
-  recordStart:
-    meta: {label: Record the start, by: automa, hook: change.archive.before, record: change.archive.before}
-    on:
-      ARCHIVE_STARTED: archive
-      RESULT_CHANGED: resultChanged
-  archive:
-    meta: {label: Merge the specs and move the change, phase: archive, hook: operations.archive, trace: none, next: MOVED}
-    on:
-      MOVED: recordEnd
-  recordEnd:
-    meta: {label: Record the archive, by: automa, hook: change.archive.completed, record: change.archive.completed}
-    on:
-      ARCHIVE_RECORDED: repairLinks
-  repairLinks:
-    meta: {label: Repair links inside the archived change, by: automa, trace: none, next: LINKS_REPAIRED}
-    on:
-      LINKS_REPAIRED: archived
-  archived:
-    type: final
-  resultChanged:
-    type: final
-```
-
-<!-- flow-diagram:closure-archive-target:start -->
-```mermaid
-stateDiagram-v2
-  recordStart : Record the start<br/>record: change.archive.before
-  archive : Merge the specs and move the change
-  recordEnd : Record the archive<br/>record: change.archive.completed
-  repairLinks : Repair links inside the archived change
-  [*] --> recordStart
-  recordStart --> archive : ARCHIVE_STARTED
-  recordStart --> resultChanged : RESULT_CHANGED
-  archive --> recordEnd : MOVED
-  recordEnd --> repairLinks : ARCHIVE_RECORDED
-  repairLinks --> archived : LINKS_REPAIRED
-  archived --> [*]
-  resultChanged --> [*]
-  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
-  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
-  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
-  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class archive openspec
-  class recordStart,recordEnd,repairLinks automa
-```
-
-Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:closure-archive-target:end -->
-
-## Confirm what lands
-
-### Today
-
-For a Delivery change the actor collects fresh evidence, because the archive is a new commit. `automa decision check` then confirms that what is about to land is what the judge accepted. If the result changed after the archive, the judge accepts the changed result here, because a change cannot be archived twice.
-
-After acceptance only the change's own files may change: the archived change, the accepted specs, decision files and review records. The installed guidance also asks the actor to keep useful lessons at closure, and a learning note written then makes the check fail; the guidance contradicts itself on this point.
-
-```yaml flow
-id: closure-confirm
-initial: refreshEvidence
-meta: {by: automa}
-states:
+      LINKS_REPAIRED: refreshEvidence
   refreshEvidence:
     meta: {label: Collect fresh evidence, optional: true, setting: features.evidence, trace: none, next: REFRESHED}
     on:
@@ -190,52 +33,72 @@ states:
   acceptanceCheck:
     meta: {label: Check that the accepted result lands, command: automa decision check, trace: none, next: PASSED}
     on:
-      PASSED: confirmed
-      RESULT_CHANGED: acceptAgain
-  acceptAgain:
-    meta: {label: Accept the changed result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered again"}
+      PASSED: integrate
+  integrate:
+    meta: {label: Push or open a pull request, setting: acceptance.integration, trace: "the archive commit is on the integration branch"}
     on:
-      ACCEPT: acceptanceCheck
-      REQUEST_CHANGES: refreshEvidence
-  confirmed:
+      INTEGRATED: integrated
+      BRANCH_MOVED: acceptanceCheck
+  integrated:
     type: final
 ```
 
-<!-- flow-diagram:closure-confirm:start -->
+<!-- flow-diagram:closure:start -->
 ```mermaid
 stateDiagram-v2
+  archive : Archive the change
+  repairLinks : Repair links inside the archived change
   refreshEvidence : Collect fresh evidence<br/>optional
   acceptanceCheck : Check that the accepted result lands
-  acceptAgain : Accept the changed result<br/>decision point: accept-change
-  [*] --> refreshEvidence
+  integrate : Push or open a pull request
+  [*] --> archive
+  archive --> repairLinks : ARCHIVED
+  repairLinks --> refreshEvidence : LINKS_REPAIRED
   refreshEvidence --> acceptanceCheck : REFRESHED
-  acceptanceCheck --> confirmed : PASSED
-  acceptanceCheck --> acceptAgain : RESULT_CHANGED
-  acceptAgain --> acceptanceCheck : ACCEPT
-  acceptAgain --> refreshEvidence : REQUEST_CHANGES
-  confirmed --> [*]
+  acceptanceCheck --> integrate : PASSED
+  integrate --> integrated : INTEGRATED
+  integrate --> acceptanceCheck : BRANCH_MOVED
+  integrated --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class refreshEvidence,acceptanceCheck automa
-  class acceptAgain judge
+  class archive openspec
+  class repairLinks,refreshEvidence,acceptanceCheck,integrate automa
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:closure-confirm:end -->
+<!-- flow-diagram:closure:end -->
 
-### Target
+## Target
 
-> **Draft.** Not accepted. Open: whether a result that changed after the archive needs a new acceptance or can be settled as a flow finding (question 2), and what revert means for an archived change (question 5).
+> **Draft.** Not accepted. The order below, with the closing edits before the last record, amends [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md), which said that work after the archive needs a run of its own. One point is still open: fresh evidence is bound to the final commit, so it can only be collected after the last record is committed. The flow check must therefore let evidence and review records follow the last record, as the acceptance check does today.
 
-The [flow check](flow-check.md) takes the place of the acceptance check, which becomes one of its cases. A result that changed after acceptance still goes to the judge for a new acceptance, as Decision 064 requires.
+The archive leaves a record at each of OpenSpec's two archive hooks. The first notes that the result was accepted and the tasks were done at that moment. The second is written when the closing edits are finished, so it sees everything closure changed: Automa's instruction at `change.archive.completed` says to finish the closing edits and then record. The [flow check](flow-check.md) runs before integration and includes today's acceptance check as one of its cases.
+
+Closure ends when the change is pushed or its pull request is opened. [Cleaning up](#cleaning-up) is a flow of its own.
 
 ```yaml flow
-id: closure-confirm-target
-initial: refreshEvidence
+id: closure-target
+initial: recordStart
 meta: {by: automa}
 states:
+  recordStart:
+    meta: {label: Record the start of the archive, hook: change.archive.before, record: change.archive.before}
+    on:
+      ARCHIVE_STARTED: archive
+  archive:
+    meta: {label: Archive the change, by: openspec, phase: archive, hook: operations.archive, trace: none, next: ARCHIVED}
+    on:
+      ARCHIVED: closingEdits
+  closingEdits:
+    meta: {label: "Finish the closing edits: links and lessons", trace: none, next: EDITS_DONE}
+    on:
+      EDITS_DONE: recordEnd
+  recordEnd:
+    meta: {label: Record what closure changed, hook: change.archive.completed, record: change.archive.completed}
+    on:
+      ARCHIVE_RECORDED: refreshEvidence
   refreshEvidence:
     meta: {label: Collect fresh evidence, optional: true, setting: features.evidence, trace: none, next: REFRESHED}
     on:
@@ -243,82 +106,95 @@ states:
   flowCheck:
     meta: {label: Check the flow, subflow: flow-check}
     on:
-      CLEAR: confirmed
-      RESULT_CHANGED: acceptAgain
-      REVERTED: reverted
-  acceptAgain:
-    meta: {label: Accept the changed result, kind: judge, decisionPoint: accept-change, setting: decisionPoints.accept-change.policy, trace: "accept-change answered again"}
-    on:
-      ACCEPT: flowCheck
-      REQUEST_CHANGES: refreshEvidence
-  confirmed:
-    type: final
-  reverted:
-    type: final
-```
-
-<!-- flow-diagram:closure-confirm-target:start -->
-```mermaid
-stateDiagram-v2
-  refreshEvidence : Collect fresh evidence<br/>optional
-  flowCheck : Check the flow<br/>subflow: flow-check
-  acceptAgain : Accept the changed result<br/>decision point: accept-change
-  [*] --> refreshEvidence
-  refreshEvidence --> flowCheck : REFRESHED
-  flowCheck --> confirmed : CLEAR
-  flowCheck --> acceptAgain : RESULT_CHANGED
-  flowCheck --> reverted : REVERTED
-  acceptAgain --> flowCheck : ACCEPT
-  acceptAgain --> refreshEvidence : REQUEST_CHANGES
-  confirmed --> [*]
-  reverted --> [*]
-  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
-  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
-  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
-  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class refreshEvidence,flowCheck automa
-  class acceptAgain judge
-```
-
-Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:closure-confirm-target:end -->
-
-## Integrate and clean up
-
-The same today and in the target. The change is integrated by push or by pull request, as `acceptance.integration` says, and `automa cleanup` removes the finished branch and worktree. The cleanup step is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
-
-```yaml flow
-id: closure-integrate
-initial: integrate
-meta: {by: automa}
-states:
+      CLEAR: integrate
+      REJECTED: rejected
   integrate:
     meta: {label: Push or open a pull request, setting: acceptance.integration, trace: "the archive commit is on the integration branch"}
     on:
-      INTEGRATED: cleanup
-  cleanup:
-    meta: {label: Remove the finished branch and worktree, setting: cleanup.enabled, command: automa cleanup, trace: none, next: CLEANED}
-    on:
-      CLEANED: integrated
+      INTEGRATED: integrated
+      BRANCH_MOVED: flowCheck
   integrated:
+    type: final
+  rejected:
     type: final
 ```
 
-<!-- flow-diagram:closure-integrate:start -->
+<!-- flow-diagram:closure-target:start -->
 ```mermaid
 stateDiagram-v2
+  recordStart : Record the start of the archive<br/>record: change.archive.before
+  archive : Archive the change
+  closingEdits : Finish the closing edits: links and lessons
+  recordEnd : Record what closure changed<br/>record: change.archive.completed
+  refreshEvidence : Collect fresh evidence<br/>optional
+  flowCheck : Check the flow<br/>subflow: flow-check
   integrate : Push or open a pull request
-  cleanup : Remove the finished branch and worktree
-  [*] --> integrate
-  integrate --> cleanup : INTEGRATED
-  cleanup --> integrated : CLEANED
+  [*] --> recordStart
+  recordStart --> archive : ARCHIVE_STARTED
+  archive --> closingEdits : ARCHIVED
+  closingEdits --> recordEnd : EDITS_DONE
+  recordEnd --> refreshEvidence : ARCHIVE_RECORDED
+  refreshEvidence --> flowCheck : REFRESHED
+  flowCheck --> integrate : CLEAR
+  flowCheck --> rejected : REJECTED
+  integrate --> integrated : INTEGRATED
+  integrate --> flowCheck : BRANCH_MOVED
   integrated --> [*]
+  rejected --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
-  class integrate,cleanup automa
+  class archive openspec
+  class recordStart,closingEdits,recordEnd,refreshEvidence,flowCheck,integrate automa
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
-<!-- flow-diagram:closure-integrate:end -->
+<!-- flow-diagram:closure-target:end -->
+
+## Cleaning up
+
+Removing a finished change's branch and worktree is not a step of closure, because a pull request may wait for its merge long after closure has ended. `automa cleanup` removes only what it can prove is finished ([Decision 056: Cleanup removes only what it can prove is finished](../decisions/056-cleanup-removes-only-what-it-can-prove-is-finished.md)), so it is safe to run at any time. It runs right after a push, and for a pull request when the merge is seen, at the latest when the next piece of work starts. `cleanup.enabled` turns it off.
+
+> **Draft.** When cleanup runs for a merged pull request is not decided; "when the next piece of work starts" is a proposal. Cleanup is in Automa's current source and not yet in the 0.9.0 guidance installed in this repository.
+
+```yaml flow
+id: cleanup
+initial: find
+meta: {by: automa}
+states:
+  find:
+    meta: {label: Find branches whose work is integrated, command: automa cleanup, setting: cleanup.enabled, trace: none, next: FOUND}
+    on:
+      FOUND: remove
+      NOTHING_FINISHED: nothingToDo
+  remove:
+    meta: {label: Remove each finished branch and worktree, trace: none, next: REMOVED}
+    on:
+      REMOVED: cleaned
+  cleaned:
+    type: final
+  nothingToDo:
+    type: final
+```
+
+<!-- flow-diagram:cleanup:start -->
+```mermaid
+stateDiagram-v2
+  find : Find branches whose work is integrated
+  remove : Remove each finished branch and worktree
+  [*] --> find
+  find --> remove : FOUND
+  find --> nothingToDo : NOTHING_FINISHED
+  remove --> cleaned : REMOVED
+  cleaned --> [*]
+  nothingToDo --> [*]
+  classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
+  classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
+  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
+  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
+  class find,remove automa
+```
+
+Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.
+<!-- flow-diagram:cleanup:end -->
