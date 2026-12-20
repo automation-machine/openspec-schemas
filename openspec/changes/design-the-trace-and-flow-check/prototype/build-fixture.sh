@@ -1,0 +1,39 @@
+#!/bin/bash
+# Builds the fixture: an existing project with code and no specs (brownfield), a bare origin, and
+# Automa adopted on top of it. Adoption is itself recorded as a direct run.
+# Usage: build-fixture.sh TARGET_DIR   (needs node, git, openspec 2.4.1 on PATH and this repository built)
+set -e
+P="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$P/../../../.." && (pwd -W 2>/dev/null || pwd))"; F="$1"
+rm -rf "$F"; mkdir -p "$F" && cd "$F" && F="$(pwd)"
+git init -q --bare -b main origin.git
+git init -q -b main pricing && cd pricing
+git config user.name "Trial Owner"; git config user.email trial@example.invalid; git config core.autocrlf false
+git remote add origin "$F/origin.git"
+mkdir -p src test
+printf 'export const net = gross => Math.round(gross * 80) / 100;\n' > src/price.mjs
+cat > test/price.test.mjs <<'EOF'
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {net} from '../src/price.mjs';
+test('net removes 20 percent', () => assert.equal(net(100), 80));
+EOF
+printf '{\n  "private": true,\n  "name": "pricing",\n  "version": "0.1.0",\n  "type": "module",\n  "scripts": {"test": "node --test"}\n}\n' > package.json
+printf '# Pricing\n\nComputes net prices form gross prices.\n' > README.md
+git add -A; git commit -qm "Pricing as it was before Automa"; git push -q origin main
+# Adoption: the change engine, Automa, the trace tool and the lifecycle actions that attach it.
+openspec init --tools none --no-animation >/dev/null 2>&1
+node "$REPO/dist/cli.js" init --default >/dev/null
+mkdir -p tools .claude; cp "$P/trace.mjs" tools/; cp -r "$REPO/.claude/skills" .claude/skills
+printf '#!/bin/sh\nexec node "%s/dist/cli.js" "$@"\n' "$REPO" > tools/automa; chmod +x tools/automa
+{ printf '\nlifecycle:\n  actions:\n'
+  for h in create.completed apply.before apply.completed archive.before archive.completed; do
+    printf '    trace-%s:\n      title: Record this step in the Automa trace\n      description: Automa notes what the repository shows at this step.\n      instructions: Run `node tools/trace.mjs record --change <name of this change> --step change.%s` from the project root, then continue.\n' "${h/./-}" "$h"
+  done
+  printf '  triggers:\n'
+  for h in create.completed apply.before apply.completed archive.before archive.completed; do printf '    - {on: change.%s, action: trace-%s, mode: auto}\n' "$h" "${h/./-}"; done
+} >> openspec/config.yaml
+node tools/trace.mjs baseline >/dev/null
+node tools/trace.mjs direct --why "Adopt Automa in the existing project: install the change engine, Automa and the trace." >/dev/null
+git add -A >/dev/null 2>&1; git commit -qm "Adopt Automa"; git push -q origin main
+openspec lifecycle actions --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log('hooks attached:',JSON.parse(s).hooks.length))"
+node tools/trace.mjs compliance || true

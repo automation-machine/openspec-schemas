@@ -1,0 +1,82 @@
+A: tracked change, flow followed
+   flow check: PASS flow check e42f5cc..ef283dd; runs: add-vat 
+   decision check: FAIL 1 change without acceptance: add-vat
+B: direct change with a recorded reason
+   flow check: PASS flow check e42f5cc..3be921e; runs: direct-20261220231238-944bda 
+   decision check: PASS No tracked change needs acceptance in this integration.
+C: archive without acceptance
+   flow check: FAIL flow check e42f5cc..dd25038; runs: add-vat   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
+   decision check: FAIL 1 change without acceptance: add-vat
+D: steps skipped (no plan approval, apply not recorded)
+   flow check: FAIL flow check e42f5cc..68727d3; runs: add-vat   step-missing [add-vat]: No record of change.apply.before.   step-missing [add-vat]: No record of change.apply.completed.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested. 
+   decision check: FAIL 1 change without acceptance: add-vat
+E1: a commit that belongs to no run
+   flow check: FAIL flow check e42f5cc..4379235; runs: none   unexplained-work: src/price.mjs changed and no record saw it. 
+   decision check: PASS No tracked change needs acceptance in this integration.
+E2: tracked change plus a file no record saw
+   flow check: FAIL flow check e42f5cc..759a35d; runs: add-vat   unexplained-work: README.md changed and no record saw it. 
+   decision check: FAIL 1 change without acceptance: add-vat
+F: around the flow with raw openspec and git, checked after it landed
+   flow check: FAIL flow check e42f5cc..ffc8aae; runs: none   change-edited-outside-run [add-vat]: Files of the change add-vat changed in this range and its trace did not.   change-without-trace [add-vat]: The change add-vat is archived in the repository and has no trace.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested.   unexplained-work: .automa/config.yaml has content that no record saw.   unexplained-work: openspec/specs/pricing/spec.md changed and no record saw it.   unexplained-work: src/price.mjs changed and no record saw it.   unexplained-work: test/price.test.mjs changed and no record saw it. 
+   decision check: FAIL 1 change without acceptance: add-vat
+   request for the judge:
+     title: "Decide on 8 flow finding(s) in e42f5cc..ffc8aae"
+     question: "The flow check found steps that were skipped or work that no run recorded. What should happen?"
+     options:
+       - {id: repair, effect: "The actor completes the missing steps or records, and the check runs again."}
+       - {id: waive, effect: "The work stands as it is. Your reason is recorded with the findings."}
+       - {id: revert, effect: "The actor removes the work from the integration branch."}
+     evidence:
+       - "change-edited-outside-run [add-vat]: Files of the change add-vat changed in this range and its trace did not."
+       - "change-without-trace [add-vat]: The change add-vat is archived in the repository and has no trace."
+       - "archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested."
+       - "archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested."
+       - "unexplained-work: .automa/config.yaml has content that no record saw."
+       - "unexplained-work: openspec/specs/pricing/spec.md changed and no record saw it."
+       - "unexplained-work: src/price.mjs changed and no record saw it."
+       - "unexplained-work: test/price.test.mjs changed and no record saw it."
+     risks:
+       - "The check compares records, decisions and paths. It does not judge whether the work is correct."
+     recommendation: {option: repair, reason: "A repaired run keeps the record of why the change happened."}
+     requestedBy: flow-check
+G: a record edited afterwards
+   flow check: FAIL flow check e42f5cc..d8de7fa; runs: add-vat   trace-edited [add-vat]: Record 3 does not follow the record before it. 
+   decision check: FAIL 1 change without acceptance: add-vat
+H: after A landed, an old change is touched to cover new work
+   flow check: FAIL flow check 0d2808e..d8ef2b1; runs: none   change-edited-outside-run [add-vat]: Files of the change add-vat changed in this range and its trace did not.   unexplained-work: src/price.mjs has content that no record saw. 
+   decision check: FAIL 1 change without acceptance: add-vat
+I: work done before plan approval, apply recorded late and in the wrong order
+   flow check: FAIL flow check e42f5cc..c1ff700; runs: add-vat   work-before-apply [add-vat]: 2 path(s) had changed before implementation was recorded as started: src/price.mjs, test/price.test.mjs. 
+   decision check: FAIL 1 change without acceptance: add-vat
+J: only a decision file is edited by hand
+   flow check: PASS flow check e95c97d..5057a69; runs: none 
+   decision check: PASS No tracked change needs acceptance in this integration.
+K1: two developers; one integrates a commit without a record, the other a recorded change (unrecorded first)
+   flow check in a third clone: FAIL flow check 80c82f7..80c82f7; runs: none   unexplained-work: README.md changed and no record saw it. 
+K2: two developers; one integrates a commit without a record, the other a recorded change (recorded first)
+   flow check in a third clone: FAIL flow check 05f9fd6..05f9fd6; runs: none   unexplained-work: README.md changed and no record saw it. 
+L: a path is edited again after its record and before the commit
+   flow check: FAIL flow check e42f5cc..8ef8226; runs: direct-20261220231342-11eef5   unexplained-work: README.md has content that no record saw. 
+   decision check: PASS No tracked change needs acceptance in this integration.
+M1: the followed change, integrated by a squash
+Squash commit -- not updating HEAD
+   flow check: PASS flow check HEAD~1..f2ca2a8; runs: add-vat 
+   decision check: FAIL 1 change without acceptance: add-vat
+M2: the followed change, integrated by a merge commit
+   flow check: PASS flow check HEAD~1..c62727d; runs: add-vat 
+   decision check: FAIL 1 change without acceptance: add-vat
+N: bookkeeping after the last record: a link repair, a review record, the answer file
+   flow check: PASS flow check e42f5cc..87d6c99; runs: add-vat 
+   decision check: FAIL 1 change without acceptance: add-vat
+O: apply paused and resumed, then run again with every task done
+   flow check: PASS flow check e42f5cc..ff9cfd3; runs: add-vat 
+   decision check: FAIL 1 change without acceptance: add-vat
+P: a spec change in the change folder is edited after acceptance, then archived
+   flow check: FAIL flow check e42f5cc..6897ea5; runs: add-vat   change-edited-after-acceptance [add-vat]: The change folder was edited after the judge accepted it and before the archive. 
+   decision check: FAIL 1 change without acceptance: add-vat
+Q: a judge waives a finding; the check runs again in another clone
+   before: FAIL flow check e42f5cc..048b955; runs: none   unexplained-work: src/price.mjs changed and no record saw it. 
+   after, in another clone: PASS flow check 4b1b2b5..4b1b2b5; runs: none 
+R: a change made with OpenSpec's commands alone: decisions recorded, no lifecycle actions
+   flow check: FAIL flow check e42f5cc..30e41ac; runs: none   change-edited-outside-run [add-vat]: Files of the change add-vat changed in this range and its trace did not.   change-without-trace [add-vat]: The change add-vat is archived in the repository and has no trace.   unexplained-work: .automa/config.yaml has content that no record saw.   unexplained-work: openspec/specs/pricing/spec.md changed and no record saw it.   unexplained-work: src/price.mjs changed and no record saw it.   unexplained-work: test/price.test.mjs changed and no record saw it. 
+   decision check: PASS Every change that needs acceptance is accepted for this base and content.
