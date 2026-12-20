@@ -8,74 +8,95 @@ Three ways to handle the old records were compared.
 |---|---|---|
 | Edit every record in place to say Automa | 62 records, the same overlaps, and history that no longer matches what was decided at the time | Conflicts with Decision 049, which keeps the old text |
 | Leave everything and add records only for new choices | 62 records plus new ones; the reader still cannot tell which bind Automa | None now, and the confusion grows |
-| Replace groups of old records with one Automa record each | About 30 current records; the old ones are marked superseded and stay readable as history | Thirteen new records to write and accept |
+| Replace groups of old records with one Automa record each | About 35 current records; the old ones are marked superseded and stay readable as history | Twelve new records to write and accept |
 
 The third was used for the triage below.
 
 ## Sources and observations
 
-Read on `main` at commit `d141a02`: the decision section of all 62 records and [the decision index](../../../docs/decisions/README.md).
+Read on `main` at commit `d141a02`: the decision section of all 62 records and [the decision index](../../../docs/decisions/README.md). After an independent review, the records in groups A, B, C, E and F and every record in the conflict table were read in full.
 
 - 36 records name Cliewen. The name alone is no reason to replace a record: Decision 049 keeps old records as they are.
-- 35 records fall into 13 subjects, with two to four records each.
-- 18 records hold a single choice that still binds Automa.
-- 3 records describe one-time events whose work is finished.
+- 33 records fall into 12 subjects, with two to four records each.
+- 19 records hold a choice that still binds Automa and need no change. 2 more stand with an amendment.
+- 2 records describe finished one-time work.
 - 5 records are already superseded, and 1 is proposed.
 
 ## Experiments
 
-No experiment was run. The method was reading and grouping; the result is the four tables below. The working titles are proposals.
+No experiment was run. The method was reading and grouping; the result is the tables below. The working titles are proposals.
 
-### Replace with a new Automa record (35 records, 13 new records)
+```mermaid
+flowchart LR
+  T[Triage accepted] --> B1[Batch 1<br/>A, E, C, F<br/>and the amendments to 040 and 060]
+  B1 --> B2[Batch 2<br/>D, G, I, J, K, L, M]
+  B2 --> F61[Milestone 6.1<br/>flows drawn]
+  F61 --> B3[Batch 3<br/>B, and the flow parts of C, D, E, F, L]
+  B1 -.-> J{{Owner accepts each record}}
+  B2 -.-> J
+  B3 -.-> J
+```
 
-| New record, working title | Replaces | Why one record | Waits for milestone 6.1 |
+Each batch ends with the owner accepting or changing each new record. An old record is marked superseded only then.
+
+### Replace with a new Automa record (33 records, 12 new records)
+
+The last column says whether the record depends on a flow that milestone 6.1 draws. *Revisit* means the choice can be written now and the part about steps is checked again when the flow exists. *Wait* means the whole record describes a flow.
+
+| New record, working title | Replaces | Choices it must carry | Flow in 6.1 |
 |---|---|---|---|
-| A. Build on a change engine through its hook points | 023, 037, 042, 045 | All four say what OpenSpec owns, what Automa owns and where Automa attaches. Decision 062 adds the lifecycle hooks. | No |
-| B. Three workflows from one shared base | 001, 002, 015 | They describe the Delivery, Discovery and Combined schemas and their shared base. | Yes: the schemas are the change flows |
-| C. Agree the evidence before the code | 003, 008, 017, 019 | Test types, what evidence proves, test quality and evidence-first verification are one approach. | No |
-| D. Acceptance IDs belong to capabilities | 005, 029 | Allocation and its optional coordination in a team. | Partly: the ID lifecycle is a flow |
-| E. A judge decides from a decision request | 026, 036 | What a request holds, who may answer, and that review stays useful without extra gates. | Partly: the request lifecycle is a flow |
-| F. Durable documentation in known places | 006, 007, 025, 044 | Where vision, goals, decisions and product context live, and that existing paths are preserved. | No |
-| G. Clear writing and diagrams in everything an agent writes | 011, 012 | One writing rule and its diagram rule. | No |
-| H. Automa owns only what it installed | 014, 016 | Ownership of installed files, recovery, and the boundary to maintainer tooling. | Partly: installation is a flow |
-| I. Supported Node and OpenSpec versions | 032, 048 | Two minimum versions; Decision 062 raises OpenSpec to 2.3. | No |
-| J. Select focused context by default | 030, 031 | The second record only changes the default of the first. | No |
-| K. Optional skills and learnings above a fixed baseline | 020, 051 | Both say Automa works without add-ons and uses them when enabled. | No |
-| L. Validate Automa with deterministic tests and targeted agent trials | 009, 018, 022, 041 | Four records on how this repository tests Automa; Decision 022 already replaced parts of 009 and 018. | No |
-| M. Publish the guide at the organization address | 010, 027 | Where user documentation is published. The addresses changed with the rename. | No |
+| A. Build on a change engine through its hook points | 023 Extend OpenSpec through its conventions; 037 Let OpenSpec own the format and the engine own decisions; 042 Let the OpenSpec lifecycle govern every flow; 045 Attach Cliewen's apply and archive steps to OpenSpec's operations guidance | What OpenSpec owns and what Automa owns; where Automa attaches, including the lifecycle hooks of Decision 062; no setting that duplicates one of OpenSpec's; code that reads OpenSpec's format sits behind one adapter; when work needs a change at all; no ticket-prefix naming. The judge steps at phase boundaries go to E, and the rule for raising minimum versions goes to I. | Revisit |
+| B. Three workflows from one shared base | 001 Share project knowledge across a small schema collection; 002 Distinguish the shared base from selectable workflows; 015 Keep combined investigation and delivery behind explicit agreement | The Delivery, Discovery and Combined schemas and their shared base; a combined change may end without delivery and then invents no specs, IDs, tasks or evidence. The approval boundaries of 015 (agreement to implement does not authorize archive, push or a pull request) go to E. | Wait: the schemas are the change flows |
+| C. Agree the evidence before the code, and say what it proves | 003 Use familiar test types and preserve project definitions; 008 Treat evidence as core without overstating what it proves; 017 Separate test coverage, effectiveness, and lifecycle review; 019 Use spec-driven development with evidence-first verification | What must be shown is agreed before implementation; linkage, execution, freshness and sufficiency are kept apart; missing setup never counts as passing; three independent policies for coverage, effectiveness and lifecycle; project-defined test types | Revisit: the evidence workflow |
+| D. Acceptance IDs belong to capabilities | 005 Let capabilities own persistent AC sequences; 029 Keep local acceptance IDs and offer explicit Git coordination | A capability owns its sequence; numbers are never reclaimed; local by default, shared coordination by choice | Revisit: the ID lifecycle |
+| E. A judge decides from a decision request | 026 Make human review useful without routine approval gates; 036 Present every decision point as an explicit decision request | What a request holds; a person, an agent or a policy answers; `ask` or `auto` per point; judge steps sit at phase boundaries (from 042); what each agreement authorizes (from 015); a decision point for flow findings (Decision 062); observations are recorded with who made them | Revisit: the request lifecycle |
+| F. Durable documentation in known places | 006 Preserve existing project authorities and document addresses; 007 Keep durable knowledge in lightweight Markdown records; 025 Explain intent and journeys without duplicating specs; 044 Keep the vision and goals in known places | Existing paths, IDs and ledgers are preserved; vision, goals, decision records and product context live under `docsRoot`; the owner states the vision and goals; intent is used to notice drift and scope creep | Revisit: adoption drafts what is missing |
+| G. Clear writing and diagrams in everything an agent writes | 011 Prefer Mermaid for diagrams and plain text for file trees; 012 Apply clear writing and diagram guidance across agent-authored text | One writing rule and its diagram rule | No |
+| I. Supported Node and OpenSpec versions | 032 Require Node 22.12+ and include the Mermaid parser; 048 Require OpenSpec 2 or newer | The two minimums, with OpenSpec rising to 2.3 for the trace; a release states its minimums before it writes anything (from 023); the Mermaid parser ships with Automa; checking a project never installs or upgrades tools | No |
+| J. Select focused context by default | 030 Make focused context selection optional and native-first; 031 Enable focused context selection by default | Native-first selection, guided by default, explicit off preserved | No |
+| K. Optional skills above a fixed baseline, and learnings | 020 Add optional project learnings and Humanizer support; 051 Lean on maintained skills above a fixed baseline | Automa works without add-ons and uses them when enabled; learnings are on by default, as Decision 050 already says | No |
+| L. Validate Automa with deterministic tests and targeted agent trials | 009 Evaluate fixed agent profiles and start with OpenCode pay-as-you-go; 018 Exercise guides with fresh coding-agent sessions; 022 Use targeted agent trials for major changes and each release; 041 Test the CLI contract on every commit and run agent trials for changed guidance | Deterministic tests on every commit; a targeted trial for a major change; one independently reviewed success per release | Revisit: the release flow |
+| M. Publish the guide with the product | 010 Publish user documentation on GitHub Pages during development; 027 Host the introduction and guide at the organization address | Documentation is part of finishing a feature and of accepting a release; one source per explanation. The addresses themselves are in Decision 049. | No |
 
-### Stands as it is (18 records)
+### Stands as it is (19 records)
 
 | Record | Still binds Automa because |
 |---|---|
-| 024 Use optional prototypes to resolve consequential uncertainty | The user chooses a prototype; unchanged. |
+| 014 Own generated resources and recover failed installation changes | `init`, `update` and `recover` work this way. It is revisited when the installation flow is drawn. |
+| 016 Serve user projects with a clear boundary for maintainer tooling | Automa must work without this repository; the changelog is written for adopting projects; an internal tool becomes a user feature only by a decision. |
+| 024 Use optional prototypes to resolve consequential uncertainty | The user chooses whether to prototype, and the heart investigation used exactly this. |
 | 033 Check documentation with independent advisory defaults | `automa docs check` works this way. |
 | 034 Inspect required CI checks without changing integration policy | `automa ci inspect` works this way. |
-| 040 Keep plans in the repository and collect ideas in one inbox | The plan lives in the repository. See the conflict below. |
-| 046 Export accepted specs when a team leaves OpenSpec | Confirmed by the owner on December 20, 2026. |
-| 047 Follow OpenSpec: report and guide, and leave enforcement to the project | The flow check reports. |
-| 049 Rename Cliewen to Automa | The names in use. |
-| 050 Record product decisions as decision records | Unchanged. |
-| 052 Make every part of Cliewen configurable | Unchanged. |
-| 053 Make every feature look the same in every agent | Unchanged. |
-| 054 User documentation describes the current release | Unchanged. |
-| 055 Name active changes in plain text | Unchanged. |
-| 056 Cleanup removes only what it can prove is finished | Unchanged. |
-| 057 Make flows the backbone of Automa | Written for Automa. |
-| 058 Keep OpenSpec a replaceable change engine, and track its versions | Written for Automa. |
-| 059 Develop Automa with Automa, with the same experience as its users | Written for Automa. |
-| 060 Stay ignorant of who does the work | Written for Automa. |
-| 062 Record every run at the change engine's hook points and check it against the repository | Written for Automa. |
+| 035 Consolidate Cliewen into this repository as a change engine | No long-lived version branch, and the Go tool is archived after migration. It binds until milestone 7 is done. |
+| 046 Export accepted specs when a team leaves OpenSpec | The owner confirmed on December 20, 2026 that specs are copied only on migration. |
+| 047 Follow OpenSpec: report and guide, and leave enforcement to the project | The flow check of Decision 062 reports and does not block. |
+| 049 Rename Cliewen to Automa | It holds the names in use and the rule that old records keep their text. |
+| 050 Record product decisions as decision records | It is how this triage's new records come about. |
+| 052 Make every part of Cliewen configurable | The vision's projects differ; every step of a flow is a setting. |
+| 053 Make every feature look the same in every agent | Automa does not depend on one agent harness. |
+| 054 User documentation describes the current release | The guide rewrite in milestone 6.5 follows it. |
+| 055 Name active changes in plain text | Closure still moves a change folder on archive. |
+| 056 Cleanup removes only what it can prove is finished | `automa cleanup` works this way. |
+| 057 Make flows the backbone of Automa | The vision's first point. |
+| 058 Keep OpenSpec a replaceable change engine, and track its versions | The vision's replaceable change engine. |
+| 059 Develop Automa with Automa, with the same experience as its users | The rule for where a working rule belongs. |
+| 062 Record every run at the change engine's hook points and check it against the repository | The heart. |
 
-### History (3 records)
+### Stands with an amendment (2 records)
 
-| Record | Why it is history |
+| Record | Amendment, written in batch 1 |
+|---|---|
+| 040 Keep plans in the repository and collect ideas in one inbox | It says the judge changes a plan directly, that "Git history records the change", and that "the same principle as Decision 043 applies: the judge's choice needs no record of its own". Decision 043 is superseded. A plan edit becomes a direct run with a record like any other, with no exception. |
+| 060 Stay ignorant of who does the work | It names "commands that anyone can run, Git hooks and CI, which run whoever commits or pushes" as core mechanisms, and says recording happens "through Git hooks and CI". Decision 047 says Automa installs no Git hook and ships no CI, and Decision 062 records through Automa commands at the change engine's hooks. Both sentences are corrected. |
+
+### Finished work (2 records)
+
+| Record | Why it is finished |
 |---|---|
 | 021 Ship 0.1.0 first and use a direct transition | The release happened. |
-| 028 Prioritize OpenSpec 2 and configurable project improvements | An order of work that is done. |
-| 035 Consolidate Cliewen into this repository as a change engine | The consolidation is done; the open migration work is milestone 7 of the plan. |
+| 028 Prioritize OpenSpec 2 and configurable project improvements | An order of work that is done; its lasting rules are in Decision 052 and group A. |
 
-These would get the status `superseded` with a note that the work is complete, because the record format has no status for history.
+They keep the status `accepted` and get a note that the work is complete. `superseded` would be wrong, because nothing replaces them.
 
 ### Already settled (6 records)
 
@@ -85,24 +106,32 @@ Decisions 004, 013, 038, 039 and 043 are superseded. Decision 061, on signing th
 
 | Record | Sentence | Conflict | Proposed handling |
 |---|---|---|---|
-| 037 | "the CLI refuses to bind or answer a request that does not fit, and `decision check` fails an integration" as enforcement | Decision 047 says Automa reports and the project enforces. | Record A states it the way Decision 047 does. |
-| 040 | "The judge changes it directly, and Git history records the change" | Under Decision 062 a direct change leaves a record with its reason. | A plan edit is a direct run like any other; no exception. |
-| 044 | "installation creates neither" and specs and goals are not linked | Amended on December 20, 2026: adoption drafts what is missing, and a change may link to its goal. | Record F carries the amended text. |
-| 042 | "Cliewen does not add, skip or reorder phases" | Holds. The direct route is not an OpenSpec phase, so the record must say that the direct route runs outside OpenSpec's lifecycle. | Record A says so. |
-| 060 | Names Git hooks among the core mechanisms | Decision 047 says Automa installs no Git hook. | A one-line amendment to 060; it otherwise stands. |
-| 008 and 019 | Evidence is "collected after implementation" | The vision says code is generated from evidence: what must be shown is agreed first. Decision 019 already says so; Decision 008 reads as if evidence comes last. | Record C leads with the agreement before the code. |
+| 007 | "Human agreement is required for acceptance." | The vision says a judge is a person or an agent, and the project decides who may judge. | Record F says the judge of the control point accepts. |
+| 026 | "Human involvement follows project policy and concrete need" | The same human-only wording. | Record E speaks of the judge. |
+| 008 | Evidence is "collected after implementation" | The vision says code is generated from evidence: what must be shown is agreed first. Decision 019 already says so. | Record C leads with the agreement before the code. |
+| 036 | "A fresh installation sets every point to `ask`, except choosing the direct route, which is `auto`" | Choosing the direct route is no decision point since Decision 043, and Decision 062 gives it a record with a reason instead. | Record E drops the route as a decision point and adds the point for flow findings. |
+| 037 | "Enforcement happens outside OpenSpec" | Its amendment of December 12, 2026 already says the check stops an integration only where the host requires it. The heading still reads as if Automa enforces. | Record A states it the way Decision 047 does. |
+| 042 | "Kept from Decision 038: flows stay fixed in code" | Decision 057 derives the code from the flow definition, and configuration chooses branches. | Record A leaves it out; Decision 057 covers it. |
+| 042 | "Cliewen does not add, skip or reorder phases" | No conflict, and one gap: the direct route is not an OpenSpec phase. | Record A says the direct route runs outside OpenSpec's lifecycle. |
+| 044 | Vision and goals "stay optional, and installation creates neither", and specs and goals are not linked | Amended on December 20, 2026: adoption drafts what is missing, and a change may link to its goal. | Record F carries the amended text. |
+| 040 and 060 | See the table of amendments above. | | |
+| 020 | "opt-in project learnings" | Decision 050 turned learnings on by default. | Record K says on by default. |
 
 ## Uncertainty and recommendation
 
-Recommended: accept the grouping, write the new records in the order below, and mark each old record superseded as its replacement is accepted.
+Recommended: accept the grouping, write the new records in three batches, and mark each old record superseded as its replacement is accepted.
 
-1. **A, E, C and F first.** They carry the heart: the change engine boundary, the judge, evidence, and where intent lives.
-2. **G, I, J, K, L and M next.** They are small and do not depend on a flow.
-3. **B, D and H last,** after their flows are drawn in milestone 6.1.
+1. **Batch 1: A, E, C and F, and the amendments to 040 and 060.** They carry the heart: the change engine boundary, the judge, evidence, and where intent lives.
+2. **Batch 2: D, G, I, J, K, L and M.** They are small.
+3. **Batch 3, after milestone 6.1: B,** and a second look at the flow parts of C, D, E, F and L.
+
+The plan puts this rewrite before the flows so that the flows rest on Automa's own decisions. That works because a decision record states a choice and a flow shows the steps: the choices can be written now, and only record B is mostly steps.
 
 What is uncertain:
 
-- **The triage read decision sections, not whole records.** A consequence or an amendment further down a record may hold a choice that a new record must keep. Each rewrite reads its old records in full.
+- **Each rewrite must read its old records in full.** The review found choices that a working title alone would have lost; the third column now lists them, and it may still be incomplete for the groups that were not read in full (D, G, I, J, K, L, M).
 - **Whether L and M are decision records at all.** They are choices about how this repository is run. They are kept because the repository conventions point to Decision 022, and because the project is also Automa's first user.
-- **The history group.** Marking finished work `superseded` is a stretch of that status. The alternative is to leave the three records as accepted with a note that the work is complete.
-- **Thirteen is a proposal.** The owner may merge further, for example G into F, or keep some old records standing.
+- **"The user" in standing records.** Decisions 024 and 050 ask for the user's agreement. In a factory the judge may be an agent; whether those two need the same wording change as 007 and 026 is the owner's call.
+- **Specs and goals.** Decision 044 keeps specs and goals unlinked, and the vision says the trace links goals to specs. The amendment allows a change to link to its goal; whether that is enough is open.
+- **Links to replaced records.** `AGENTS.md`, the vision and standing records link to Decisions 022, 023, 036 and 042. Each rewrite updates the links to its replaced records.
+- **Twelve is a proposal.** The owner may merge further, for example G into F, or keep some old records standing.

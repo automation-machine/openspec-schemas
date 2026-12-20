@@ -39,3 +39,4 @@ Limits: the triage reads each record's decision section and the index, not every
 - [The decision index](../../../docs/decisions/README.md) lists each record with its scope.
 - [The investigation that defined the heart of Automa](../archive/2026-12-20-define-the-heart-of-automa/investigation.md) lists the records that Decision 062 changes.
 - The five records already superseded are Decisions 004, 013, 038, 039 and 043.
+- The plan's milestone 6.2 names three outcomes for a record: it stands, is amended, or is superseded by a new record.
