@@ -2,9 +2,24 @@
 
 ## What the product is
 
-Automa extends [OpenSpec](https://openspec.dev/) to help people and agents trace what a product does back to why it was built. It connects goals and decisions to specifications, implementation and evidence so a reviewer can see what changed, what supports each claim and what remains uncertain.
+<!-- Worded by the agent from the owner's statement of December 20, 2026. The owner confirms or corrects the wording. -->
 
-The long-term goal is to support the entire development phase, including work carried out by agents in a fully automated software factory.
+Automa runs software development as flows. A flow defines the steps of a piece of work, their order and the points where a judge decides, in the way a CI pipeline defines a build. Each run leaves a trace, so a project can check afterwards that the flow was followed and that the work matches the intent behind it.
+
+That check is the heart of Automa: was the flow run, and was our intent followed? A reviewer can see what changed, what supports each claim and what remains uncertain.
+
+Automa supports spec-driven development on top of tools such as [OpenSpec](https://openspec.dev/), which is the change engine it uses today, and it should work with others such as Spec Kit. It is more than a spec-driven workflow: the flows, the traces and the evidence are Automa's own.
+
+The long-term goal is a software factory in which agents carry out the whole development phase, ending in a dark factory that runs without people in the loop.
+
+## What sets Automa apart
+
+- **Everything is a flow.** Work that Automa supports is described as a flow, never as loose guidance. Flows make the work more deterministic and give evidence a fixed place to attach.
+- **Everything is traced.** Both routes leave a trace, the direct route as well as the tracked one. The trace links goals and decisions to specs, implementation and evidence.
+- **Code is generated from evidence.** What must be shown is agreed before the code is written, and the evidence decides whether the code is accepted.
+- **A judge is a person or an agent.** The project decides who may judge at each control point.
+- **A developer is a person or an agent.** Automa treats them alike.
+- **It fits a solo developer and a team.** The same flows serve one person and many.
 
 ## Whom it serves
 
@@ -44,4 +59,6 @@ In a software factory, Automa provides the development workflow, checks and deci
 
 - As a repository grows, how can agents find enough context to avoid missing an important dependency?
 - How can a project assess whether an automated reviewer is sufficiently independent of the agent that produced the work?
+- What exactly does a trace record for the direct route and for the tracked route, and what does the check compare it with?
+- What does Automa need from a change engine, so that Spec Kit or another tool can take OpenSpec's place?
 - How much effort does it take to keep the record accurate for a solo developer and for a factory making many changes at once?
