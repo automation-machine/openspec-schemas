@@ -1,0 +1,40 @@
+version: 1
+id: triage-the-decision-records-accept-change
+point: accept-change
+title: Accept the result of "Triage the decision records"
+question: Accept this triage of the 62 decision records and its plan to rewrite them in ten new Automa records in three batches?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes. No decision record is changed by this. Batch 1 then starts with a glossary, followed by records A, E, C and F and the amendments to Decisions 024, 040, 050 and 060, each proposed for your acceptance.
+  - id: request-changes
+    effect: The agent regroups or changes outcomes as you direct and asks again.
+  - id: reject
+    effect: The triage stays open; the agent asks how to close the change.
+evidence:
+  - "Every one of the 62 records has exactly one outcome: 27 are replaced by 10 new records, 6 move to maintainer documentation, 17 stand, 4 stand with an amendment, 2 are finished work that keep their status with a note, 5 are already superseded and 1 stays proposed."
+  - "Your decisions of December 20, 2026 are in: the six records on testing Automa and publishing its guide are a plan; owner (the product owner), user and judge are three roles that one person can hold; the people who develop Automa are Automa maintainers. The flow model's terms and AGENTS.md carry the words; older documents keep theirs."
+  - Each group lists the choices its new record must carry. Ten conflicts with the vision or Decision 062 are named with the sentence in question.
+  - An independent clean-context review recommended approval with nonblocking fixes; its eleven findings were applied. openspec validate passes and automa docs check has no findings on the changed files.
+risks:
+  - Five groups (D, G, I, J, K) were triaged from decision sections only; a rewrite may find more choices to carry.
+  - The corrections after the review, and the changes from your answers, were not reviewed again.
+  - "AGENTS.md changes with this change: four sentences say Automa maintainer instead of owner, and one sentence explains the two words."
+recommendation:
+  option: accept
+  reason: The triage changes no decision record; it fixes the work list, the order and the words, and every new record still comes to you for acceptance.
+subject:
+  change: triage-the-decision-records
+  base: d141a027e46a7271a432b7b029523307fa0bd079
+  candidate: ebb0702be915a246ec0178435514752293f3b674
+  tree: f2515d3029421097acabcd7925df8c9d36c632369b5098362208c7ffd1bdf11b
+requested:
+  by: claude-code
+  at: "2026-12-20T19:54:26.830Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, jeg accepterer
+  reason: The Automa maintainer accepted the triage and its plan to rewrite the decision records in ten new records in three batches.
+  at: "2026-12-20T19:56:43.198Z"
+  request: sha256:2fd5fda282fd009fe5fb60294925ea3563c4740d45e8fe54303237eda295fc6d
