@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Make focused context selection optional and native-first
+
+Superseded on December 20, 2026 by [Decision 070: Select focused context by default](070-select-focused-context-by-default.md).
 
 ## Context
 

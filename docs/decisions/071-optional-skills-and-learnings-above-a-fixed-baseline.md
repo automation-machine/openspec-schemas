@@ -1,11 +1,11 @@
 ---
 type: decision
 category: product
-status: proposed
+status: accepted
 ---
 # Optional skills and learnings above a fixed baseline
 
-<!-- Proposed by the agent in batch 2 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026 ("Jeg gør alt det du foreslåt"; on Decision 071: "Enig omkring 071. Brugeren skal spørges.").
 
 ## Context
 

@@ -1,9 +1,11 @@
 ---
 type: decision
 category: architecture
-status: accepted
+status: superseded
 ---
 # Host the introduction and guide at the organization address
+
+Superseded on December 20, 2026: an Automa maintainer decided that this is a plan for this repository and not a decision about the product. Its rules moved to [the publishing rules](../guide/development.md#publishing-rules).
 
 ## Decision
 

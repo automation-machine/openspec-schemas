@@ -1,11 +1,11 @@
 ---
 type: decision
 category: compatibility
-status: proposed
+status: accepted
 ---
 # Supported Node and OpenSpec versions
 
-<!-- Proposed by the agent in batch 2 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+Accepted by an Automa maintainer on December 20, 2026 ("Jeg gør alt det du foreslåt"; on Decision 071: "Enig omkring 071. Brugeren skal spørges.").
 
 ## Context
 

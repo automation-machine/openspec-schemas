@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Keep local acceptance IDs and offer explicit Git coordination
+
+Superseded on December 20, 2026 by [Decision 067: Acceptance IDs belong to capabilities](067-acceptance-ids-belong-to-capabilities.md).
 
 ## Context
 

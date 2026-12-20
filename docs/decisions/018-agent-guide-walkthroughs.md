@@ -1,9 +1,11 @@
 ---
 type: decision
 category: process
-status: accepted
+status: superseded
 ---
 # Exercise guides with fresh coding-agent sessions
+
+Superseded on December 20, 2026: an Automa maintainer decided that this is a plan for this repository and not a decision about the product. Its rules moved to [the rules for validating Automa](../testing/agent-evaluation.md#when-to-run-trials).
 
 [Decision 022: Use targeted agent trials for major changes and each release](022-proportionate-agent-validation.md) supersedes the mandatory matrix/repetition and automatic guide-profile quotas below. Pinned profiles, honest observations, independent review, and evidence preservation remain in effect.
 

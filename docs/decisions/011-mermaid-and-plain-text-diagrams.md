@@ -1,9 +1,11 @@
 ---
 type: decision
 category: documentation
-status: accepted
+status: superseded
 ---
 # Prefer Mermaid for diagrams and plain text for file trees
+
+Superseded on December 20, 2026 by [Decision 068: Clear writing and diagrams in everything an agent writes](068-clear-writing-and-diagrams-in-everything-an-agent-writes.md).
 
 ## Context
 

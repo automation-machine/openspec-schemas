@@ -1,9 +1,11 @@
 ---
 type: decision
 category: compatibility
-status: accepted
+status: superseded
 ---
 # Require Node 22.12+ and include the Mermaid parser
+
+Superseded on December 20, 2026 by [Decision 069: Supported Node and OpenSpec versions](069-supported-node-and-openspec-versions.md).
 
 ## Context
 

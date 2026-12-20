@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Require OpenSpec 2 or newer
+
+Superseded on December 20, 2026 by [Decision 069: Supported Node and OpenSpec versions](069-supported-node-and-openspec-versions.md).
 
 ## Context
 

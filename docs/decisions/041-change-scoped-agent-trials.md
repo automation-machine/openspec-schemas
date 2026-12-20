@@ -1,9 +1,11 @@
 ---
 type: decision
 category: process
-status: accepted
+status: superseded
 ---
 # Test the CLI contract on every commit and run agent trials for changed guidance
+
+Superseded on December 20, 2026: an Automa maintainer decided that this is a plan for this repository and not a decision about the product. Its rules moved to [the rules for validating Automa](../testing/agent-evaluation.md#when-to-run-trials).
 
 ## Context
 

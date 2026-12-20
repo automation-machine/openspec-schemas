@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Apply clear writing and diagram guidance across agent-authored text
+
+Superseded on December 20, 2026 by [Decision 068: Clear writing and diagrams in everything an agent writes](068-clear-writing-and-diagrams-in-everything-an-agent-writes.md).
 
 ## Context
 

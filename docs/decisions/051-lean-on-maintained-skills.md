@@ -1,9 +1,11 @@
 ---
 type: decision
 category: product
-status: accepted
+status: superseded
 ---
 # Lean on maintained skills above a fixed baseline
+
+Superseded on December 20, 2026 by [Decision 071: Optional skills and learnings above a fixed baseline](071-optional-skills-and-learnings-above-a-fixed-baseline.md).
 
 ## Context
 
