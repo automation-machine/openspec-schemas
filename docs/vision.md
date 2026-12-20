@@ -2,8 +2,6 @@
 
 ## What the product is
 
-<!-- Worded by the agent from the owner's statement of December 20, 2026. The owner confirms or corrects the wording. -->
-
 Automa runs software development as flows. A flow defines the steps of a piece of work, their order and the points where a judge decides, in the way a CI pipeline defines a build. Each run leaves a trace, so a project can check afterwards that the flow was followed and that the work matches the intent behind it.
 
 That check is the heart of Automa: was the flow run, and was our intent followed? A reviewer can see what changed, what supports each claim and what remains uncertain.
@@ -15,11 +13,13 @@ The long-term goal is a software factory in which agents carry out the whole dev
 ## What sets Automa apart
 
 - **Everything is a flow.** Work that Automa supports is described as a flow, never as loose guidance. Flows make the work more deterministic and give evidence a fixed place to attach.
-- **Everything is traced.** Both routes leave a trace, the direct route as well as the tracked one. The trace links goals and decisions to specs, implementation and evidence.
+- **Everything is tracked.** A project can see why a change happened and how. The direct route stays for small work, and it is tracked too, so the record shows that taking it was a deliberate choice. The trace links goals and decisions to specs, implementation and evidence.
 - **Code is generated from evidence.** What must be shown is agreed before the code is written, and the evidence decides whether the code is accepted.
 - **A judge is a person or an agent.** The project decides who may judge at each control point.
 - **A developer is a person or an agent.** Automa treats them alike.
 - **It fits a solo developer and a team.** The same flows serve one person and many.
+- **It fits a new project and an existing one.** Adopting Automa is easy in both.
+- **The change engine can be replaced.** A project can swap the spec-driven framework under Automa for another without changing its durable documentation. Durable documentation stays in the project's documentation folder, `docs/` by default.
 
 ## Whom it serves
 
@@ -59,6 +59,7 @@ In a software factory, Automa provides the development workflow, checks and deci
 
 - As a repository grows, how can agents find enough context to avoid missing an important dependency?
 - How can a project assess whether an automated reviewer is sufficiently independent of the agent that produced the work?
+- Is Automa's scope spec-driven development alone, or wider?
 - What exactly does a trace record for the direct route and for the tracked route, and what does the check compare it with?
 - What does Automa need from a change engine, so that Spec Kit or another tool can take OpenSpec's place?
 - How much effort does it take to keep the record accurate for a solo developer and for a factory making many changes at once?

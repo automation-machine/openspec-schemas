@@ -8,21 +8,33 @@ The owner restated the vision on December 20, 2026. Automa is flow-driven in the
 
 Three observations in the repository show that this heart is not yet written down:
 
-- [The vision](../../../docs/vision.md) opened with "Automa extends OpenSpec" and did not mention flows. A draft from the owner's statement is part of this change and waits for the owner's confirmation.
+- [The vision](../../../docs/vision.md) opened with "Automa extends OpenSpec" and did not mention flows. The owner confirmed the new text, which is part of this change, on December 20, 2026.
 - [The investigation that piloted signed step records](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md) tested how a trace is protected against forgery before the project had defined what a trace holds for each route and what it is compared with. It ran only the tracked route.
 - [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md) says the route choice is not recorded, and direct work leaves no Automa record today. The owner now asks that both routes are traced.
+
+The owner added four points the same day:
+
+- Everything is tracked, so a project can see why a change happened and how. The direct route may stay, but taking it must be recorded as a deliberate choice.
+- Automa supports new and existing projects, and adopting it must be easy in both.
+- A project can replace the spec-driven framework under Automa without changing its durable documentation, which stays in the project's documentation folder (`docsRoot`, `docs/` by default).
+- The owner wants a proof of concept that Automa can work with traceable flows inside OpenSpec on OpenSpec's terms. If it cannot, the project considers not using OpenSpec.
+
+The owner is unsure whether Automa's scope is spec-driven development alone, and expects to rewrite the decision records, many of which date from the predecessor, once the heart is defined.
 
 Until the heart is defined, later work is built on a moving base: the plan's remaining milestones, the review of every decision record, and the guide and site.
 
 ## Scope and constraints
 
-The investigation produces five results, on paper, with one small worked example:
+The investigation produces six results: five on paper with a worked example, and a proof of concept.
 
 1. **The vision.** The owner confirms or corrects the draft in `docs/vision.md`. Only the owner states the vision; the agent asks and sharpens.
 2. **What Automa must be able to do.** Each point of the owner's statement becomes a capability that can be checked, marked as working today, planned or open. Example: "both routes are traced" becomes "after a direct change lands, a project can list what was changed, by which run of which flow, and what evidence it carried".
 3. **The trace model.** What one run of a flow records, step by step, for the tracked route and for the direct route: which steps leave a record, what the record holds, and where it lives. The model is unsigned.
 4. **The check.** Two questions kept apart. *Was the flow run?* compares the trace with the flow definition. *Was the intent followed?* follows the links from goals and decisions to specs, acceptance criteria, evidence and code. For each, the investigation says what a command can decide and what stays a judge's call.
 5. **Consequences.** A list of the plan milestones and decision records that the answers change. The list is the input to milestone 6.2 of [the change engine plan](../../../docs/plans/change-engine.md); this change rewrites none of them.
+6. **The proof of concept.** A throwaway prototype in this change folder runs both routes in a small fixture project with OpenSpec's own workflows, records the trace model from result 3 and checks it. It answers whether Automa can attach through OpenSpec's hook points alone, or needs to wrap or replace OpenSpec's commands, which [the pilot](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md) allowed without testing whether it was necessary.
+
+The investigation also gives a recommendation on the scope question, for the owner to decide, and names every piece of durable documentation that does not live under `docsRoot` today, such as the accepted specs in `openspec/specs/`.
 
 Constraints:
 
@@ -30,7 +42,7 @@ Constraints:
 - [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) stands: the check reports, and the project enforces.
 - The simplest model wins. Options are compared by how many special rules they leave, and a difference between the two routes needs a reason.
 
-Out of scope: signing and key custody, so [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md) stays proposed and its follow-up waits for the trace model; rewriting decision records; the guide and the site; product code; and building support for Spec Kit, where only what Automa needs from a change engine is named.
+Out of scope: rewriting Automa itself; signing and key custody, so [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md) stays proposed and its follow-up waits for the trace model; rewriting decision records; the guide and the site; product code; and building support for Spec Kit, where only what Automa needs from a change engine is named.
 
 ## Decision criteria and investigation limits
 
@@ -41,9 +53,18 @@ The investigation supports a decision when all of these hold:
 3. The trace model is worked through on two real cases from this repository: one archived tracked change and one direct commit. For each, the example shows the records the run would have left.
 4. For every step in both examples, the check names what it compares and whether a command or a judge decides.
 5. The same model covers a person, an agent and a factory, and a solo developer and a team, without a rule for any one of them.
-6. The conflict with Decision 043 is resolved with a stated recommendation: what tracing the direct route means when the route choice itself is not recorded.
+6. The direct route is tracked as a deliberate choice, and the investigation says what replaces [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md).
 
-Limits, proposed by the agent for the owner to adjust: the work is analysis and a worked example, with at most a throwaway script and no paid agent trials; one review by an agent in a clean context before the owner judges; and the investigation stops and asks the owner whenever an answer would state or change the vision.
+The proof of concept shows that Automa works inside OpenSpec on OpenSpec's terms when all of these hold. They are proposed by the agent and fixed with the owner before any run:
+
+7. **A tracked change leaves a complete trace.** A change that is proposed, applied and archived with OpenSpec's own workflows leaves a trace that the check accepts, and no OpenSpec command is replaced.
+8. **A direct change leaves a record of the choice.** The check accepts it and can show why the change happened.
+9. **Gaps are reported.** An archive without acceptance, a skipped step and a commit that belongs to no run are each reported by the check.
+10. **The result does not depend on the actor.** A scripted run that plays a person and a run by at least one agent host give the same results.
+11. **The attachment is listed.** Every place where Automa attaches to OpenSpec is a hook point, or the investigation names the exception and what it costs. A trace that needs OpenSpec's commands wrapped or replaced counts against staying on OpenSpec.
+12. **Adoption is easy.** The fixture starts as an existing project with code and no specs, and the first tracked change needs no preparation beyond `automa init`.
+
+Limits, proposed by the agent for the owner to adjust: results 1 to 5 are analysis and a worked example; the proof of concept is a throwaway prototype with scripted runs and a few agent runs, within a budget the owner sets; one review by an agent in a clean context before the owner judges; and the investigation stops and asks the owner whenever an answer would state or change the vision.
 
 ## Existing knowledge
 
