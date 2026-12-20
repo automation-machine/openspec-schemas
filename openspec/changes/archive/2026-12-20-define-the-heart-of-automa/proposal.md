@@ -8,9 +8,9 @@ The owner restated the vision on December 20, 2026. Automa is flow-driven in the
 
 Three observations in the repository show that this heart is not yet written down:
 
-- [The vision](../../../docs/vision.md) opened with "Automa extends OpenSpec" and did not mention flows. The owner confirmed the new text, which is part of this change, on December 20, 2026.
-- [The investigation that piloted signed step records](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md) tested how a trace is protected against forgery before the project had defined what a trace holds for each route and what it is compared with. It ran only the tracked route.
-- [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md) says the route choice is not recorded, and direct work leaves no Automa record today. The owner now asks that both routes are traced.
+- [The vision](../../../../docs/vision.md) opened with "Automa extends OpenSpec" and did not mention flows. The owner confirmed the new text, which is part of this change, on December 20, 2026.
+- [The investigation that piloted signed step records](../2026-12-20-pilot-flow-evidence-in-toto/decision.md) tested how a trace is protected against forgery before the project had defined what a trace holds for each route and what it is compared with. It ran only the tracked route.
+- [Decision 043: Let the judge choose the route without a record](../../../../docs/decisions/043-the-judge-chooses-the-route.md) says the route choice is not recorded, and direct work leaves no Automa record today. The owner now asks that both routes are traced.
 
 The owner added four points the same day:
 
@@ -33,18 +33,18 @@ The investigation produces six results: five on paper with a worked example, and
 2. **What Automa must be able to do.** Each point of the owner's statement becomes a capability that can be checked, marked as working today, planned or open. Example: "both routes are traced" becomes "after a direct change lands, a project can list what was changed, by which run of which flow, and what evidence it carried".
 3. **The trace model.** What one run of a flow records, step by step, for the tracked route and for the direct route: which steps leave a record, what the record holds, and where it lives. The model is unsigned.
 4. **The check.** Two questions kept apart. *Was the flow run?* compares the trace with the flow definition. *Was the intent followed?* follows the links from goals and decisions to specs, acceptance criteria, evidence and code. For each, the investigation says what a command can decide and what stays a judge's call.
-5. **Consequences.** A list of the plan milestones and decision records that the answers change. The list is the input to milestone 6.2 of [the change engine plan](../../../docs/plans/change-engine.md); this change rewrites none of them.
-6. **The proof of concept.** A throwaway prototype in this change folder runs both routes in a small fixture project with OpenSpec's own workflows, records the trace model from result 3 and checks it. It answers whether Automa can attach through OpenSpec's hook points alone, or needs to wrap or replace OpenSpec's commands, which [the pilot](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md) allowed without testing whether it was necessary.
+5. **Consequences.** A list of the plan milestones and decision records that the answers change. The list is the input to milestone 6.2 of [the change engine plan](../../../../docs/plans/change-engine.md); this change rewrites none of them.
+6. **The proof of concept.** A throwaway prototype in this change folder runs both routes in a small fixture project with OpenSpec's own workflows, records the trace model from result 3 and checks it. It answers whether Automa can attach through OpenSpec's hook points alone, or needs to wrap or replace OpenSpec's commands, which [the pilot](../2026-12-20-pilot-flow-evidence-in-toto/decision.md) allowed without testing whether it was necessary.
 
 The investigation also gives a recommendation on the scope question, for the owner to decide, and names every piece of durable documentation that does not live under `docsRoot` today, such as the accepted specs in `openspec/specs/`.
 
 Constraints:
 
-- [Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) and [Decision 060: Stay ignorant of who does the work](../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) stand: one definition per flow, and no mechanism that depends on one agent host.
-- [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) stands: the check reports, and the project enforces.
+- [Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) and [Decision 060: Stay ignorant of who does the work](../../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) stand: one definition per flow, and no mechanism that depends on one agent host.
+- [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../../../../docs/decisions/047-report-and-guide-enforcement-is-the-projects.md) stands: the check reports, and the project enforces.
 - The simplest model wins. Options are compared by how many special rules they leave, and a difference between the two routes needs a reason.
 
-Out of scope: rewriting Automa itself; signing and key custody, so [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md) stays proposed and its follow-up waits for the trace model; rewriting decision records; the guide and the site; product code; and building support for Spec Kit, where only what Automa needs from a change engine is named.
+Out of scope: rewriting Automa itself; signing and key custody, so [Decision 061: Verify that a flow was followed from signed step records](../../../../docs/decisions/061-verify-flows-from-signed-step-records.md) stays proposed and its follow-up waits for the trace model; rewriting decision records; the guide and the site; product code; and building support for Spec Kit, where only what Automa needs from a change engine is named.
 
 ## Decision criteria and investigation limits
 
@@ -55,7 +55,7 @@ The investigation supports a decision when all of these hold:
 3. The trace model is worked through on two real cases from this repository: one archived tracked change and one direct commit. For each, the example shows the records the run would have left.
 4. For every step in both examples, the check names what it compares and whether a command or a judge decides.
 5. The same model covers a person, an agent and a factory, and a solo developer and a team, without a rule for any one of them.
-6. The direct route is tracked as a deliberate choice, and the investigation says what replaces [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md).
+6. The direct route is tracked as a deliberate choice, and the investigation says what replaces [Decision 043: Let the judge choose the route without a record](../../../../docs/decisions/043-the-judge-chooses-the-route.md).
 
 The proof of concept shows that Automa works inside OpenSpec on OpenSpec's terms when all of these hold. The owner fixed them on December 20, 2026, with the additions marked below, and set a budget of about 15 dollars for agent runs:
 
@@ -70,10 +70,10 @@ Limits, proposed by the agent for the owner to adjust: results 1 to 5 are analys
 
 ## Existing knowledge
 
-- [Flows: the backbone of Automa](../../../docs/architecture/flows.md) explains lifecycles, workflows, judges as control points and the replay of traces through a statechart.
-- [The investigation that prototyped the flow format](../archive/2026-12-18-prototype-flow-format/decision.md) replayed four real changes from the traces that exist today and listed the steps that leave none.
-- [The investigation that piloted signed step records](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md) showed that commands can own transitions and write one record per step, and that a gate can reconcile the log with the repository. Those findings are candidates for the trace model; the signing layer is not.
-- [Decision 008: Treat evidence as core without overstating what it proves](../../../docs/decisions/008-evidence-is-core-and-has-explicit-limits.md) and [Decision 019: Use spec-driven development with evidence-first verification](../../../docs/decisions/019-evidence-first-verification.md) describe the evidence that exists today for acceptance criteria.
-- [Decision 036: Present every decision point as an explicit decision request](../../../docs/decisions/036-explicit-decision-requests.md) gives the judge steps their records.
-- [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) is the starting point for what Automa needs from a change engine.
-- The goals [Reviewers can trace accepted behavior to intent and evidence](../../../docs/goals/accepted-work-is-traceable.md), [Repository documentation keeps product intent current](../../../docs/goals/docs-are-the-source-of-truth.md) and [Product knowledge outlives the tools](../../../docs/goals/knowledge-outlives-the-tool.md) are what the capabilities are measured against.
+- [Flows: the backbone of Automa](../../../../docs/architecture/flows.md) explains lifecycles, workflows, judges as control points and the replay of traces through a statechart.
+- [The investigation that prototyped the flow format](../2026-12-18-prototype-flow-format/decision.md) replayed four real changes from the traces that exist today and listed the steps that leave none.
+- [The investigation that piloted signed step records](../2026-12-20-pilot-flow-evidence-in-toto/decision.md) showed that commands can own transitions and write one record per step, and that a gate can reconcile the log with the repository. Those findings are candidates for the trace model; the signing layer is not.
+- [Decision 008: Treat evidence as core without overstating what it proves](../../../../docs/decisions/008-evidence-is-core-and-has-explicit-limits.md) and [Decision 019: Use spec-driven development with evidence-first verification](../../../../docs/decisions/019-evidence-first-verification.md) describe the evidence that exists today for acceptance criteria.
+- [Decision 036: Present every decision point as an explicit decision request](../../../../docs/decisions/036-explicit-decision-requests.md) gives the judge steps their records.
+- [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) is the starting point for what Automa needs from a change engine.
+- The goals [Reviewers can trace accepted behavior to intent and evidence](../../../../docs/goals/accepted-work-is-traceable.md), [Repository documentation keeps product intent current](../../../../docs/goals/docs-are-the-source-of-truth.md) and [Product knowledge outlives the tools](../../../../docs/goals/knowledge-outlives-the-tool.md) are what the capabilities are measured against.

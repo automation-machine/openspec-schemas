@@ -8,15 +8,15 @@ The question is what Automa is and must be able to do, what a run of a flow reco
 
 | Alternative | How it works | What it costs |
 |---|---|---|
-| Reconstruct from artifacts | No records. The check reads decision records, the archive commit and Git history. Tested by [the investigation that prototyped the flow format](../archive/2026-12-18-prototype-flow-format/decision.md). | Depends on timestamps and on which commits survive a merge. The direct route leaves nothing, so nothing says why a direct change happened. |
-| Commands own the transitions | An Automa command performs each step, including OpenSpec's archive, and writes a signed record. Tested by [the investigation that piloted signed step records](../archive/2026-12-20-pilot-flow-evidence-in-toto/decision.md). | Automa wraps OpenSpec's commands, so a person or agent who uses OpenSpec the normal way is outside the flow. Three accepted decisions were amended to allow it. |
+| Reconstruct from artifacts | No records. The check reads decision records, the archive commit and Git history. Tested by [the investigation that prototyped the flow format](../2026-12-18-prototype-flow-format/decision.md). | Depends on timestamps and on which commits survive a merge. The direct route leaves nothing, so nothing says why a direct change happened. |
+| Commands own the transitions | An Automa command performs each step, including OpenSpec's archive, and writes a signed record. Tested by [the investigation that piloted signed step records](../2026-12-20-pilot-flow-evidence-in-toto/decision.md). | Automa wraps OpenSpec's commands, so a person or agent who uses OpenSpec the normal way is outside the flow. Three accepted decisions were amended to allow it. |
 | Record at the hook points and reconcile | OpenSpec hands the actor an instruction at each of its lifecycle hooks. The instruction runs an Automa command that notes what the repository shows. A check replays the records and compares them with the repository. Tested here. | A record depends on the actor following the instruction. The check has to report what the repository shows and no record explains. |
 
 The third alternative wraps no OpenSpec command and has no rule for one kind of actor, so it was the one prototyped. It adds two things of its own: a command that records a direct change, and a higher minimum OpenSpec version, because lifecycle actions need OpenSpec 2.3.
 
-**The direct route.** Keeping it without a record, as [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md) says today, leaves a change with no reason. Removing it makes a typo cost a full change. The middle was prototyped: one record that holds the reason and what was changed.
+**The direct route.** Keeping it without a record, as [Decision 043: Let the judge choose the route without a record](../../../../docs/decisions/043-the-judge-chooses-the-route.md) says today, leaves a change with no reason. Removing it makes a typo cost a full change. The middle was prototyped: one record that holds the reason and what was changed.
 
-**Where accepted specs live.** OpenSpec 2.4.1 reads and writes accepted specs only in `openspec/specs/`; the path is fixed in its code (`commands/spec.js`, `core/list.js`, `core/view.js`, `utils/item-discovery.js`). They cannot live under `<docsRoot>/specs` while OpenSpec is the change engine. Exporting a copy at every archive would work with the existing `automa specs export`, and it was tried in the fixture, but it keeps two copies. The owner decided on December 20, 2026 that specs are not kept twice: they are copied only when a project migrates to another framework, which is what [Decision 046: Export accepted specs when a team leaves OpenSpec](../../../docs/decisions/046-export-accepted-specs-when-leaving.md) already says.
+**Where accepted specs live.** OpenSpec 2.4.1 reads and writes accepted specs only in `openspec/specs/`; the path is fixed in its code (`commands/spec.js`, `core/list.js`, `core/view.js`, `utils/item-discovery.js`). They cannot live under `<docsRoot>/specs` while OpenSpec is the change engine. Exporting a copy at every archive would work with the existing `automa specs export`, and it was tried in the fixture, but it keeps two copies. The owner decided on December 20, 2026 that specs are not kept twice: they are copied only when a project migrates to another framework, which is what [Decision 046: Export accepted specs when a team leaves OpenSpec](../../../../docs/decisions/046-export-accepted-specs-when-leaving.md) already says.
 
 ## Sources and observations
 
@@ -28,7 +28,7 @@ Observed in the installed OpenSpec 2.4.1 and in this repository at commit `e8ecb
 - **Automa defines two decision points,** `approve-proposal` and `accept-change`. `automa decision request --point flow-check` is refused, so findings from a flow check cannot be put to a judge as their own request today.
 - **Automa's acceptance check rejects a trace written after acceptance.** `src/acceptance.ts` allows only decision files, review records, `openspec/specs/` and `openspec/changes/` to change after acceptance. The two records of the archive count as changed content.
 - **`automa init` in an existing project** installs `.automa/`, the schemas and `docs/README.md`. It creates no vision, goals or decision records, and the project has no specs.
-- **Automa's current use of the hooks.** [Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md) chose operations guidance and no lifecycle actions for now.
+- **Automa's current use of the hooks.** [Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](../../../../docs/decisions/045-attach-cliewen-steps-to-openspec-operations.md) chose operations guidance and no lifecycle actions for now.
 
 ## What Automa must be able to do
 
@@ -102,7 +102,7 @@ The tracked run has one record per OpenSpec hook; the direct run has one record.
 | Reason to plan | The proposal exists, and plan approval is bound to a digest of the plan's files (today). | Whether the plan serves the goal |
 | Plan to result | Tasks are done, and each acceptance criterion has evidence for the accepted revision (today, `automa check`). | Whether the tests examine the right behavior |
 | Result to integration | Acceptance is bound to the tree that lands (today, `automa decision check`). | Whether to accept |
-| Change to goal | Whether the reason links to a goal or decision. Not built: [Decision 044: Keep the vision and goals in known places](../../../docs/decisions/044-vision-and-goals-in-known-places.md) leaves specs and goals unlinked. | Whether the change belongs in the product |
+| Change to goal | Whether the reason links to a goal or decision. Not built: [Decision 044: Keep the vision and goals in known places](../../../../docs/decisions/044-vision-and-goals-in-known-places.md) leaves specs and goals unlinked. | Whether the change belongs in the product |
 
 The last row is the weakest part of the heart. A run can say why in its own words and still serve no goal, and nothing reports that today.
 
@@ -192,13 +192,13 @@ What stays uncertain:
 - **A record depends on the actor.** OpenSpec hands out the instruction and the actor runs it. Codex skipped one of five. The check reports the gap, so a skipped record is visible, but the trace is then incomplete and a judge decides what to do.
 - **A record written at the wrong moment.** The command notes what it sees when it runs. The check catches work that existed before implementation was recorded as started, and it cannot catch every late record.
 - **Work after the archive.** No hook follows `change.archive.completed`. Learning notes and other closure edits need their own run.
-- **The trace is unsigned.** Anyone who can write to the repository can write a record. The chain shows an edit to an earlier record and nothing more: the last record of a run, the single record of a direct run and records removed from the end are not protected. Signing and key custody, the open part of [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md), can be added to this model later without changing it.
+- **The trace is unsigned.** Anyone who can write to the repository can write a record. The chain shows an edit to an earlier record and nothing more: the last record of a run, the single record of a direct run and records removed from the end are not protected. Signing and key custody, the open part of [Decision 061: Verify that a flow was followed from signed step records](../../../../docs/decisions/061-verify-flows-from-signed-step-records.md), can be added to this model later without changing it.
 - **Paths, not content.** The check knows which paths a run saw, not what was in them. An actor can change a recorded file again after the record.
 - **Order inside one action.** See the Codex finding above.
 - **Squash and rebase merges were not tried.** The check compares a range and reads the trace files in it, so it should not depend on which commits survive, but that is not shown.
 - **Change to goal.** Nothing checks that a change serves a goal.
 - **Spec Kit was not examined.** The three things Automa needs from a change engine are listed; whether Spec Kit has hook points is unknown.
-- **OpenSpec may change the hooks.** They are part of OpenSpec 2.4.1; each new version is reviewed, as [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) requires.
+- **OpenSpec may change the hooks.** They are part of OpenSpec 2.4.1; each new version is reviewed, as [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](../../../../docs/decisions/058-keep-openspec-a-replaceable-change-engine.md) requires.
 
 ### What the answers change
 
@@ -208,16 +208,16 @@ Decision records:
 |---|---|
 | Decision 043: Let the judge choose the route without a record | Replaced: the direct route stays and leaves one record with its reason. |
 | Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance | Amended: lifecycle actions carry the trace. |
-| [Decision 048: Require OpenSpec 2 or newer](../../../docs/decisions/048-require-openspec-2.md) | Amended: lifecycle actions need OpenSpec 2.3, so the minimum rises from 2.0.0. |
-| [Decision 057: Make flows the backbone of Automa](../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) and Decision 058 | The amendments of December 20, 2026 that let Automa commands wrap OpenSpec-owned steps are not needed and can be withdrawn. |
-| [Decision 060: Stay ignorant of who does the work](../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) | Its amendment of December 20, 2026 lets Automa commands hand out step guidance with a receipt. OpenSpec hands out the instruction here, so it is not needed either. |
+| [Decision 048: Require OpenSpec 2 or newer](../../../../docs/decisions/048-require-openspec-2.md) | Amended: lifecycle actions need OpenSpec 2.3, so the minimum rises from 2.0.0. |
+| [Decision 057: Make flows the backbone of Automa](../../../../docs/decisions/057-flows-are-the-backbone-of-automa.md) and Decision 058 | The amendments of December 20, 2026 that let Automa commands wrap OpenSpec-owned steps are not needed and can be withdrawn. |
+| [Decision 060: Stay ignorant of who does the work](../../../../docs/decisions/060-stay-ignorant-of-who-does-the-work.md) | Its amendment of December 20, 2026 lets Automa commands hand out step guidance with a receipt. OpenSpec hands out the instruction here, so it is not needed either. |
 | Decision 061: Verify that a flow was followed from signed step records | Reworked: the trace model comes from here, and signing becomes a later layer over it. Commands do not own the transitions. |
-| [Decision 036: Present every decision point as an explicit decision request](../../../docs/decisions/036-explicit-decision-requests.md) | Extended with a decision point for flow findings. |
+| [Decision 036: Present every decision point as an explicit decision request](../../../../docs/decisions/036-explicit-decision-requests.md) | Extended with a decision point for flow findings. |
 | Decision 044: Keep the vision and goals in known places | Amended. It says the vision and goals stay optional, that installation creates neither, and that specs and goals are not linked. Adoption that drafts what is missing and a change that links to the goal it serves reverse those three points. |
 | Decision 046: Export accepted specs when a team leaves OpenSpec | Stands, as the owner confirmed. |
 | Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project | Stands. The flow check reports. |
 
-[The change engine plan](../../../docs/plans/change-engine.md):
+[The change engine plan](../../../../docs/plans/change-engine.md):
 
 - **Milestone 6.1** adds the direct route and adoption as flows.
 - **Milestone 6.2** becomes the rewrite of the decision records that the owner asked for, starting from the table above.

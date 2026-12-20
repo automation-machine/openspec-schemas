@@ -14,7 +14,7 @@ The same model covers the direct route with one record that holds the reason, so
 
 Owner decisions recorded with this investigation, all from December 20, 2026:
 
-- The vision in [docs/vision.md](../../../docs/vision.md) is confirmed: Automa runs development as flows, every run leaves a trace, and the heart is the check that the flow was run and the intent followed.
+- The vision in [docs/vision.md](../../../../docs/vision.md) is confirmed: Automa runs development as flows, every run leaves a trace, and the heart is the check that the flow was run and the intent followed.
 - Everything is tracked. The direct route stays and is recorded as a deliberate choice.
 - Automa covers the same work as spec-driven development and is the layer that makes it verifiable, not a spec-driven framework itself.
 - Automa supports new and existing projects, and in an existing project it establishes what is missing.
@@ -39,9 +39,9 @@ Two findings concern Automa as it is today. `automa decision check` rejects a co
 - The minimum OpenSpec version rises to 2.3, where lifecycle actions were introduced.
 - The first Delivery change lets the trace change after acceptance. The next ones add the record command, the lifecycle actions written by `init` and `update`, the direct record, `automa flow check` and the decision point for its findings.
 - Adoption becomes a flow that reports what an existing project lacks and drafts it for the owner to confirm.
-- [The change engine plan](../../../docs/plans/change-engine.md) is revised from the list in the investigation: milestone 6.2 becomes the rewrite of the decision records, and the key custody investigation waits until the unsigned trace is in the product.
+- [The change engine plan](../../../../docs/plans/change-engine.md) is revised from the list in the investigation: milestone 6.2 becomes the rewrite of the decision records, and the key custody investigation waits until the unsigned trace is in the product.
 - The prototype stays with this change as the worked example. It is not product code.
 
 ## Durable record
 
-[Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md) is proposed by the agent from this investigation; the owner accepts or changes it. The vision and the draft goal [A project can check that every change followed its flow](../../../docs/goals/every-change-follows-its-flow.md) carry the rest.
+[Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md) is proposed by the agent from this investigation; the owner accepts or changes it. The vision and the draft goal [A project can check that every change followed its flow](../../../../docs/goals/every-change-follows-its-flow.md) carry the rest.
