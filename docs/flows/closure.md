@@ -72,7 +72,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** The target is not accepted yet. Open: what the flow check means for a pull request that is changed while it waits for its merge.
+> **Draft.** The target shows the shape of the flow: its steps, its control points and where records are written. How the records and the flow check work underneath is not settled; milestone 6.3 of [the change engine plan](../plans/change-engine.md) designs it with a prototype, and the target is corrected from what that shows. Also open: what the flow check means for a pull request that is changed while it waits for its merge, and what a judge's request for changes means after the archive.
 
 The archive leaves a record at each of OpenSpec's two archive hooks ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). The first notes that the result was accepted and the tasks were done at that moment. The second notes what the archive changed, such as the accepted specs, and is the last record of the run. After it come only [bookkeeping](README.md#work-and-bookkeeping): the link repair inside the change's own folder, and fresh evidence. Lessons and plan updates are work, so they are written before acceptance, in apply, and not here.
 
@@ -163,22 +163,19 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## The flow check
 
-> **Draft.** Nothing of this exists today. Open: where a judge's waiver is kept, so that a later check, also in another clone, does not report the same findings again; and where the decision is kept when the work is not integrated and its branch is dropped.
+> **Draft.** Nothing of this exists today, and its design is the subject of milestone 6.3. What is written here is what the flows need from it.
 
 The flow check is a command that compares a range of commits with the records in it and with the repository ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). The command reports and blocks nothing. It runs in closure, where the flow then waits for a judge, and wherever the project chooses to run it, such as its own CI ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../decisions/047-report-and-guide-enforcement-is-the-projects.md)).
 
-It also finds a direct change that was integrated without a record, and it needs no stored state to do so. Every recorded commit carries its record, so the commits on the integration branch after the newest record are the ones without one. Any clone can work that out from the repository.
+When the check finds something in closure, a judge decides from a decision request with the findings as evidence ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)). The drawing offers two answers: waive, where the work stands and the judge's reason is recorded, and revert, where the work does not stay on the integration branch. A result that changed after it was accepted is not a finding for this judge: the judge who accepted is asked again ([asking again](README.md#asking-again)).
 
-When the check finds something in closure, a judge decides from a decision request with the findings as evidence ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)):
+Not settled, and not to be read from the drawing:
 
-| Answer | What happens |
-|---|---|
-| Waive | The work stands as it is, and the judge's reason is recorded with the findings. |
-| Revert | The work does not stay on the integration branch. Before integration that means it is not integrated, and the flow ends in `rejected`. After integration it means a commit that takes the work out, which is a direct run with its own record. |
-
-Repair is not offered in closure. A missing record of an earlier step cannot be written afterwards: a record written late would note that the work already existed.
-
-The check includes today's acceptance check. A result that changed after it was accepted is not a finding for this judge: the judge who accepted is asked again ([asking again](README.md#asking-again)).
+- how the check finds a change that was integrated without a record, in a way that works in every clone and whatever the order of integration;
+- whether a record notes the content of each path or only its name;
+- what revert covers when a finding concerns something other than the change being closed;
+- which reports are findings at all, for example a change created with OpenSpec's command alone;
+- where a waiver is kept, so that a later check does not report the same thing again.
 
 ## Cleaning up
 

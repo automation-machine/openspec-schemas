@@ -1,6 +1,6 @@
 # Investigation
 
-The flows of the OpenSpec layer and the change core are written under [docs/flows](../../../docs/flows/README.md): eight statecharts on four pages. This page says how they got there, how they were checked, what differs between today and the target, and what is still open.
+The flows of the OpenSpec layer and the change core are written under [docs/flows](../../../docs/flows/README.md): eight statecharts on four pages. This page says how they got there, how they were checked, what differs between today and the target, and why the targets stay drafts.
 
 ## Alternatives
 
@@ -66,53 +66,58 @@ Git does not record when a push happened, so the replay places integration last,
 
 **5. Simplicity.** The largest flow has eight steps: closure in the target. The tracked route has six today and in the target. The routes and closure end in `integrated` or `rejected`.
 
-**6. Reviews.** Two reviews in a clean context read the first version as a whole; the first found that its target contradicted Decisions 062 and 064 in closure. Five reviews by another model, one per flow, then asked what could be removed, and an Automa maintainer made seventeen choices from them. A final review of the whole asked what happens on a user's machine and when a step is entered a second time. It found three of those choices wrong, and the maintainer made four more to correct them.
+**6. Reviews.** Two reviews in a clean context read the first version as a whole; the first found that its target contradicted Decisions 062 and 064 in closure. Five reviews by another model, one per flow, then asked what could be removed, and an Automa maintainer made seventeen choices from them. A review of the whole asked what happens on a user's machine and when a step is entered a second time; it found three of those choices wrong, and the maintainer made four more to correct them. A last review found two of the four wrong as well. The section below draws the conclusion.
 
 ### The difference between today and the target
 
 | Flow | Step | What changes | Asked for by |
 |---|---|---|---|
-| Tracked | Create the change | Becomes a subflow: clean up finished work before OpenSpec creates the change, and a record right after | Decisions 056 and 062, with their amendments |
-| Tracked | Apply the change | Becomes a subflow with a record at each of OpenSpec's two apply hooks, and evidence after the second. Lessons and plan updates move here from closure. | Decision 062, with its amendment |
+| Tracked | Create the change | Becomes a subflow: clean up finished work before OpenSpec creates the change, and a record right after | Decisions 056 and 062 |
+| Tracked | Apply the change | Becomes a subflow with a record at each of OpenSpec's two apply hooks, and evidence after the second. Lessons and plan updates move here from closure. | Decision 062 |
 | Closure | Archive | A record before the archive and one after it | Decision 062 |
 | Closure | Flow check, decide on findings | Two new steps in place of the acceptance check, which becomes one of the flow check's cases | Decisions 062 and 064 |
 | Direct | Record | One new step: an Automa command writes the reason and the changed paths | Decision 062 |
-| All | A review before a judge is asked | One review in a clean context, in place of the review at closure | Decision 064, with its amendment |
-| All | Asking again | One rule, stated once | Decision 064, with its amendment |
+| All | A review before a judge is asked | One review in a clean context, in place of the review at closure | Decision 064 |
+| All | Asking again | One rule, stated once | Decision 064 |
 
 Outside the flows the product needs: the six lifecycle actions written by `init` and `update`, OpenSpec 2.3 as the minimum ([Decision 069: Supported Node and OpenSpec versions](../../../docs/decisions/069-supported-node-and-openspec-versions.md)), the record commands, the flow check with its decision point, a cleanup that finds every finished branch, and corrections to the installed guidance where it contradicts the acceptance check.
 
 ## Uncertainty and recommendation
 
-Recommended: accept the flows as the definition that milestones 6.3 and 6.4 build on, together with the amendments to Decisions 056, 062, 063 and 064 that record the choices made on the way.
+Recommended: accept today's flows, the OpenSpec page and the rules for writing a flow. Keep every target as a draft of the flow's shape, and design the mechanism underneath, the records and the flow check, in milestone 6.3 with a prototype.
 
-Of the ten questions the first version raised, an Automa maintainer answered nine on December 20, 2026:
+**Why the split.** Six reviews found faults, and after the first round every one of them was in the target. None was in today's flows, which replay against nineteen real changes. The faults were not about steps and arrows. They were about what a record holds, what counts as work and how a check finds what is missing. Those are design questions, and prose and diagrams did not settle them: of twenty-one choices an Automa maintainer made from the agent's recommendations on December 20, 2026, five were simplifications that did not hold against what OpenSpec and the acceptance check really do. The amendments to four decision records that the agent had drafted from those choices are withdrawn, and no decision record changes with this investigation.
 
-| Question | Answer |
-|---|---|
-| Closing edits and the last record | Lessons and plan updates are work and move to before acceptance. After the archive only bookkeeping remains, which needs no record. Decision 062 stands. |
-| A result that changed after the archive | The judge is asked again and closure waits where it is. |
-| A change that stops before its plan is approved | No exit. Removing an unapproved change is direct work with its record. |
-| Settings for the review and capture steps | One review before a judge is asked, on by default, in place of the review at closure. Writing down what was agreed is a rule the schemas carry. |
-| Reject and revert after the archive | One end, `rejected`. Revert means the work does not stay on the integration branch. In closure a judge waives or reverts; repair is not offered. |
-| The flow check on every direct change | It does not run on the direct route. It runs in closure and wherever the project chooses, and finds a direct change without a record from the repository alone. |
-| Discovery has no plan approval | Kept, and Decision 064 says so. |
-| Apply records that repeat | A record can repeat. The last record of a run explains all its work, so nothing depends on apply's records being complete. |
-| The decision artifact's own status | Folded into plan approval for Combined and into acceptance for Discovery. |
+**Choices that held through the reviews.** They shape the targets, and milestone 6.3 confirms them or says why not:
 
-Open:
+- One tracked route serves Delivery, Discovery and Combined. All three go through OpenSpec's apply, and a change without tasks has no plan approval.
+- When what a judge approved or accepted changes before it lands, the judge is asked again and the flow waits where it is.
+- One review in a clean context before a judge is asked takes the place of the review at closure.
+- The status of a change's decision artifact folds into plan approval for Combined and into acceptance for Discovery.
+- Choosing the route is the actor's assessment. The direct route is one record and no question to a judge.
+- Lessons and plan updates are work and belong before acceptance, not in closure.
+- Cleanup is not a step of closure, and Automa installs no Git hook for it.
+- OpenSpec has three states for a change and no enforced phases.
 
-1. **A pull request that waits.** Closure ends when the request is opened, and cleanup follows when the next change is created. What the flow check means for a request that is changed while it waits is not settled.
-2. **Where a waiver is kept,** so that a later flow check, also in another clone, does not report the same findings again, and where the decision is kept when work is not integrated and its branch is dropped.
-3. **A second record before the commit** on the direct route should replace the first; that is not decided.
-4. **The flow of the decision request** is not written. The review before a judge is asked belongs there.
-5. **A rejected change** stays in `openspec/changes/` today, and removing an approved change as direct work fails the acceptance check. What should happen to it is not decided.
+**Design questions for milestone 6.3.** Each came from a review, with a concrete case that broke the simple answer.
 
-What stays uncertain beyond the questions:
+| # | Question | The case that broke the simple answer |
+|---|---|---|
+| 1 | How does the check find work that was integrated without a record? | Two developers: one pushes a commit without a record, the other then integrates a recorded change. "Everything after the newest record" no longer finds the first. |
+| 2 | Does a record note content or only path names? | An edit to a path after its record, before the commit, is invisible when only names are noted. |
+| 3 | What is work and what is bookkeeping, as one list for both checks? | If a change's own folder is bookkeeping, its spec changes can be edited after acceptance and the archive merges them unseen. |
+| 4 | What does a judge's request for changes mean after the archive? | The integration branch moves, the judge is asked again and asks for changes: the archived change can neither be integrated nor applied again. |
+| 5 | What carries the direct route's record to the actor? | Nothing that installs with Automa reaches the actor before a change exists. |
+| 6 | What does revert cover? | A finding about another run, or one stray file, should not reject the whole change being closed. |
+| 7 | Which reports are findings? | A change created with `openspec new change` alone has no first record, every time. |
+| 8 | Where is a waiver kept? | A later check, also in another clone, reports the same thing again. |
+| 9 | What starts the range in an existing project? | On first use the whole history before Automa has no records. |
 
-- **The replays show order, not content.** Whether a record is true is the flow check's job.
-- **Only what leaves a trace is checked.** Creating a change, the planning artifacts, the closing edits and evidence leave nothing a replay can see today.
-- **Only OpenSpec's skills hand out hooks.** A change created or archived with OpenSpec's commands alone gets no records, and neither does a failed instructions lookup or a declined action. The flow check then reports missing records, and a judge has to waive them.
-- **Folding the decision artifact's status into the control points** changes what the Combined schema does today, and should be looked at again when the flow of the decision request is written.
+Also open, outside the mechanism: a pull request that is changed while it waits for its merge; what happens to a rejected change, which stays in `openspec/changes/` today; cleanup when a change is created, which needs a way to find every finished branch; and the flow of the decision request, where the review before a judge is asked belongs.
+
+What stays uncertain in what is accepted:
+
+- **The replays show order, not content.**
+- **Only what leaves a trace is checked.** Creating a change, the planning artifacts and evidence leave nothing a replay can see today.
 - **`reject`, `revise`, `request-changes` and the pull-request branch** do not occur in this repository's history and were not replayed.
 - **The four remaining groups of milestone 6.1** are not written: the decision request lifecycle, verification and acceptance IDs, installation, and the maintainer workflows.

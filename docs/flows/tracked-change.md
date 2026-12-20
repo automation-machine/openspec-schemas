@@ -103,7 +103,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** The target is not accepted yet. It follows the choices an Automa maintainer made on December 20, 2026 while the flows were reviewed one at a time; the amendments to Decisions 056, 062, 063 and 064 record them.
+> **Draft.** The target shows the shape of the flow: its steps, its control points and where records are written. How the records and the flow check work underneath is not settled; milestone 6.3 of [the change engine plan](../plans/change-engine.md) designs it with a prototype, and the target is corrected from what that shows.
 
 The route keeps its steps. Creating the change and applying it each become a subflow, OpenSpec's own operation with an Automa step at each of its two hooks ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). [Closure](closure.md) does the same for the archive.
 

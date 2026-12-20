@@ -64,9 +64,3 @@ This record supersedes:
 The rule that acceptance IDs are allocated when specs are written moves to the record on acceptance IDs in batch 2. Until then that sentence of Decision 042 still applies.
 
 Not carried over from Decision 023: keeping future work in one planning authority, which [Decision 040: Keep plans in the repository and collect ideas in one inbox](040-plans-in-repository-and-one-inbox.md) covers, and maintaining documentation around archive, which [Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md) covers.
-
-## Amendment: OpenSpec has states, not phases (December 20, 2026)
-
-<!-- Proposed by the agent from the investigation establish-the-change-flows, from choices an Automa maintainer made on December 20, 2026 while the flows were reviewed. An Automa maintainer accepts or changes it. -->
-
-This record says that OpenSpec's lifecycle governs a tracked change as six phases: explore, propose, apply, verify, sync and archive. OpenSpec does not lock its workflows into phases. A change is absent, active or archived, and OpenSpec's workflows create it, work on it and archive it; sync is one of the workflows on an active change, not a phase ([OpenSpec: the change and its hook points](../flows/openspec.md)). Automa still adds, replaces and reorders none of OpenSpec's workflows. The table of hook points gains one row: at `change.create.before` Automa cleans up finished work. Only OpenSpec's skills hand out lifecycle hooks; a change created or archived with OpenSpec's commands alone gets no records.

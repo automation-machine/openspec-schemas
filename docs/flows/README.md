@@ -5,7 +5,7 @@ type: index
 
 Automa is built around its flows ([Flows: the backbone of Automa](../architecture/flows.md)). Each page here defines one or more flows as a statechart in XState's machine format, written as YAML in a block marked `yaml flow`, with a Mermaid diagram generated from it. The diagram is never edited by hand. [The glossary](../glossary.md) defines the words.
 
-A page shows a flow as it works **today** and, where it will change, its **target**. The target holds only steps that a decision already asks for.
+A page shows a flow as it works **today** and, where it will change, its **target**. Today's flows are checked against the product and against this repository's history, and are accepted. Every target is a draft: it shows the shape of the flow, and the mechanism underneath, the records and the flow check, is designed with a prototype in milestone 6.3 of [the change engine plan](../plans/change-engine.md).
 
 | Page | Flows | Who owns it |
 |---|---|---|
@@ -50,22 +50,24 @@ These rules come from writing and reviewing the first flows.
 
 ## Work and bookkeeping
 
-A record explains the work of a run: code, tests, specs, documentation and the project's configuration. The last record of a run notes every path that differs from the integration branch, so it also explains work done earlier in the run, whichever step did it. What matters is that no work follows the last record.
+> **Draft.** Where the line goes is one of the design questions of milestone 6.3.
 
-Automa's own bookkeeping about the run is not work: decision files, review records, the trace, and the run's own change folder under `openspec/changes/`. Bookkeeping may be written at any step, also after the last record, and the flow check does not ask a record to explain it. The acceptance check already works this way.
+A record explains the work of a run: code, tests, specs, documentation and the project's configuration. Automa's own bookkeeping about the run is not work: decision files, review records and the trace. Bookkeeping may be written at any step, and no record has to explain it.
+
+Two things are not settled. A change's own folder under `openspec/changes/` may change after acceptance today, and treating all of it as bookkeeping would let spec changes be edited after a judge accepted them. And the acceptance check and the flow check need one shared list of what counts as work.
 
 ## Asking again
 
 One rule holds for every flow and is not drawn in any diagram: when what a judge approved or accepted changes before it lands, the judge is asked again, and the flow waits where it is.
 
 - If the judge approves or accepts again, the flow goes on from where it waited.
-- If the judge asks for changes or rejects, the flow goes where that answer leads from the control point. After the archive there is no step to return to: a requested change is then new work, with a run of its own.
+- If the judge asks for changes or rejects, the flow goes where that answer leads from the control point. What that means after the archive, where no step is left to return to, is a design question of milestone 6.3.
 
 Drawing this in each flow took a way back from every later step to the control point. The rule replaces those arrows.
 
 ## A review before a judge is asked
 
-> **Draft.** Target; today the review is part of closure and is done by the same actor.
+> **Draft.** Target; today the review is part of closure and is done by the same actor. It belongs to the flow of the decision request, which is not written yet.
 
 Before a judge is asked, the request and what it covers are reviewed in a clean context: a fresh context that sees only the repository and the draft of the request. The actor opens it with the agent host's own means, such as a subagent or a new session. What the review found goes into a review record, and the request names it, so the judge sees it. If the host offers no clean context, the request says so and the flow goes on. Findings are fixed where the work was done, in planning or in apply, before the judge is asked.
 

@@ -58,16 +58,3 @@ This record supersedes:
 - [Decision 036: Present every decision point as an explicit decision request](036-explicit-decision-requests.md). Its `auto` policy for choosing the direct route is not carried over.
 
 It carries two choices from records that other new records replace: that judge steps sit at phase boundaries, from Decision 042, and what an agreement authorizes, from [Decision 015: Keep combined investigation and delivery behind explicit agreement](015-combined-workflow-and-approval-boundaries.md). Decision 015 said that agreement to implement authorizes neither archive, push nor a pull request, and that still holds for plan approval. This record changes one point and replaces Decision 015's sentence on it: acceptance of the result now authorizes the archive and the integration together, by push or by pull request as the project's `acceptance.integration` setting says. This is how the installed closure guidance already works. Decision 015 itself stays accepted until its own rewrite in batch 3.
-
-## Amendment: what the flows settled (December 20, 2026)
-
-<!-- Proposed by the agent from the investigation establish-the-change-flows, from choices an Automa maintainer made on December 20, 2026 while the flows were reviewed. An Automa maintainer accepts or changes it. -->
-
-Writing the flows under [docs/flows](../flows/README.md) settled six points of this record.
-
-- **A change without tasks has no plan approval.** For a schema that tracks no tasks, such as Discovery, the planning artifacts are the result, and the judge sees them at acceptance.
-- **Asking again.** When what a judge approved or accepted changes before it lands, the judge is asked again and the flow waits where it is. After the archive a requested change is new work, with a run of its own.
-- **One review before a judge is asked.** The request and what it covers are reviewed in a clean context, a fresh context that sees only the repository and the draft of the request. Its result is a review record that the request names. If the agent host offers no clean context, the request says so and the flow goes on. This replaces the review at closure, and `features.review` turns it off.
-- **The status of a change's decision artifact is not a decision of its own.** In a Combined change plan approval binds `decision.md`, and in a Discovery change acceptance does. The Combined schema no longer stops while that file says `proposed`.
-- **Choosing the route is the actor's assessment.** The record of the direct route states the reason, so a judge can see afterwards that the route was chosen deliberately.
-- **Flow findings in closure are waived or reverted.** Repair is not offered there, because a missing record of an earlier step cannot be written afterwards. Revert means the work does not stay on the integration branch: before integration it is not integrated and the flow ends as rejected; after integration a commit takes it out, as a direct run with its own record.
