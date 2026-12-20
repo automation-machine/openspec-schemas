@@ -6,7 +6,7 @@ Automa runs software development as flows. A flow defines the steps of a piece o
 
 That check is the heart of Automa: was the flow run, and was our intent followed? A reviewer can see what changed, what supports each claim and what remains uncertain.
 
-Automa supports spec-driven development on top of tools such as [OpenSpec](https://openspec.dev/), which is the change engine it uses today, and it should work with others such as Spec Kit. It is more than a spec-driven workflow: the flows, the traces and the evidence are Automa's own.
+Automa supports spec-driven development on top of tools such as [OpenSpec](https://openspec.dev/), which is the change engine it uses today, and it should work with others such as Spec Kit. Automa covers the same work as spec-driven development, from intent to an accepted and integrated change. It is not a spec-driven framework itself: it is the layer that makes that work verifiable, and the flows, the traces and the evidence are Automa's own.
 
 The long-term goal is a software factory in which agents carry out the whole development phase, ending in a dark factory that runs without people in the loop.
 
@@ -16,9 +16,9 @@ The long-term goal is a software factory in which agents carry out the whole dev
 - **Everything is tracked.** A project can see why a change happened and how. The direct route stays for small work, and it is tracked too, so the record shows that taking it was a deliberate choice. The trace links goals and decisions to specs, implementation and evidence.
 - **Code is generated from evidence.** What must be shown is agreed before the code is written, and the evidence decides whether the code is accepted.
 - **A judge is a person or an agent.** The project decides who may judge at each control point.
-- **A developer is a person or an agent.** Automa treats them alike.
+- **A developer is a person or an agent.** Automa treats them alike. It does not depend on one agent harness, such as Claude Code, Copilot CLI, Codex CLI, Cursor or OpenCode, and supports most of them. It expects agents to run on reasoning ("thinking") models.
 - **It fits a solo developer and a team.** The same flows serve one person and many.
-- **It fits a new project and an existing one.** Adopting Automa is easy in both.
+- **It fits a new project and an existing one.** Adopting Automa is easy in both. In an existing project, Automa establishes what is missing, such as the documentation folder, the vision and the goals.
 - **The change engine can be replaced.** A project can swap the spec-driven framework under Automa for another without changing its durable documentation. Durable documentation stays in the project's documentation folder, `docs/` by default.
 
 ## Whom it serves
@@ -59,7 +59,6 @@ In a software factory, Automa provides the development workflow, checks and deci
 
 - As a repository grows, how can agents find enough context to avoid missing an important dependency?
 - How can a project assess whether an automated reviewer is sufficiently independent of the agent that produced the work?
-- Is Automa's scope spec-driven development alone, or wider?
 - What exactly does a trace record for the direct route and for the tracked route, and what does the check compare it with?
 - What does Automa need from a change engine, so that Spec Kit or another tool can take OpenSpec's place?
 - How much effort does it take to keep the record accurate for a solo developer and for a factory making many changes at once?

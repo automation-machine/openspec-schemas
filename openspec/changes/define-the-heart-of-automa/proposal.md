@@ -19,7 +19,9 @@ The owner added four points the same day:
 - A project can replace the spec-driven framework under Automa without changing its durable documentation, which stays in the project's documentation folder (`docsRoot`, `docs/` by default).
 - The owner wants a proof of concept that Automa can work with traceable flows inside OpenSpec on OpenSpec's terms. If it cannot, the project considers not using OpenSpec.
 
-The owner is unsure whether Automa's scope is spec-driven development alone, and expects to rewrite the decision records, many of which date from the predecessor, once the heart is defined.
+The owner also stated that Automa must not depend on one agent harness, such as Claude Code, Copilot CLI, Codex CLI, Cursor or OpenCode, and should support most of them, and that the models agents run on should be reasoning ("thinking") models. The owner asked whether accepted specs should live under `<docsRoot>/specs` instead of `openspec/specs/` while OpenSpec is used.
+
+The owner agreed that Automa's scope is the same work as spec-driven development, from intent to an accepted and integrated change, and that Automa is the layer that makes it verifiable, not a spec-driven framework itself. The owner is The owner expects to rewrite the decision records, many of which date from the predecessor, once the heart is defined.
 
 Until the heart is defined, later work is built on a moving base: the plan's remaining milestones, the review of every decision record, and the guide and site.
 
@@ -55,14 +57,14 @@ The investigation supports a decision when all of these hold:
 5. The same model covers a person, an agent and a factory, and a solo developer and a team, without a rule for any one of them.
 6. The direct route is tracked as a deliberate choice, and the investigation says what replaces [Decision 043: Let the judge choose the route without a record](../../../docs/decisions/043-the-judge-chooses-the-route.md).
 
-The proof of concept shows that Automa works inside OpenSpec on OpenSpec's terms when all of these hold. They are proposed by the agent and fixed with the owner before any run:
+The proof of concept shows that Automa works inside OpenSpec on OpenSpec's terms when all of these hold. The owner fixed them on December 20, 2026, with the additions marked below, and set a budget of about 15 dollars for agent runs:
 
 7. **A tracked change leaves a complete trace.** A change that is proposed, applied and archived with OpenSpec's own workflows leaves a trace that the check accepts, and no OpenSpec command is replaced.
 8. **A direct change leaves a record of the choice.** The check accepts it and can show why the change happened.
-9. **Gaps are reported.** An archive without acceptance, a skipped step and a commit that belongs to no run are each reported by the check.
+9. **Gaps are reported.** An archive without acceptance, a skipped step and a commit that belongs to no run are each reported by the check. Added by the owner: the report reaches a judge as structured input, because a judge always decides from a decision request.
 10. **The result does not depend on the actor.** A scripted run that plays a person and a run by at least one agent host give the same results.
-11. **The attachment is listed.** Every place where Automa attaches to OpenSpec is a hook point, or the investigation names the exception and what it costs. A trace that needs OpenSpec's commands wrapped or replaced counts against staying on OpenSpec.
-12. **Adoption is easy.** The fixture starts as an existing project with code and no specs, and the first tracked change needs no preparation beyond `automa init`.
+11. **The attachment is listed.** Every place where Automa attaches to OpenSpec is a hook point, or the investigation names the exception and what it costs. A trace that needs OpenSpec's commands wrapped or replaced counts against staying on OpenSpec. The owner decides whether to stay on OpenSpec from this result.
+12. **Adoption is easy.** The fixture starts as an existing project with code and no specs, and the first tracked change needs no preparation beyond `automa init`. Added by the owner: in an existing project Automa establishes everything that is missing for the project to be Automa compliant, such as the documentation folder, the vision and the goals.
 
 Limits, proposed by the agent for the owner to adjust: results 1 to 5 are analysis and a worked example; the proof of concept is a throwaway prototype with scripted runs and a few agent runs, within a budget the owner sets; one review by an agent in a clean context before the owner judges; and the investigation stops and asks the owner whenever an answer would state or change the vision.
 
