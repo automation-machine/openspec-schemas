@@ -1,0 +1,42 @@
+version: 1
+id: define-the-heart-of-automa-accept-change
+point: accept-change
+title: Accept the result of "Define the heart of Automa"
+question: Accept this investigation and its recommendation to stay on OpenSpec and build the trace and the flow check on its lifecycle hooks?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main and pushes. You stay on OpenSpec. Decision 062 and the fourth goal stay proposed until you accept them; the next changes build the trace and revise the plan.
+  - id: request-changes
+    effect: The agent revises the investigation as you direct and asks again.
+  - id: reject
+    effect: The investigation stays open; the agent asks how to close the change.
+evidence:
+  - A throwaway prototype records one step per OpenSpec lifecycle hook through an Automa command that notes what the repository shows, records a direct change with its reason, and checks a range of commits against the records and the repository. No OpenSpec command is wrapped or replaced.
+  - "Twelve scripted runs behave as reported: the followed tracked run and the direct run pass; an archive without acceptance, skipped steps, a commit with no run, a file outside a run, a full bypass, an edited record, an old change touched to cover new work, work before plan approval and a hand-edited decision are each reported."
+  - "Agent runs: Claude Code and OpenCode wrote all five records and Codex CLI four, with no prompt mentioning the trace. Claude Code's run passes the check at the archive commit; the Codex CLI and OpenCode runs landed with findings the check reports. Reported cost 2.62 dollars of 15."
+  - Of the twelve criteria, eight are met and four are met in part (5, 7, 10 and 12).
+  - "An independent clean-context review asked for changes: two false passes in the check, three overstated criteria and eight nonblocking points. All were fixed in the last commit; openspec validate passes and automa docs check has no findings on the changed files."
+risks:
+  - The fixes after the review were not reviewed again; the project's review budget is one round.
+  - A record depends on the actor following OpenSpec's instruction at the right moment; the trace is unsigned; the check compares paths, not content; work after the archive has no hook; each agent host ran once.
+  - Automa today rejects a correctly followed flow once the trace is written after acceptance, and has no decision point for flow findings. Both are product changes that follow.
+  - Decision 062 and the goal 'A project can check that every change followed its flow' are proposed by the agent and are not accepted by this change.
+recommendation:
+  option: accept
+  reason: The proof of concept answers the owner's question with evidence and states its limits, and the remaining work is building, not investigating.
+subject:
+  change: define-the-heart-of-automa
+  base: 797f71fcdaf94c4b36825f57e8774fcdf2ed51df
+  candidate: a0a64e22d00ddef5343fb319694cdba95e6cf3fb
+  tree: cd733f05decacfda286ac60776e1fb770e3dd973de7beac8619ed8724141a09e
+requested:
+  by: claude-code
+  at: "2026-12-20T16:10:06.983Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, jeg accepterer
+  reason: The owner accepted the investigation and its recommendation to stay on OpenSpec and build the trace and the flow check on its lifecycle hooks.
+  at: "2026-12-20T16:21:21.893Z"
+  request: sha256:95b54a2a6a4ef3c806c8c24a9e0200c41c52d258bac2effb70bf297c81ecbe29
