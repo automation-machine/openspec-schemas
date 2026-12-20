@@ -31,3 +31,9 @@ The agent's handoff names each record it wrote or updated, with its status and p
 - A change's `design.md` links to records instead of holding product decisions alone.
 - A conversation that leads to no change needs no record. It may at most leave an idea or a to-do in the project's inbox for later.
 - New projects get `learnings.enabled: true`, and `update` sets it in existing projects.
+
+## Amendment: the judge accepts (December 20, 2026)
+
+<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+
+Where this record says a decision is `accepted` when the user states, chooses or confirms it, read the judge of the decision ([Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md)). In a project with one developer that is the user; in a factory it may be a judge agent. The rest of this record stands.

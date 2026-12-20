@@ -34,3 +34,9 @@ The owner approved [the implementation proposal](../../openspec/changes/archive/
 ## Implementation checkpoint
 
 Shared guidance, installer ownership, and guide examples are implemented in development source, with 97 passing package tests and native instruction checks on OpenSpec 1.15.0 and 1.17.0. [The prototype review](../testing/prototype-experiments-001.md) records one fresh three-case agent trial, eight passing independent checks, and the unobserved branches. The owner accepted the implementation and documented limits on November 10, 2026, and authorized archive. Native archive synchronized all six requirements into the [permanent prototype specification](../../openspec/specs/prototype-experiments/spec.md). This functionality has not been published in a package release.
+
+## Amendment: the judge decides (December 20, 2026)
+
+<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+
+Where this record says that the user decides whether to prototype, and that the agent obtains user agreement, read the judge: deciding is the judge's part, whoever the judge is ([Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md)). The user is the developer who works with Automa, and is often the same person. The rest of this record stands.

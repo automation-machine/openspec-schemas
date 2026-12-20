@@ -24,3 +24,9 @@ Amended on December 12, 2026 by the owner: a plan change is not a decision reque
 The owner confirmed this on December 11, 2026. One inbox avoids three lists that each go stale.
 
 This narrows Decision 023's planning choice to in-repository plans and extends [Decision 020: Add optional project learnings](020-optional-learnings-and-humanizer.md) with capture and promotion. Neither is superseded.
+
+## Amendment: a plan edit is a direct run (December 20, 2026)
+
+<!-- Proposed by the agent in batch 1 of the rewrite of the decision records for Automa. An Automa maintainer accepts or changes it. -->
+
+This record says the judge changes a plan directly, that Git history records the change, and that, as in Decision 043, the judge's choice needs no record of its own. Decision 043 is superseded by [Decision 062: Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md). A plan edit is still not a decision request, and it is a direct run like any other: it leaves one record with its reason. The rest of this record stands.
