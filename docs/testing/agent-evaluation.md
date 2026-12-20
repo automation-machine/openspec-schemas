@@ -3,7 +3,7 @@ type: guide
 ---
 # Evaluate workflows with proportionate agent trials
 
-Every shipped schema needs deterministic regression coverage. [Decision 022: Use targeted agent trials for major changes and each release](../decisions/022-proportionate-agent-validation.md) replaces the mandatory profile matrix and repetition quota with targeted major-change trials and at least one fresh, representative reviewed success per release cycle. [agent-evaluation.yaml](agent-evaluation.yaml) lists the profiles, scenarios, source files, and observed reports. Use the [CLI trial guide](cli-evaluation.md) to run the pinned profiles and capture raw traces. Plan validation alone does not establish that a combination passed.
+Every shipped schema needs deterministic regression coverage. This page holds the rules for validating Automa. They were decision records until December 20, 2026, when an Automa maintainer decided that they are a plan for this repository and not decisions about the product: [Decision 009](../decisions/009-agent-evaluation-profiles-and-initial-provider.md), [Decision 018](../decisions/018-agent-guide-walkthroughs.md), [Decision 022](../decisions/022-proportionate-agent-validation.md) and [Decision 041](../decisions/041-change-scoped-agent-trials.md) keep their history. [agent-evaluation.yaml](agent-evaluation.yaml) lists the profiles, scenarios, source files, and observed reports. Use the [CLI trial guide](cli-evaluation.md) to run the pinned profiles and capture raw traces. Plan validation alone does not establish that a combination passed.
 
 [Decision 019: Use spec-driven development with evidence-first verification](../decisions/019-evidence-first-verification.md) retires strict TDD as a product and release requirement. The coverage below describes the existing implementation and historical trials. The delivery scenario is now csv-bom-evidence-first; its prompt, rubric, and baseline use the replacement instructions. The release-cycle minimum and input reuse follow Decision 022. Preserve original outcomes; validate the replacement workflow and retain relevant instruction, writing, test-quality, and evidence findings.
 
@@ -71,12 +71,15 @@ Choose models already available to maintainers, then compare changes against tha
 
 ## When to run trials
 
+- Deterministic tests of the CLI and its JSON output run on every commit and are the basis for trust. Agent evaluations are kept separate from them.
+- Agent trials run the scenarios affected by changed skill text, schema instructions or flows. A code change that leaves agent-facing text unchanged needs no agent trial. An Automa maintainer may ask for a full run at any time, for example before a minor release.
 - Before the next release, follow the owner-approved [three-agent compatibility checkpoint](../decisions/022-proportionate-agent-validation.md#next-release-three-agent-compatibility-check): one representative fresh trial each with Codex CLI, Claude Code, and OpenCode after features and the guide stabilize, covering installation/update and a relevant workflow. This is a bounded next-release check; review every outcome and rerun only for failures or substantial subsequent changes.
 - For major workflow, approval, evidence-contract, or user-journey changes, run a targeted fresh trial of the affected behavior with one suitable pinned profile.
 - Use deterministic tests, executable examples, links, and browser checks for small fixes and wording/guidance refinements. Record input impact rather than automatically rerunning agents.
 - Each release cycle needs at least one fresh, representative, independently reviewed successful native-agent trial. Retain its exact inputs and limits; documented reuse can cover later minor changes.
 - Additional profiles, scenarios, or repetitions answer specific unresolved questions. The manifest is a catalog, not a mandatory full matrix or authorization to run it.
-- Retain every attempt and its original outcome. Guide journeys follow the same major-change and release-cycle rule, without a separate three-profile quota.
+- Retain every attempt and its original outcome. A failed result does not become a pass because a quota was removed, and authorization to run a trial never authorizes archive or publication.
+- Guide journeys follow the same major-change and release-cycle rule, without a separate three-profile quota. A guide trial starts a fresh session with the user-facing material only, executes the guide before it reviews it, and is checked independently afterwards ([the first-use guide exercise](guide-walkthrough/README.md)).
 
 This keeps the main schema/profile comparison small. Extra model or effort experiments are optional and should answer a specific question.
 

@@ -40,6 +40,10 @@ The test command runs at most two test files concurrently. Several files install
 
 Windows CI places fixtures and the npm cache under the runner-owned temporary directory and logs the selected paths, Node version and available parallelism. Package jobs have a 30-minute outer limit. These are maintainer test settings, separate from an adopting project's configuration.
 
+## Publishing rules
+
+User documentation is part of finishing a feature and of accepting a release. Each explanation has one authoritative Markdown source, which the site reuses, and existing document addresses are kept. The site uses VitePress with local search and a light and dark appearance, and the example replay and site checks are part of the build. The organization site repository hosts the pages, while the authored documentation and the deployment stay in this repository; no long-lived cross-repository token is used, and old guide links keep working through redirects. These rules were [Decision 010](../decisions/010-publish-user-documentation-early.md) and [Decision 027](../decisions/027-organization-guide-address.md) until December 20, 2026; the addresses themselves are in [Decision 049: Rename Cliewen to Automa](../decisions/049-rename-to-automa.md).
+
 ## Organization hosting
 
 The short introduction lives at `https://automation-machine.dev/` and the guide at `/guide/`. Edit the introduction in `site/organization/index.html` and documentation in its existing source paths. The separate [`automation-machine/automation-machine.github.io`](https://github.com/automation-machine/automation-machine.github.io) repository contains only the deployment caller and maintainer instructions. Its Pages setting serves the custom domain `automation-machine.dev`.
