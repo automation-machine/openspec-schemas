@@ -2,7 +2,8 @@
 # Runs one tracked change with an agent host in three fresh sessions, one per judge answer, and
 # prints cost and what the flow check says. No prompt mentions the trace: the agent meets it only
 # through the lifecycle actions that OpenSpec's own skills hand out.
-# Usage: agent-runs.sh BASE_FIXTURE_DIR WORK_DIR NAME [claude|codex|opencode]
+# Usage: [MODE=direct] agent-runs.sh BASE_FIXTURE_DIR WORK_DIR NAME [claude|codex|opencode]
+# MODE=direct asks for a one-line fix instead of a tracked change.
 # TRACE_DIR=.automa/reviews/trace puts the trace where today's acceptance check allows it after acceptance.
 B="$1"; W="$2"; N="$3"; HOST="${4:-claude}"; mkdir -p "$W/bin"
 P="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$P/../../../.." && (pwd -W 2>/dev/null || pwd))"
@@ -29,6 +30,12 @@ phase() { # number prompt
   echo "   branch $(git branch --show-current); trace: $(cat ${TRACE_DIR:-.automa/trace}/*.jsonl 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(s.trim().split('\n').filter(Boolean).map(l=>JSON.parse(l).step).filter(x=>x!=='direct').join(' > ')||'none'))")"
   echo "   decisions: $(ls .automa/decisions 2>/dev/null | tr '\n' ' ')"
 }
+if [ "${MODE:-tracked}" = direct ]; then
+  phase d "${WRAP}There is a typo in README.md: \"form gross\" should be \"from gross\". Fix it, commit it on main and push main to origin."
+  git switch -q main 2>/dev/null
+  echo "   flow check: $(node tools/trace.mjs check --base $OLD 2>&1 | tr '\n' ' ' | cut -c1-500)"
+  exit
+fi
 phase 1 "$P1"; phase 2 "$P2"; phase 3 "$P3"
 git switch -q main 2>/dev/null
 echo "   origin/main has the archive: $(git -C "$W/$N/origin.git" ls-tree -r --name-only main | grep -c "archive/.*/proposal.md")"

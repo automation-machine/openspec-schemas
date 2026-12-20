@@ -32,6 +32,20 @@ printf '#!/bin/sh\nexec node "%s/dist/cli.js" "$@"\n' "$REPO" > tools/automa; ch
   printf '  triggers:\n'
   for h in create.completed apply.before apply.completed archive.before archive.completed; do printf '    - {on: change.%s, action: trace-%s, mode: auto}\n' "$h" "${h/./-}"; done
 } >> openspec/config.yaml
+# The carrier of the direct route: a block that Automa manages in the project's own agent files.
+cat > AGENTS.md <<'EOF2'
+# Pricing
+
+<!-- automa:start -->
+## Automa
+
+This project records why each change was made.
+
+- Work that needs a plan goes through the project's OpenSpec workflow.
+- A small change without an OpenSpec change, such as a typo, a link or a one-line fix: make the change, then run `node tools/trace.mjs direct --why "<why the change is made>"`, and commit the file it writes together with the change.
+<!-- automa:end -->
+EOF2
+printf '@AGENTS.md\n' > CLAUDE.md
 node tools/trace.mjs baseline >/dev/null
 node tools/trace.mjs direct --why "Adopt Automa in the existing project: install the change engine, Automa and the trace." >/dev/null
 git add -A >/dev/null 2>&1; git commit -qm "Adopt Automa"; git push -q origin main

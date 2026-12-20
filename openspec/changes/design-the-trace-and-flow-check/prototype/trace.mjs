@@ -13,6 +13,9 @@
 //   check [--base REV] [--json] [--request FILE]     the range base..HEAD (default base: origin/main)
 //   compliance [--json]                              what an existing project lacks
 //   baseline                                         mark the commit before Automa was adopted
+//   direct --commit REV --why TEXT                   record a direct change after the fact
+//   waive --decision ID --why TEXT                   record that a judge lets the findings stand
+//   revert --decision ID --why TEXT                  take out what the findings name, and nothing else
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, appendFileSync} from 'node:fs';
@@ -65,24 +68,30 @@ const base = () => flags.base && flags.base !== true ? flags.base : (tryGit('mer
 const outside = path => !path.startsWith(`${TRACE}/`);
 // One classification, used by the record and by the check. Work is what the project owns. The rest is
 // the trace, Automa's bookkeeping, files Automa installed (named in its manifest) and change folders.
-const managed = () => { try { return new Set([...Object.keys(JSON.parse(readFileSync('.automa/manifest.json', 'utf8')).files ?? {}), '.automa/manifest.json']); } catch { return new Set(); } };
+// A file Automa installed is managed only while its content is what the manifest says; edited by hand it is work.
+const managed = () => { try { return JSON.parse(readFileSync('.automa/manifest.json', 'utf8')).files ?? {}; } catch { return {}; } };
 let managedFiles;
 function kind(path) {
   if (path.startsWith(`${TRACE}/`)) return 'trace';
   if (path.startsWith('.automa/decisions/') || path.startsWith('.automa/reviews/')) return 'bookkeeping';
-  if ((managedFiles ??= managed()).has(path)) return 'managed';
+  if (path === '.automa/manifest.json') return 'managed';
+  const digest = (managedFiles ??= managed())[path];
+  if (digest && (!existsSync(path) || createHash('sha256').update(readFileSync(path)).digest('hex') === digest)) return 'managed';
   if (path.startsWith('openspec/changes/')) return 'change';
   return 'work';
 }
 const isWork = path => kind(path) === 'work';
 const blob = path => existsSync(path) ? git('hash-object', '--', path) : null;
+const at = (commit, path) => tryGit('rev-parse', '--verify', '--quiet', `${commit}:${path}`) || null;
 
 // What the command sees, never what the actor says: committed changes since the integration branch plus the working tree.
 function observe(change) {
-  const committed = lines(tryGit('diff', '--name-only', `${base()}..HEAD`));
+  const committed = lines(tryGit('diff', '--name-only', '--no-renames', `${base()}..HEAD`));
   const working = lines(tryGit('status', '--porcelain', '--untracked-files=all')).map(line => unquote(line.slice(line.indexOf(' ', 1) + 1).split(' -> ').pop().trim()));
   // For each work path that differs from the integration branch: the content it has right now, or null when it is gone.
-  const observed = {head: tryGit('rev-parse', 'HEAD'), base: base(), paths: Object.fromEntries([...new Set([...committed, ...working])].filter(isWork).sort().map(path => [path, blob(path)]))};
+  // `from` is what the path held on the integration branch, so the check can tell what this run built on.
+  const changed = [...new Set([...committed, ...working])].filter(isWork).sort();
+  const observed = {head: tryGit('rev-parse', 'HEAD'), base: base(), paths: Object.fromEntries(changed.map(path => [path, blob(path)])), from: Object.fromEntries(changed.map(path => [path, at(base(), path)]))};
   if (!change) return observed;
   const folder = changeFolder(change);
   const files = folder.path ? walk(folder.path) : [];
@@ -112,13 +121,23 @@ function append(run, record) {
 function record() {
   const {change, step} = flags;
   if (!change || change === true || !HOOKS.includes(step)) throw new Error(`Usage: record --change NAME --step ${HOOKS.join('|')}`);
-  const written = append(change, {route: 'tracked', step, observed: observe(change)});
+  const observed = observe(change);
+  // Apply may not start on a plan that is not approved. OpenSpec hands out this hook before the schema's own
+  // approval check, so the command refuses here and writes nothing.
+  if (step === 'change.apply.before' && observed.change.path && existsSync(`${observed.change.path}/tasks.md`) && observed.decisions.plan !== 'approve') {
+    console.log(`The plan of ${change} is not approved (${observed.decisions.plan ?? 'no request yet'}). Ask the judge to approve it and stop; nothing was recorded.`);
+    process.exitCode = 3; return;
+  }
+  const written = append(change, {route: 'tracked', step, observed});
   console.log(`Recorded ${step} for ${change}: change ${written.observed.change.state}, plan ${written.observed.decisions.plan ?? 'not requested'}, acceptance ${written.observed.decisions.acceptance ?? 'not requested'}.`);
 }
 
 function direct() {
   if (!flags.why || flags.why === true) throw new Error('Usage: direct --why TEXT [--link PATH]. The reason is what makes the direct route a recorded choice.');
-  const observed = observe();
+  // A direct change has no order to protect, so its record may also be written after the fact, for one commit.
+  const late = flags.commit && flags.commit !== true ? git('rev-parse', flags.commit) : null;
+  const touched = late ? lines(git('diff', '--name-only', '--no-renames', `${late}~1`, late)).filter(isWork).sort() : [];
+  const observed = late ? {head: late, base: git('rev-parse', `${late}~1`), late: true, paths: Object.fromEntries(touched.map(path => [path, at(late, path)])), from: Object.fromEntries(touched.map(path => [path, at(`${late}~1`, path)]))} : observe();
   if (!Object.keys(observed.paths).length) throw new Error('Nothing has changed. Make the change first, then record it, then commit both together.');
   const run = `direct-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}-${sha(JSON.stringify(observed.paths) + flags.why).slice(7, 13)}`;
   append(run, {route: 'direct', step: 'direct', why: flags.why, links: flags.link && flags.link !== true ? [flags.link] : [], observed});
@@ -133,6 +152,20 @@ function waive() {
   const paths = Object.fromEntries(report.unexplained.map(path => [path, tryGit('rev-parse', '--verify', '--quiet', `HEAD:${path}`) || null]));
   append(`waiver-${flags.decision}`, {route: 'waiver', step: 'waiver', decision: flags.decision, why: flags.why, findings: report.findings.map(f => f.code), observed: {head: tryGit('rev-parse', 'HEAD'), paths}});
   console.log(`Recorded the waiver for ${Object.keys(paths).length} path(s) and ${report.findings.length} finding(s).`);
+}
+
+// Revert takes out what the findings name and nothing else: each unexplained path goes back to the last content
+// that a record saw, or to what it was before Automa. The decision is noted as a record without paths.
+function revert() {
+  if (!flags.decision || flags.decision === true || !flags.why || flags.why === true) throw new Error('Usage: revert --decision ID --why TEXT');
+  const report = inspect();
+  for (const path of report.unexplained) {
+    const history = lines(tryGit('log', '--format=%H', '--', path));
+    const good = history.find(commit => report.explains(path, at(commit, path))) ?? report.start;
+    if (at(good, path)) git('checkout', good, '--', path); else tryGit('rm', '-q', '-f', '--', path);
+  }
+  append(`revert-${flags.decision}`, {route: 'revert', step: 'revert', decision: flags.decision, why: flags.why, reverted: report.unexplained, observed: {head: tryGit('rev-parse', 'HEAD'), paths: {}}});
+  console.log(`Took out ${report.unexplained.length} path(s): ${report.unexplained.join(', ')}.`);
 }
 
 function chainFindings(run, raw) {
@@ -187,7 +220,7 @@ function checkTracked(change, findings) {
 function check() {
   const report = inspect();
   if (flags.request && flags.request !== true && report.findings.length) writeFileSync(flags.request, requestBody(report));
-  if (flags.json) console.log(JSON.stringify(report, null, 2));
+  if (flags.json) console.log(JSON.stringify({...report, explains: undefined}, null, 2));
   else {
     console.log(`${report.ready ? 'PASS' : 'FAIL'} flow check ${report.base.slice(0, 7)}..${report.candidate.slice(0, 7)}; runs: ${report.runs.join(', ') || 'none'}`);
     for (const finding of report.findings) console.log(`  ${finding.code}${finding.run ? ` [${finding.run}]` : ''}: ${finding.detail}`);
@@ -208,7 +241,7 @@ function inspect() {
     const active = path.match(/^openspec\/changes\/(?!archive\/)([^/]+)\//)?.[1];
     const archived = path.match(/^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\//)?.[1];
     if (trace) recorded.add(trace);
-    if (trace && !/^(direct|waiver)-/.test(trace)) changes.add(trace);
+    if (trace && !/^(direct|waiver|revert)-/.test(trace)) changes.add(trace);
     if (trace?.startsWith('direct-')) runs.set(trace, null);
     if (active ?? archived) changes.add(active ?? archived);
   }
@@ -216,7 +249,7 @@ function inspect() {
     // Records from before the range say nothing about work in the range.
     if (recorded.has(change)) runs.set(change, checkTracked(change, findings));
     else {
-      findings.push({code: 'change-edited-outside-run', run: change, detail: `Files of the change ${change} changed in this range and its trace did not.`});
+      if (read(change).length) findings.push({code: 'change-edited-outside-run', run: change, detail: `Files of the change ${change} changed in this range and its trace did not.`});
       checkTracked(change, findings); // still reconcile the repository; its old records explain no work here
     }
   }
@@ -232,16 +265,20 @@ function inspect() {
   // that some record saw. This reads all records, not only those in the range.
   const start = existsSync(`${TRACE}/baseline`) ? readFileSync(`${TRACE}/baseline`, 'utf8').trim() : null;
   if (!start) findings.push({code: 'no-baseline', run: null, detail: `${TRACE}/baseline is missing, so the check cannot tell work from history before Automa.`});
-  const seen = new Map(), waived = new Set(), unexplained = [];
+  const seen = new Map(), built = [], unexplained = [];
   for (const file of existsSync(TRACE) ? readdirSync(TRACE).filter(name => name.endsWith('.jsonl')) : [])
     for (const line of lines(readFileSync(`${TRACE}/${file}`, 'utf8'))) { let entry; try { entry = JSON.parse(line); } catch { continue; }
-      if (entry.step === 'waiver') for (const code of entry.findings ?? []) waived.add(code);
-      for (const [path, hash] of Object.entries(entry.observed?.paths ?? {})) (seen.get(path) ?? seen.set(path, new Set()).get(path)).add(hash); }
-  for (const path of start ? lines(tryGit('diff', '--name-only', '--no-renames', `${start}..HEAD`)).filter(isWork) : []) {
-    const now = tryGit('rev-parse', '--verify', '--quiet', `HEAD:${path}`) || null;
-    if (!seen.get(path)?.has(now)) { unexplained.push(path); findings.push({code: 'unexplained-work', run: null, detail: seen.has(path) ? `${path} has content that no record saw.` : `${path} ${now ? 'changed' : 'was removed'} and no record saw it.`}); }
-  }
-  return {base: from, candidate: tryGit('rev-parse', 'HEAD'), runs: [...runs.keys()], ready: !findings.length, findings, unexplained};
+      for (const [path, hash] of Object.entries(entry.observed?.paths ?? {})) (seen.get(path) ?? seen.set(path, new Set()).get(path)).add(hash);
+      for (const [path, hash] of Object.entries(entry.observed?.from ?? {})) built.push({run: entry.run, path, hash}); }
+  const explains = (path, hash) => (seen.get(path)?.has(hash) ?? false) || (start !== null && hash === at(start, path));
+  for (const path of start ? lines(tryGit('diff', '--name-only', '--no-renames', `${start}..HEAD`)).filter(isWork) : [])
+    if (!explains(path, at('HEAD', path))) unexplained.push(path);
+  if (unexplained.length) findings.push({code: 'unexplained-work', run: null, detail: `${unexplained.length} path(s) hold content that no record saw: ${unexplained.slice(0, 6).join(', ')}${unexplained.length > 6 ? ', ...' : ''}.`});
+  // A run may only build on content that is itself explained. Otherwise an edit without a record would hide
+  // inside the next recorded change to the same path.
+  const shaky = [...new Set(built.filter(entry => !explains(entry.path, entry.hash)).map(entry => `${entry.path} (${entry.run})`))];
+  if (shaky.length) findings.push({code: 'built-on-unexplained', run: null, detail: `${shaky.length} recorded change(s) started from content that no record saw: ${shaky.slice(0, 6).join(', ')}.`});
+  return {base: from, start, candidate: tryGit('rev-parse', 'HEAD'), runs: [...runs.keys()], ready: !findings.length, findings, unexplained, explains};
 }
 
 // A judge decides from structured input: the findings become the body of a decision request.
@@ -278,7 +315,7 @@ function compliance() {
 
 try {
   const baseline = () => { mkdirSync(TRACE, {recursive: true}); writeFileSync(`${TRACE}/baseline`, git('rev-parse', 'HEAD') + '\n'); console.log(`Baseline: ${git('rev-parse', '--short', 'HEAD')}. Work before it needs no record.`); };
-  const run = {record, direct, check, compliance, baseline, waive}[command];
-  if (!run) throw new Error('Commands: record, direct, check, compliance, baseline, waive');
+  const run = {record, direct, check, compliance, baseline, waive, revert}[command];
+  if (!run) throw new Error('Commands: record, direct, check, compliance, baseline, waive, revert');
   run();
 } catch (error) { console.error(error.message); process.exitCode = 64; }
