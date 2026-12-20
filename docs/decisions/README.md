@@ -71,6 +71,7 @@ These records capture confirmed choices and explicitly marked proposals. Accepta
 | Record | Decision | Current scope |
 |---|---|---|
 | [Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) | Commands own the transitions and hand out guidance with a receipt; each step writes a signed in-toto Link attestation in a DSSE envelope, chained to the previous record; a gate from a pinned package reconciles the log with the repository and reports, with enforcement left to the project; trusted keys and the flow definition are pinned outside the project; signing gives tamper evidence, and key custody is open | Proposed December 20, 2026, from the investigation pilot-flow-evidence-in-toto; further investigation of key custody and a complete flow before acceptance; the owner accepts or changes it |
+| [Record every run at the change engine's hook points and check it against the repository](062-record-runs-at-hook-points-and-check-them.md) | One record per step, written by an Automa command that notes what the repository shows; the tracked route recorded at OpenSpec's lifecycle hooks with no command wrapped; the direct route kept with one record and a reason; a flow check that compares a range of commits with its records and the repository and sends findings to a judge; unsigned at first | Proposed December 20, 2026, from the investigation define-the-heart-of-automa; the owner accepts or changes it |
 
 ## Superseded decisions
 

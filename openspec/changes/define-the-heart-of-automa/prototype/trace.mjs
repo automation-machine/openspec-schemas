@@ -1,0 +1,219 @@
+#!/usr/bin/env node
+// Throwaway prototype of the trace model: one record per step of a run, written by a command that
+// notes what the repository shows, and a check that replays the records and reconciles them with
+// the repository. It is not product code. Unsigned on purpose: the hash chain only shows edits.
+//
+//   record --change NAME --step HOOK [--by NAME]     a step of a tracked run (HOOK is an OpenSpec hook)
+//   direct --why TEXT [--link PATH] [--by NAME]      a direct run: the choice of route and its reason
+//   check [--base REV] [--json] [--request FILE]     the range base..HEAD (default base: origin/main)
+//   compliance [--json]                              what an existing project lacks
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, appendFileSync} from 'node:fs';
+import {join} from 'node:path';
+
+const HOOKS = ['change.create.completed', 'change.apply.before', 'change.apply.completed', 'change.archive.before', 'change.archive.completed'];
+// TRACE_DIR exists only to test where the trace may live; see run A2 in scripted-runs.sh.
+const TRACE = process.env.TRACE_DIR ?? '.automa/trace';
+const [command, ...rest] = process.argv.slice(2);
+const flags = {};
+for (let i = 0; i < rest.length; i++) if (rest[i].startsWith('--')) flags[rest[i].slice(2)] = rest[i + 1]?.startsWith('--') || rest[i + 1] === undefined ? true : rest[++i];
+
+const git = (...args) => execFileSync('git', args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+const tryGit = (...args) => { try { return git(...args); } catch { return ''; } };
+const sha = text => 'sha256:' + createHash('sha256').update(text).digest('hex');
+const lines = text => text.split('\n').map(line => line.trim()).filter(Boolean);
+const unquote = path => path.replace(/^"|"$/g, '');
+
+function walk(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).sort().flatMap(name => {
+    const path = `${dir}/${name}`;
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+// Where a change is now: OpenSpec moves the folder on archive, which is the only trace OpenSpec leaves.
+function changeFolder(change) {
+  if (existsSync(`openspec/changes/${change}`)) return {state: 'active', path: `openspec/changes/${change}`};
+  const archive = 'openspec/changes/archive';
+  const hit = existsSync(archive) ? readdirSync(archive).find(name => name.replace(/^\d{4}-\d{2}-\d{2}-/, '') === change) : undefined;
+  return hit ? {state: 'archived', path: `${archive}/${hit}`} : {state: 'absent', path: null};
+}
+
+// The judge steps are Automa's existing decision records; the latest request per point counts.
+function decisions(change) {
+  const dir = '.automa/decisions';
+  const answer = point => {
+    if (!existsSync(dir)) return null;
+    const files = readdirSync(dir).filter(name => new RegExp(`^${change}-${point}(-\\d+)?\\.yaml$`).test(name));
+    const latest = files.sort((a, b) => (Number(a.match(/-(\d+)\.yaml$/)?.[1] ?? 1)) - (Number(b.match(/-(\d+)\.yaml$/)?.[1] ?? 1))).pop();
+    if (!latest) return null;
+    return readFileSync(`${dir}/${latest}`, 'utf8').match(/^answer:\r?\n(?:  .*\r?\n)*?  option: (\S+)/m)?.[1] ?? 'pending';
+  };
+  return {plan: answer('approve-proposal'), acceptance: answer('accept-change')};
+}
+
+const base = () => flags.base && flags.base !== true ? flags.base : (tryGit('merge-base', 'HEAD', 'origin/main') || tryGit('rev-parse', 'origin/main'));
+const outside = path => !path.startsWith(`${TRACE}/`);
+
+// What the command sees, never what the actor says: committed changes since the integration branch plus the working tree.
+function observe(change) {
+  const committed = lines(tryGit('diff', '--name-only', `${base()}..HEAD`));
+  const working = lines(tryGit('status', '--porcelain', '--untracked-files=all')).map(line => unquote(line.slice(line.indexOf(' ', 1) + 1).split(' -> ').pop().trim()));
+  const observed = {head: tryGit('rev-parse', 'HEAD'), paths: [...new Set([...committed, ...working])].filter(outside).sort()};
+  if (!change) return observed;
+  const folder = changeFolder(change);
+  const files = folder.path ? walk(folder.path) : [];
+  const tasks = folder.path && existsSync(`${folder.path}/tasks.md`) ? readFileSync(`${folder.path}/tasks.md`, 'utf8') : '';
+  return {...observed,
+    change: {state: folder.state, path: folder.path, digest: sha(files.map(file => file.slice(folder.path.length) + sha(readFileSync(file))).join('\n')), proposal: files.some(file => file.endsWith('/proposal.md'))},
+    tasks: {done: (tasks.match(/^- \[x\]/gim) ?? []).length, open: (tasks.match(/^- \[ \]/gm) ?? []).length},
+    decisions: decisions(change)};
+}
+
+const read = run => existsSync(`${TRACE}/${run}.jsonl`) ? lines(readFileSync(`${TRACE}/${run}.jsonl`, 'utf8')) : [];
+
+function append(run, record) {
+  mkdirSync(TRACE, {recursive: true});
+  const previous = read(run).pop();
+  const full = {v: 1, run, ...record, at: new Date().toISOString(), by: flags.by && flags.by !== true ? flags.by : tryGit('config', 'user.name'), prev: previous ? sha(previous) : null};
+  appendFileSync(`${TRACE}/${run}.jsonl`, JSON.stringify(full) + '\n');
+  return full;
+}
+
+function record() {
+  const {change, step} = flags;
+  if (!change || change === true || !HOOKS.includes(step)) throw new Error(`Usage: record --change NAME --step ${HOOKS.join('|')}`);
+  const written = append(change, {route: 'tracked', step, observed: observe(change)});
+  console.log(`Recorded ${step} for ${change}: change ${written.observed.change.state}, plan ${written.observed.decisions.plan ?? 'not requested'}, acceptance ${written.observed.decisions.acceptance ?? 'not requested'}.`);
+}
+
+function direct() {
+  if (!flags.why || flags.why === true) throw new Error('Usage: direct --why TEXT [--link PATH]. The reason is what makes the direct route a recorded choice.');
+  const observed = observe();
+  if (!observed.paths.length) throw new Error('Nothing has changed. Make the change first, then record it, then commit both together.');
+  const run = `direct-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`;
+  append(run, {route: 'direct', step: 'direct', why: flags.why, links: flags.link && flags.link !== true ? [flags.link] : [], observed});
+  console.log(`Recorded the direct run ${run} for ${observed.paths.length} path(s). Commit ${TRACE}/${run}.jsonl with the change.`);
+}
+
+function chainFindings(run, raw) {
+  return raw.flatMap((line, index) => {
+    const expected = index ? sha(raw[index - 1]) : null;
+    return JSON.parse(line).prev === expected ? [] : [{code: 'trace-edited', run, detail: `Record ${index + 1} does not follow the record before it.`}];
+  });
+}
+
+function checkTracked(change, findings) {
+  const raw = read(change);
+  const folder = changeFolder(change);
+  const now = decisions(change);
+  const add = (code, detail) => findings.push({code, run: change, detail});
+  if (!raw.length) add('change-without-trace', `The change ${change} is ${folder.state} in the repository and has no trace.`);
+  findings.push(...chainFindings(change, raw));
+  const records = raw.map(line => JSON.parse(line));
+  const steps = records.map(entry => entry.step);
+  // Replay: the hooks must appear in OpenSpec's order; apply may repeat.
+  let position = 0;
+  for (const step of steps) {
+    const index = HOOKS.indexOf(step);
+    if (index < position && !(step.startsWith('change.apply') && position <= 2)) add('step-out-of-order', `${step} was recorded after ${HOOKS[position]}.`);
+    position = Math.max(position, index);
+  }
+  const required = folder.state === 'archived' ? HOOKS : HOOKS.slice(0, position + 1);
+  for (const hook of required) if (raw.length && !steps.includes(hook)) add('step-missing', `No record of ${hook}.`);
+  const first = step => records.find(entry => entry.step === step);
+  const last = step => records.filter(entry => entry.step === step).pop();
+  if (first('change.apply.before') && first('change.apply.before').observed.decisions.plan !== 'approve') add('apply-before-plan-approval', 'Implementation started while the plan was not approved.');
+  const archiving = last('change.archive.before');
+  if (archiving && archiving.observed.decisions.acceptance !== 'accept') add('archive-before-acceptance', 'The archive started while the result was not accepted.');
+  if (archiving && archiving.observed.tasks.open) add('archive-with-open-tasks', `${archiving.observed.tasks.open} task(s) were open when the archive started.`);
+  // Reconcile: what the repository shows must have its record, whatever the trace says.
+  if (folder.state === 'archived' && now.acceptance !== 'accept') add('archived-without-acceptance', `The change is archived and its acceptance is ${now.acceptance ?? 'not requested'}.`);
+  if (folder.state === 'archived' && now.plan !== 'approve') add('archived-without-plan-approval', `The change is archived and its plan approval is ${now.plan ?? 'not requested'}.`);
+  if (folder.state === 'active' && steps.includes('change.archive.completed')) add('trace-ahead-of-repository', 'The trace records an archive and the change is still active.');
+  if (folder.path && !existsSync(`${folder.path}/proposal.md`)) add('no-reason', 'The change has no proposal, so nothing says why it happened.');
+  if (folder.state !== 'archived') add('run-incomplete', `The change is ${folder.state}; the run has not reached the archive.`);
+  return records;
+}
+
+function check() {
+  const from = base();
+  if (!from || !tryGit('rev-parse', '--verify', `${from}^{commit}`)) throw new Error('The base revision does not exist. Pass --base REV.');
+  const changed = lines(tryGit('diff', '--name-only', '--no-renames', `${from}..HEAD`));
+  const findings = [];
+  const runs = new Map();
+  const changes = new Set();
+  for (const path of changed) {
+    const trace = path.startsWith(`${TRACE}/`) ? path.slice(TRACE.length + 1).match(/^(.+)\.jsonl$/)?.[1] : undefined;
+    const active = path.match(/^openspec\/changes\/(?!archive\/)([^/]+)\//)?.[1];
+    const archived = path.match(/^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\//)?.[1];
+    if (trace && !trace.startsWith('direct-')) changes.add(trace);
+    if (trace?.startsWith('direct-')) runs.set(trace, null);
+    if (active ?? archived) changes.add(active ?? archived);
+  }
+  for (const change of changes) runs.set(change, checkTracked(change, findings));
+  for (const [run, records] of runs) {
+    if (records) continue;
+    const raw = read(run);
+    findings.push(...chainFindings(run, raw));
+    const entries = raw.map(line => JSON.parse(line));
+    runs.set(run, entries);
+    if (!entries[0]?.why?.trim()) findings.push({code: 'no-reason', run, detail: 'The direct run does not say why the change was made.'});
+  }
+  const work = changed.filter(path => outside(path) && !path.startsWith('.automa/decisions/') && !path.startsWith('openspec/changes/'));
+  if (work.length && !runs.size) findings.push({code: 'untracked-change', run: null, detail: `${work.length} path(s) changed and no run recorded them: ${work.slice(0, 5).join(', ')}.`});
+  else {
+    const seen = new Set([...runs.values()].flat().flatMap(entry => entry.observed?.paths ?? []));
+    for (const path of work) if (!seen.has(path)) findings.push({code: 'changed-outside-run', run: null, detail: `${path} changed and no record of a run saw it.`});
+  }
+  const blocking = findings.filter(finding => finding.code !== 'run-incomplete');
+  const ready = !findings.length && (runs.size > 0 || !changed.length);
+  const report = {base: from, candidate: tryGit('rev-parse', 'HEAD'), runs: [...runs.keys()], ready, findings};
+  if (flags.request && flags.request !== true && findings.length) writeFileSync(flags.request, requestBody(report));
+  if (flags.json) console.log(JSON.stringify(report, null, 2));
+  else {
+    console.log(`${ready ? 'PASS' : 'FAIL'} flow check ${report.base.slice(0, 7)}..${report.candidate.slice(0, 7)}; runs: ${report.runs.join(', ') || 'none'}`);
+    for (const finding of findings) console.log(`  ${finding.code}${finding.run ? ` [${finding.run}]` : ''}: ${finding.detail}`);
+  }
+  process.exitCode = blocking.length ? 1 : ready ? 0 : 2;
+}
+
+// A judge decides from structured input: the findings become the body of a decision request.
+function requestBody(report) {
+  const quote = text => JSON.stringify(text);
+  return ['title: ' + quote(`Decide on ${report.findings.length} flow finding(s) in ${report.base.slice(0, 7)}..${report.candidate.slice(0, 7)}`),
+    'question: "The flow check found steps that were skipped or work that no run recorded. What should happen?"',
+    'options:',
+    '  - {id: repair, effect: "The actor completes the missing steps or records, and the check runs again."}',
+    '  - {id: waive, effect: "The work stands as it is. Your reason is recorded with the findings."}',
+    '  - {id: revert, effect: "The actor removes the work from the integration branch."}',
+    'evidence:', ...report.findings.map(finding => '  - ' + quote(`${finding.code}${finding.run ? ` [${finding.run}]` : ''}: ${finding.detail}`)),
+    'risks:', '  - "The check compares records, decisions and paths. It does not judge whether the work is correct."',
+    'recommendation: {option: repair, reason: "A repaired run keeps the record of why the change happened."}',
+    'requestedBy: flow-check', ''].join('\n');
+}
+
+function compliance() {
+  const root = (existsSync('.automa/config.yaml') ? readFileSync('.automa/config.yaml', 'utf8').match(/^docsRoot:\s*(\S+)/m)?.[1] : null) ?? 'docs';
+  const items = [
+    ['openspec', existsSync('openspec/config.yaml'), 'The change engine is installed.'],
+    ['automa', existsSync('.automa/manifest.json'), 'Automa is installed.'],
+    ['lifecycle', existsSync('openspec/config.yaml') && /^lifecycle:/m.test(readFileSync('openspec/config.yaml', 'utf8')), 'The trace is attached to the lifecycle hooks of the change engine.'],
+    ['vision', existsSync(`${root}/vision.md`), `${root}/vision.md states what the product is for.`],
+    ['goals', walk(`${root}/goals`).length > 0, `${root}/goals/ holds at least one goal.`],
+    ['decisions', existsSync(`${root}/decisions`), `${root}/decisions/ holds the decision records.`],
+    ['specs', [...walk(`${root}/specs`), ...walk('openspec/specs')].some(file => file.endsWith('.md')), 'At least one accepted spec describes current behavior.'],
+  ].map(([id, present, meaning]) => ({id, present, meaning}));
+  const missing = items.filter(item => !item.present);
+  if (flags.json) console.log(JSON.stringify({docsRoot: root, compliant: !missing.length, items}, null, 2));
+  else { console.log(missing.length ? `Missing ${missing.length} of ${items.length}:` : `All ${items.length} present.`); for (const item of missing) console.log(`  ${item.id}: ${item.meaning}`); }
+  process.exitCode = missing.length ? 1 : 0;
+}
+
+try {
+  const run = {record, direct, check, compliance}[command];
+  if (!run) throw new Error('Commands: record, direct, check, compliance');
+  run();
+} catch (error) { console.error(error.message); process.exitCode = 64; }

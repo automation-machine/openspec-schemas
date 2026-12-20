@@ -1,0 +1,28 @@
+A: tracked change, flow followed
+   flow check: PASS flow check 719668e..51b8caa; runs: add-vat 
+   decision check: FAIL 1 change without acceptance: add-vat
+A2: as A, with the trace in a folder the acceptance check already allows after acceptance
+   flow check: PASS flow check 719668e..2220692; runs: add-vat 
+   decision check: PASS Every change that needs acceptance is accepted for this base and content.
+B: direct change with a recorded reason
+   flow check: PASS flow check 719668e..411fa6d; runs: direct-20261220151304 
+   decision check: PASS No tracked change needs acceptance in this integration.
+C: archive without acceptance
+   flow check: FAIL flow check 719668e..9758411; runs: add-vat   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
+   decision check: FAIL 1 change without acceptance: add-vat
+D: steps skipped (no plan approval, apply not recorded)
+   flow check: FAIL flow check 719668e..3407089; runs: add-vat   step-missing [add-vat]: No record of change.apply.before.   step-missing [add-vat]: No record of change.apply.completed.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested. 
+   decision check: FAIL 1 change without acceptance: add-vat
+E1: a commit that belongs to no run
+   flow check: FAIL flow check 719668e..f80aa81; runs: none   untracked-change: 1 path(s) changed and no run recorded them: src/price.mjs. 
+   decision check: PASS No tracked change needs acceptance in this integration.
+E2: tracked change plus a file no record saw
+   flow check: FAIL flow check 719668e..e05fc5b; runs: add-vat   changed-outside-run: README.md changed and no record of a run saw it. 
+   decision check: FAIL 1 change without acceptance: add-vat
+F: around the flow with raw openspec and git, checked after it landed
+   flow check: FAIL flow check 719668e..c42f2d8; runs: add-vat   change-without-trace [add-vat]: The change add-vat is archived in the repository and has no trace.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested.   archived-without-plan-approval [add-vat]: The change is archive
+   decision check: FAIL 1 change without acceptance: add-vat
+   request for the judge:
+G: a record edited afterwards
+   flow check: FAIL flow check 719668e..d0984fb; runs: add-vat   trace-edited [add-vat]: Record 3 does not follow the record before it. 
+   decision check: FAIL 1 change without acceptance: add-vat
