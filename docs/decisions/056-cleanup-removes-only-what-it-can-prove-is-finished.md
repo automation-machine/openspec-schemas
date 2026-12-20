@@ -42,3 +42,9 @@ Usage errors exit 2, like every other Automa command. That follows the existing 
 - [Decision 052: Make every part of Cliewen configurable](052-everything-is-configurable.md), which gives cleanup its setting.
 - [Decision 053: Make every feature look the same in every agent](053-features-look-the-same-in-every-agent.md), which makes the command print the report.
 - [Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](047-report-and-guide-enforcement-is-the-projects.md), which is why a kept item does not fail the command.
+
+## Amendment: when cleanup runs (December 20, 2026)
+
+<!-- Proposed by the agent from the investigation establish-the-change-flows, from choices an Automa maintainer made on December 20, 2026 while the flows were reviewed. An Automa maintainer accepts or changes it. -->
+
+`automa cleanup` runs right after a push, and again when the next change is created, through Automa's action at OpenSpec's `change.create.before` hook; that catches a pull request merged in the meantime. The command that records a direct change runs it too. Cleanup is not a step of closure, because a pull request may wait for its merge after closure has ended. Automa installs no Git hook for it: a hook lives in each clone and is not shared through the repository, so it could not reach every user.
