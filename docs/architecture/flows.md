@@ -81,17 +81,4 @@ Most spec-driven tools have "the loop" at their core. In Automa it belongs to Op
 
 ## Terms
 
-| Term | Meaning |
-|---|---|
-| Flow | A lifecycle or a workflow, defined once as a statechart on its own page |
-| Lifecycle | A fixed state diagram of one thing, changed only by its owner |
-| Workflow | What a person or agent does; configuration shapes its branches |
-| Subflow | A step of a flow that is a flow of its own, drawn as a box inside the box |
-| Hook point | A place in OpenSpec where Automa may attach; the boundary to the change engine |
-| Control point | A step where the route waits for a judge |
-| Judge | Whoever answers a control point: a person, a judge agent or a policy. The judge is always the one who decides |
-| User | A developer, typically a person, who uses Automa alone or as a member of a team that all use Automa. A solo developer is both user and judge |
-| Owner | The product owner: someone who owns the product a project builds, and states its vision and goals; a product can have several. One person can be owner, user and judge at once |
-| Automa maintainer | Someone who develops Automa itself. Older documents in this repository say "the owner" for the Automa maintainer |
-| Trace | What a step leaves in the repository, from which a check can tell that it happened |
-| Actor | Whoever does the work: a person, an agent or a factory's orchestrator. Automa does not tell them apart |
+[The glossary](../glossary.md) defines the terms used on this page: flow, lifecycle, workflow, subflow, hook point, control point, judge, trace and actor, and the roles owner, user and Automa maintainer.
