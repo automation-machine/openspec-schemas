@@ -1,0 +1,152 @@
+---
+type: flow
+---
+# OpenSpec: the processes Automa relies on
+
+OpenSpec owns these three processes. They are what its own skills do when a user asks to create, implement or archive a change, described for OpenSpec 2.4.1 as far as Automa relies on them. OpenSpec runs nothing itself at a lifecycle hook: `openspec instructions` hands the actor the actions a project attached, and the actor carries them out.
+
+## Creating a change
+
+`openspec new change` makes the change folder. The `change.create.completed` hook comes right after, before any planning artifact is written. The artifacts are then written in the order of the change's schema, one at a time (`continue`) or all at once (`ff`, `propose`).
+
+```yaml flow
+id: openspec-create
+initial: createFolder
+meta: {by: openspec, readOnly: true, openspec: 2.4.1}
+states:
+  createFolder:
+    meta: {label: Create the change folder, hooks: [change.create.before, change.create.completed]}
+    on:
+      CREATED: writeArtifact
+  writeArtifact:
+    meta: {label: Write the next planning artifact, hooks: [schema]}
+    on:
+      NEXT_ARTIFACT: writeArtifact
+      ALL_WRITTEN: planned
+  planned:
+    type: final
+```
+
+<!-- flow-diagram:openspec-create:start -->
+```mermaid
+stateDiagram-v2
+  createFolder : Create the change folder
+  writeArtifact : Write the next planning artifact
+  [*] --> createFolder
+  createFolder --> writeArtifact : CREATED
+  writeArtifact --> writeArtifact : NEXT_ARTIFACT
+  writeArtifact --> planned : ALL_WRITTEN
+  planned --> [*]
+  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
+  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
+  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
+  class createFolder,writeArtifact openspec
+```
+<!-- flow-diagram:openspec-create:end -->
+
+## The apply loop
+
+Apply reads the change's apply instructions, which say whether the change is blocked, ready or already done. It then implements the tasks one by one, checking each off, until all are done or it has to pause. `change.apply.before` is handled once before the first edit, and `change.apply.completed` once when all tasks are done, never when the work is blocked or paused.
+
+```yaml flow
+id: openspec-apply
+initial: readInstructions
+meta: {by: openspec, readOnly: true, openspec: 2.4.1}
+states:
+  readInstructions:
+    meta: {label: Read the apply instructions, hooks: [schema.apply, operations.apply, change.apply.before]}
+    on:
+      BLOCKED: paused
+      READY: implementTask
+      ALL_DONE: implemented
+  implementTask:
+    meta: {label: Implement the next task and check it off}
+    on:
+      NEXT_TASK: implementTask
+      PAUSE: paused
+      ALL_DONE: implemented
+  implemented:
+    meta: {label: Report completion, hooks: [change.apply.completed]}
+    on:
+      DONE: applied
+  applied:
+    type: final
+  paused:
+    type: final
+```
+
+<!-- flow-diagram:openspec-apply:start -->
+```mermaid
+stateDiagram-v2
+  readInstructions : Read the apply instructions
+  implementTask : Implement the next task and check it off
+  implemented : Report completion
+  [*] --> readInstructions
+  readInstructions --> paused : BLOCKED
+  readInstructions --> implementTask : READY
+  readInstructions --> implemented : ALL_DONE
+  implementTask --> implementTask : NEXT_TASK
+  implementTask --> paused : PAUSE
+  implementTask --> implemented : ALL_DONE
+  implemented --> applied : DONE
+  applied --> [*]
+  paused --> [*]
+  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
+  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
+  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
+  class readInstructions,implementTask,implemented openspec
+```
+<!-- flow-diagram:openspec-apply:end -->
+
+## Archiving
+
+Archive checks that the artifacts and tasks are complete, decides whether the change's spec deltas must be merged into the accepted specs, and moves the change folder under `openspec/changes/archive/` with the date in front. `change.archive.before` is handled once before anything is written, and `change.archive.completed` once after the move.
+
+```yaml flow
+id: openspec-archive
+initial: checkComplete
+meta: {by: openspec, readOnly: true, openspec: 2.4.1}
+states:
+  checkComplete:
+    meta: {label: Check artifacts and tasks, hooks: [operations.archive, change.archive.before]}
+    on:
+      COMPLETE: syncSpecs
+      STOP: notArchived
+  syncSpecs:
+    meta: {label: Merge spec deltas into the accepted specs, optional: true}
+    on:
+      SYNCED: moveFolder
+      SKIPPED: moveFolder
+  moveFolder:
+    meta: {label: Move the change to the archive, hooks: [change.archive.completed]}
+    on:
+      MOVED: archived
+  archived:
+    type: final
+  notArchived:
+    type: final
+```
+
+<!-- flow-diagram:openspec-archive:start -->
+```mermaid
+stateDiagram-v2
+  checkComplete : Check artifacts and tasks
+  syncSpecs : Merge spec deltas into the accepted specs<br/>optional
+  moveFolder : Move the change to the archive
+  [*] --> checkComplete
+  checkComplete --> syncSpecs : COMPLETE
+  checkComplete --> notArchived : STOP
+  syncSpecs --> moveFolder : SYNCED
+  syncSpecs --> moveFolder : SKIPPED
+  moveFolder --> archived : MOVED
+  archived --> [*]
+  notArchived --> [*]
+  classDef openspec fill:#dcfce7,stroke:#166534,color:#052e16
+  classDef automa fill:#dbeafe,stroke:#1e40af,color:#0b1b3f
+  classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
+  classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
+  class checkComplete,syncSpecs,moveFolder openspec
+```
+<!-- flow-diagram:openspec-archive:end -->
