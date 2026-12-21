@@ -156,7 +156,7 @@ test('a change before approval lands without acceptance [ACPT-017] [Test-type: I
   assert.equal(touchedChanges(r.root, base, 'HEAD')[0].needsAcceptance, false, 'a plan sent back for revision is not approved');
 });
 
-test('an approved change needs acceptance [ACPT-017] [Test-type: Integration] [Case: approved] [Coverage: negative]', async t => {
+test('an approved change needs acceptance, also when its request has earlier options [ACPT-017] [DESQ-029] [Test-type: Integration] [Case: approved] [Coverage: negative]', async t => {
   const {touchedChanges} = await import('../dist/acceptance.js');
   const r = repository(t);
   const base = r.commit('base', {'README.md': 'x\n'});

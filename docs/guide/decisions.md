@@ -25,6 +25,8 @@ A missing plan approval does not stop implementation. Once the plan is approved,
 
 ## What a request looks like
 
+Each decision point has fixed options, because Automa counts only one answer as yes. A plan approval request offers exactly `approve`, `request-changes` and `reject`; an acceptance request offers exactly `accept`, `request-changes` and `reject`. `decision request` refuses other options and names the three. Requests written before this rule with other options, such as `revise`, still load and can be answered.
+
 `decision request` reads the request body from a YAML or JSON file, or from standard input with `--from -`:
 
 ```yaml
@@ -33,8 +35,10 @@ question: Approve this proposal for implementation?
 options:
   - id: approve
     effect: Implementation may start.
-  - id: revise
+  - id: request-changes
     effect: The agent revises the proposal and asks again.
+  - id: reject
+    effect: The change stops.
 evidence:
   - The proposal, specs and tasks cover the requested export formats.
 risks:

@@ -17,6 +17,8 @@ Two rules hold here and are not drawn: [asking again](README.md#asking-again) an
 
 The actor creates the change with OpenSpec, which is also where its schema is chosen: the default from `openspec/config.yaml`, or one the user names. Automa's guidance first reaches the actor here, through the instruction for the proposal: reading the vision, the goals and relevant learnings, and judging whether the work needs a change at all. The plan is approved once every planning artifact of the schema exists. All three schemas then go through OpenSpec's apply: a change with tasks is implemented and verified there, and a Discovery change is reviewed and closed there. Acceptance is requested from apply, and the result is accepted before archive.
 
+A plan approval request offers exactly `approve`, `request-changes` and `reject`, and `approve` is the only answer the guidance counts as approval to start apply.
+
 Three things in today's product do not fit the drawing, and each is listed for correction:
 
 - **The closing review sits after acceptance.** The installed guidance asks for the code review, the scope review and the documentation work "before archive", which is after the judge has accepted. Most of that work edits files that the acceptance check then rejects.

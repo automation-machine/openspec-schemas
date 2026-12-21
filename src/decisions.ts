@@ -27,7 +27,14 @@ export type PathSubject = {name: string; baseline: string | null; paths: Record<
 export type TreeSubject = {change: string; base: string; candidate: string; tree: string};
 export const isTreeSubject = (subject: PathSubject | TreeSubject): subject is TreeSubject => 'tree' in subject;
 export const subjectName = (subject: PathSubject | TreeSubject): string => isTreeSubject(subject) ? subject.change : subject.name;
-const acceptOptions = ['accept', 'request-changes', 'reject'];
+// Each point has fixed options, because the engine counts only one answer as
+// yes: `approve` for a plan and `accept` for a result. They are checked when a
+// request is written, not when a file is read, so earlier requests with other
+// options still load and can be answered.
+const fixedOptions: Record<string, string[]> = {
+  'approve-proposal': ['approve', 'request-changes', 'reject'],
+  'accept-change': ['accept', 'request-changes', 'reject'],
+};
 
 export type DecisionRecord = {
   version: 1; id: string; point: string; title: string; question: string;
@@ -97,9 +104,7 @@ function subjectPaths(root: string, point: string, subject: string): string[] {
 
 // The candidate is the committed HEAD and the base the integration branch's
 // tip; both must be settled before a judge can accept exactly this content.
-function treeSubject(root: string, change: string, options: DecisionOption[]): TreeSubject {
-  const ids = options.map(option => option.id);
-  if (ids.length !== acceptOptions.length || acceptOptions.some(id => !ids.includes(id))) fail(`accept-change options must be exactly ${acceptOptions.join(', ')}`);
+function treeSubject(root: string, change: string): TreeSubject {
   if (!trackedFilesClean(root)) fail('accept-change needs a clean working tree: commit or stash the changes first, so the request binds what you will integrate');
   const branch = config(root).acceptance.branch;
   const base = commitOf(root, branch);
@@ -254,8 +259,10 @@ export function requestDecision(root: string, point: string, subject: string, so
   if (!decisionPoints[point]) fail(`Unknown decision point: ${point}. Defined points: ${Object.keys(decisionPoints).join(', ')}`);
   if (!kebab.test(subject)) fail('Subject must be a kebab-case name');
   const body = validateBody(parseOneDocument(source, 'Request'));
+  const fixed = fixedOptions[point], offered = body.options.map(option => option.id);
+  if (fixed && (offered.length !== fixed.length || fixed.some(id => !offered.includes(id)))) fail(`${point} options must be exactly ${fixed.join(', ')}`);
   return withStateLock(root, () => {
-    const bound = point === 'accept-change' ? treeSubject(root, subject, body.options) : {name: subject, baseline: baseline(root), paths: Object.fromEntries(subjectPaths(root, point, subject).map(file => [file, contentDigest(root, file) as string]))};
+    const bound = point === 'accept-change' ? treeSubject(root, subject) : {name: subject, baseline: baseline(root), paths: Object.fromEntries(subjectPaths(root, point, subject).map(file => [file, contentDigest(root, file) as string]))};
     const stem = `${subject}-${point}`, taken = new Set(ids(root));
     let id = stem;
     for (let n = 2; taken.has(id); n++) id = `${stem}-${n}`;

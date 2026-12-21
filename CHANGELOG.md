@@ -4,6 +4,7 @@ Changes that matter to projects using Automa for OpenSpec.
 
 ## Unreleased
 
+- A plan approval request must now offer exactly the options `approve`, `request-changes` and `reject`, as an acceptance request offers `accept`, `request-changes` and `reject`. Automa counts only `approve` as plan approval, and an agent could ask with options of its own, get a yes and still be unable to implement. `decision request` now refuses other options and names the three, and the guidance tells agents to use them. If your agent or script writes `revise`, change it to `request-changes`. Existing decision files keep working, including their answers. Run `update` to get the new guidance. [Decision requests](docs/guide/decisions.md#what-a-request-looks-like)
 - After a change is integrated, `automa cleanup BRANCH` removes the change's worktree and its local and remote branch, so agents no longer leave them behind. It removes only a branch that is merged into `main` (or whose GitHub pull request was merged with the same tip) and a worktree with no uncommitted or untracked files; otherwise it removes nothing and says what is in the way. It never removes `main` or the checkout it runs in, exits 0 when it keeps work, and `--dry-run` shows what it would do. Agents run it after the push or the merge, so the result is the same in every agent. Turn it off with `cleanup.enabled: false`. Run `update` to get the new guidance. [cleanup](docs/guide/cli.md#cleanup), [Cleanup after closure](docs/configuration.md#cleanup-after-closure)
 
 ## 0.9.0 (2026-12-17)
