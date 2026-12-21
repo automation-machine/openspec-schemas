@@ -15,7 +15,7 @@ After a judge accepts a change, the agent often updates documentation that only 
 
 Integrate the accepted change first, then push the bookkeeping on its own, so the check judges it against the new integration branch. On December 21, 2026 this gave a pass for both pushes, where one push with both had failed.
 
-Better still, put edits that record an expected acceptance into the change before the judge is asked, and name them in the request's effect.
+Better still, commit edits that record an expected acceptance on the change's branch before acceptance is requested, and name them in the request's effect.
 
 Milestone 6.4 settles the cause: the flow check knows which run explains which path, and `decision check` becomes one case of it. Until then, use the order above.
 
