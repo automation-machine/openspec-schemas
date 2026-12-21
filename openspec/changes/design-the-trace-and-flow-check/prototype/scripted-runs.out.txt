@@ -154,3 +154,6 @@ Z15: a change archived without acceptance is waived; its archived spec is edited
    flow check: FAIL flow check of c47d5c0; 3 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
 Z16: the documentation folder is pointed at the code in the working tree only, while an investigation is recorded
    flow check: FAIL flow check of c12d1f5; 2 run(s) on record   work-in-a-change-without-tasks [add-vat]: The change's schema has no tasks, so it has no plan approval, and 1 path(s) outside the documentation changed: src/price.mjs. 
+Z17: an edited record is waived, and the run goes on to acceptance and archive
+   before: FAIL flow check of 41f9729; 2 run(s) on record   trace-edited [add-vat]: Record 3 does not follow the record before it.   note: add-vat is in progress
+   flow check: PASS flow check of 4431e23; 3 run(s) on record 

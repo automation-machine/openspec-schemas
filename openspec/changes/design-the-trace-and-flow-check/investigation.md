@@ -82,7 +82,7 @@ Two things came out of the agent runs. The record command itself refuses to reco
 
 Everything is in `prototype/`: `trace.mjs`, `build-fixture.sh`, `scripted-runs.sh` with its output in `scripted-runs.out.txt`, and `agent-runs.sh` with the records and check output of each agent run in `agent-runs/`. The prototype is throwaway.
 
-**Scripted runs.** A script plays one, two or three developers. All fifty-five runs give the expected answer.
+**Scripted runs.** A script plays one, two or three developers. All fifty-six runs give the expected answer.
 
 | Case in the proposal | Runs | Result |
 |---|---|---|
@@ -146,6 +146,7 @@ Cases the fourth review added:
 | One skipped step is waived, and a second step is skipped afterwards | Z14 | The second is reported. The fifth iteration's waiver covered every missing step of the run. |
 | A change archived without acceptance is waived, and its archived spec is edited afterwards | Z15 | Reported again |
 | The documentation folder is pointed at the code in the working tree only, while an investigation is recorded | Z16 | Reported. The fifth iteration read the rules from the working tree. |
+| A record is edited, a judge lets it stand, and the run goes on to acceptance and archive | Z17 | No findings. The sixth iteration as first reviewed reported the edit again after each later record. |
 
 A decision file edited by hand (J) is not a flow finding: decision files are bookkeeping and carry their own digest.
 
@@ -177,7 +178,7 @@ Recommended: lock this design, with the limits below. [The trace and the flow ch
 
 It answers the nine questions, and every scripted case gives the expected answer. Three agent hosts wrote the direct record without being told about records, and each of the three took a tracked change to the integration branch with all five records, no findings and Automa's own acceptance check passing.
 
-One reviewer in a clean context attacked it four times with cases of its own. It broke the second version in eight places, the third in seven, the fourth in two and the fifth in two. All nineteen are corrected or stated as limits, and its cases are part of the scripted runs. The sixth iteration made the two last corrections: a waiver's key names what the finding is about, and the rules are read from the commit a run started from. It has not been attacked.
+One reviewer in a clean context attacked it five times with cases of its own. It broke the second version in eight places, the third in seven, the fourth in two and the fifth in two. All nineteen are corrected or stated as limits, and its cases are part of the scripted runs. The sixth iteration made the two last corrections: a waiver's key names what the finding is about, and the rules are read from the commit a run started from. The reviewer attacked the sixth iteration too, confirmed both corrections and recommended: "lock it with the stated limits". It found one false alarm, an edited record that a judge had let stand was reported again once later records followed it. That is corrected, the finding is now keyed by the edited record and the one before it, and case Z17 shows the run going on to acceptance and archive with no findings.
 
 Limits, which are written into the architecture page:
 
@@ -187,6 +188,8 @@ Limits, which are written into the architecture page:
 - **Some merges need a record:** a conflict resolved by hand, and recorded changes that started from different contents, which happens when a branch is older than two landings on the same file. A clean merge is tried for at most eight recorded changes from one starting content.
 - **The check needs the baseline commit.** A clone without history gets one finding. After a history rewrite an old clone and a fresh one can answer differently until the baseline is written again.
 - **Only content is compared.** File modes, the depth of a link in a frozen change folder and what a bookkeeping file or one of Automa's two data files holds are not looked at. Symbolic links were tried only on Windows.
+- **A finding a judge let stand comes back when what it is about changes,** for a change with any edit to its folder before acceptance.
+- **Recording needs the integration branch in the clone.**
 - **Records never expire.** Three hundred files gave a trace of 181 kilobytes.
 - **Change folders from before the baseline are not checked,** and a schema that is not in the project's `openspec/schemas/` is taken to have tasks.
 - **A fault in the product, found on the way:** a plan approval can be requested with options that do not include `approve`, and Automa counts no other answer as an approval. The request should require that option, as the request for acceptance requires its three.

@@ -94,7 +94,7 @@ function decisionsAt(rev, change) {
 }
 
 // ---- the record side: what the working tree shows --------------------------------------------------
-const base = () => tryGit('merge-base', 'HEAD', 'origin/main') || tryGit('rev-parse', 'origin/main');
+const base = () => { const found = tryGit('merge-base', 'HEAD', 'origin/main') || tryGit('rev-parse', 'origin/main'); if (!found) throw new Error('The integration branch origin/main is not in this clone, so there is nothing to compare the work with. Fetch it first.'); return found; };
 function snapshot() {                         // the working tree as a commit-like view: path -> blob hash
   const head = tree('HEAD');
   const dirty = list(run(['status', '--porcelain', '-z', '--untracked-files=all'])).map(entry => entry.slice(3));
@@ -314,7 +314,7 @@ function inspect(rev) {
   for (const path of under(rev, TRACE).filter(name => name.endsWith('.jsonl'))) {
     const name = path.slice(TRACE.length + 1, -6), raw = lines(show(rev, path)), good = [];
     raw.forEach((line, index) => { try { JSON.parse(line); good.push(line); } catch { add('trace-unreadable', `Record ${index + 1} cannot be read.`, name, line); } });
-    good.forEach((line, index) => { if (JSON.parse(line).prev !== (index ? sha(good[index - 1]) : null)) add('trace-edited', `Record ${index + 1} does not follow the record before it.`, name, good.join('\n')); });
+    good.forEach((line, index) => { if (JSON.parse(line).prev !== (index ? sha(good[index - 1]) : null)) add('trace-edited', `Record ${index + 1} does not follow the record before it.`, name, (good[index - 1] ?? '') + '\n' + line); });   // keyed by the two lines, so later records do not reopen a waived edit
     runs.set(name, good);
   }
 

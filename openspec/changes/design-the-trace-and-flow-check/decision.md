@@ -10,15 +10,15 @@ Delivery handoff: lock the design of the trace and the flow check, and build it 
 
 The design is one rule and three around it. A record notes the content of every work path a run changed. The flow check reads one commit and asks whether every work path that differs from a baseline holds content that a record saw, whether each run built on such content, whether each tracked change followed its route, and whether each change folder is what the judge accepted. Because it reads one commit and not a range or a working tree, the answer is the same in every clone, whatever the order of integration, and it does not change once the work has landed.
 
-An Automa maintainer set the method on December 21, 2026: iterate until it works, show that it works, then lock. It took six iterations. One reviewer in a clean context attacked the prototype four times and broke it in eight, seven, two and two places; every one is corrected or stated as a limit, and its cases are among the fifty-five scripted runs, which all give the expected answer. Agent runs with three hosts found three more faults that no script had, and those are corrected too.
+An Automa maintainer set the method on December 21, 2026: iterate until it works, show that it works, then lock. It took six iterations. One reviewer in a clean context attacked the prototype five times. It broke it in eight, seven, two and two places, and the fifth time it confirmed the last corrections and recommended locking the design with the stated limits. Every fault is corrected or stated as a limit, and its cases are among the fifty-six scripted runs, which all give the expected answer. Agent runs with three hosts found three more faults that no script had, and those are corrected too.
 
 ## Evidence and remaining uncertainty
 
 [The investigation](investigation.md) has the design, the nine answers, every case and the limits.
 
-Against [the proposal](proposal.md): all fourteen cases give the expected answer. Agents followed it without being told about records: three hosts on the direct route, and each of the three took a tracked change to the integration branch with all five records, no findings and Automa's own acceptance check passing. The independent review was done four times.
+Against [the proposal](proposal.md): all fourteen cases give the expected answer. Agents followed it without being told about records: three hosts on the direct route, and each of the three took a tracked change to the integration branch with all five records, no findings and Automa's own acceptance check passing. The independent review was done five times, and the last one recommends locking.
 
-What is not shown: the sixth iteration's two corrections were not attacked by the reviewer; two of the three tracked changes that landed were run on the fifth iteration and checked with the sixth; and three things the mechanism needs do not exist in the product yet, so the scripted runs wrote them by hand or kept the trace in a folder the acceptance check allows.
+What is not shown: the one correction made after the last review, which keeps an edited record that a judge let stand from being reported again when later records follow it, has a scripted case but was not attacked; two of the three tracked changes that landed were run on the fifth iteration and checked with the sixth; and three things the mechanism needs do not exist in the product yet, so the scripted runs wrote them by hand or kept the trace in a folder the acceptance check allows.
 
 ## Consequences and follow-up
 
