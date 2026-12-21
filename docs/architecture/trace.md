@@ -1,0 +1,88 @@
+---
+type: architecture
+---
+# The trace and the flow check
+
+Automa's heart is one question: was the flow run, and was our intent followed? This page describes the mechanism that answers the first half. Every run leaves records in a trace, and a flow check compares one commit with those records. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md) decides it; [the flows](../flows/README.md) show where each record is written.
+
+**Status.** Nothing on this page is built. It was designed with a prototype and tried against fifty-five scripted cases and runs by three agent hosts in the investigation `design-the-trace-and-flow-check`. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
+
+## Runs and records
+
+A run is one piece of work going through one flow: a tracked change or a direct change. Each run has one file in the trace folder, and each record is one line in it. A record is written by an Automa command, which notes what the repository shows and does not take the actor's word. The rules it notes for a change are read from the commit the run started from, so an uncommitted edit cannot bend them.
+
+| A record notes | Why |
+|---|---|
+| The run, the step, the time and the declared actor | Which step this is. The time and the actor are not used by the check. |
+| The commit on the integration branch that the run started from | What "before" means for this run |
+| For each work path that differs from that commit, committed or not: the Git hash of its content now, and of what it held before | The first explains the work; the second shows what the run built on |
+| For a tracked change: the state of its folder, its schema and whether that schema has tasks, where the documentation lives, its done and open tasks, and the judge's answers at that moment | The rules a change is judged by are the ones in force when it started |
+| The digest of the record before it | An edit to an earlier record shows |
+
+The records of a tracked change are written at OpenSpec's lifecycle hooks, one each when the change is created, when apply starts and completes, and when the archive starts and completes. One more is written when the judge is asked to accept: it notes the content of the change folder that the judge is asked about. A direct change has one record, with its reason.
+
+Three kinds of record do not come from a step. A direct record can be written after the fact for one commit, because the direct route has no order to protect. A waiver notes what a judge let stand, and a revert notes what a judge had taken out.
+
+## Work and bookkeeping
+
+One classification is shared by the record command and the check.
+
+| Kind | Paths | A record must explain it |
+|---|---|---|
+| Work | Code, tests, specs, documentation, configuration, and the files Automa installs | Yes |
+| Trace | The run files and the baseline file in the trace folder | No |
+| Bookkeeping | Decision files, and review records | No |
+| Change | A change's own folder under `openspec/changes/` | No; it is frozen once the judge accepts |
+
+A folder name alone exempts nothing: a file of another type placed among the decisions, the reviews or the trace, or beside the change folders, is work. The files Automa installs are work too, so `init` and `update` record what they write.
+
+## The flow check
+
+The check reads one commit and nothing else: not the working tree, not the local copy of the integration branch, not the history in between. In a clone with the full history its answer is therefore the same after a fast-forward, a squash or a merge commit, whatever the order in which people integrated, and it does not change when the work has landed. It asks four things.
+
+```mermaid
+flowchart TB
+  C[One commit] --> Q1{Is every work path that differs<br/>from the baseline explained?}
+  C --> Q2{Did each run build on<br/>explained content?}
+  C --> Q3{Did each tracked change<br/>follow its route?}
+  C --> Q4{Is each change folder<br/>what the judge accepted?}
+  Q1 & Q2 & Q3 & Q4 -->|all yes| P[No findings]
+  Q1 & Q2 & Q3 & Q4 -->|any no| F[Findings, as a decision request]
+  F --> J{{A judge waives or reverts}}
+```
+
+1. **Is every piece of work explained?** Each work path whose content differs from the baseline holds content that some record saw, or a clean merge of recorded changes that started from the same content. The baseline is the commit before Automa was adopted, written once to a file in the trace folder.
+2. **Did each run build on explained work?** What a run's latest record says a path held before is the baseline's content or content that a record saw. Without this, an edit without a record would hide inside the next recorded change to the same file.
+3. **Did each tracked change follow its route?** Its records are in OpenSpec's order. Apply started on an approved plan, with nothing changed before it except documentation under `docsRoot` and Automa's two data files, its settings and its registry of acceptance IDs. The archive started on an accepted result with no open task. An archived change has the judge's answers. A change whose schema has no tasks has no plan approval and may change documentation only.
+4. **Is each change folder what the judge accepted?** Its content equals what was noted when the judge was asked, with relative links normalized, because the archive moves the folder and its links are repaired afterwards.
+
+The command reports and blocks nothing ([Decision 047: Follow OpenSpec: report and guide, and leave enforcement to the project](../decisions/047-report-and-guide-enforcement-is-the-projects.md)). It runs in closure, where the flow waits for a judge when there are findings, and wherever the project chooses, such as its own CI.
+
+## What a judge does with findings
+
+The findings go to a judge as a decision request that names the commit and lists what the judge decides on ([Decision 064: A judge decides from a decision request](../decisions/064-a-judge-decides-from-a-decision-request.md)).
+
+| Answer | What happens |
+|---|---|
+| Waive | A waiver record notes what the request listed. Work without a record is let stand by its content as it was in that commit, so work added afterwards is not covered. A finding about a step, a record or a decision is let stand by what it is about: the step, the record, and the content of the change's folder. A second skipped step, another edited record or a later edit to the folder is a new finding. Because the waiver is in the trace, every clone sees it. |
+| Revert | Each listed path goes back to the last content a record saw, or to the baseline's. Nothing else is touched. |
+
+A waiver or a revert counts only while the judge's decision is in the same commit. A direct change that landed without a record needs no judge: its record can be written afterwards.
+
+## Two things the commands do themselves
+
+- **The record command refuses to record the start of apply on a plan that is not approved,** says so, and writes nothing. OpenSpec hands out that hook before the schema's own approval check, and asking the actor to check first was not reliable.
+- **A block that Automa manages in the project's agent file,** `AGENTS.md`, tells the actor to record a direct change. OpenSpec has no hook before a change exists, so nothing else reaches the actor there.
+
+## Limits
+
+- **The trace is unsigned.** Anyone who can write to the repository can write a record with a valid chain, or a decision file with the right fields, or edit a decision after the judge answered. The check shows that records and decisions are there and agree with the repository, not who wrote them. Automa's decision check guards the decision files for plan approval and acceptance, and will guard those for flow findings once that decision point exists; signing the records is the subject of [Decision 061: Verify that a flow was followed from signed step records](../decisions/061-verify-flows-from-signed-step-records.md).
+- **One record explains any amount of work.** The check shows that a reason was recorded, not that the route fits the size of the work. That is a judge's call.
+- **A return to old content passes.** A commit without a record that sets a path back to content a record once saw for that path is not reported.
+- **Some merges need a record:** a merge with a conflict resolved by hand, and a merge of recorded changes that started from different contents, which happens when a branch is older than two landings on the same file.
+- **The check needs the baseline commit.** A clone without history gets one finding that says so. After a history rewrite the baseline is written again and a judge lets that stand; until then an old clone that still holds the earlier commits can answer differently from a fresh one. A clean merge can only be redone where the merged contents are in the clone.
+- **Only content is compared.** A changed file mode is not seen, the depth of a relative link in a frozen change folder is not compared, and the files that count as bookkeeping, and Automa's two data files, may hold anything.
+- **A finding a judge let stand comes back when what it is about changes.** The judge's answer covers the finding as it was. For a change that means any edit to its folder before acceptance brings the finding back for a new answer; archiving the change and repairing its links do not. An edited record that was let stand stays so when later records follow it.
+- **Recording needs the integration branch in the clone.** The record command compares the work with `origin/main` and stops with a message when it is not there. The check falls back to the values a record noted when the commit a run started from is gone.
+- **Records never expire,** and a record on a long branch repeats every path that differs from the integration branch.
+- **Change folders from before the baseline are not checked,** and a schema that is not in the project's `openspec/schemas/` is taken to have tasks.

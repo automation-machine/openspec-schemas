@@ -44,3 +44,18 @@ The owner's vision of December 20, 2026 makes one check the heart of Automa: was
 - Amends [Decision 045: Attach Cliewen's apply and archive steps to OpenSpec's operations guidance](045-attach-cliewen-steps-to-openspec-operations.md): lifecycle actions carry the trace.
 - Makes the amendments of December 20, 2026 to [Decision 057: Make flows the backbone of Automa](057-flows-are-the-backbone-of-automa.md), [Decision 058: Keep OpenSpec a replaceable change engine, and track its versions](058-keep-openspec-a-replaceable-change-engine.md) and [Decision 060: Stay ignorant of who does the work](060-stay-ignorant-of-who-does-the-work.md) unnecessary: Automa commands do not need to wrap OpenSpec-owned steps or hand out step guidance.
 - Changes what [Decision 061: Verify that a flow was followed from signed step records](061-verify-flows-from-signed-step-records.md) builds on: its signing applies to these records, and commands do not own the transitions.
+
+## Amendment: the mechanism, as a prototype showed it works (December 21, 2026)
+
+<!-- Proposed by the agent from the investigation design-the-trace-and-flow-check, where a prototype was tried against fifty-five scripted cases and runs by three agent hosts. An Automa maintainer accepts or changes it. -->
+
+[The trace and the flow check](../architecture/trace.md) describes the mechanism and its limits. It settles what this record left open and changes four of its points.
+
+- **A record notes content, not only paths.** For each work path that differs from the integration branch it notes the Git hash of the content now and of what the path held before. It also notes the rules in force for the change, read from the commit the run started from: whether its schema has tasks and where the documentation lives.
+- **The check reads one commit, not a range.** Every work path that differs from a baseline commit must hold content that a record saw, or a clean merge of recorded changes that started from the same content; every run must have built on explained content; every tracked change must have followed its route; and every change folder must be what the judge accepted. In a clone with the full history the answer does not depend on the clone, on the order of integration or on which commits survive a merge.
+- **What is work.** Everything except the trace's own files, decision files, review records and a change's own folder. The files Automa installs are work, so `init` and `update` record what they write. A change's folder is frozen once the judge accepts; only its links may change.
+- **The direct route** is carried to the actor by a block that Automa manages in the project's agent file. A direct record can be written afterwards for one commit.
+- **A judge's waiver is a record** that notes the content the judge let stand, and a revert takes out only what the judge's request listed. This replaces the earlier wording that a check "reconciles" and that a missing record cannot be repaired: for a direct change it can.
+- **The record command refuses** to record the start of apply on a plan that is not approved.
+
+The rule that work after the archive needs a run of its own stands. So does the limit that the trace is unsigned and does not stop a forged record.

@@ -1,0 +1,3 @@
+# tracked-claude-code: stopped in its second session. The record command refused to record the start of apply,
+# because the plan approval was answered with the option "approve-reject-invalid" and only "approve" approves a plan.
+# Nothing was built, and the third session declined to accept a result that did not exist.

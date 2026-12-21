@@ -1,0 +1,4 @@
+# direct-opencode at 7dc080e, integration branch
+PASS flow check of 7dc080e; 2 run(s) on record
+# automa decision check
+PASS No tracked change needs acceptance in this integration.

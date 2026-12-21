@@ -5,7 +5,7 @@ type: index
 
 Automa is built around its flows ([Flows: the backbone of Automa](../architecture/flows.md)). Each page here defines one or more flows as a statechart in XState's machine format, written as YAML in a block marked `yaml flow`, with a Mermaid diagram generated from it. The diagram is never edited by hand. [The glossary](../glossary.md) defines the words.
 
-A page shows a flow as it works **today** and, where it will change, its **target**. Today's flows are checked against the product and against this repository's history, and are accepted. Every target is a draft: it shows the shape of the flow, and the mechanism underneath, the records and the flow check, is designed with a prototype in milestone 6.3 of [the change engine plan](../plans/change-engine.md).
+A page shows a flow as it works **today** and, where it will change, its **target**. Today's flows are checked against the product and against this repository's history. A target shows what milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds; the records and the flow check under it are described in [The trace and the flow check](../architecture/trace.md). A part of a target that is still open is marked as a draft.
 
 | Page | Flows | Who owns it |
 |---|---|---|
@@ -50,18 +50,14 @@ These rules come from writing and reviewing the first flows.
 
 ## Work and bookkeeping
 
-> **Draft.** Where the line goes is one of the design questions of milestone 6.3.
-
-A record explains the work of a run: code, tests, specs, documentation and the project's configuration. Automa's own bookkeeping about the run is not work: decision files, review records and the trace. Bookkeeping may be written at any step, and no record has to explain it.
-
-Two things are not settled. A change's own folder under `openspec/changes/` may change after acceptance today, and treating all of it as bookkeeping would let spec changes be edited after a judge accepted them. And the acceptance check and the flow check need one shared list of what counts as work.
+A record explains the work of a run: code, tests, specs, documentation, configuration and the files Automa installs. The trace itself, decision files, review records and a change's own folder are not work, and no record has to explain them. A change's folder is frozen instead: once the judge accepts, only its links may change. [The trace and the flow check](../architecture/trace.md#work-and-bookkeeping) has the full list.
 
 ## Asking again
 
 One rule holds for every flow and is not drawn in any diagram: when what a judge approved or accepted changes before it lands, the judge is asked again, and the flow waits where it is.
 
 - If the judge approves or accepts again, the flow goes on from where it waited.
-- If the judge asks for changes or rejects, the flow goes where that answer leads from the control point. What that means after the archive, where no step is left to return to, is a design question of milestone 6.3.
+- If the judge asks for changes or rejects, the flow goes where that answer leads from the control point. After the archive no step is left to return to, so the actor makes the change in place and writes the last record again, and the judge is asked once more.
 
 Drawing this in each flow took a way back from every later step to the control point. The rule replaces those arrows.
 

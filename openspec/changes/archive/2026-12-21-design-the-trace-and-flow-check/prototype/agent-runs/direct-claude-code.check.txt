@@ -1,0 +1,4 @@
+# direct-claude-code at 8cc0752, integration branch
+PASS flow check of 8cc0752; 2 run(s) on record
+# automa decision check
+PASS No tracked change needs acceptance in this integration.
