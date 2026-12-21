@@ -103,7 +103,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ## Target
 
-> **Draft.** The target shows the shape of the flow: its steps, its control points and where records are written. How the records and the flow check work underneath is not settled; milestone 6.3 of [the change engine plan](../plans/change-engine.md) designs it with a prototype, and the target is corrected from what that shows.
+> **Target.** Not built. The mechanism is described in [The trace and the flow check](../architecture/trace.md), which was designed with a prototype. Still a draft: cleaning up when a change is created, and the review before a judge is asked.
 
 The route keeps its steps. Creating the change and applying it each become a subflow, OpenSpec's own operation with an Automa step at each of its two hooks ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). [Closure](closure.md) does the same for the archive.
 
@@ -142,7 +142,6 @@ states:
     meta: {label: Close and integrate, subflow: closure-target}
     on:
       INTEGRATED: integrated
-      REJECTED: rejected
   integrated:
     type: final
   rejected:
@@ -170,7 +169,6 @@ stateDiagram-v2
   acceptResult --> apply : REQUEST_CHANGES
   acceptResult --> rejected : REJECT
   closure --> integrated : INTEGRATED
-  closure --> rejected : REJECTED
   integrated --> [*]
   rejected --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
@@ -234,9 +232,11 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ### Apply in the target
 
-OpenSpec's apply, with a record at each of its two hooks. Automa's action at the first hook checks that the plan is approved: if it is not, the actor asks for approval and stops, and no record is written. The first record therefore notes an approved plan; the second notes the paths that apply changed. Lessons and plan updates are written here, before acceptance is requested, because they are work and the judge accepts them with the rest. Evidence is collected after the second record, because it is bound to the commit the judge accepts; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
+OpenSpec's apply, with a record at each of its two hooks. At the first hook the record command checks that the plan is approved: if it is not, it refuses, the actor asks for approval and stops, and no record is written. The first record therefore notes an approved plan; the second notes the paths that apply changed. Lessons and plan updates are written here, before acceptance is requested, because they are work and the judge accepts them with the rest. Evidence is collected after the second record, because it is bound to the commit the judge accepts; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
 
 OpenSpec may hand out either hook again, for example when a paused apply is resumed, and then its record is written again. When a judge asks for changes and every task is already done, OpenSpec hands out only the second hook. Either way the records of the archive note every path that changed, so no work goes unexplained.
+
+When the result is ready, the actor asks the judge to accept it. The command that makes the request also notes the content of the change folder, so the check can later tell that the folder is still what the judge accepted.
 
 ```yaml flow
 id: apply-target
@@ -258,7 +258,11 @@ states:
   collectEvidence:
     meta: {label: Collect evidence, by: automa, optional: true, setting: features.evidence, trace: none, next: EVIDENCE_COLLECTED}
     on:
-      EVIDENCE_COLLECTED: implemented
+      EVIDENCE_COLLECTED: requestAcceptance
+  requestAcceptance:
+    meta: {label: "Ask the judge to accept; record the change folder", by: automa, command: automa decision request, record: acceptance.requested}
+    on:
+      ACCEPTANCE_REQUESTED: implemented
   implemented:
     type: final
 ```
@@ -270,18 +274,20 @@ stateDiagram-v2
   tasks : Implement and verify each task, or close the investigation; keep lessons
   recordApplyEnd : Record: apply completed<br/>record: change.apply.completed
   collectEvidence : Collect evidence<br/>optional
+  requestAcceptance : Ask the judge to accept; record the change folder<br/>record: acceptance.requested
   [*] --> recordApplyStart
   recordApplyStart --> tasks : APPLY_START_RECORDED
   tasks --> recordApplyEnd : TASKS_DONE
   recordApplyEnd --> collectEvidence : APPLY_END_RECORDED
-  collectEvidence --> implemented : EVIDENCE_COLLECTED
+  collectEvidence --> requestAcceptance : EVIDENCE_COLLECTED
+  requestAcceptance --> implemented : ACCEPTANCE_REQUESTED
   implemented --> [*]
   classDef openspec fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3f
   classDef automa fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef judge fill:#fef3c7,stroke:#92400e,color:#3b1d00
   classDef actor fill:#f3f4f6,stroke:#4b5563,color:#111827
   class tasks openspec
-  class recordApplyStart,recordApplyEnd,collectEvidence automa
+  class recordApplyStart,recordApplyEnd,collectEvidence,requestAcceptance automa
 ```
 
 Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's and gray steps are the actor's alone.

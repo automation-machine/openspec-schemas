@@ -1,4 +1,4 @@
-# direct-codex-cli at e003b5c, integration branch
-PASS flow check of e003b5c; 2 run(s) on record
+# direct-codex-cli at 4f5950c, integration branch
+PASS flow check of 4f5950c; 2 run(s) on record
 # automa decision check
 PASS No tracked change needs acceptance in this integration.

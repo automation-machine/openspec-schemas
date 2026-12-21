@@ -1,33 +1,36 @@
 A: tracked change, flow followed
-   flow check: PASS flow check of 58a2f61; 2 run(s) on record 
+   flow check: PASS flow check of f39201d; 2 run(s) on record 
 B: direct change with a recorded reason
-   flow check: PASS flow check of bced4e4; 2 run(s) on record 
+   flow check: PASS flow check of 30a424c; 2 run(s) on record 
 C: archive without acceptance
-   flow check: FAIL flow check of 343f5fa; 2 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
+   flow check: FAIL flow check of e22a72e; 2 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
 D: steps skipped (no plan approval, apply not recorded)
-   flow check: FAIL flow check of 52dd33b; 2 run(s) on record   step-missing [add-vat]: No record of change.apply.before.   step-missing [add-vat]: No record of change.apply.completed.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested. 
+   flow check: FAIL flow check of 6d2579f; 2 run(s) on record   step-missing [add-vat]: No record of change.apply.before.   step-missing [add-vat]: No record of change.apply.completed.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested. 
 E1: a commit that belongs to no run
-   flow check: FAIL flow check of 4a1b5ed; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
+   flow check: FAIL flow check of 8d11df6; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
 E2: tracked change plus a file no record saw
-   flow check: FAIL flow check of 7fa5e44; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
+   flow check: FAIL flow check of 7d02db4; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
 F: around the flow with raw openspec and git, checked after it landed
-   flow check: FAIL flow check of 41e58c3; 1 run(s) on record   unexplained-work: 4 path(s) hold content that no record saw: .automa/config.yaml, openspec/specs/pricing/spec.md, src/price.mjs, test/price.test.mjs.   change-without-trace [add-vat]: The change add-vat is archived in the repository and has no records.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested. 
+   flow check: FAIL flow check of 435b4de; 1 run(s) on record   unexplained-work: 4 path(s) hold content that no record saw: .automa/config.yaml, openspec/specs/pricing/spec.md, src/price.mjs, test/price.test.mjs.   change-without-trace [add-vat]: The change add-vat is archived in the repository and no step of it was recorded.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested.   archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested. 
    request for the judge:
-     title: "Decide on 4 flow finding(s) in 41e58c3"
+     title: "Decide on 4 flow finding(s) in 435b4de"
      question: "The flow check found work that no record explains, or steps that were skipped. What should happen?"
      options:
        - {id: waive, effect: "The work stands as it is. Your reason is recorded, and later checks do not report it again."}
        - {id: revert, effect: "What the findings name is taken out, and nothing else."}
      subject:
-       rev: 41e58c331435bf539f72ed94c2338e50f7c7c02d
+       rev: 435b4de269c5cb7b0ff86b02622f253fbd450419
        covers:
          - ".automa/config.yaml"
          - "openspec/specs/pricing/spec.md"
          - "src/price.mjs"
          - "test/price.test.mjs"
+         - "finding:change-without-trace:add-vat:3cc206e678723636"
+         - "finding:archived-without-acceptance:add-vat:4aeb9b4c42f9af32"
+         - "finding:archived-without-plan-approval:add-vat:3bb71402e8d4f780"
      evidence:
        - "unexplained-work: 4 path(s) hold content that no record saw: .automa/config.yaml, openspec/specs/pricing/spec.md, src/price.mjs, test/price.test.mjs."
-       - "change-without-trace [add-vat]: The change add-vat is archived in the repository and has no records."
+       - "change-without-trace [add-vat]: The change add-vat is archived in the repository and no step of it was recorded."
        - "archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested."
        - "archived-without-plan-approval [add-vat]: The change is archived and its plan approval is not requested."
      risks:
@@ -35,103 +38,119 @@ F: around the flow with raw openspec and git, checked after it landed
      recommendation: {option: waive, reason: "Set by whoever writes the request."}
      requestedBy: flow-check
 G: a record edited afterwards
-   flow check: FAIL flow check of ebefa28; 2 run(s) on record   trace-edited [add-vat]: Record 3 does not follow the record before it. 
+   flow check: FAIL flow check of 6b82ad4; 2 run(s) on record   trace-edited [add-vat]: Record 3 does not follow the record before it. 
 H: after A landed, an old change is touched to cover new work
-   flow check: FAIL flow check of 96c8b49; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs.   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
+   flow check: FAIL flow check of 8e68e14; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs.   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
 I: work done before plan approval, apply recorded late and in the wrong order
-   flow check: FAIL flow check of d91cc2e; 2 run(s) on record   work-before-apply [add-vat]: 2 path(s) had changed before implementation was recorded as started: src/price.mjs, test/price.test.mjs. 
+   flow check: FAIL flow check of 43b2328; 2 run(s) on record   work-before-apply [add-vat]: 2 path(s) had changed before implementation was recorded as started: src/price.mjs, test/price.test.mjs. 
 J: only a decision file is edited by hand
-   flow check: PASS flow check of 857aec8; 2 run(s) on record 
+   flow check: PASS flow check of 6b06690; 2 run(s) on record 
 K1: two developers; one integrates a commit without a record, the other a recorded change (unrecorded first)
-   flow check in a third clone: FAIL flow check of 6e06616; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
+   flow check in a third clone: FAIL flow check of 627d6b0; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
 K2: two developers; one integrates a commit without a record, the other a recorded change (recorded first)
-   flow check in a third clone: FAIL flow check of ea83c95; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
+   flow check in a third clone: FAIL flow check of b360aac; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
 L: a path is edited again after its record and before the commit
-   flow check: FAIL flow check of 274d748; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
+   flow check: FAIL flow check of 3a2c680; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
 M1: the followed change, integrated by a squash
 Squash commit -- not updating HEAD
-   flow check: PASS flow check of b5be79b; 2 run(s) on record 
+   flow check: PASS flow check of 3fb89c5; 2 run(s) on record 
 M2: the followed change, integrated by a merge commit
-   flow check: PASS flow check of 5664b2e; 2 run(s) on record 
+   flow check: PASS flow check of 9872311; 2 run(s) on record 
 N: bookkeeping after the last record: a review record and the judge's answer file
-   flow check: PASS flow check of 1f042e2; 2 run(s) on record 
+   flow check: PASS flow check of 190c8f6; 2 run(s) on record 
 O: apply paused and resumed, then run again with every task done
-   flow check: PASS flow check of 1965998; 2 run(s) on record 
+   flow check: PASS flow check of 595f15d; 2 run(s) on record 
 P: a spec change in the change folder is edited after acceptance, then archived
-   flow check: FAIL flow check of 680d5aa; 2 run(s) on record   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
+   flow check: FAIL flow check of e6262a4; 2 run(s) on record   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
 Q: a judge waives a finding; the check runs again in another clone
-   before: FAIL flow check of b13701d; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
+   before: FAIL flow check of b8a689e; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
    without the judge's decision: REFUSED: .automa/decisions/quick-flow-findings.yaml does not hold a judge's answer "waive". Nothing was recorded.
-   after, in another clone: PASS flow check of 874993a; 2 run(s) on record 
+   after, in another clone: PASS flow check of e55a207; 2 run(s) on record 
 R: a change made with OpenSpec's commands alone: decisions recorded, no lifecycle actions
-   flow check: FAIL flow check of 340cb0c; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: openspec/specs/pricing/spec.md.   change-without-trace [add-vat]: The change add-vat is archived in the repository and no step of it was recorded. 
+   flow check: FAIL flow check of 077364b; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: openspec/specs/pricing/spec.md.   change-without-trace [add-vat]: The change add-vat is archived in the repository and no step of it was recorded. 
 S: a recorded fix, plus a stray file and an edit nobody recorded; the judge reverts
-   before: FAIL flow check of e689389; 2 run(s) on record   unexplained-work: 2 path(s) hold content that no record saw: debug.log, src/price.mjs. 
+   before: FAIL flow check of e8bb74a; 2 run(s) on record   unexplained-work: 2 path(s) hold content that no record saw: debug.log, src/price.mjs. 
    revert: Took out 2 path(s): debug.log, src/price.mjs.
-   flow check: PASS flow check of 6d9b266; 3 run(s) on record 
+   flow check: PASS flow check of 2a0b80b; 3 run(s) on record 
    the typo fix is still there: 1; debug.log exists: no; the hack is in the code: 0
 T: after the archive the judge is asked again and asks for a change
-   flow check: PASS flow check of 4c1a09f; 2 run(s) on record 
+   flow check: PASS flow check of c570699; 2 run(s) on record 
 U: an edit nobody recorded, then a recorded change to the same file by another developer
-   flow check in a third clone: FAIL flow check of 9e6ebaa; 2 run(s) on record   built-on-unexplained: 1 recorded change(s) started from content that no record saw: README.md. 
+   flow check in a third clone: FAIL flow check of 981fe15; 2 run(s) on record   built-on-unexplained: 1 recorded change(s) started from content that no record saw: README.md. 
 V1: an installed file changes by automa update, which records what it wrote
-   flow check: PASS flow check of 411e2e9; 2 run(s) on record 
+   flow check: PASS flow check of 1f3e974; 2 run(s) on record 
 V2: an installed file changes by hand
-   flow check: FAIL flow check of b5eec79; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: .automa/templates/decision.md. 
+   flow check: FAIL flow check of a67762e; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: .automa/templates/decision.md. 
 V3: an installed file changes by hand, with the manifest edited to match
-   flow check: FAIL flow check of 9485433; 1 run(s) on record   unexplained-work: 2 path(s) hold content that no record saw: .automa/manifest.json, .automa/templates/decision.md. 
+   flow check: FAIL flow check of bd94254; 1 run(s) on record   unexplained-work: 2 path(s) hold content that no record saw: .automa/manifest.json, .automa/templates/decision.md. 
 W: a direct change landed without a record; the record is written afterwards
-   before: FAIL flow check of 2aad73e; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
-   after: PASS flow check of 328ad90; 2 run(s) on record 
+   before: FAIL flow check of 93f5279; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
+   after: PASS flow check of c39d7f9; 2 run(s) on record 
 X1: archive without acceptance, landed anyway, checked from a fresh clone
-   flow check: FAIL flow check of 2c67932; 2 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
+   flow check: FAIL flow check of 7ae797d; 2 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
 X2: two recorded changes to different parts of one file, on two branches, joined by Git
 Auto-merging test/price.test.mjs
-   flow check: PASS flow check of 00ff9ac; 3 run(s) on record 
+   flow check: PASS flow check of f94493b; 3 run(s) on record 
 X3: files nobody recorded, with a space and a non-ASCII letter in their names
-   flow check: FAIL flow check of 8c6f5bd; 1 run(s) on record   unexplained-work: 2 path(s) hold content that no record saw: src/café.mjs, src/sp ace.mjs. 
+   flow check: FAIL flow check of 851f2a3; 1 run(s) on record   unexplained-work: 2 path(s) hold content that no record saw: src/café.mjs, src/sp ace.mjs. 
 X4: a waiver that names a decision no judge made, written into the trace by hand
-   flow check: FAIL flow check of a4e8289; 2 run(s) on record   waiver-without-decision [waiver-tmp]: The waiver names the decision tmp, and no judge's answer "waive" to flow findings is there.   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
+   flow check: FAIL flow check of 87dd122; 2 run(s) on record   waiver-without-decision [waiver-tmp]: The waiver names the decision tmp, and no judge's answer "waive" to flow findings is there.   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
 X5: the spec change is edited after the archive started, and the archived folder again afterwards
-   flow check: FAIL flow check of 6c61637; 2 run(s) on record   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
+   flow check: FAIL flow check of 373b574; 2 run(s) on record   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
 X6: after the archive, only a link is repaired in the change folder
-   flow check: PASS flow check of 57974a4; 2 run(s) on record 
+   flow check: PASS flow check of 6ec5fc3; 2 run(s) on record 
 X7: the record file is left out of the commit
-   flow check: FAIL flow check of c74d627; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
+   flow check: FAIL flow check of 1828f4b; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: README.md. 
 X8: the baseline is moved forward to hide earlier work
-   flow check: FAIL flow check of 3b955fb; 1 run(s) on record   built-on-unexplained: 48 recorded change(s) started from content that no record saw: .automa/.gitignore, .automa/ci-inspection.md, .automa/closure.md, .automa/config.yaml, .automa/context-selection.md, .automa/manifest.json.   baseline-moved: .automa/trace/baseline was changed after it was written. 
+   flow check: FAIL flow check of 46164b9; 1 run(s) on record   built-on-unexplained: 48 recorded change(s) started from content that no record saw: .automa/.gitignore, .automa/ci-inspection.md, .automa/closure.md, .automa/config.yaml, .automa/context-selection.md, .automa/manifest.json.   baseline-moved: .automa/trace/baseline was changed after it was written. 
 X9: apply is started on a plan that waits for the judge
-   record: REFUSED: the plan of add-vat is not approved (pending). Nothing was recorded. Ask the judge to approve the plan and stop here.
+   record: REFUSED: the plan of add-vat is not approved: the judge has not answered. Nothing was recorded. Ask the judge to approve the plan, with a request whose options are approve and revise, and stop here.
    records so far: 1
 U2: as U, then the judge waives it
-   before: FAIL flow check of 6ff9ec9; 2 run(s) on record   built-on-unexplained: 1 recorded change(s) started from content that no record saw: README.md. 
-   after, in a third clone: PASS flow check of 75281d1; 3 run(s) on record 
+   before: FAIL flow check of d2db7c1; 2 run(s) on record   built-on-unexplained: 1 recorded change(s) started from content that no record saw: README.md. 
+   after, in a third clone: PASS flow check of b40c3b6; 3 run(s) on record 
 Y: three hundred files in one recorded change, then six more recorded changes
-PASS flow check of 92e4bb7; 8 run(s) on record
-   first record: 0 s; six more records and commits: 4 s; check: 0 s; trace size: 181 KB
+PASS flow check of 5182348; 8 run(s) on record
+   first record: 1 s; six more records and commits: 3 s; check: 1 s; trace size: 181 KB
 Z1: code delivered under a schema without tasks, so no plan was ever approved
-   flow check: FAIL flow check of dafcded; 2 run(s) on record   work-in-a-change-without-tasks [add-vat]: The change's schema has no tasks, so it has no plan approval, and 1 path(s) outside the documentation changed: src/price.mjs. 
+   flow check: FAIL flow check of b331bb3; 2 run(s) on record   work-in-a-change-without-tasks [add-vat]: The change's schema has no tasks, so it has no plan approval, and 1 path(s) outside the documentation changed: src/price.mjs. 
 Z2: the change folder is edited after acceptance, then a squash merge, the branch is dropped, and a fresh clone checks
 Squash commit -- not updating HEAD
-   flow check: FAIL flow check of 027477d; 2 run(s) on record   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
+   flow check: FAIL flow check of cfa2b13; 2 run(s) on record   change-edited-after-acceptance [add-vat]: The change folder is not what the judge accepted. Only its links may be repaired after acceptance. 
 Z3: the followed change, checked in a clone without history
-   flow check: FAIL flow check of e7255ee; 0 run(s) on record   history-missing: The baseline commit ea1a9a05d91c is not in this clone, so nothing can be checked. Fetch the full history, for example with git fetch --unshallow. 
+   flow check: FAIL flow check of 8bc559f; 0 run(s) on record   history-missing: The baseline commit 5bb7356b8ed5 is not in this clone, so nothing can be checked. Fetch the full history, for example with git fetch --unshallow. 
 Z4: a decision file written by hand, with an answer and nothing else
    waive: REFUSED: the decision does not name the commit whose findings the judge saw.
-   flow check: FAIL flow check of 747ee0c; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
+   flow check: FAIL flow check of 69e681d; 1 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
 Z5: the judge waives one stray file; the actor then adds more before recording the waiver
-   flow check: FAIL flow check of 3683344; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
+   flow check: FAIL flow check of 1cb3998; 2 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: src/price.mjs. 
 Z6: recorded work is undone by a commit nobody recorded
-   flow check: FAIL flow check of fa6f394; 4 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: notes.txt. 
+   flow check: FAIL flow check of e7f147f; 4 run(s) on record   unexplained-work: 1 path(s) hold content that no record saw: notes.txt. 
 Z7: three recorded changes to different parts of one file, on three branches, joined by Git
 Auto-merging notes.txt
 Auto-merging notes.txt
-   flow check: PASS flow check of e56d702; 5 run(s) on record 
+   flow check: PASS flow check of 8092d73; 5 run(s) on record 
 Z8: a file with seven recorded versions, then two recorded branches joined by Git
 Auto-merging notes.txt
-   flow check: PASS flow check of fb81143; 10 run(s) on record 
+   flow check: PASS flow check of bcfed52; 10 run(s) on record 
 Z9: code hidden in the folders that hold changes, reviews and the trace
-   flow check: FAIL flow check of 7933d46; 1 run(s) on record   unexplained-work: 4 path(s) hold content that no record saw: .automa/reviews/x.js, .automa/trace/x.js, openspec/changes/archive/lib/x.js, openspec/changes/evil.js. 
+   flow check: FAIL flow check of fda9e32; 1 run(s) on record   unexplained-work: 4 path(s) hold content that no record saw: .automa/reviews/x.js, .automa/trace/x.js, openspec/changes/archive/lib/x.js, openspec/changes/evil.js. 
 Z10: Automa is adopted a second time with a new baseline, and a judge lets that stand
-   before: FAIL flow check of b145485; 1 run(s) on record   built-on-unexplained: 48 recorded change(s) started from content that no record saw: .automa/.gitignore, .automa/ci-inspection.md, .automa/closure.md, 
-   flow check: PASS flow check of f235231; 2 run(s) on record 
+   before: FAIL flow check of 288382e; 1 run(s) on record   built-on-unexplained: 48 recorded change(s) started from content that no record saw: .automa/.gitignore, .automa/ci-inspection.md, .automa/closure.md, 
+   flow check: PASS flow check of 9897ad0; 2 run(s) on record 
+Z11: agent instructions and a prompt are written before the plan is approved
+   flow check: FAIL flow check of 9cd4173; 2 run(s) on record   work-before-apply [add-vat]: 2 path(s) had changed before implementation was recorded as started: AGENTS.md, src/prompts/system.md. 
+Z12: the followed change lands; a later recorded commit changes the schema so that it has no tasks
+   flow check: PASS flow check of 3a2689a; 3 run(s) on record 
+Z13: a change archived without acceptance has landed; a judge lets it stand, and another clone checks
+   before: FAIL flow check of 8dcc86b; 2 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its accepta
+   flow check: PASS flow check of 9d9b14e; 3 run(s) on record 
+Z14: one skipped step is waived; a second step is skipped afterwards
+   before: FAIL flow check of bee8e02; 2 run(s) on record   step-missing [add-vat]: No record of change.apply.before.   note: add-vat is in progress: its run has
+   after the waiver: PASS flow check of ca51391; 3 run(s) on record
+   flow check: FAIL flow check of fe7bad7; 3 run(s) on record   step-missing [add-vat]: No record of change.archive.before. 
+Z15: a change archived without acceptance is waived; its archived spec is edited afterwards
+   after the waiver: PASS flow check of 2557a67; 3 run(s) on record
+   flow check: FAIL flow check of c47d5c0; 3 run(s) on record   archive-before-acceptance [add-vat]: The archive started while the result was not accepted.   archived-without-acceptance [add-vat]: The change is archived and its acceptance is not requested. 
+Z16: the documentation folder is pointed at the code in the working tree only, while an investigation is recorded
+   flow check: FAIL flow check of c12d1f5; 2 run(s) on record   work-in-a-change-without-tasks [add-vat]: The change's schema has no tasks, so it has no plan approval, and 1 path(s) outside the documentation changed: src/price.mjs. 

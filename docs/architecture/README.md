@@ -3,7 +3,7 @@ type: architecture
 ---
 # Implementation architecture
 
-Automa is built around its flows: lifecycles and workflows, defined once, with judges as control points and OpenSpec's hook points as the boundary to the change engine. [Flows: the backbone of Automa](flows.md) explains the model.
+Automa is built around its flows: lifecycles and workflows, defined once, with judges as control points and OpenSpec's hook points as the boundary to the change engine. [Flows: the backbone of Automa](flows.md) explains the model, and [The trace and the flow check](trace.md) describes how a project checks that a flow was run.
 
 ## Technology and OpenSpec integration
 

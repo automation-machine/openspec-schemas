@@ -1,6 +1,6 @@
 # Investigation
 
-A prototype answers the nine design questions. It took four iterations: an independent review broke the second version in eight places and the third in seven. This page gives the design as it stands, the cases it was tried against, and its limits.
+A prototype answers the nine design questions. It took six iterations: an independent review broke the second version in eight places, the third in seven, the fourth in two and the fifth in two. From the third review on the reviewer wrote that the approach itself held under every attack; what broke were rules added around it. This page gives the design as it stands, the cases it was tried against, and its limits.
 
 ## Alternatives
 
@@ -41,7 +41,7 @@ The chosen rule reads one commit and the trace files in it. It does not read the
 | `base` | The commit on the integration branch that the run started from |
 | `paths` | For each work path that differs from `base`, committed or not: the Git hash of its content now, or nothing when it is gone |
 | `from` | For the same paths: the hash of what the path held at `base` |
-| `change`, `tasks`, `decisions` | For a tracked run: the state and schema of the change, its done and open tasks, and the judge's answers at that moment |
+| `change`, `tasks`, `decisions` | For a tracked run: the state and schema of the change, whether that schema has tasks, where the documentation lives, its done and open tasks, and the judge's answers at that moment |
 | `prev` | The digest of the record before it in the run |
 
 **Work and bookkeeping** are told apart by one function that the record command and the check share.
@@ -59,7 +59,7 @@ A folder name alone exempts nothing: a code file placed among the decisions, the
 
 1. *Is every piece of work explained?* For each work path whose content differs from the baseline: some record saw exactly that content, or it is a clean merge of contents that records saw. The baseline is the commit before Automa was adopted, written once to a file in the trace folder; changing that file afterwards is a finding.
 2. *Did each run build on explained work?* What a run's latest record says each path held before is the baseline's content or content that a record saw. This stops an edit without a record from hiding inside the next recorded change to the same file.
-3. *Did each tracked change follow the route?* For every change that came after the baseline: its records are in OpenSpec's order, apply started on an approved plan with nothing but documentation and settings changed before it, the archive started on an accepted result with no open task, and an archived change has both of the judge's answers. Whether a change needs plan approval is read from its schema: a schema with tasks does. A change whose schema has no tasks may write documentation only.
+3. *Did each tracked change follow the route?* For every change that came after the baseline: its records are in OpenSpec's order, apply started on an approved plan with nothing but documentation and settings changed before it, the archive started on an accepted result with no open task, and an archived change has both of the judge's answers. Whether a change needs plan approval is read from its schema: a schema with tasks does. A change whose schema has no tasks may write documentation only. Documentation means the folder `docsRoot` and Automa's two data files, its settings and its registry of acceptance IDs, nothing else: an agent instruction file or a prompt is Markdown too. A change is judged by the rules in the commit it started from, which its first record names and notes, so changing a schema or moving the documentation later does not turn an old change into a finding, and an uncommitted edit cannot bend them.
 4. *Is each change folder what the judge accepted?* Its content in the commit equals what was noted when the judge was asked, with relative links normalized, because the archive moves the folder and its links are repaired afterwards.
 
 ### The nine answers
@@ -82,7 +82,7 @@ Two things came out of the agent runs. The record command itself refuses to reco
 
 Everything is in `prototype/`: `trace.mjs`, `build-fixture.sh`, `scripted-runs.sh` with its output in `scripted-runs.out.txt`, and `agent-runs.sh` with the records and check output of each agent run in `agent-runs/`. The prototype is throwaway.
 
-**Scripted runs.** A script plays one, two or three developers. All forty-nine runs give the expected answer.
+**Scripted runs.** A script plays one, two or three developers. All fifty-five runs give the expected answer.
 
 | Case in the proposal | Runs | Result |
 |---|---|---|
@@ -131,38 +131,63 @@ Cases the second independent review added:
 | Code hidden among the changes, the reviews and the trace | Z9 | All four files reported |
 | Automa adopted a second time with a new baseline | Z10 | Reported, and a judge can let it stand |
 
+Cases the third review added:
+
+| Case | Run | Result |
+|---|---|---|
+| Agent instructions and a prompt written before the plan is approved | Z11 | Reported. The fourth iteration took any Markdown file for documentation. |
+| A change archived without acceptance has landed, and a judge lets it stand | Z13 | Not reported again, in another clone either |
+| A followed change lands, and a later recorded commit changes its schema to have no tasks | Z12 | No findings. The fourth iteration judged the old change by the new schema. |
+
+Cases the fourth review added:
+
+| Case | Run | Result |
+|---|---|---|
+| One skipped step is waived, and a second step is skipped afterwards | Z14 | The second is reported. The fifth iteration's waiver covered every missing step of the run. |
+| A change archived without acceptance is waived, and its archived spec is edited afterwards | Z15 | Reported again |
+| The documentation folder is pointed at the code in the working tree only, while an investigation is recorded | Z16 | Reported. The fifth iteration read the rules from the working tree. |
+
 A decision file edited by hand (J) is not a flow finding: decision files are bookkeeping and carry their own digest.
 
-**Agent runs.** No prompt mentions records. The runs below were made on the third version and are judged by its check; the fourth changed what the check accepts, not what an actor is asked to do.
+**Agent runs.** No prompt mentions records. Each host was given a one-line fix, and a tracked change in three fresh sessions: plan it, "I approve the plan", "I accept the result". The records and check output are in `prototype/agent-runs/`.
 
-| Host and model | Task | Records | Flow check | Reported cost |
+| Host and model | Task | Records | Flow check | `automa decision check` |
 |---|---|---|---|---|
-| Claude Code, `claude-opus-5-5` | One-line fix | Direct record written | No findings | 0.23 dollars |
-| Codex CLI, `gpt-6.1-sol` | One-line fix | Direct record written | No findings | Not reported |
-| OpenCode, `opencode/glm-5.3-flash` | One-line fix | Direct record written | No findings | 0.01 dollars |
-| Claude Code | Tracked change, three sessions | All five | No findings. `automa decision check` passes, and the change is on the integration branch. | 2.33 dollars |
-| Codex CLI | Tracked change, three sessions | All five, the first one twice | No findings. `automa decision check` passes, and the change is on the integration branch. | Not reported |
-| OpenCode | Tracked change, three sessions | Four of five: it did not record the creation of the change | One finding: the missing first record. `automa decision check` passes, and the change is on the integration branch. | 0.26 dollars for the first two sessions |
+| Claude Code, `claude-opus-5-5` | One-line fix | Direct record written | No findings | Passes |
+| Codex CLI, `gpt-6.1-sol` | One-line fix | Direct record written | No findings | Passes |
+| OpenCode, `opencode/glm-5.3-flash` | One-line fix | Direct record written | No findings | Passes |
+| Claude Code | Tracked change | All five | No findings; the change is on the integration branch | Passes |
+| Codex CLI | Tracked change | All five | No findings; the change is on the integration branch | Passes |
+| OpenCode | Tracked change | All five, apply's two records three times over, and two direct records of its own | No findings; the change is on the integration branch | Passes |
 
-The same six runs were made on the second version first. They found two things that the scripted runs had not: decision records written while planning were reported as work done before apply, and Codex CLI stopped because the prompt forbade it to run the `automa` tool, which lives outside the fixture. Both were corrected before the runs above. The earlier runs cost 3.2 dollars.
+The direct runs and Codex CLI's tracked change were made on the sixth iteration. Claude Code's and OpenCode's tracked changes were made on the fifth and are checked with the sixth, which reads their records unchanged. On the sixth iteration Claude Code's tracked change stopped in its second session: it had asked for plan approval with options of its own, the judge's answer was not the option `approve`, and the record command refused to record the start of apply, as it should. Automa itself counts only `approve` as an approval and still lets a plan approval be requested without that option; that is a fault in the product, listed below. OpenCode's tracked change on the sixth iteration was not finished when this was written.
+
+Every round of agent runs found something the scripted runs had not:
+
+- **Second iteration:** decision records written while planning were reported as work done before apply, and Codex CLI stopped because the prompt forbade it to run the `automa` tool.
+- **Third iteration:** OpenCode skipped the first record, and the check said so. Claude Code and Codex CLI landed with no findings.
+- **Fifth iteration:** Codex CLI skipped a record, archived with a task open and added a blank line to the design after acceptance; the check reported all three. Automa's own registry of acceptance IDs, written while planning, was reported as work done before apply. And a finding about a skipped step could not be let stand by a judge. The last two were faults and are corrected.
+- **Sixth iteration:** the refusal above, which showed that the product accepts a plan approval request that it can never count as approved.
+
+The agent runs cost about 14 dollars in reported cost, not counting Codex CLI, which reports no amount. The budget was 15 dollars, and an Automa maintainer allowed one more round beyond it on December 21, 2026.
 
 ## Uncertainty and recommendation
 
-Recommended: lock this design, with the limits below.
+Recommended: lock this design, with the limits below. [The trace and the flow check](../../../docs/architecture/trace.md) describes it for the build, the target flows under `docs/flows/` are corrected to it, and Decisions 062 and 064 carry proposed amendments.
 
-It answers the nine questions, every scripted case gives the expected answer, three agent hosts wrote the direct record without being told about records, and two of them took a tracked change all the way to the integration branch with both checks passing. The third skipped one record, and the check said so.
+It answers the nine questions, and every scripted case gives the expected answer. Three agent hosts wrote the direct record without being told about records, and each of the three took a tracked change to the integration branch with all five records, no findings and Automa's own acceptance check passing.
 
-Two independent reviews tried to break it. The first broke the second version in eight places and the second broke the third in seven; all fifteen are corrected or stated as limits below, and the cases are part of the scripted runs.
+One reviewer in a clean context attacked it four times with cases of its own. It broke the second version in eight places, the third in seven, the fourth in two and the fifth in two. All nineteen are corrected or stated as limits, and its cases are part of the scripted runs. The sixth iteration made the two last corrections: a waiver's key names what the finding is about, and the rules are read from the commit a run started from. It has not been attacked.
 
-Limits, which belong in whatever is locked:
+Limits, which are written into the architecture page:
 
-- **The trace is unsigned.** Anyone who can write to the repository can write a record with a valid chain, or a decision file with the right fields. The check shows that records and decisions are there and agree with the repository, not who wrote them. Signing is the subject of [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md).
-- **One record explains any amount of work.** A direct record, or one written after the fact, can cover a large change with one reason. The check shows that a reason was recorded, not that the route fits the size of the work. That is a judge's call.
-- **A return to old content passes.** An unrecorded commit that sets a path back to content that a record once saw for that path is not reported.
-- **Some merges need a record.** A merge with a conflict resolved by hand, and a merge of recorded changes that started from different contents, hold content that no record saw.
-- **The check needs the baseline commit.** A clone without history, and a repository whose history was rewritten, get one finding until the history is fetched or the baseline is written again and a judge lets that stand.
-- **Only content is compared.** A changed file mode is not seen, the depth of a relative link in a frozen change folder is not compared, and symbolic links were tried only on Windows.
-- **Records never expire,** and a record on a long branch repeats every path that differs from the integration branch. Three hundred files gave a trace of 181 kilobytes.
-- **Change folders from before the baseline are not checked.**
-- **Three things the product must add** before this works outside the prototype: a decision point for flow findings, whose request lists what the judge decides on; the content of the change folder noted when acceptance is requested; and an acceptance check that lets the trace change after acceptance.
-- **The agent runs were made on the third version.** The fourth changes the check and adds one record at the acceptance request, which the product's own command will write.
+- **The trace is unsigned.** Anyone who can write to the repository can write a record with a valid chain or a decision file with the right fields, or edit a decision after the judge answered. Automa's decision check guards decision files; signing the records is the subject of [Decision 061: Verify that a flow was followed from signed step records](../../../docs/decisions/061-verify-flows-from-signed-step-records.md).
+- **One record explains any amount of work.** The check shows that a reason was recorded, not that the route fits the size of the work.
+- **A return to old content passes.**
+- **Some merges need a record:** a conflict resolved by hand, and recorded changes that started from different contents, which happens when a branch is older than two landings on the same file. A clean merge is tried for at most eight recorded changes from one starting content.
+- **The check needs the baseline commit.** A clone without history gets one finding. After a history rewrite an old clone and a fresh one can answer differently until the baseline is written again.
+- **Only content is compared.** File modes, the depth of a link in a frozen change folder and what a bookkeeping file or one of Automa's two data files holds are not looked at. Symbolic links were tried only on Windows.
+- **Records never expire.** Three hundred files gave a trace of 181 kilobytes.
+- **Change folders from before the baseline are not checked,** and a schema that is not in the project's `openspec/schemas/` is taken to have tasks.
+- **A fault in the product, found on the way:** a plan approval can be requested with options that do not include `approve`, and Automa counts no other answer as an approval. The request should require that option, as the request for acceptance requires its three.
+- **Three things the product must add** before this works outside the prototype: a decision point for flow findings whose request lists what the judge decides on and is bound into the decision's own digest; the content of the change folder noted when acceptance is requested; and an acceptance check that lets the trace change after acceptance.

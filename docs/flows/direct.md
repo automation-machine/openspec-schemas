@@ -11,11 +11,13 @@ Automa takes no part in the work itself: the actor makes the change, commits it 
 
 ## Target
 
-> **Draft.** The target shows the shape of the flow: its steps, its control points and where records are written. How the records and the flow check work underneath is not settled; milestone 6.3 of [the change engine plan](../plans/change-engine.md) designs it with a prototype, and the target is corrected from what that shows. Two things are open for this route in particular: nothing that installs with Automa reaches the actor before a change exists, so the record step has no carrier yet; and what happens when the record command runs a second time before the commit.
+> **Target.** Not built. The mechanism is described in [The trace and the flow check](../architecture/trace.md), which was designed with a prototype.
 
-The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). After making the change, the actor runs one Automa command, which writes the reason for the change and the paths that changed. The record is committed with the change. That is one command and no question to a judge.
+The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). After making the change, the actor runs one Automa command, which writes the reason for the change and the content of each path that changed. The record is committed with the change. That is one command and no question to a judge.
 
-The [flow check](closure.md#the-flow-check) does not run on this route. How a direct change without a record is found afterwards is one of its open design questions. Work that turns out to need a plan becomes a [tracked change](tracked-change.md) before any record is written.
+OpenSpec has no hook before a change exists, so a block that Automa manages in the project's agent file, `AGENTS.md`, tells the actor to do this. A record that was forgotten can be written afterwards for the commit.
+
+The [flow check](closure.md#the-flow-check) does not run on this route. Wherever it runs later, it reports a direct change that has no record, in any clone and whatever was integrated after it. Work that turns out to need a plan becomes a [tracked change](tracked-change.md) before any record is written.
 
 ```yaml flow
 id: direct-target

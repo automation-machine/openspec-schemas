@@ -1,5 +1,4 @@
-# tracked-opencode at a719d05, integration branch, checked with the third version it ran on
-FAIL flow check of a719d05; 2 run(s) on record
-  step-missing [add-vat-pricing]: No record of change.create.completed.
+# tracked-opencode at af7d3fc, integration branch; run on the fifth iteration, checked with the sixth
+PASS flow check of af7d3fc; 4 run(s) on record
 # automa decision check
 PASS Every change that needs acceptance is accepted for this base and content.
