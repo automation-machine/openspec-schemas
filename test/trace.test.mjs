@@ -70,6 +70,7 @@ test('paths are classified in one place [TRACE-005] [Test-type: Unit] [Case: kin
     'openspec/changes/archive/2026-12-21-add-vat/tasks.md': 'change',
     'openspec/changes/notes.md': 'work', 'openspec/changes/archive/add-vat/tasks.md': 'work', 'openspec/changes/archive/.gitkeep': 'work',
     'openspec/specs/pricing/spec.md': 'work',
+    '.automa/decisions/sub/x.yaml': 'work', 'openspec/changes/Archive/evil.js': 'work', 'openspec/changes/.hidden/evil.sh': 'work', 'openspec/changes/archive/2026-12-21-add-vat': 'work',
   };
   for (const [file, kind] of Object.entries(kinds)) assert.equal(pathKind(file), kind, file);
 });
@@ -106,8 +107,9 @@ test('an unknown step or a bad change name is refused [TRACE-002] [Test-type: In
   const steps = /change\.create\.completed, change\.apply\.before, change\.apply\.completed, change\.archive\.before, change\.archive\.completed, acceptance\.requested/;
   assert.match(p.automa(['trace', 'record', '--change', 'add-vat', '--step', 'change.apply.started'], {expected: 2}).stderr, steps);
   assert.match(p.automa(['trace', 'record', '--change', 'add-vat'], {expected: 2}).stderr, steps);
-  assert.match(p.automa(['trace', 'record', '--step', 'change.apply.completed'], {expected: 2}).stderr, /--change NAME/);
-  p.automa(['trace', 'record', '--change', 'Add_Vat', '--step', 'change.apply.completed'], {expected: 2});
+  assert.match(p.automa(['trace', 'record', '--step', 'change.apply.completed'], {expected: 2}).stderr, steps);
+  assert.match(p.automa(['trace', 'record', '--change', 'Add_Vat', '--step', 'change.apply.completed'], {expected: 2}).stderr, steps);
+  assert.match(p.automa(['trace', 'record', '--change', 'archive', '--step', 'change.apply.completed'], {expected: 2}).stderr, steps);
   p.automa(['trace', 'nothing'], {expected: 2});
   assert.equal(p.exists('.automa/trace'), false);
 });
@@ -222,6 +224,10 @@ test('an uncommitted edit cannot change the rules [TRACE-007] [Test-type: Integr
   p.write('.automa/config.yaml', 'docsRoot: src\n');
   p.write('openspec/schemas/automa-delivery/schema.yaml', schema('null'));
   p.record('add-vat', 'change.apply.completed');
+  assert.equal(p.last('add-vat').observed.change.docsRoot, 'docs');
+  // Committed on the work branch they still do not count: only the integration branch sets the rules.
+  p.commit('bend the rules on the branch');
+  p.record('add-vat', 'change.apply.completed');
   const {change} = p.last('add-vat').observed;
   assert.equal(change.docsRoot, 'docs'); assert.equal(change.tracksTasks, true);
 });
@@ -322,4 +328,179 @@ test('the baseline is written and can be moved [TRACE-012] [Test-type: Integrati
   const later = p.commit('later');
   assert.match(p.automa(['trace', 'baseline']).stdout, /The baseline moved from [0-9a-f]{7,} to [0-9a-f]{7,}/);
   assert.equal(p.read('.automa/trace/baseline'), later + '\n');
+});
+
+test('names with spaces and other characters, a rename with an edit and line-ending conversion are noted as Git commits them [TRACE-003] [Test-type: Integration] [Case: names-and-filters] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.git('config', 'core.autocrlf', 'true');
+  p.write('src/with space.mjs', 'a\r\nb\r\n');
+  p.write('src/blåbær-ø.mjs', 'export const x = 1;\n');
+  p.write('src/-dash.mjs', 'export const y = 1;\n');
+  p.git('mv', 'src/moved.mjs', 'src/renamed.mjs'); p.write('src/renamed.mjs', 'export const moved = 2;\n');
+  p.record('add-vat', 'change.apply.completed');
+  const noted = p.last('add-vat').observed.paths;
+  p.commit('the same work, committed');
+  const committed = Object.fromEntries(p.git('ls-tree', '-r', '-z', 'HEAD').split('\0').filter(Boolean).map(entry => [entry.split('\t')[1], entry.split('\t')[0].split(' ')[2]]));
+  assert.deepEqual(Object.keys(noted), ['src/-dash.mjs', 'src/blåbær-ø.mjs', 'src/moved.mjs', 'src/renamed.mjs', 'src/with space.mjs']);
+  for (const [file, hash] of Object.entries(noted)) assert.equal(hash, committed[file] ?? null, file);
+});
+
+test('a symbolic link is noted as Git commits it [TRACE-003] [Test-type: Integration] [Case: symlink] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.git('config', 'core.symlinks', 'true');
+  try { fs.symlinkSync('price.mjs', path.join(p.root, 'src/link.mjs')); fs.symlinkSync('nowhere.mjs', path.join(p.root, 'src/dangling.mjs')); } catch { return t.skip('this machine cannot create symbolic links'); }
+  p.record('add-vat', 'change.apply.completed');
+  const noted = p.last('add-vat').observed.paths;
+  p.commit('links');
+  assert.equal(noted['src/link.mjs'], p.git('rev-parse', 'HEAD:src/link.mjs'));
+  assert.equal(noted['src/dangling.mjs'], p.git('rev-parse', 'HEAD:src/dangling.mjs'));
+});
+
+test('recording from a subfolder notes paths from the top of the repository [TRACE-003] [Test-type: Integration] [Case: subfolder] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('src/price.mjs', 'changed\n'); p.write('docs/README.md', '# Changed\n');
+  p.automa(['trace', 'record', '--change', 'add-vat', '--step', 'change.apply.completed', '--root', path.join(p.root, 'src')]);
+  assert.equal(p.exists('src/.automa'), false);
+  const {paths, change} = p.last('add-vat').observed;
+  assert.deepEqual(Object.keys(paths), ['docs/README.md', 'src/price.mjs']);
+  assert.equal(change.state, 'active');
+});
+
+test('a shallow clone without the starting commit is refused [TRACE-004] [Test-type: Integration] [Case: shallow] [Coverage: negative]', t => {
+  const p = project(t, {remote: true});
+  p.git('checkout', '-qb', 'add-vat'); p.write('src/price.mjs', 'work\n'); p.commit('work'); p.git('push', '-q', 'origin', 'add-vat');
+  p.git('checkout', '-q', 'main'); p.write('docs/README.md', '# Later\n'); p.commit('main moves on'); p.git('push', '-q', 'origin', 'main');
+  const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-trace-shallow-'));
+  t.after(() => fs.rmSync(clone, {recursive: true, force: true}));
+  const origin = 'file://' + p.git('remote', 'get-url', 'origin').replace(/\\/g, '/').replace(/^([A-Za-z]:)/, '/$1');
+  assert.equal(spawnSync('git', ['clone', '-q', '--depth', '1', '--no-single-branch', '--branch', 'add-vat', origin, clone]).status, 0);
+  const result = spawnSync(process.execPath, [cli, 'trace', 'record', '--change', 'add-vat', '--step', 'change.apply.completed', '--root', clone], {encoding: 'utf8'});
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stderr, /This clone is shallow/);
+  assert.equal(fs.existsSync(path.join(clone, '.automa/trace')), false);
+});
+
+test('only this change\'s decisions count, and the highest request number wins [TRACE-006] [Test-type: Integration] [Case: decision-order] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const write = (name, option) => p.write(`.automa/decisions/${name}.yaml`, decision(name, 'approve-proposal', option));
+  write('add-vat-2-approve-proposal', 'approve');                      // another change
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.decisions.plan, null);
+  write('add-vat-approve-proposal', 'request-changes'); write('add-vat-approve-proposal-2', 'approve'); write('add-vat-approve-proposal-3');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.decisions.plan, 'pending', 'a pending request 3 outranks an approved request 2');
+  for (let n = 4; n <= 9; n++) write(`add-vat-approve-proposal-${n}`, 'request-changes');
+  write('add-vat-approve-proposal-10', 'approve');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.decisions.plan, 'approve', 'request 10 outranks request 9');
+  p.write('.automa/decisions/add-vat-approve-proposal-11.yaml', 'id: x\r\npoint: approve-proposal\r\nanswer:\r\n  by: A\r\n  option: "reject"\r\n');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.decisions.plan, 'reject', 'quotes and CRLF are read');
+});
+
+test('tasks are counted as OpenSpec counts them [TRACE-006] [Test-type: Integration] [Case: task-forms] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat');
+  p.change('add-vat', {tasks: '- [ ] a\n* [ ] b\n+ [ ] c\n1. [ ] d\n  - [ ] e\n-  [ ] f\n- [x] g\n* [X] h\n2) [x] i\n- [link](x) not a task\ntext [ ] not a task\n'});
+  p.record('add-vat', 'change.create.completed');
+  assert.deepEqual(p.last('add-vat').observed.tasks, {done: 3, open: 6});
+});
+
+test('the newest archive folder counts when a name was archived twice [TRACE-006] [Test-type: Integration] [Case: archived-twice] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat');
+  for (const date of ['2026-06-01', '2026-01-01']) p.write(`openspec/changes/archive/${date}-add-vat/.openspec.yaml`, 'schema: automa-delivery\n');
+  p.record('add-vat', 'change.archive.completed');
+  assert.equal(p.last('add-vat').observed.change.path, 'openspec/changes/archive/2026-06-01-add-vat');
+});
+
+for (const [name, text, expected] of [
+  ['a comment after apply', 'name: demo\napply: # how to apply\n  requires: [tasks]\n  tracks: tasks.md\n', true],
+  ['flow style', 'name: demo\napply: {requires: [tasks], tracks: tasks.md}\n', true],
+  ['a comment line in the block', 'name: demo\napply:\n# note\n  requires: [tasks]\n  tracks: tasks.md\n', true],
+  ['tracks elsewhere only', 'name: demo\nother:\n  tracks: tasks.md\napply:\n  requires: [decision]\n', false],
+  ['a tilde', 'name: demo\napply:\n  tracks: ~\n', false],
+  ['no value', 'name: demo\napply:\n  tracks:\n', false],
+  ['text that is not YAML', 'apply: [unclosed\n', true],
+]) test(`whether a schema has tasks is read from its apply block: ${name} [TRACE-007] [Test-type: Integration] [Case: schema-${name.replace(/\W+/g, '-')}] [Coverage: ${expected ? 'positive' : 'negative'}]`, t => {
+  const p = project(t);
+  p.write('openspec/schemas/custom/schema.yaml', text); p.commit('a custom schema');
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat', {kind: 'custom'});
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.change.tracksTasks, expected);
+});
+
+test('a run file without a final line ending, or with CRLF, still chains [TRACE-008] [Test-type: Integration] [Case: line-endings] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  const first = p.records('add-vat')[0];
+  p.write('.automa/trace/add-vat.jsonl', first);                       // the final line ending is lost
+  p.record('add-vat', 'change.apply.completed');
+  assert.equal(p.records('add-vat').length, 2);
+  assert.equal(p.last('add-vat').prev, sha(first));
+  p.write('.automa/trace/add-vat.jsonl', p.records('add-vat').join('\r\n') + '\r\n');
+  p.record('add-vat', 'change.archive.before');
+  const lines = p.records('add-vat').map(line => line.trim());
+  assert.equal(JSON.parse(lines[2]).prev, sha(lines[1]));
+});
+
+test('records written at the same time form one chain [TRACE-008] [Test-type: Integration] [Case: concurrent] [Coverage: positive]', async t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const {spawn} = await import('node:child_process');
+  const codes = await Promise.all(Array.from({length: 6}, () => new Promise(resolve => spawn(process.execPath, [cli, 'trace', 'record', '--change', 'add-vat', '--step', 'change.apply.completed'], {cwd: p.root, stdio: 'ignore'}).on('exit', resolve))));
+  assert.deepEqual(codes, [0, 0, 0, 0, 0, 0]);
+  const lines = p.records('add-vat');
+  assert.equal(lines.length, 6);
+  lines.forEach((line, index) => assert.equal(JSON.parse(line).prev, index ? sha(lines[index - 1]) : null));
+});
+
+test('changing the schema after the first record does not lift the refusal [TRACE-009] [Test-type: Integration] [Case: schema-swap] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  p.write('openspec/changes/add-vat/.openspec.yaml', 'schema: automa-discovery\n');
+  const refused = p.record('add-vat', 'change.apply.before', {expected: 3});
+  assert.match(refused.stdout, /^REFUSED/);
+  assert.equal(p.records('add-vat').length, 1);
+});
+
+test('the folder digest compares binary files exactly and follows a file renamed inside the folder [TRACE-011] [Test-type: Integration] [Case: binary-and-rename] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const folder = 'openspec/changes/add-vat';
+  fs.writeFileSync(path.join(p.root, folder, 'img.bin'), Buffer.from([0x80, 0x00, 0x01]));
+  const first = folderDigest(p.root, p.commit('with a binary file'), folder);
+  fs.writeFileSync(path.join(p.root, folder, 'img.bin'), Buffer.from([0x81, 0x00, 0x01]));
+  assert.notEqual(folderDigest(p.root, p.commit('one byte differs'), folder), first);
+  fs.writeFileSync(path.join(p.root, folder, 'img.bin'), Buffer.from([0x80, 0x00, 0x01]));
+  assert.equal(folderDigest(p.root, p.commit('back'), folder), first);
+  p.git('mv', `${folder}/img.bin`, `${folder}/image.bin`);
+  assert.notEqual(folderDigest(p.root, p.commit('renamed inside'), folder), first);
+});
+
+test('a reference-style link repaired after the archive keeps the folder digest [TRACE-011] [Test-type: Integration] [Case: reference-link] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('openspec/changes/add-vat/design.md', 'See [the docs][docs].\n\n[docs]: ../../../docs/README.md\n');
+  const first = folderDigest(p.root, p.commit('the change'), 'openspec/changes/add-vat');
+  fs.mkdirSync(path.join(p.root, 'openspec/changes/archive'), {recursive: true});
+  p.git('mv', 'openspec/changes/add-vat', 'openspec/changes/archive/2026-12-21-add-vat');
+  p.write('openspec/changes/archive/2026-12-21-add-vat/design.md', 'See [the docs][docs].\n\n[docs]: ../../../../docs/README.md\n');
+  assert.equal(folderDigest(p.root, p.commit('archive'), 'openspec/changes/archive/2026-12-21-add-vat'), first);
+});
+
+test('acceptance requested notes the folder as the commit holds it, also when the archive move is not committed [TRACE-011] [Test-type: Integration] [Case: head-folder] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const digest = folderDigest(p.root, p.commit('the change'), 'openspec/changes/add-vat');
+  fs.mkdirSync(path.join(p.root, 'openspec/changes/archive'), {recursive: true});
+  fs.renameSync(path.join(p.root, 'openspec/changes/add-vat'), path.join(p.root, 'openspec/changes/archive/2026-12-21-add-vat'));
+  p.record('add-vat', 'acceptance.requested');
+  assert.equal(p.last('add-vat').observed.change.digest, digest);
 });

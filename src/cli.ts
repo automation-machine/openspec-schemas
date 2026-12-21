@@ -32,7 +32,7 @@ try {
   if (makeDefault && command !== 'init') throw Error('--default is supported only by init');
   if (change && command !== 'check' && command !== 'trace') throw Error('--change is supported only by check and trace record');
   if (failPending && command !== 'check') throw Error('--fail-on-pending is supported only by check');
-  if (change && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) throw Error('Change must be a kebab-case name');
+  if (change && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(change)) throw Error(command === 'trace' ? (await import('./trace.js')).usage : 'Change must be a kebab-case name');
   if (json && !['init', 'profile', 'update', 'uninstall', 'check', 'docs', 'ci', 'evidence', 'decision', 'specs', 'cleanup'].includes(command ?? '')) throw Error('--json is supported only by init, profile, update, uninstall, check, docs check, ci inspect, evidence compose, decision, specs export, and cleanup');
   if (capability && command !== 'check' && (command !== 'ac' || args[0] !== 'next')) throw Error('--capability is supported only by check and ac next');
   if (command === 'evidence') {
@@ -81,11 +81,10 @@ try {
   else if (command === 'trace') {
     const action = args.shift();
     const step = action === 'record' ? option('--step') : undefined, by = action === 'record' ? option('--by') : undefined;
-    const {recordStep, writeBaseline, steps} = await import('./trace.js');
+    const {recordStep, writeBaseline, usage} = await import('./trace.js');
     if (args.length) throw Error(`Unexpected argument: ${args[0]}`);
     if (action === 'record') {
-      if (!change) throw Error('Use trace record --change NAME --step STEP [--by NAME]');
-      if (!step) throw Error(`Use trace record --change NAME --step STEP [--by NAME], where STEP is one of ${steps.join(', ')}`);
+      if (!change || !step) throw Error(usage);
       const result = recordStep(root, change, step, by);
       console.log(result.message);
       // A refusal is neither a usage error nor a failed check: the command worked and the flow says stop.

@@ -13,8 +13,8 @@ Each situation a scenario lists, such as the three states of a plan approval in 
 
 ## 2. Final verification
 
-- [ ] 2.1 Copy `build-fixture.sh` and `scripted-runs.sh` into `verification/`, correct the repository path and the plan approval options, and install a dispatcher as the fixture's `tools/trace.mjs`. Run the 56 scripted cases with the product writing the records and the prototype checking them, and compare with `scripted-runs.out.txt` with commit hashes masked. List every difference with its reason in `verification/README.md`.
-- [ ] 2.2 Have a reviewer in a clean context attack the command against `docs/architecture/trace.md`, fix what it finds and add each fault as a test. Run `npm test`, `openspec validate add-the-trace-record-command` and `automa docs check`.
+- [x] 2.1 Copy `build-fixture.sh` and `scripted-runs.sh` into `verification/`, correct the repository path and the plan approval options, and install a dispatcher as the fixture's `tools/trace.mjs`. Run the 56 scripted cases with the product writing the records and the prototype checking them, and compare with `scripted-runs.out.txt` with commit hashes masked. List every difference with its reason in `verification/README.md`.
+- [x] 2.2 Have a reviewer in a clean context attack the command against `docs/architecture/trace.md`, fix what it finds and add each fault as a test. Run `npm test`, `openspec validate add-the-trace-record-command` and `automa docs check`.
 
 ## Workflow follow-up
 
