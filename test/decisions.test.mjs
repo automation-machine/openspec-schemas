@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {parse} from 'yaml';
+import {parse, stringify} from 'yaml';
 import {validateBody, parseOneDocument, decideAutomatically, requestDecision, contentDigest, decisionSummary} from '../dist/decisions.js';
 import {decisionSettings, decisionPoints} from '../dist/decision-settings.js';
 
@@ -15,7 +15,7 @@ const change = 'openspec/changes/demo';
 const body = {
   title: 'Approve the proposal "Demo"',
   question: 'Approve this proposal for implementation?',
-  options: [{id: 'approve', effect: 'Implementation may start.'}, {id: 'revise', effect: 'The agent revises the proposal.'}],
+  options: [{id: 'approve', effect: 'Implementation may start.'}, {id: 'request-changes', effect: 'The agent revises the proposal.'}, {id: 'reject', effect: 'The change stops.'}],
   evidence: ['The proposal covers every criterion.'],
   risks: ['The format becomes a contract.'],
   recommendation: {option: 'approve', reason: 'All choices are answered.'},
@@ -67,7 +67,7 @@ test('a valid request is written with its bound subject [DESQ-001] [Test-type: I
 
 test('a request read from standard input is written [DESQ-001] [Test-type: Integration] [Case: stdin] [Coverage: positive]', t => {
   const f = fixture(t);
-  const decision = f.json(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', '-'], {input: `title: ${body.title}\nquestion: ${body.question}\noptions:\n  - {id: approve, effect: Start}\n  - {id: revise, effect: Revise}\nevidence: [e]\nrisks: [r]\nrecommendation: {option: approve, reason: ok}\nrequestedBy: agent\n`}).decision;
+  const decision = f.json(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', '-'], {input: `title: ${body.title}\nquestion: ${body.question}\noptions:\n  - {id: approve, effect: Start}\n  - {id: request-changes, effect: Revise}\n  - {id: reject, effect: Stop}\nevidence: [e]\nrisks: [r]\nrecommendation: {option: approve, reason: ok}\nrequestedBy: agent\n`}).decision;
   assert.equal(decision.state, 'pending');
 });
 
@@ -91,7 +91,7 @@ test('invalid request bodies are refused in plain language [DESQ-003] [Test-type
   const refuse = (change, pattern) => assert.throws(() => validateBody({...body, ...change}), pattern);
   refuse({title: undefined}, /missing title/);
   refuse({options: [body.options[0]]}, /at least two options/);
-  refuse({recommendation: {option: 'reject', reason: 'x'}}, /not one of the listed options/);
+  refuse({recommendation: {option: 'merge', reason: 'x'}}, /not one of the listed options/);
   refuse({extra: true}, /Unknown request field: extra/);
   refuse({question: 'REPLACE_WITH_QUESTION'}, /template placeholder/);
   refuse({evidence: ['<REQUIRED>']}, /template placeholder/);
@@ -102,7 +102,7 @@ test('invalid request bodies are refused in plain language [DESQ-003] [Test-type
 
 test('a complete request body is accepted as written [DESQ-003] [Test-type: Unit] [Case: valid-body] [Coverage: positive]', () => {
   const valid = validateBody(body);
-  assert.deepEqual(valid.options.map(option => option.id), ['approve', 'revise']);
+  assert.deepEqual(valid.options.map(option => option.id), ['approve', 'request-changes', 'reject']);
   assert.deepEqual(valid.recommendation, body.recommendation);
   assert.equal(valid.requestedBy, 'test-agent');
 });
@@ -210,7 +210,7 @@ test('invalid answers change nothing and explain why [DESQ-010] [Test-type: Inte
   const decision = f.request();
   const before = f.read(decision.path);
   const refuse = (args, pattern) => assert.match(f.automa(['decision', 'answer', decision.id, ...args], {expected: 2}).stderr, pattern);
-  refuse(['--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], /Option merge is not listed; choose one of approve, revise/);
+  refuse(['--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], /Option merge is not listed; choose one of approve, request-changes, reject/);
   refuse(['--option', 'approve', '--by', 'A', '--via', 'email', '--reason', 'r'], /--via must be one of terminal, agent, factory/);
   refuse(['--option', 'approve', '--via', 'agent', '--reason', 'r'], /requires --by/);
   refuse(['--option', 'approve', '--by', 'A', '--via', 'policy', '--reason', 'r'], /--via must be one of/);
@@ -219,7 +219,7 @@ test('invalid answers change nothing and explain why [DESQ-010] [Test-type: Inte
   refuse(['--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], /stale: bound content changed[\s\S]*write a new request/);
   f.write(`${change}/proposal.md`, '# Proposal\n\nDo the thing.\n');
   f.answer(decision.id);
-  refuse(['--option', 'revise', '--by', 'A', '--via', 'agent', '--reason', 'r'], /already answered[\s\S]*write a new request/);
+  refuse(['--option', 'request-changes', '--by', 'A', '--via', 'agent', '--reason', 'r'], /already answered[\s\S]*write a new request/);
   assert.match(f.automa(['decision', 'answer', 'nothing-here', '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /Unknown decision: nothing-here/);
 });
 
@@ -386,8 +386,8 @@ test('a refused answer can be corrected and recorded [DESQ-010] [Test-type: Inte
   const f = fixture(t);
   const decision = f.request();
   f.automa(['decision', 'answer', decision.id, '--option', 'merge', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2});
-  const result = f.json(['decision', 'answer', decision.id, '--option', 'revise', '--by', 'A', '--via', 'terminal', '--reason', 'Needs a smaller scope.']);
-  assert.equal(result.decision.answer.option, 'revise');
+  const result = f.json(['decision', 'answer', decision.id, '--option', 'request-changes', '--by', 'A', '--via', 'terminal', '--reason', 'Needs a smaller scope.']);
+  assert.equal(result.decision.answer.option, 'request-changes');
   assert.equal(result.decision.state, 'answered');
 });
 
@@ -576,5 +576,44 @@ test('only the proposal step carries the approval timing [DESQ-026] [Test-type: 
   for (const [name, schema] of Object.entries({delivery, combined})) {
     for (const artifact of schema.artifacts.filter(artifact => artifact.id !== 'proposal')) assert.doesNotMatch(artifact.instruction, timing, `${name} ${artifact.id}`);
     assert.doesNotMatch(schema.apply.instruction, timing, name);
+  }
+});
+
+test('a plan approval request with other options is refused [DESQ-027] [Test-type: Integration] [Case: other-options] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const refused = options => {
+    f.write('request.yaml', JSON.stringify({...body, options, recommendation: {option: options[0].id, reason: 'x'}}));
+    assert.match(f.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /approve-proposal options must be exactly approve, request-changes, reject/);
+    assert.equal(fs.existsSync(path.join(f.root, '.automa/decisions')), false);
+  };
+  refused([{id: 'go-ahead', effect: 'Start.'}, {id: 'stop', effect: 'Stop.'}]);
+  refused([{id: 'approve', effect: 'Start.'}, {id: 'revise', effect: 'Revise.'}]);
+  refused([{id: 'approve', effect: 'Start.'}, {id: 'request-changes', effect: 'Revise.'}, {id: 'reject', effect: 'Stop.'}, {id: 'later', effect: 'Wait.'}]);
+});
+
+test('a request written before the options were fixed still loads and can be answered [DESQ-029] [Test-type: Integration] [Case: earlier-options] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const decision = f.request();
+  // Rewrite the stored options to the earlier habit, as files from before this rule have them.
+  const stored = parse(f.read(decision.path));
+  stored.options = [{id: 'approve', effect: 'Implementation may start.'}, {id: 'revise', effect: 'The agent revises the proposal.'}];
+  f.write(decision.path, stringify(stored));
+  assert.deepEqual(f.json(['decision', 'list']).decisions.map(item => [item.id, item.state]), [[decision.id, 'pending']]);
+  const answered = f.json(['decision', 'answer', decision.id, '--option', 'revise', '--by', 'A', '--via', 'terminal', '--reason', 'Needs a smaller scope.']);
+  assert.equal(answered.decision.answer.option, 'revise');
+});
+
+test('installed guidance names the plan approval options [DESQ-028] [Test-type: Integration] [Case: installed-options] [Coverage: positive]', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-decision-options-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(root, 'openspec/specs'), {recursive: true});
+  fs.mkdirSync(path.join(root, 'openspec/changes'), {recursive: true});
+  fs.writeFileSync(path.join(root, 'openspec/config.yaml'), 'schema: spec-driven\n');
+  assert.equal(spawnSync('git', ['init', '-q'], {cwd: root}).status, 0);
+  const installed = spawnSync(process.execPath, [cli, 'init'], {cwd: root, encoding: 'utf8', timeout: 30000});
+  assert.equal(installed.status, 0, installed.stderr);
+  for (const name of ['automa-delivery', 'automa-all']) {
+    const tasks = parse(fs.readFileSync(path.join(root, `openspec/schemas/${name}/schema.yaml`), 'utf8')).artifacts.find(artifact => artifact.id === 'tasks').instruction;
+    assert.match(tasks, /options must be exactly approve, request-changes and reject/, name);
   }
 });
