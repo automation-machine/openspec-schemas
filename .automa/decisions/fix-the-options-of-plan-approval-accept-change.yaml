@@ -1,0 +1,42 @@
+version: 1
+id: fix-the-options-of-plan-approval-accept-change
+point: accept-change
+title: Accept the result of fix-the-options-of-plan-approval
+question: Accept the fixed options for plan approval, together with the opening of milestone 6.4 in the plan and two learning notes?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main, pushes and removes the branch. The next change of milestone 6.4, the record command and the baseline, is then planned and put to you for plan approval.
+  - id: request-changes
+    effect: The agent changes the result as you direct and asks again.
+  - id: reject
+    effect: Nothing is integrated; the agent asks how to close the change.
+evidence:
+  - decision request now refuses a plan approval request whose options are not exactly approve, request-changes and reject, and the installed guidance names them (DESQ-027, DESQ-028).
+  - Earlier decision files with other options still load, can be answered and count in decision check (DESQ-029); this change's own plan approval is such a file.
+  - npm test passes, 424 of 424, on the final commit. One earlier run had a single failure, an npm install from the network that timed out in an unrelated upgrade test; the rerun passed. openspec validate passes and automa docs check finds no errors.
+  - "Three reviews in a clean context: of the plan, of the result, and the pr-review pipeline. The pipeline's two findings are applied: the plan states one order for milestone 6.4, and the DESQ-027 test refuses three options with one other name."
+  - The branch also carries the order of the six changes of milestone 6.4 in docs/plans/change-engine.md and two learning notes from milestones 6.1 to 6.3.
+risks:
+  - An agent or script that writes revise gets an error naming the three options and must ask again. The installed copies in this repository are refreshed at the next release.
+  - The DESQ-029 test is a guard that passes with and without the code change; it fails only if the check is moved to where files are read.
+  - The two fixes after the pipeline review were not reviewed again.
+  - "No agent run was made: what an agent does changes only in the words of one request."
+recommendation:
+  option: accept
+  reason: The fault that stopped an agent run is removed with the rule acceptance already follows, and existing projects' decision files keep working.
+subject:
+  change: fix-the-options-of-plan-approval
+  base: 8fbcac44ac68ded05bc22a6c42cc479bc767352c
+  candidate: ac248c60e77fceee5dfdc4d79fbc8cec3a75872a
+  tree: 0c5e96f492d11fdd7f980dbef2df0e68119a4c30a7a1319c23cf00dcf71976a5
+requested:
+  by: claude-code
+  at: "2026-12-21T21:06:56.894Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, jeg accepterer
+  reason: The Automa maintainer accepted the fixed options for plan approval, the opening of milestone 6.4 in the plan and the two learning notes.
+  at: "2026-12-21T21:09:41.160Z"
+  request: sha256:85e039ce5ea389e43a6e07906b5730795fb654f1d2726db198b9a9e26698d128
