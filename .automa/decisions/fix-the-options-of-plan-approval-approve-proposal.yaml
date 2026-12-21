@@ -1,0 +1,41 @@
+version: 1
+id: fix-the-options-of-plan-approval-approve-proposal
+point: approve-proposal
+title: Approve the plan for fix-the-options-of-plan-approval
+question: Approve the plan to require exactly approve, request-changes and reject in a plan approval request, as the first change of milestone 6.4?
+options:
+  - id: approve
+    effect: The agent implements the tasks test first, verifies them and asks you to accept the result.
+  - id: revise
+    effect: The agent changes the plan as you direct and asks again.
+  - id: reject
+    effect: The change stops; the agent asks how to close it.
+evidence:
+  - "A clean-context review checked the claims against src/decisions.ts and src/acceptance.ts, found them true and recommended approval after fixes, all applied. The plan was then reduced: the trace allowance moved to the change that first writes after acceptance."
+  - openspec validate passes and automa docs check finds no errors.
+  - "The fault is real: on December 21, 2026 Claude Code requested plan approval with options of its own, and its change could not be implemented."
+risks:
+  - Agents that still write revise get an error naming the three options and ask again. Earlier decision files keep working (DESQ-029).
+  - The reduced plan was not reviewed again; it only removes one part.
+recommendation:
+  option: approve
+  reason: The cause of the fault is removed with the rule acceptance already follows, and nothing is built that cannot be tried yet.
+subject:
+  name: fix-the-options-of-plan-approval
+  baseline: 541c2dfeb8fffe447ac8ba2cb1b2e7881dd8371b
+  paths:
+    openspec/changes/fix-the-options-of-plan-approval/design.md: sha256:62d796f2e04fa9f47c878c43f2ca925f3759409f29be004ecbd8155ef1390fc5
+    openspec/changes/fix-the-options-of-plan-approval/proposal.md: sha256:7df8056e484f7f90d6ec13e1d3181ab8371a370cb112ef73de663ae6f4a197a1
+    openspec/changes/fix-the-options-of-plan-approval/specs/decision-queue/spec.md: sha256:88c7fd72d33a1771eb4bb96d98745db2ff9054c51572a745cf63e1ee479b3d98
+    openspec/changes/fix-the-options-of-plan-approval/tasks.md: sha256:ddce0cc0021db2212504ce72e247d62544b479fc6f72f9087562987deb57b5c0
+requested:
+  by: claude-code
+  at: "2026-12-21T20:10:21.310Z"
+answer:
+  option: approve
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja det alt i sidste linje
+  reason: The Automa maintainer answered yes to the question whether to move the trace allowance to change 3 and approve the smaller plan.
+  at: "2026-12-21T20:10:21.497Z"
+  request: sha256:966c2fbdc2cbadfd663c2d4cb4bcac8a84e69be95c9c7ad11c0c422f5803faea
