@@ -1,0 +1,35 @@
+version: 1
+id: add-the-trace-record-command-approve-proposal
+point: approve-proposal
+title: Approve the plan for add-the-trace-record-command
+question: Approve the plan to build automa trace record and automa trace baseline, as the second change of milestone 6.4?
+options:
+  - id: approve
+    effect: The agent implements the tasks test first, runs the prototype's 56 scripted cases with the product writing the records, has a clean-context reviewer attack the command, and asks you to accept the result.
+  - id: request-changes
+    effect: The agent changes the plan as you direct and asks again.
+  - id: reject
+    effect: The change stops; the agent asks how to close it.
+evidence:
+  - The plan ports the record side of the prototype that was locked on December 21, 2026, field for field, with three deliberate differences that are each tighter than the prototype.
+  - A clean-context review compared the plan with the prototype and docs/architecture/trace.md and recommended approval after fixes; all seven findings are applied.
+  - Fifteen scenarios, TRACE-001 to TRACE-015. openspec validate passes and automa docs check finds no errors.
+risks:
+  - The integration branch is origin/<acceptance.branch>, or the local branch without it. A remote with another name than origin is not looked at; this is a stated limit.
+  - No workflow runs the commands until change 3, so no agent run is made in this change. The proof is the oracle run and the adversarial review.
+  - The trace folder is named .automa/trace/ here without a setting; letting it change after acceptance stays in change 3.
+  - The fixes after the review were not reviewed again.
+recommendation:
+  option: approve
+  reason: It builds the part every later change of the trace stands on, and proves it against the check that was already attacked five times.
+subject:
+  name: add-the-trace-record-command
+  baseline: 81bbe197a0b8547b04a57a16a8fff4b30c17e907
+  paths:
+    openspec/changes/add-the-trace-record-command/design.md: sha256:00973259b56e2205cb235db14732483078a2e055c2fb07836060a3bff5915425
+    openspec/changes/add-the-trace-record-command/proposal.md: sha256:3e09c1f6e9ed2fe35c4eca5ba7d6a19b6743b16109ea259bb806a31bec42f2a1
+    openspec/changes/add-the-trace-record-command/specs/run-trace/spec.md: sha256:da8de3dc02290d3a98281666baabaf23f14e1013640db25046afffb860f57b16
+    openspec/changes/add-the-trace-record-command/tasks.md: sha256:a96623d667a72366dacce4f919314a6faffc26f661e391bc750a5e7f71437a9c
+requested:
+  by: claude-code
+  at: "2026-12-21T21:15:42.115Z"
