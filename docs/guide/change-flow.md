@@ -66,7 +66,7 @@ The judge is whoever has the authority to answer. Usually that is a person. In a
 
 ## The two judge steps
 
-**Approve the plan.** At the end of the propose phase, when every planning file for the change's schema is written and `openspec validate` passes, the agent writes an `approve-proposal` request and stops. The request offers exactly `approve`, `request-changes` and `reject`. `request-changes` sends the plan back to the agent, which changes it and asks again. `approve` lets implementation start, and it is the only answer that does.
+**Approve the plan.** At the end of the propose phase, when every planning file for the change's schema is written and `openspec validate` passes, the agent writes an `approve-proposal` request and stops. The request offers exactly `approve`, `request-changes` and `reject`. `request-changes` sends the plan back to the agent, which changes it and asks again. `approve` is the only answer the agent's guidance counts as approval to start implementing.
 
 **Accept the result.** After verification, when the tasks are done and verified, evidence is collected and the closure review is finished, the agent writes an `accept-change` request and stops. The request is bound to the exact content of the result and to the tip of `main` it was built on. `request-changes` sends the work back; the agent makes the changes and asks again, as often as needed. `accept` lets the agent finish without further questions.
 

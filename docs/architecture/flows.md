@@ -77,7 +77,7 @@ Only steps that leave a trace can be verified, and each step says whether it lea
 
 ## Where the loop is
 
-Most spec-driven tools have "the loop" at their core. In Automa it belongs to OpenSpec: its apply process works through the tasks of a change, "implement tasks, loop until done or blocked", checking each task off as it goes. Automa attaches to that loop through the schema's apply instruction, which asks for each task to be tested before the next one starts (`testing.placement`). Around it sit Automa's own loops: findings in the evidence and closure review send the work back, limited by `review.maxRounds`, and a judge's `request-changes` or `revise` sends the result or the plan back. The outer loop, choosing the next change from the plan, becomes explicit with milestone 4b.
+Most spec-driven tools have "the loop" at their core. In Automa it belongs to OpenSpec: its apply process works through the tasks of a change, "implement tasks, loop until done or blocked", checking each task off as it goes. Automa attaches to that loop through the schema's apply instruction, which asks for each task to be tested before the next one starts (`testing.placement`). Around it sit Automa's own loops: findings in the evidence and closure review send the work back, limited by `review.maxRounds`, and a judge's `request-changes` sends the result or the plan back. The outer loop, choosing the next change from the plan, becomes explicit with milestone 4b.
 
 ## Terms
 

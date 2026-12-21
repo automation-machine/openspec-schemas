@@ -588,6 +588,7 @@ test('a plan approval request with other options is refused [DESQ-027] [Test-typ
   };
   refused([{id: 'go-ahead', effect: 'Start.'}, {id: 'stop', effect: 'Stop.'}]);
   refused([{id: 'approve', effect: 'Start.'}, {id: 'revise', effect: 'Revise.'}]);
+  refused([{id: 'approve', effect: 'Start.'}, {id: 'reject', effect: 'Stop.'}]);
   refused([{id: 'approve', effect: 'Start.'}, {id: 'request-changes', effect: 'Revise.'}, {id: 'reject', effect: 'Stop.'}, {id: 'later', effect: 'Wait.'}]);
 });
 
