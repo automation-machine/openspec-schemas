@@ -2,11 +2,11 @@
 
 ## 1. Implementation
 
-- [ ] 1.1 The direct record: write the tests for TRACE-016, TRACE-017 and TRACE-018 and see them fail, then `trace direct --why` in `src/trace.ts` and `src/cli.ts`. Run `node --test test/trace.test.mjs`.
-- [ ] 1.2 The late record: write the tests for TRACE-019 and TRACE-020 and see them fail, then `--commit`. Run `node --test test/trace.test.mjs`.
-- [ ] 1.3 The acceptance request: write the test for ACPT-027 and see it fail, then call the record from `decision request --point accept-change`. Run `node --test test/acceptance.test.mjs test/decisions.test.mjs`.
+- [ ] 1.1 The direct record: write the tests for TRACE-015, TRACE-016, TRACE-017, TRACE-018 and TRACE-022 and see them fail, then `trace direct --why` in `src/trace.ts` and `src/cli.ts`. Run `node --test test/trace.test.mjs`.
+- [ ] 1.2 The late record: write the tests for TRACE-019, TRACE-020 and TRACE-021 and see them fail, then `--commit`, with a message that names a shallow clone when the parent is missing for that reason. Run `node --test test/trace.test.mjs`.
+- [ ] 1.3 The acceptance request: write the tests for ACPT-004, ACPT-027, ACPT-029, ACPT-030 and ACPT-031 and see them fail, then leave trace files out of the tree digest and of the clean working tree a request needs, and call the record from `decision request --point accept-change`. Run `node --test test/acceptance.test.mjs test/decisions.test.mjs`.
 - [ ] 1.4 The trace after acceptance: write the test for ACPT-028 and see it fail, then allow trace paths in `src/acceptance.ts` through the shared classification, and name every allowed place in the check's reason text. Run `node --test test/acceptance.test.mjs`.
-- [ ] 1.5 Documentation: `docs/guide/cli.md` and `docs/guide/decisions.md`, `docs/architecture/trace.md`, `CHANGELOG.md` and the help text.
+- [ ] 1.5 Documentation: `docs/guide/cli.md` and `docs/guide/decisions.md`, `docs/architecture/trace.md`, the sentence in `docs/flows/direct.md` that says no command or record is involved today, `CHANGELOG.md` with the note that the check and the agents must be updated together, and the help text.
 
 Each situation a scenario lists gets its own test case.
 

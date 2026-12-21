@@ -15,7 +15,8 @@ This is the third change of milestone 6.4 in [the change engine plan](../../../d
 - **`automa trace direct --why TEXT [--by NAME]`** writes one record for a direct change, in a run file of its own, `.automa/trace/direct-<time>-<digest>.jsonl`. It notes the reason and the work paths that differ from the commit the work started from, as `trace record` does. It refuses when nothing has changed or the reason is missing.
 - **`automa trace direct --why TEXT --commit REV`** writes the record after the fact, for one commit that is already made. The direct route has no order to protect, so a late record is as good as a timely one.
 - **`decision request --point accept-change` writes the `acceptance.requested` record** for the change, after it has written the request.
-- **`automa decision check` lets the trace change after acceptance:** run files `*.jsonl` and the file `baseline`, directly in `.automa/trace/`. It uses the classification that the record command uses.
+- **Acceptance leaves the trace out of what it binds,** as it leaves out the decision files: run files `*.jsonl` and the file `baseline`, directly in `.automa/trace/`, by the classification the record command uses. So the record of the request can be committed before the judge answers, acceptance can be requested again while the run file has a new record, and the archive steps can record themselves after acceptance.
+- **`trace record` refuses a change named like another kind of run,** `direct-`, `waiver-` or `revert-`.
 
 Not in this change: the lifecycle actions and the managed block in `AGENTS.md` that make an actor run these commands, and recording adoption itself (the next change); `automa flow check` and the decision point for flow findings (the two after).
 
@@ -33,6 +34,6 @@ None.
 ## Impact
 
 - **Code:** `src/trace.ts` (the direct record), `src/decisions.ts` (the record at the request), `src/acceptance.ts` (the allowed paths), `src/cli.ts`, and tests.
-- **Users:** one new command that nothing calls yet. A project that requests acceptance gets one new file, `.automa/trace/<change>.jsonl`, to commit with the decision file; without it nothing fails, because nothing reads the trace yet.
+- **Users:** one new command that nothing calls yet. A project that requests acceptance gets one new file, `.automa/trace/<change>.jsonl`, to commit with the decision file; without it nothing fails, because nothing reads the trace yet. A CI that runs `decision check` with an older Automa fails once trace files are committed after acceptance, so the check and the agents must be updated together; the changelog says so.
 - **Documentation:** `docs/guide/cli.md`, `docs/guide/decisions.md` for the new file at an acceptance request, `docs/architecture/trace.md`, `CHANGELOG.md`, and the plan, where the remaining recording becomes two changes.
 - **Riskiest assumption:** that writing a trace file at every acceptance request is harmless in a project that has not adopted the trace. The alternative is to write it only when `.automa/trace/baseline` exists, which adds a rule about when the trace is in use. Chosen: always write it, because the next change gives every project a baseline when it updates. Revise if a project's tooling objects to the new file.

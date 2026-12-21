@@ -24,7 +24,11 @@ flowchart LR
 - Alternative: write it only in a project that has a baseline. It adds a rule about when the trace is in use, for a state that ends when a project updates.
 - Alternative: leave it to a lifecycle action or the guidance. The agent runs showed that a step an actor must remember is the step that gets skipped.
 
-**The acceptance check asks the shared classification** whether a path is trace, instead of a second list of patterns. Decisions and reviews stay whole folders in that check until `automa flow check` takes it over, as planned.
+**Acceptance leaves the trace out in three places, by the shared classification:** the tree digest, which already leaves out decision files; the clean working tree that a request needs; and the paths that may change after acceptance. Without the first, `decision answer` would refuse once the record of the request is committed, because the digest of `HEAD` would no longer equal the bound one. Without the second, a second request would be refused while the run file holds the first request's record. Projects without trace files get the same digests as before. Decisions and reviews stay whole folders in the check until `automa flow check` takes it over, as planned.
+
+**The request's base and the record's start can differ.** The request binds the local integration branch, which is what the candidate is integrated into here; the record notes where the work left `origin/<branch>`, so unpushed commits on the local branch show as work. Both are intended.
+
+**Run names are kept apart.** A direct run's file starts with `direct-`, and the coming waiver and revert records use `waiver-` and `revert-`. `trace record` refuses a change with such a name, so no run file can be read as two kinds of run.
 
 ## Durable Decisions
 

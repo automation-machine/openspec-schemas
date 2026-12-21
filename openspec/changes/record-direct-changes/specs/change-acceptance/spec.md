@@ -14,7 +14,45 @@ Test-type: Integration
 - **WHEN** an agent requests acceptance of a committed change
 - **THEN** `.automa/trace/<change>.jsonl` gains one record with the step `acceptance.requested`, the request's candidate and the digest of the change folder, and the output names the file
 
+#### Scenario: The request and its record are committed before the judge answers [ACPT-029]
+Test-type: Integration
+- **WHEN** the request and the record are committed, the judge's answer `accept` is then recorded and committed, and the check runs
+- **THEN** the answer is recorded, and the check exits 0 and reports the change as accepted for this base and content
+
+#### Scenario: Acceptance is requested again [ACPT-030]
+Test-type: Integration
+- **WHEN** a request is withdrawn or answered `request-changes`, its record is left uncommitted or committed, and acceptance is requested again
+- **THEN** the second request is written and the run file gains a second `acceptance.requested` record
+
+#### Scenario: The record cannot be written [ACPT-031]
+Test-type: Integration
+- **WHEN** acceptance is requested in a shallow clone that does not hold the commit where the work left the integration branch
+- **THEN** the request is written, and the output says that the record is missing, why, and that `trace record --step acceptance.requested` writes it
+
 ## MODIFIED Requirements
+
+### Requirement: Request acceptance of a candidate
+
+`decision request --point accept-change --subject CHANGE --from FILE|-` SHALL require a clean working tree, in which trace files may differ. It SHALL bind the committed `HEAD` as the candidate and the tip of the integration branch as the base, and refuse when the base is not an ancestor of the candidate. The subject SHALL record `change`, `base`, `candidate` and `tree`, the tree digest of the candidate. The request's options SHALL be exactly `accept`, `request-changes` and `reject`.
+
+#### Scenario: A request binds the candidate's tree and base [ACPT-001]
+Test-type: Integration
+- **WHEN** an agent requests `accept-change` for a change on a clean branch that contains the integration branch's tip
+- **THEN** the request records the change name, the integration branch's tip as `base`, `HEAD` as `candidate`, and the tree digest of `HEAD` as `tree`
+
+#### Scenario: A request that cannot be bound is refused [ACPT-002]
+Test-type: Integration
+- **WHEN** the working tree has uncommitted changes other than trace files, the integration branch does not exist, its tip is not an ancestor of `HEAD`, or the options are not exactly `accept`, `request-changes` and `reject`
+- **THEN** the command writes nothing and names the problem
+
+### Requirement: Digest the candidate's tree
+
+The tree digest SHALL be a SHA-256 over the candidate commit's tree as stored in Git, listing every file's path and object ID and excluding files under `.automa/decisions/` and trace files: files named `*.jsonl` and the file `baseline`, directly in `.automa/trace/`. It SHALL not depend on the working tree, line-ending settings or commit identity.
+
+#### Scenario: Committing the answer keeps the digest [ACPT-004]
+Test-type: Integration
+- **WHEN** the answered decision file, or a record in a run file, is committed on top of the candidate
+- **THEN** the new commit's tree digest equals the bound `tree`, and a commit that changes any other file, including another file in `.automa/trace/`, gives a different digest
 
 ### Requirement: Let the archive after acceptance pass
 
