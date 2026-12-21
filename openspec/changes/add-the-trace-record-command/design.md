@@ -15,7 +15,7 @@ flowchart LR
 
 ## Approach and Alternatives
 
-**Port, do not redesign.** The record format is the prototype's, field for field, except that the version field is `version: 1` as in decision files. The check that reads it was attacked five times; changing the format now would discard that evidence.
+**Port, do not redesign.** The record format is the prototype's, field for field, except that the version field is `version: 1` as in decision files; the prototype's check does not read the version. The check that reads the rest was attacked five times; changing the format now would discard that evidence. Three things differ on purpose, each tighter than the prototype: only run files directly in the trace folder are trace, where the prototype also took them in subfolders; a staged rename notes the old name as removed, where the prototype read `git status -z` wrongly and missed it; and the refusal names today's three options.
 
 **Two modules.** `src/trace-paths.ts` holds the classification and nothing else, because the flow check and, later, the acceptance check share it. `src/trace.ts` holds observing and writing.
 
@@ -23,7 +23,7 @@ flowchart LR
 
 - Alternative: `.automa/reviews/trace/`, which the acceptance check already lets change after acceptance. It needs no change to that check, but review records and run files follow different rules, and the classification would need a folder inside a folder.
 
-**The integration branch is read from the remote.** The prototype compared with `origin/main`. The acceptance check uses the local branch. For a record the remote copy is right: a direct change committed on local `main` and not yet pushed must still show as work. The branch name comes from `acceptance.branch`; without `origin/<branch>` the local branch is used, so a repository without a remote still works.
+**The integration branch is read from the remote.** The prototype compared with `origin/main`. The acceptance check uses the local branch. For a record the remote copy is right: a direct change committed on local `main` and not yet pushed must still show as work. The branch name comes from `acceptance.branch`, confirmed from the branch's own committed settings as `defaultBase` in `src/acceptance.ts` does, so an uncommitted edit cannot pick its own base. Without `origin/<branch>` the local branch is used, so a repository without a remote still works. A stale `origin/<branch>`, for example offline, only lists more paths. Limit: a remote with another name than `origin` is not looked at, so such a clone uses its local branch; the architecture page states this.
 
 - Alternative: always the local branch, as the acceptance check does. One rule fewer, but unpushed commits on `main` would be invisible to the record.
 
@@ -37,7 +37,7 @@ No new decision record. The mechanism follows Decision 062 and its amendment of 
 
 ## Risks and Verification
 
-- **Risk: the port differs from the prototype in a way no unit test sees.** Verified with the prototype as oracle: a shim sends `record` and `baseline` to the product and every other command to the prototype, and the 56 scripted cases of `prototype/scripted-runs.sh` must give the answers in `prototype/scripted-runs.out.txt`. Only three of the cases' commands are `record` directly; most records come through the script's hook helper, which the shim also covers.
+- **Risk: the port differs from the prototype in a way no unit test sees.** Verified with the prototype as oracle. The archived scripts cannot run as they are: `build-fixture.sh` finds the repository by its old depth, the cases ask for plan approval with `approve` and `revise`, which the product now refuses, and the expected output holds commit hashes. So the two scripts are copied into this change's `verification/` folder with the repository path and the three options corrected, and a dispatcher installed as the fixture's `tools/trace.mjs` sends `record` and `baseline` to the product and every other command to the prototype. The answers are compared with `prototype/scripted-runs.out.txt` with commit hashes masked.
 - **Risk: Windows paths and line endings.** Paths come from Git NUL-separated and hashes from `git hash-object`, as in the prototype, which was run on Windows. The tests run on this machine and in CI on Linux.
 - **Review:** one adversarial review in a clean context of the product command against the architecture page, before acceptance is requested.
 - **No agent run in this change:** no workflow calls the command yet. Agent runs on three hosts come with change 3.
