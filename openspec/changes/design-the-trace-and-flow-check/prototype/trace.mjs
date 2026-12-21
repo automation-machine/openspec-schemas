@@ -198,7 +198,10 @@ function checkTracked(change, findings) {
   const starting = first('change.apply.before');
   if (starting && starting.observed.decisions.plan !== 'approve') add('apply-before-plan-approval', 'Implementation started while the plan was not approved.');
   // A record written late would hide work done before the judge answered, so the first apply record must see no work yet.
-  const early = Object.keys(starting?.observed.paths ?? {}).filter(path => !path.startsWith('.automa/'));
+  // Planning may write documentation, such as a decision record for a choice made while planning, and settings.
+  // Anything else that changed before apply started is implementation done before the plan was approved.
+  const docsRoot = (existsSync('.automa/config.yaml') ? readFileSync('.automa/config.yaml', 'utf8').match(/^docsRoot:\s*(\S+)/m)?.[1] : null) ?? 'docs';
+  const early = Object.keys(starting?.observed.paths ?? {}).filter(path => !path.startsWith('.automa/') && !path.startsWith(`${docsRoot}/`));
   if (early.length) add('work-before-apply', `${early.length} path(s) had changed before implementation was recorded as started: ${early.slice(0, 3).join(', ')}.`);
   const archiving = last('change.archive.before');
   if (archiving && archiving.observed.decisions.acceptance !== 'accept') add('archive-before-acceptance', 'The archive started while the result was not accepted.');

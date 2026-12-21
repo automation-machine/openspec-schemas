@@ -1,0 +1,5 @@
+# direct-codex-cli, range 4bd4d78..00178c4
+PASS flow check 4bd4d78..00178c4; runs: direct-20261220233219-4b22b5
+# automa decision check
+PASS No tracked change needs acceptance in this integration.
+base 4bd4d78f5365, candidate 00178c4fe6e1

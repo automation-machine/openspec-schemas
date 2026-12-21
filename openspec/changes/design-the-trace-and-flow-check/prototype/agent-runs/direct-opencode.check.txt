@@ -1,0 +1,5 @@
+# direct-opencode, range 4bd4d78..a469857
+PASS flow check 4bd4d78..a469857; runs: direct-20261220233224-656a3e
+# automa decision check
+PASS No tracked change needs acceptance in this integration.
+base 4bd4d78f5365, candidate a4698577343e
