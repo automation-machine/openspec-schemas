@@ -24,6 +24,7 @@ import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, s
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
+const ASKED = 'acceptance.requested';
 const HOOKS = ['change.create.completed', 'change.apply.before', 'change.apply.completed', 'change.archive.before', 'change.archive.completed'];
 // TRACE_DIR lets the agent runs keep the trace where today's acceptance check allows it after acceptance.
 const TRACE = process.env.TRACE_DIR ?? '.automa/trace';
@@ -41,12 +42,18 @@ const list = text => text.split('\0').filter(Boolean);   // names come NUL-separ
 
 // One classification, shared by the record command and the check. Work is what the project owns and a
 // record must explain. Files that Automa installs are work too: init and update record what they write.
+// A folder name is not enough: only the files that belong there are exempt, so code cannot hide in them.
 function kind(path) {
-  if (path.startsWith(`${TRACE}/`)) return 'trace';
-  if (path.startsWith(`${DECISIONS}/`) || path.startsWith('.automa/reviews/')) return 'bookkeeping';
-  if (path.startsWith('openspec/changes/')) return 'change';   // guarded by its digest, see checkTracked
+  if (path.startsWith(`${TRACE}/`)) return /\.jsonl$|\/baseline$/.test(path) ? 'trace' : 'work';
+  if (path.startsWith(`${DECISIONS}/`)) return path.endsWith('.yaml') ? 'bookkeeping' : 'work';
+  if (path.startsWith('.automa/reviews/')) return /\.(json|md|yaml)$/.test(path) ? 'bookkeeping' : 'work';
+  if (/^openspec\/changes\/(?!archive\/)[^/]+\//.test(path) || /^openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-[^/]+\//.test(path)) return 'change';   // guarded by its digest, see checkTracked
   return 'work';
 }
+// Documentation and settings: what planning may write, and all that a change without tasks may write.
+const isDocs = (path, docsRoot) => path.startsWith(`${docsRoot}/`) || path.startsWith('.automa/') || path.endsWith('.md');
+// Whether a schema has tasks to implement is read from the schema itself, never from its name.
+const tracksTasks = (source, schema) => { const text = source(`openspec/schemas/${schema}/schema.yaml`); if (text === undefined) return true; const value = text.match(/^apply:[\s\S]*?^\s+tracks:\s*(\S+)/m)?.[1]; return value !== undefined && value !== 'null'; };
 const isWork = path => kind(path) === 'work';
 
 // ---- reading one commit ---------------------------------------------------------------------------
@@ -75,13 +82,15 @@ function decisionsAt(rev, change) {
   const files = point => under(rev, DECISIONS).filter(path => new RegExp(`/${change}-${point}(-\\d+)?\\.yaml$`).test(path))
     .sort((a, b) => Number(a.match(/-(\d+)\.yaml$/)?.[1] ?? 1) - Number(b.match(/-(\d+)\.yaml$/)?.[1] ?? 1));
   const answer = text => text === undefined ? null : text.match(/^answer:\r?\n(?:  .*\r?\n)*?  option: (\S+)/m)?.[1] ?? 'pending';
-  const latest = point => { const path = files(point).pop(); return path ? show(rev, path) : undefined; };
-  const accepted = files('accept-change').map(path => show(rev, path)).filter(text => answer(text) === 'accept').pop();
-  return {plan: answer(latest('approve-proposal')), acceptance: answer(latest('accept-change')), candidate: accepted?.match(/^  candidate: (\S+)/m)?.[1] ?? null};
+  // A file counts only when it says it is this decision: its own id and point. Automa's decision check validates the rest.
+  const real = (path, point) => { const text = show(rev, path); return text.match(/^id: (\S+)/m)?.[1] === path.slice(DECISIONS.length + 1, -5) && text.match(/^point: (\S+)/m)?.[1] === point ? text : undefined; };
+  const all = point => files(point).map(path => real(path, point)).filter(text => text !== undefined);
+  const accepted = all('accept-change').filter(text => answer(text) === 'accept').pop();
+  return {plan: answer(all('approve-proposal').pop()), acceptance: answer(all('accept-change').pop()), candidate: accepted?.match(/^  candidate: (\S+)/m)?.[1] ?? null, changeDigest: accepted?.match(/^  changeDigest: (\S+)/m)?.[1] ?? null};
 }
 
 // ---- the record side: what the working tree shows --------------------------------------------------
-const base = () => flags.base && flags.base !== true ? git('rev-parse', flags.base) : (tryGit('merge-base', 'HEAD', 'origin/main') || tryGit('rev-parse', 'origin/main'));
+const base = () => tryGit('merge-base', 'HEAD', 'origin/main') || tryGit('rev-parse', 'origin/main');
 function snapshot() {                         // the working tree as a commit-like view: path -> blob hash
   const head = tree('HEAD');
   const dirty = list(run(['status', '--porcelain', '-z', '--untracked-files=all'])).map(entry => entry.slice(3));
@@ -122,12 +131,15 @@ function append(name, record) {
 
 function record() {
   const {change, step} = flags;
-  if (!change || change === true || !HOOKS.includes(step)) throw new Error(`Usage: record --change NAME --step ${HOOKS.join('|')}`);
+  if (!change || change === true || ![...HOOKS, ASKED].includes(step)) throw new Error(`Usage: record --change NAME --step ${[...HOOKS, ASKED].join('|')}`);
   const observed = observe(change);
+  // When the judge is asked to accept, the content of the change folder in that commit is noted, so the check can
+  // later tell that the folder is still what was accepted without needing the commit. In the product the command
+  // that requests acceptance writes this itself.
+  if (step === ASKED) { const folder = changeAt('HEAD', change); observed.candidate = observed.head; observed.change.digest = folder.path ? folderDigest('HEAD', folder.path) : null; }
   // Apply may not start on a plan that is not approved. OpenSpec hands out this hook before the schema's own
   // approval check, so the command refuses here and writes nothing. A schema without tasks has no plan approval.
-  const tracksTasks = !(observed.change.schema ?? '').endsWith('-discovery');
-  if (step === 'change.apply.before' && tracksTasks && observed.decisions.plan !== 'approve') {
+  if (step === 'change.apply.before' && tracksTasks(onDisk, observed.change.schema) && observed.decisions.plan !== 'approve') {
     console.log(`REFUSED: the plan of ${change} is not approved (${observed.decisions.plan ?? 'no request yet'}). Nothing was recorded. Ask the judge to approve the plan and stop here.`);
     process.exitCode = 3; return;
   }
@@ -161,19 +173,24 @@ function needDecision(option) {
 
 // A waiver is a record too: it notes the content the judge let stand. Because it is in the trace, every
 // clone sees it, and a later check does not report the same thing again.
+// The judge decided on the findings of one commit. The waiver lets stand exactly what that request listed, with
+// the content it had there, so work added afterwards is not covered.
+const covered = id => { const text = onDisk(`${DECISIONS}/${id}.yaml`) ?? ''; const rev = text.match(/^  rev: (\S+)/m)?.[1]; const items = [...text.matchAll(/^    - (.+)$/gm)].map(match => JSON.parse(match[1])); return {rev, items}; };
 function waive() {
   needDecision('waive');
-  const report = inspect('HEAD');
-  append(`waiver-${flags.decision}`, {route: 'waiver', step: 'waiver', decision: flags.decision, why: flags.why, findings: report.findings.map(finding => finding.code),
-    observed: {head: git('rev-parse', 'HEAD'), paths: Object.fromEntries(report.unexplained.map(path => [path, tree('HEAD').get(path) ?? null])), lets: report.shaky}});
-  console.log(`Recorded the waiver for ${report.unexplained.length} path(s) and ${report.shaky.length} starting point(s).`);
+  const {rev, items} = covered(flags.decision);
+  if (!rev || tryGit('cat-file', '-t', rev) !== 'commit') throw new Error('REFUSED: the decision does not name the commit whose findings the judge saw.');
+  const paths = Object.fromEntries(items.filter(item => !item.includes('@')).map(path => [path, tree(rev).get(path) ?? null]));
+  append(`waiver-${flags.decision}`, {route: 'waiver', step: 'waiver', decision: flags.decision, why: flags.why, observed: {head: rev, paths, lets: items.filter(item => item.includes('@'))}});
+  console.log(`Recorded the waiver for ${Object.keys(paths).length} path(s) and ${items.length - Object.keys(paths).length} other finding(s), as the judge saw them in ${rev.slice(0, 7)}.`);
 }
 
 // Revert takes out what the findings name and nothing else: each unexplained path goes back to the last
 // content that a record saw, or to what it was before Automa.
 function revert() {
   needDecision('revert');
-  const report = inspect('HEAD');
+  const report = inspect('HEAD'), named = new Set(covered(flags.decision).items);
+  report.unexplained = report.unexplained.filter(path => named.has(path));
   for (const path of report.unexplained) {
     const good = lines(tryGit('log', '--format=%H', '--', path)).find(commit => report.explains(path, tree(commit).get(path) ?? null)) ?? report.start;
     if (tree(good).has(path)) git('checkout', good, '--', path); else tryGit('rm', '-q', '-f', '--', path);
@@ -183,21 +200,27 @@ function revert() {
 }
 
 // ---- the check: one commit ------------------------------------------------------------------------
-// Is `now` a clean three-way merge of contents that are explained? Git merges two recorded changes to one
-// file into content that no record saw; that content is explained when Git alone can produce it.
-function cleanMerge(now, known) {
-  // A record may have seen content that was never committed; Git cannot merge what it does not hold.
-  const hashes = [...known].filter(hash => hash && tryGit('cat-file', '-t', hash) === 'blob');
-  if (!now || hashes.length < 2 || hashes.length > 6) return false;
+// Is `now` a clean merge of recorded changes that started from the same content? Git merges two recorded
+// changes to one file into content that no record saw; that content is explained when Git alone produces it
+// from what the records saw. `starts` maps a starting content to the contents that records made from it.
+function cleanMerge(now, starts) {
+  if (!now) return false;
+  const held = hash => hash === null || tryGit('cat-file', '-t', hash) === 'blob';   // a record may have seen content that was never committed
   const dir = mkdtempSync(join(tmpdir(), 'trace-'));
   try {
     const file = hash => { const path = join(dir, hash ?? 'empty'); if (!existsSync(path)) writeFileSync(path, hash ? execFileSync('git', ['cat-file', '-p', hash]) : ''); return path; };
-    for (const ancestor of [...hashes, null]) for (const ours of hashes) for (const theirs of hashes) {
-      if (ours >= theirs || ours === ancestor || theirs === ancestor) continue;
-      try {
-        const merged = execFileSync('git', ['merge-file', '-p', file(ours), file(ancestor), file(theirs)], {stdio: ['ignore', 'pipe', 'ignore']});
-        if (run(['hash-object', '--stdin'], {input: merged}).trim() === now) return true;
-      } catch { /* a conflict is not a clean merge */ }
+    for (const [ancestor, made] of starts) {
+      const ends = [...made].filter(hash => hash && held(hash));
+      if (ends.length < 2 || ends.length > 8 || !held(ancestor)) continue;
+      // Merge the recorded changes one after another, from every starting change, and see whether Git arrives at `now`.
+      for (const first of ends) {
+        let current = execFileSync('git', ['cat-file', '-p', first]);
+        for (const next of ends.filter(hash => hash !== first)) {
+          const ours = join(dir, 'ours'); writeFileSync(ours, current);
+          try { current = execFileSync('git', ['merge-file', '-p', ours, file(ancestor), file(next)], {stdio: ['ignore', 'pipe', 'ignore']}); } catch { continue; }   // a conflict is not a clean merge
+          if (run(['hash-object', '--stdin'], {input: current}).trim() === now) return true;
+        }
+      }
     }
     return false;
   } finally { rmSync(dir, {recursive: true, force: true}); }
@@ -205,8 +228,10 @@ function cleanMerge(now, known) {
 
 function checkTracked(rev, change, raw, add) {
   const folder = changeAt(rev, change), now = decisionsAt(rev, change);
-  if (!raw.length) add('change-without-trace', `The change ${change} is ${folder.state} in the repository and has no records.`);
-  const records = raw.map(line => JSON.parse(line)), steps = records.map(entry => entry.step);
+
+  const everything = raw.map(line => JSON.parse(line)), records = everything.filter(entry => entry.step !== ASKED), steps = records.map(entry => entry.step);
+  // A change made without OpenSpec's skills has no step records at all; that is one finding, not five.
+  if (!records.length) add('change-without-trace', `The change ${change} is ${folder.state} in the repository and no step of it was recorded.`);
   // Replay: the hooks must appear in OpenSpec's order; apply may repeat.
   let position = 0;
   for (const step of steps) {
@@ -214,33 +239,45 @@ function checkTracked(rev, change, raw, add) {
     if (index < position && !(step === 'change.apply.before' && position === 2)) add('step-out-of-order', `${step} was recorded after ${HOOKS[position]}.`);
     position = index < position ? index : Math.max(position, index);
   }
-  for (const hook of folder.state === 'archived' ? HOOKS : HOOKS.slice(0, position + 1)) if (raw.length && !steps.includes(hook)) add('step-missing', `No record of ${hook}.`);
+  for (const hook of folder.state === 'archived' ? HOOKS : HOOKS.slice(0, position + 1)) if (records.length && !steps.includes(hook)) add('step-missing', `No record of ${hook}.`);
   const starting = records.find(entry => entry.step === 'change.apply.before'), archiving = records.filter(entry => entry.step === 'change.archive.before').pop();
-  if (starting && !(starting.observed.change.schema ?? '').endsWith('-discovery') && starting.observed.decisions.plan !== 'approve') add('apply-before-plan-approval', 'Implementation started while the plan was not approved.');
+  const inCommit = path => tree(rev).has(path) ? show(rev, path) : undefined;
+  const schema = folder.path ? inCommit(`${folder.path}/.openspec.yaml`)?.match(/^schema:\s*(\S+)/m)?.[1] : undefined;
+  const hasTasks = tracksTasks(inCommit, schema);
+  if (starting && hasTasks && starting.observed.decisions.plan !== 'approve') add('apply-before-plan-approval', 'Implementation started while the plan was not approved.');
   // Planning may write documentation, such as a decision record for a choice made while planning, and settings.
   // Anything else that had changed when apply started is implementation done before the plan was approved.
   const config = tree(rev).has('.automa/config.yaml') ? show(rev, '.automa/config.yaml') : '';
   const docsRoot = config.match(/^docsRoot:\s*(\S+)/m)?.[1] ?? 'docs';
-  const early = Object.keys(starting?.observed.paths ?? {}).filter(path => !path.startsWith('.automa/') && !path.startsWith(`${docsRoot}/`));
-  if (early.length) add('work-before-apply', `${early.length} path(s) had changed before implementation was recorded as started: ${early.slice(0, 3).join(', ')}.`);
+  const early = Object.keys(starting?.observed.paths ?? {}).filter(path => !isDocs(path, docsRoot));
+  if (hasTasks && early.length) add('work-before-apply', `${early.length} path(s) had changed before implementation was recorded as started: ${early.slice(0, 3).join(', ')}.`);
+  // A change without tasks has no plan approval, because it only investigates. So it may write documentation only.
+  const beyond = [...new Set(records.flatMap(entry => Object.keys(entry.observed?.paths ?? {})))].filter(path => !isDocs(path, docsRoot));
+  if (!hasTasks && beyond.length) add('work-in-a-change-without-tasks', `The change's schema has no tasks, so it has no plan approval, and ${beyond.length} path(s) outside the documentation changed: ${beyond.slice(0, 3).join(', ')}.`);
   if (archiving && archiving.observed.decisions.acceptance !== 'accept') add('archive-before-acceptance', 'The archive started while the result was not accepted.');
   if (archiving && archiving.observed.tasks.open) add('archive-with-open-tasks', `${archiving.observed.tasks.open} task(s) were open when the archive started.`);
   // Reconcile: what the commit shows must agree with the decisions, whatever the records say.
   if (folder.state === 'archived' && now.acceptance !== 'accept') add('archived-without-acceptance', `The change is archived and its acceptance is ${now.acceptance ?? 'not requested'}.`);
-  if (folder.state === 'archived' && !(steps.length && (records[0].observed.change.schema ?? '').endsWith('-discovery')) && now.plan !== 'approve') add('archived-without-plan-approval', `The change is archived and its plan approval is ${now.plan ?? 'not requested'}.`);
+  if (folder.state === 'archived' && hasTasks && now.plan !== 'approve') add('archived-without-plan-approval', `The change is archived and its plan approval is ${now.plan ?? 'not requested'}.`);
   if (folder.state === 'active' && steps.includes('change.archive.completed')) add('trace-ahead-of-repository', 'The records say the change was archived, and it is still active.');
   if (folder.path && !tree(rev).has(`${folder.path}/proposal.md`)) add('no-reason', 'The change has no proposal, so nothing says why it happened.');
   // What the judge accepted is the change folder in the accepted commit. From then on it is frozen: the
   // archive merges its spec changes into the accepted specs, so an edit would change them unseen.
-  if (now.candidate && folder.path && tryGit('cat-file', '-t', now.candidate) === 'commit') {
-    const then = changeAt(now.candidate, change);
-    if (then.path && folderDigest(now.candidate, then.path) !== folderDigest(rev, folder.path)) add('change-edited-after-acceptance', 'The change folder is not what the judge accepted. Only its links may be repaired after acceptance.');
+  // The digest is written into the decision when the judge is asked, so the check needs no older commit. A
+  // decision without it is compared through the accepted commit, and says so when that commit is not here.
+  if (now.acceptance === 'accept' && folder.path) {
+    const held = now.candidate && tryGit('cat-file', '-t', now.candidate) === 'commit', then = held ? changeAt(now.candidate, change) : null;
+    const asked = everything.filter(entry => entry.step === ASKED && entry.observed.candidate === now.candidate).pop();
+    const accepted = asked?.observed.change.digest ?? (then?.path ? folderDigest(now.candidate, then.path) : null);
+    if (!accepted) add('acceptance-not-verifiable', 'No record holds the content of the change folder that the judge accepted, and the accepted commit is not in this clone.');
+    else if (accepted !== folderDigest(rev, folder.path)) add('change-edited-after-acceptance', 'The change folder is not what the judge accepted. Only its links may be repaired after acceptance.');
   }
   return folder;
 }
 
 function inspect(rev) {
   const findings = [], notes = [], files = tree(rev);
+  let moved = null;
   const add = (code, detail, run = null) => findings.push({code, run, detail});
   // The baseline: the commit before Automa was adopted. Its file may not change once it is written.
   const baselinePath = `${TRACE}/baseline`;
@@ -248,10 +285,12 @@ function inspect(rev) {
   if (!start) add('no-baseline', `${baselinePath} is missing, so the check cannot tell work from history before Automa.`);
   else {
     const first = lines(tryGit('log', '--diff-filter=A', '--format=%H', rev, '--', baselinePath)).pop();
-    if (tryGit('cat-file', '-t', start) !== 'commit') { add('no-baseline', `${baselinePath} names ${start.slice(0, 12)}, which is not a commit here.`); }
-    else if (first && tryGit('show', `${first}:${baselinePath}`) !== start) add('baseline-moved', `${baselinePath} was changed after it was written.`);
+    if (tryGit('cat-file', '-t', start) !== 'commit') add('history-missing', `The baseline commit ${start.slice(0, 12)} is not in this clone, so nothing can be checked. Fetch the full history, for example with git fetch --unshallow.`);
+    else if (first && tryGit('show', `${first}:${baselinePath}`) !== start) moved = `baseline@${start}`;
   }
   const before = start && tryGit('cat-file', '-t', start) === 'commit' ? tree(start) : null;
+  // Without the baseline commit nothing can be told apart, so the check says that once and stops.
+  if (start && !before) return {rev: git('rev-parse', rev), start, runs: [], ready: false, findings, notes, unexplained: [], shaky: [], explains: () => false};
 
   // Read every run. A line that cannot be read is a finding, never a crash.
   const runs = new Map();
@@ -264,36 +303,44 @@ function inspect(rev) {
 
   // What is explained: for each path, the contents that some record saw. A waiver or a revert counts only
   // when the judge's decision is in the commit.
-  const seen = new Map(), let_ = new Set(), built = [];
+  const seen = new Map(), let_ = new Set(), built = [], starts = new Map();
   const note = (path, hash) => (seen.get(path) ?? seen.set(path, new Set()).get(path)).add(hash);
   for (const [name, raw] of runs) {
     const records = raw.map(line => JSON.parse(line)), last = records[records.length - 1];
     for (const entry of records) {
       if (entry.step === 'waiver' || entry.step === 'revert') {
         const option = entry.step === 'waiver' ? 'waive' : 'revert';
-        if (!judged(path => files.has(path) ? show(rev, path) : undefined, entry.decision, option)) { add(`${entry.step}-without-decision`, `The ${entry.step} names the decision ${entry.decision}, and no judge's answer "${option}" is there.`, name); continue; }
+        const text = files.has(`${DECISIONS}/${entry.decision}.yaml`) ? show(rev, `${DECISIONS}/${entry.decision}.yaml`) : '';
+        const sound = text.match(/^id: (\S+)/m)?.[1] === entry.decision && text.match(/^point: (\S+)/m)?.[1] === 'flow-findings' && judged(() => text, entry.decision, option);
+        if (!sound) { add(`${entry.step}-without-decision`, `The ${entry.step} names the decision ${entry.decision}, and no judge's answer "${option}" to flow findings is there.`, name); continue; }
+        // The waiver may cover only what the judge's request listed.
+        const listed = new Set([...text.matchAll(/^    - (.+)$/gm)].map(match => JSON.parse(match[1])));
+        const extra = [...Object.keys(entry.observed?.paths ?? {}), ...(entry.observed?.lets ?? [])].filter(item => !listed.has(item));
+        if (extra.length) { add('waiver-beyond-decision', `The waiver covers ${extra.length} thing(s) the judge's request did not list: ${extra.slice(0, 3).join(', ')}.`, name); continue; }
         for (const item of entry.observed?.lets ?? []) let_.add(item);
       }
       if (entry.step === 'direct' && !entry.why?.trim()) add('no-reason', 'The direct run does not say why the change was made.', name);
-      for (const [path, hash] of Object.entries(entry.observed?.paths ?? {})) note(path, hash);
+      for (const [path, hash] of Object.entries(entry.observed?.paths ?? {})) { note(path, hash); const from = entry.observed?.from?.[path]; if (from !== undefined) { const key = `${path}\0${from}`; (starts.get(key) ?? starts.set(key, new Set()).get(key)).add(hash); } }
     }
     // What a run built on is judged from its latest record, so recording again after an update repairs it.
     for (const [path, hash] of Object.entries(last?.observed?.from ?? {})) built.push({run: name, path, hash});
   }
+  const mergesOf = path => [...starts].filter(([key]) => key.startsWith(`${path}\0`)).map(([key, made]) => [key.slice(path.length + 1) === 'null' ? null : key.slice(path.length + 1), made]);
   const explains = (path, hash) => (seen.get(path)?.has(hash) ?? false) || (before !== null && hash === (before.get(path) ?? null));
   const unexplained = [];
   if (before) for (const path of [...new Set([...before.keys(), ...files.keys()])].filter(isWork).sort()) {
     const now = files.get(path) ?? null;
     if (now === (before.get(path) ?? null) || explains(path, now)) continue;
-    if (cleanMerge(now, new Set([...(seen.get(path) ?? []), before.get(path) ?? null]))) continue;
+    if (cleanMerge(now, mergesOf(path))) continue;
     unexplained.push(path);
   }
   if (unexplained.length) add('unexplained-work', `${unexplained.length} path(s) hold content that no record saw: ${unexplained.slice(0, 6).join(', ')}${unexplained.length > 6 ? ', ...' : ''}.`);
   // A run may only build on content that is itself explained. Otherwise an edit without a record would hide
   // inside the next recorded change to the same path.
-  const shaky = [...new Set(built.filter(entry => !explains(entry.path, entry.hash) && !cleanMerge(entry.hash, new Set([...(seen.get(entry.path) ?? []), before?.get(entry.path) ?? null]))).map(entry => `${entry.path}@${entry.hash}`))].filter(item => !let_.has(item));
+  const shaky = [...new Set(built.filter(entry => !explains(entry.path, entry.hash) && !cleanMerge(entry.hash, mergesOf(entry.path))).map(entry => `${entry.path}@${entry.hash}`))].filter(item => !let_.has(item));
   if (shaky.length) add('built-on-unexplained', `${shaky.length} recorded change(s) started from content that no record saw: ${shaky.slice(0, 6).map(item => item.split('@')[0]).join(', ')}.`);
 
+  if (moved && !let_.has(moved)) add('baseline-moved', `${baselinePath} was changed after it was written.`);
   // Every change that came after the baseline is checked, in whichever commit it landed.
   const changes = new Set([...runs.keys()].filter(name => !/^(direct|waiver|revert)-/.test(name)));
   for (const path of files.keys()) {
@@ -304,7 +351,7 @@ function inspect(rev) {
     const folder = checkTracked(rev, change, runs.get(change) ?? [], (code, detail) => add(code, detail, change));
     if (folder.state === 'active') notes.push(`${change} is in progress: its run has not reached the archive.`);
   }
-  return {rev: git('rev-parse', rev), start, runs: [...runs.keys()], ready: !findings.length, findings, notes, unexplained, shaky, explains};
+  return {rev: git('rev-parse', rev), start, runs: [...runs.keys()], ready: !findings.length, findings, notes, unexplained, shaky: moved && !let_.has(moved) ? [...shaky, moved] : shaky, explains};
 }
 
 function check() {
@@ -327,6 +374,7 @@ function requestBody(report) {
     'options:',
     '  - {id: waive, effect: "The work stands as it is. Your reason is recorded, and later checks do not report it again."}',
     '  - {id: revert, effect: "What the findings name is taken out, and nothing else."}',
+    'subject:', `  rev: ${report.rev}`, '  covers:', ...[...report.unexplained, ...report.shaky].map(item => '    - ' + quote(item)),
     'evidence:', ...report.findings.map(finding => '  - ' + quote(`${finding.code}${finding.run ? ` [${finding.run}]` : ''}: ${finding.detail}`)),
     'risks:', '  - "The check compares records, decisions and content. It does not judge whether the work is correct."',
     'recommendation: {option: waive, reason: "Set by whoever writes the request."}',
@@ -354,7 +402,9 @@ function compliance() {
 
 try {
   const baseline = () => { mkdirSync(TRACE, {recursive: true}); writeFileSync(`${TRACE}/baseline`, git('rev-parse', 'HEAD') + '\n'); console.log(`Baseline: ${git('rev-parse', '--short', 'HEAD')}. Work before it needs no record.`); };
-  const action = {record, direct, check, compliance, baseline, waive, revert}[command];
-  if (!action) throw new Error('Commands: record, direct, check, compliance, baseline, waive, revert');
+  // What `decision request --point accept-change` would write into the request, so acceptance binds the change folder.
+  const digest = () => { const folder = changeAt('HEAD', flags.change); if (!folder.path) throw new Error('No such change in HEAD.'); console.log(folderDigest('HEAD', folder.path)); };
+  const action = {record, direct, check, compliance, baseline, waive, revert, digest}[command];
+  if (!action) throw new Error('Commands: record, direct, check, compliance, baseline, waive, revert, digest');
   action();
 } catch (error) { console.error(error.message); process.exitCode = 64; }
