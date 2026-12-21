@@ -5,7 +5,7 @@ type: architecture
 
 Automa's heart is one question: was the flow run, and was our intent followed? This page describes the mechanism that answers the first half. Every run leaves records in a trace, and a flow check compares one commit with those records. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md) decides it; [the flows](../flows/README.md) show where each record is written.
 
-**Status.** Nothing on this page is built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
+**Status.** The record command for a tracked change and the baseline are built: `automa trace record` and `automa trace baseline`. Nothing runs them yet, and the rest of this page is not built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
 
 ## Runs and records
 
@@ -22,6 +22,25 @@ A run is one piece of work going through one flow: a tracked change or a direct 
 The records of a tracked change are written at OpenSpec's lifecycle hooks, one each when the change is created, when apply starts and completes, and when the archive starts and completes. One more is written when the judge is asked to accept: it notes the content of the change folder that the judge is asked about. A direct change has one record, with its reason.
 
 Three kinds of record do not come from a step. A direct record can be written after the fact for one commit, because the direct route has no order to protect. A waiver notes what a judge let stand, and a revert notes what a judge had taken out.
+
+### Where the trace is and what a record holds
+
+The trace folder is `.automa/trace/`. It has no setting, because the check reads one commit and must find the trace there without first trusting a setting that the same commit can change. A run's file is `<run>.jsonl`, directly in the folder, and the baseline file is `baseline`.
+
+| Field | Holds |
+|---|---|
+| `version` | `1` |
+| `run`, `route`, `step` | The run's name, `tracked` or `direct`, and the step |
+| `observed.head`, `observed.base` | The current commit, and the commit the run started from |
+| `observed.paths`, `observed.from` | For each work path that differs: the Git blob hash now and at the start, `null` when the file does not exist |
+| `observed.change` | `state` (`active`, `archived` or `absent`), `path`, `schema`, `tracksTasks`, `docsRoot`, and `digest` when acceptance is requested |
+| `observed.tasks` | `done` and `open` |
+| `observed.decisions` | `plan` and `acceptance`: the option, `pending` or `null` |
+| `observed.candidate` | The current commit, when acceptance is requested |
+| `at`, `by` | The time and the declared actor |
+| `prev` | `sha256:` and the digest of the line before, or `null` |
+
+The commit a run started from is the merge base of the current commit and the integration branch, read as `origin/<acceptance.branch>` so that a commit on the local branch that is not pushed still shows as work, and as the local branch when the clone has no such remote branch. The branch name is confirmed from the branch's own committed settings, as the acceptance check does.
 
 ## Work and bookkeeping
 
@@ -83,6 +102,11 @@ A waiver or a revert counts only while the judge's decision is in the same commi
 - **The check needs the baseline commit.** A clone without history gets one finding that says so. After a history rewrite the baseline is written again and a judge lets that stand; until then an old clone that still holds the earlier commits can answer differently from a fresh one. A clean merge can only be redone where the merged contents are in the clone.
 - **Only content is compared.** A changed file mode is not seen, the depth of a relative link in a frozen change folder is not compared, and the files that count as bookkeeping, and Automa's two data files, may hold anything.
 - **A finding a judge let stand comes back when what it is about changes.** The judge's answer covers the finding as it was. For a change that means any edit to its folder before acceptance brings the finding back for a new answer; archiving the change and repairing its links do not. An edited record that was let stand stays so when later records follow it.
-- **Recording needs the integration branch in the clone.** The record command compares the work with `origin/main` and stops with a message when it is not there. The check falls back to the values a record noted when the commit a run started from is gone.
+- **Recording needs the integration branch in the clone.** The record command compares the work with `origin/<acceptance.branch>`, or the local branch without it, and stops with a message when neither is there. A remote with another name than `origin` is not looked at, and a stale `origin` branch makes a record list more paths, not fewer. The check falls back to the values a record noted when the commit a run started from is gone.
+- **What Git ignores is not seen.** A record notes the tree Git would commit if everything were added, so an ignored file, or one marked `skip-worktree`, is in no record.
+- **Any file in a change's folder is exempt,** `openspec/changes/<name>/` with a kebab-case name, also when no run exists for that name. The folder is compared only for a change the judge accepted.
+- **Acceptance notes the change folder as the current commit holds it.** An edit to the folder that is not committed when acceptance is requested is not in the digest.
+- **A local branch can name itself the integration branch.** The record command reads the branch name from the branch's own committed settings, so a branch whose committed settings name itself gets a record with no work paths. The record cannot stop that; the check does not use the record's starting commit to decide what must be explained, only the baseline.
+- **The refusal reads the schema from the change's own folder.** It holds when an earlier record of the run noted a schema with tasks. A change whose schema is swapped before its first record is not refused; the check sees the schema each record noted.
 - **Records never expire,** and a record on a long branch repeats every path that differs from the integration branch.
 - **Change folders from before the baseline are not checked,** and a schema that is not in the project's `openspec/schemas/` is taken to have tasks.

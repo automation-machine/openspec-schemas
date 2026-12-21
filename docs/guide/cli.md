@@ -230,6 +230,34 @@ The candidate defaults to `HEAD`. The base defaults to the tip of `acceptance.br
 
 The exit code is 0 when the check passes, 1 when it fails and 2 on an error. With `--json`, the result has `version`, `base`, `candidate`, `result`, `message` and one entry per change; an error prints `{"ok": false, "error": "..."}`. The project's CI runs this command on every pull request and push; [the change flow](change-flow.md#what-ci-checks) shows which base each event uses.
 
+## trace
+
+```bash
+automa trace baseline
+automa trace record --change add-csv-export --step change.apply.completed
+automa trace record --change add-csv-export --step change.apply.completed --by codex
+```
+
+These two commands write the trace: a record of what the repository showed at each step of a change. No workflow runs them yet, and nothing reads the records yet. The lifecycle actions that run `trace record` at OpenSpec's hooks, and `automa flow check`, which reads the records, are planned. Until then you can run the commands by hand to see what they write.
+
+`trace baseline` writes the current commit's hash to `.automa/trace/baseline`. Work before that commit needs no record. Run it once, when a project starts using the trace. Running it again moves the baseline to the current commit and says so.
+
+`trace record` appends one line of JSON to `.automa/trace/<change>.jsonl`. `--step` is one of OpenSpec's lifecycle hooks, `change.create.completed`, `change.apply.before`, `change.apply.completed`, `change.archive.before` and `change.archive.completed`, or `acceptance.requested`. `--by` names who did the step; the default is your Git user name. Automa does not verify the name.
+
+A record holds:
+
+- the commit the change started from: where your branch left the integration branch (`acceptance.branch`, `main` by default). Automa reads `origin/main`, or your local `main` when the clone has no `origin/main`. A remote with another name is not used;
+- every file that differs from that commit, whether committed, staged, unstaged or untracked, with the Git hash of its content now and before. Decision files, review records, the trace itself and the change's own folder are left out;
+- the change's folder, schema, done and open tasks, and the judge's latest answers at plan approval and acceptance;
+- for `acceptance.requested`, a digest of the change's folder in the current commit;
+- the digest of the record before it, so an edit to an earlier record shows.
+
+Commit the files in `.automa/trace/` with your work.
+
+`trace record --step change.apply.before` refuses when the change's schema has tasks and its plan is not approved. It prints a line that starts with `REFUSED`, writes nothing and exits with code 3. Ask for plan approval and record the step again after `approve`. A Discovery change has no tasks and is not refused.
+
+Exit codes: 0 when the record or the baseline is written, 3 for the refusal, 2 for an unknown step, a missing change name or a missing integration branch.
+
 ## check
 
 ```sh

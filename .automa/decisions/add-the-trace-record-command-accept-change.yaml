@@ -1,0 +1,42 @@
+version: 1
+id: add-the-trace-record-command-accept-change
+point: accept-change
+title: Accept the result of add-the-trace-record-command
+question: Accept automa trace record and automa trace baseline, the second change of milestone 6.4?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main, pushes and removes the branch. The third change of milestone 6.4, records at the hook points and the direct route, is then planned and put to you for plan approval; it includes agent runs on three hosts.
+  - id: request-changes
+    effect: The agent changes the result as you direct and asks again.
+  - id: reject
+    effect: Nothing is integrated; the agent asks how to close the change.
+evidence:
+  - The command writes records for the five lifecycle hooks and for acceptance.requested, refuses the start of apply on an unapproved plan with exit code 3, and marks the baseline. Fifteen scenarios, TRACE-001 to TRACE-015, with 44 tests, all passing.
+  - "Oracle run: the prototype's 56 scripted cases give the prototype's answers with the product writing the records, before and after the corrections. One line differs as intended, the options named in the refusal."
+  - An adversarial reviewer in a clean context attacked the built command and found sixteen faults, among them symbolic links, submodules, shallow clones, binary files in the folder digest and two ways around the refusal. Each is corrected with a test or stated as a limit in docs/architecture/trace.md. The table is in the change's verification/README.md.
+  - "Full suite on the final code: 461 of 468 pass. openspec validate passes and automa docs check finds no errors."
+risks:
+  - "Seven installation tests did not pass: in each, npm install was cut off by the test's time limit (ETIMEDOUT) while the machine was under heavy load from other work. They do not touch the trace code and passed on main the day before, but there is no fully green run of this change."
+  - The corrections after the review were not attacked again.
+  - No workflow runs the commands yet, so no agent has used them. That comes with change 3.
+  - "Five new limits are stated: ignored files are not seen; any file in a change's folder is exempt; an uncommitted edit to the folder is not in the acceptance digest; a local branch can name itself the integration branch; and a schema swapped before the first record is not refused."
+  - The snapshot adds the working tree to a copy of the index, which writes loose objects into .git for uncommitted files. Git removes them in its normal cleanup.
+recommendation:
+  option: accept
+  reason: The records it writes are accepted by the check that was attacked five times, and its own attack found faults that are now covered by tests. CI runs the installation tests on a quiet machine after the push.
+subject:
+  change: add-the-trace-record-command
+  base: 5dd3a3c46720d894d132ed977988ddf307ece748
+  candidate: f757ac3636f01a9e0d5c8836f4dd684fa4cce622
+  tree: 6ac6ade79af3bf4cf465a0f69e95da92ef4f783424eb14f297b56ef05801736d
+requested:
+  by: claude-code
+  at: "2026-12-21T23:06:31.644Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, jeg accepterer
+  reason: The Automa maintainer accepted automa trace record and automa trace baseline, with the stated limits and without a fully green local test run.
+  at: "2026-12-21T23:11:08.959Z"
+  request: sha256:562f7de291f60d51547f4c5e3314e720b958f423240d0b526a8b62f4b0131ee5

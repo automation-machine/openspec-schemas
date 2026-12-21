@@ -75,6 +75,11 @@
       "prefix": "CLEAN",
       "previousPrefixes": [],
       "highWater": 7
+    },
+    "run-trace": {
+      "prefix": "TRACE",
+      "previousPrefixes": [],
+      "highWater": 15
     }
   },
   "unassignedPrefixes": {}

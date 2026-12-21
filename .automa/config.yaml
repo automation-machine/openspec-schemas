@@ -51,6 +51,7 @@ ac:
     spec-export: SPEX
     product-identity: IDNT
     closure-cleanup: CLEAN
+    run-trace: TRACE
   padding: 3
 testing:
   quality:
