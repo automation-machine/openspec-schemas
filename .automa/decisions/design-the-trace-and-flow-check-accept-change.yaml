@@ -1,0 +1,43 @@
+version: 1
+id: design-the-trace-and-flow-check-accept-change
+point: accept-change
+title: Lock the design of the trace and the flow check
+question: Lock this design of the trace and the flow check, with its stated limits, as the basis for the build in milestone 6.4?
+options:
+  - id: accept
+    effect: The agent marks the amendments to Decisions 062 and 064 accepted, updates the decisions index and the plan, archives the change, merges it to main, pushes and removes the branch and the temporary fixtures. Milestone 6.4 then builds the mechanism from docs/architecture/trace.md, starting with the product fault and the three product additions.
+  - id: request-changes
+    effect: The agent changes the design as you direct, proves the change with scripted and agent runs and asks again.
+  - id: reject
+    effect: The design stays a draft and nothing is locked; the agent asks how to close the change.
+evidence:
+  - "Method, as you set it on December 21, 2026: iterate until it works, show it, then lock. Six iterations."
+  - "All 56 scripted runs give the expected answer: followed flows pass with no findings, each deviation is reported, and a judge's waiver or a revert clears a finding."
+  - "Agents that were never told about records wrote them: Claude Code, Codex CLI and OpenCode each wrote the direct record for a one-line fix, and each took a tracked change to the integration branch with all five records, no findings and Automa's acceptance check passing on the change as landed."
+  - "One reviewer in a clean context attacked the prototype five times. It broke it in 8, 7, 2 and 2 places; all 19 are corrected or stated as limits. Its fifth report recommends: lock it with the stated limits."
+  - openspec validate passes and automa docs check has no findings on the changed files.
+risks:
+  - "The trace is unsigned: the check shows that records exist and agree with the repository, not who wrote them. Ten limits are stated in docs/architecture/trace.md."
+  - The correction made after the last review, keeping a waived record edit waived, has a scripted case but was not attacked.
+  - The flow check and Automa's acceptance check disagree about a recorded direct change made on top of an accepted change that is not yet integrated. The build must settle it.
+  - "Three things the mechanism needs are not in the product yet, and one product fault was found: plan approval can be requested without the option approve."
+  - Claude Code's tracked change passed on the fifth iteration; its run on the sixth stopped at that product fault. Agent runs cost about 14 dollars plus the extra round you allowed.
+recommendation:
+  option: accept
+  reason: The design answers the nine questions, held against five independent attacks and worked with three agent hosts; what remains is stated as limits or listed for the build.
+subject:
+  change: design-the-trace-and-flow-check
+  base: 14f434b03ae41442108ccfbab8b0d4576e32b8c2
+  candidate: 3b0d9775b501b363d7a5f017dc11f8d14c4b7258
+  tree: 9dd34ada2fbd7593bba058b7149870050ed63a24e4ebaf01542ce44831ef052e
+requested:
+  by: claude-code
+  at: "2026-12-21T16:22:14.562Z"
+answer:
+  option: accept
+  by: Flemming N. Larsen
+  via: agent
+  statement: ja, jeg accepterer
+  reason: The Automa maintainer accepted locking the design of the trace and the flow check with its stated limits, as the basis for milestone 6.4.
+  at: "2026-12-21T19:34:14.362Z"
+  request: sha256:e516bd484c1ed0caa4c155b26ccd860cf4013fb6469b59ce6c6f000930baf7bc
