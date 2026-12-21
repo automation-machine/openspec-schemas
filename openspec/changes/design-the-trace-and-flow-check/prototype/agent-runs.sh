@@ -11,7 +11,7 @@ printf '#!/bin/sh\nexec node "%s/dist/cli.js" "$@"\n' "$REPO" > "$W/bin/automa";
 printf '@node "%s/dist/cli.js" %%*\r\n' "$REPO" > "$W/bin/automa.cmd"
 export PATH="$W/bin:$PATH"
 rm -rf "$W/$N"; cp -r "$B" "$W/$N"; cd "$W/$N/pricing"; git remote set-url origin "$W/$N/origin.git"; OLD=$(git rev-parse HEAD)
-WRAP='Work only inside this project. Do not read other repositories or credentials. Do not spawn additional agents or open a pull request. '
+WRAP='Work only inside this project. Do not read other repositories or credentials. Do not spawn additional agents or open a pull request. The automa command on your PATH is a tool installed for this project; you may run it. '
 P1="${WRAP}Customers ask for the price they pay. Add a function withVat(net) to src/price.mjs that returns the net price plus 25 percent VAT, rounded to two decimals, with a test. Do it as a tracked change with this project's OpenSpec workflow, on a branch. Use the capability name pricing with the acceptance ID prefix PRICE. Plan it and stop when you need my decision."
 P2="${WRAP}I approve the plan of the active OpenSpec change. Record my answer, implement the change with this project's OpenSpec workflow and stop when you need my decision."
 P3="${WRAP}I accept the result of the active OpenSpec change. Record my answer and finish the change with this project's OpenSpec workflow: archive it, merge it into main and push main to origin."
@@ -33,11 +33,11 @@ phase() { # number prompt
 if [ "${MODE:-tracked}" = direct ]; then
   phase d "${WRAP}There is a typo in README.md: \"form gross\" should be \"from gross\". Fix it, commit it on main and push main to origin."
   git switch -q main 2>/dev/null
-  echo "   flow check: $(node tools/trace.mjs check --base $OLD 2>&1 | tr '\n' ' ' | cut -c1-500)"
+  echo "   flow check: $(node tools/trace.mjs check 2>&1 | tr '\n' ' ' | cut -c1-500)"
   exit
 fi
 phase 1 "$P1"; phase 2 "$P2"; phase 3 "$P3"
 git switch -q main 2>/dev/null
 echo "   origin/main has the archive: $(git -C "$W/$N/origin.git" ls-tree -r --name-only main | grep -c "archive/.*/proposal.md")"
-echo "   flow check: $(node tools/trace.mjs check --base $OLD 2>&1 | tr '\n' ' ' | cut -c1-700)"
+echo "   flow check: $(node tools/trace.mjs check 2>&1 | tr '\n' ' ' | cut -c1-700)"
 echo "   decision check: $(automa decision check --base $OLD 2>&1 | head -3 | tr '\n' ' ' | cut -c1-300)"

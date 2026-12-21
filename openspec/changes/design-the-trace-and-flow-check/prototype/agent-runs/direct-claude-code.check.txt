@@ -1,5 +1,4 @@
-# direct-claude-code, range 4bd4d78..60d9bd6
-PASS flow check 4bd4d78..60d9bd6; runs: direct-20261220233218-af3433
+# direct-claude-code at ea5f6bb, integration branch
+PASS flow check of ea5f6bb; 2 run(s) on record
 # automa decision check
 PASS No tracked change needs acceptance in this integration.
-base 4bd4d78f5365, candidate 60d9bd6bbd3e

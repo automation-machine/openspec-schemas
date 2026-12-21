@@ -1,5 +1,4 @@
-# tracked-claude-code, range 4bd4d78..caf419c
-PASS flow check 4bd4d78..caf419c; runs: add-vat-price
+# tracked-claude-code at 2f6b444, integration branch
+PASS flow check of 2f6b444; 2 run(s) on record
 # automa decision check
 PASS Every change that needs acceptance is accepted for this base and content.
-base 4bd4d78f5365, candidate caf419c3fff3

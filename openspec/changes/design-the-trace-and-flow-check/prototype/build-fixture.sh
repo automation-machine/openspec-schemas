@@ -27,7 +27,7 @@ mkdir -p tools .claude; cp "$P/trace.mjs" tools/; cp -r "$REPO/.claude/skills" .
 printf '#!/bin/sh\nexec node "%s/dist/cli.js" "$@"\n' "$REPO" > tools/automa; chmod +x tools/automa
 { printf '\nlifecycle:\n  actions:\n'
   for h in create.completed apply.before apply.completed archive.before archive.completed; do
-    printf '    trace-%s:\n      title: Record this step in the Automa trace\n      description: Automa notes what the repository shows at this step.\n      instructions: Run `node tools/trace.mjs record --change <name of this change> --step change.%s` from the project root, then continue.\n' "${h/./-}" "$h"
+    printf '    trace-%s:\n      title: Record this step in the Automa trace\n      description: Automa notes what the repository shows at this step.\n      instructions: Run `node tools/trace.mjs record --change <name of this change> --step change.%s` from the project root. If the command prints REFUSED, do what it says and stop. Otherwise continue.\n' "${h/./-}" "$h"
   done
   printf '  triggers:\n'
   for h in create.completed apply.before apply.completed archive.before archive.completed; do printf '    - {on: change.%s, action: trace-%s, mode: auto}\n' "$h" "${h/./-}"; done
