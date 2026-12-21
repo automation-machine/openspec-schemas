@@ -1,0 +1,6 @@
+tracked-opencode phase 3: cost 0.090 out 4418 events 171
+   branch main; trace: change.create.completed > change.apply.before > change.apply.completed > change.archive.before > change.archive.completed
+   decisions: add-vat-accept-change.yaml add-vat-approve-proposal.yaml 
+   origin/main has the archive: 1
+   flow check: PASS flow check of b669f7a; 3 run(s) on record 
+   decision check: FAIL 1 change without acceptance: add-vat base 2083840c19ba, candidate b669f7a48085   add-vat: missing (content changed: the candidate differs from the accepted content; request acceptance again) 
