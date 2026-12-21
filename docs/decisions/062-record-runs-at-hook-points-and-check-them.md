@@ -47,7 +47,7 @@ The owner's vision of December 20, 2026 makes one check the heart of Automa: was
 
 ## Amendment: the mechanism, as a prototype showed it works (December 21, 2026)
 
-<!-- Proposed by the agent from the investigation design-the-trace-and-flow-check, where a prototype was tried against fifty-five scripted cases and runs by three agent hosts. An Automa maintainer accepts or changes it. -->
+Accepted December 21, 2026, by an Automa maintainer ("ja, jeg accepterer"), from [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), where a prototype was tried in six iterations against fifty-six scripted cases, runs by three agent hosts and five independent reviews.
 
 [The trace and the flow check](../architecture/trace.md) describes the mechanism and its limits. It settles what this record left open and changes four of its points.
 
