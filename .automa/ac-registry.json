@@ -34,7 +34,7 @@
     "change-acceptance": {
       "prefix": "ACPT",
       "previousPrefixes": [],
-      "highWater": 26
+      "highWater": 28
     },
     "product-context": {
       "prefix": "PCTX",
@@ -79,7 +79,7 @@
     "run-trace": {
       "prefix": "TRACE",
       "previousPrefixes": [],
-      "highWater": 15
+      "highWater": 20
     }
   },
   "unassignedPrefixes": {}

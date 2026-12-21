@@ -1,0 +1,21 @@
+# Tasks
+
+## 1. Implementation
+
+- [ ] 1.1 The direct record: write the tests for TRACE-016, TRACE-017 and TRACE-018 and see them fail, then `trace direct --why` in `src/trace.ts` and `src/cli.ts`. Run `node --test test/trace.test.mjs`.
+- [ ] 1.2 The late record: write the tests for TRACE-019 and TRACE-020 and see them fail, then `--commit`. Run `node --test test/trace.test.mjs`.
+- [ ] 1.3 The acceptance request: write the test for ACPT-027 and see it fail, then call the record from `decision request --point accept-change`. Run `node --test test/acceptance.test.mjs test/decisions.test.mjs`.
+- [ ] 1.4 The trace after acceptance: write the test for ACPT-028 and see it fail, then allow trace paths in `src/acceptance.ts` through the shared classification, and name every allowed place in the check's reason text. Run `node --test test/acceptance.test.mjs`.
+- [ ] 1.5 Documentation: `docs/guide/cli.md` and `docs/guide/decisions.md`, `docs/architecture/trace.md`, `CHANGELOG.md` and the help text.
+
+Each situation a scenario lists gets its own test case.
+
+## 2. Final verification
+
+- [ ] 2.1 Run the 56 scripted cases with the product writing every record, and compare with the prototype's answers. Write the result in `verification/README.md`.
+- [ ] 2.2 Have a reviewer in a clean context attack the commands and the changed check, fix what it finds and add each fault as a test. Run `npm test` once, `openspec validate record-direct-changes` and `automa docs check`.
+
+## Workflow follow-up
+
+- After the tasks are done, commit and run `automa decision check` on the clean final HEAD.
+- Ask the judge for acceptance; archive and integrate only after `accept`.
