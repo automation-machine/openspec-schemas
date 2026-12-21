@@ -20,12 +20,15 @@ Test-type: Integration
 - **THEN** the command writes nothing, names the six steps and exits 2
 
 ### Requirement: Note what the repository shows
-A record SHALL note the current commit, the commit the run started from, which is the merge base of the current commit and the integration branch, and for each work path that differs from that commit, whether committed, staged, unstaged or untracked, the Git blob hash of its content now and at that commit, with `null` for a file that does not exist. The integration branch SHALL be `acceptance.branch` as the remote `origin` holds it, or the local branch when the clone has no such remote branch. When neither exists the command SHALL write nothing and say so.
+A record SHALL note the current commit, the commit the run started from, and for each work path that differs from that commit, whether committed, staged, unstaged or untracked, the Git blob hash of its content now and at that commit, with `null` for a file that does not exist.
 
 #### Scenario: Committed and uncommitted work is noted [TRACE-003]
 Test-type: Integration
 - **WHEN** a branch has one committed change to a source file, one unstaged edit, one untracked new file and one deleted file
 - **THEN** the record lists all four paths with their hashes now and before, `null` now for the deleted file and `null` before for the new file
+
+### Requirement: Find the commit the run started from
+The commit a run started from SHALL be the merge base of the current commit and the integration branch. The integration branch SHALL be `acceptance.branch` as the remote `origin` holds it, or the local branch when the clone has no such remote branch. When neither exists the command SHALL write nothing and say so.
 
 #### Scenario: No integration branch [TRACE-004]
 Test-type: Integration
@@ -42,12 +45,15 @@ Test-type: Integration
 - **THEN** the record lists the source file and the script and none of the others
 
 ### Requirement: Note the change and the rules it is judged by
-For the change, a record SHALL note whether its folder is active, archived or absent and where it is, its schema, whether that schema has tasks, the documentation root, the number of done and open tasks, and the latest answer at `approve-proposal` and at `accept-change`: the option, `pending`, or `null` when none was requested. Whether the schema has tasks and the documentation root SHALL be read from the commit the run started from, not from the working tree. A schema that is not in the project's `openspec/schemas/` SHALL be taken to have tasks.
+For the change, a record SHALL note whether its folder is active, archived or absent and where it is, its schema, whether that schema has tasks, the documentation root, the number of done and open tasks, and the latest answer at `approve-proposal` and at `accept-change`: the option, `pending`, or `null` when none was requested.
 
 #### Scenario: The state of the change is noted [TRACE-006]
 Test-type: Integration
 - **WHEN** a Delivery change has an approved plan, two done tasks and one open task, and no acceptance request
 - **THEN** the record notes the folder as active, the schema, that it has tasks, the documentation root, two done and one open task, plan `approve` and acceptance `null`
+
+### Requirement: Read the rules from the commit the run started from
+Whether the change's schema has tasks and where the documentation lives SHALL be read from the commit the run started from, not from the working tree. A schema that is not in the project's `openspec/schemas/` SHALL be taken to have tasks.
 
 #### Scenario: An uncommitted edit cannot change the rules [TRACE-007]
 Test-type: Integration
