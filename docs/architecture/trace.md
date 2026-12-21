@@ -5,7 +5,7 @@ type: architecture
 
 Automa's heart is one question: was the flow run, and was our intent followed? This page describes the mechanism that answers the first half. Every run leaves records in a trace, and a flow check compares one commit with those records. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md) decides it; [the flows](../flows/README.md) show where each record is written.
 
-**Status.** Nothing on this page is built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
+**Status.** Nothing on this page is built. It was designed with a prototype and tried against fifty-five scripted cases and runs by three agent hosts in the investigation `design-the-trace-and-flow-check`. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
 
 ## Runs and records
 

@@ -61,7 +61,7 @@ It carries two choices from records that other new records replace: that judge s
 
 ## Amendment: flow findings and the accepted change (December 21, 2026)
 
-Accepted December 21, 2026, by an Automa maintainer ("ja, jeg accepterer"), from [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), where a prototype was tried in six iterations against fifty-six scripted cases, runs by three agent hosts and five independent reviews.
+<!-- Proposed by the agent from the investigation design-the-trace-and-flow-check, where a prototype was tried against fifty-five scripted cases and runs by three agent hosts. An Automa maintainer accepts or changes it. -->
 
 - **The decision point for flow findings.** Its request names the commit that was checked and lists what the judge decides on. The answers are waive and revert. A waiver covers exactly what the request listed. Work without a record is let stand by its content in that commit, so work added afterwards is not covered; a finding about a step, a record or a decision is let stand by what it is about, so a later occurrence is a new finding. A revert takes out the listed paths and nothing else. Repair is not an answer: a direct change without a record is simply recorded afterwards, and a missing step of a tracked change cannot be recorded late.
 - **Acceptance binds the change folder.** When the judge is asked to accept, the content of the change folder is noted, and from the judge's acceptance on the folder may not change except for its links. A change that a judge let stand without acceptance is held to the content the judge saw in the same way. The command that requests acceptance notes it.
