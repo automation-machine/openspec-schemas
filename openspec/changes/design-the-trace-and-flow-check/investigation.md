@@ -105,7 +105,7 @@ Beyond the proposal: an edit without a record followed by a recorded change to t
 | OpenCode, `opencode/glm-5.3-flash` | One-line fix | Direct record written | No findings | 0.01 dollars |
 | Claude Code | Tracked change, three sessions | All five | No findings, after one correction to the check; `automa decision check` passes, and the change is on the integration branch | 2.82 dollars |
 | Codex CLI | Tracked change, three sessions | Two: creation, and apply started after approval | Stopped before acceptance: the fixture's `automa` launcher points outside the project, which the prompt forbids reading. Not a result about the mechanism. | Not reported |
-| OpenCode | Tracked change, three sessions | Three: creation, apply started after approval, apply completed | Not finished: the run was cut off in its third session, after the acceptance was recorded and before the archive. The check reports the run as incomplete and nothing else. | 0.17 dollars for two sessions |
+| OpenCode | Tracked change, three sessions | All five | No findings on its branch, with the change archived. The run was cut off before it merged and pushed, when the maintainer's session ended. | 0.17 dollars for the first two sessions; the third is not known |
 
 The first check of the Claude Code run reported two decision records written while planning as work done before apply. They were legitimate, so the rule was narrowed as described above, and the run then passes.
 
@@ -120,6 +120,6 @@ What is not settled or not shown:
 - **A record of a direct change written after the fact** explains the work and proves nothing about when the reason was known.
 - **Deleted and renamed paths** are handled as a removal and an addition; only a removal was exercised, in the revert run.
 - **Two runs at once on one branch** were not tried.
-- **Only one host completed a tracked change** in these runs. Codex CLI was stopped by the fixture, not by the mechanism.
+- **Only one host integrated a tracked change** in these runs. OpenCode wrote all five records and was cut off before the merge; Codex CLI was stopped by the fixture, not by the mechanism.
 - **Cost of the check on a large repository** was not measured. It compares one diff against the baseline with the trace files.
 - **The acceptance check still rejects the trace folder** after acceptance; that is the first product change.

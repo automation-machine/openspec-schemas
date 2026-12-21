@@ -1,2 +1,2 @@
-# tracked-opencode, stopped in its third session when the maintainer's session ended; range 4bd4d78..c7d46ff
+# tracked-opencode, cut off after the archive and before the merge when the session ended
 PASS flow check 4bd4d78..c7d46ff; runs: add-with-vat
