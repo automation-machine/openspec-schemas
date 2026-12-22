@@ -237,7 +237,7 @@ export function viewDecision(root: string, record: DecisionRecord, accepted = ne
   const bound = isTreeSubject(record.subject) ? {} : record.subject.paths;
   const changed = Object.entries(bound).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
   // A file that joined the plan after the request was not approved either.
-  const added = active ? proposalApprovalPaths(root, name).filter(file => !Object.hasOwn(bound, file)) : [];
+  const added = active ? proposalApprovalPaths(root, name, true).filter(file => !Object.hasOwn(bound, file)) : [];
   const changedPaths = [...changed, ...added];
   const requestChanged = record.answer !== undefined && record.answer.request !== requestDigest(record);
   // Names can be reused, so only an acceptance requested after this approval counts.
@@ -256,8 +256,11 @@ export function listDecisions(root: string, pendingOnly = false): DecisionView[]
 
 export function showDecision(root: string, id: string): DecisionView {
   config(root);
-  const accepted = acceptedChanges(ids(root).map(other => readDecision(root, other).record));
-  return viewDecision(root, readDecision(root, id).record, accepted);
+  const {record} = readDecision(root, id);
+  // Other decisions matter only when an accepted result can cover this one, so
+  // a file that cannot be read does not get in the way of an active change.
+  if (record.point !== 'approve-proposal' || isActiveChange(root, subjectName(record.subject))) return viewDecision(root, record);
+  return viewDecision(root, record, acceptedChanges(ids(root).map(other => readDecision(root, other).record)));
 }
 
 // Removes an unanswered request. It recorded no decision, so nothing is lost;

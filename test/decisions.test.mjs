@@ -599,6 +599,19 @@ test('a file that is not part of the plan changes nothing [DESQ-030] [Test-type:
   assert.equal(stateOf(f, approval.id), 'answered');
 });
 
+test('a link added under specs does not stop decisions from being listed [DESQ-030] [Test-type: Integration] [Case: link] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  const approval = f.request();
+  f.answer(approval.id);
+  const link = name => fs.symlinkSync('nowhere', path.join(f.root, change, 'specs/demo', name));
+  try { link('.lock'); } catch { return t.skip('this machine cannot create symbolic links'); }
+  assert.equal(stateOf(f, approval.id), 'answered');
+  link('other.md');
+  const [view] = f.json(['decision', 'list']).decisions;
+  assert.equal(view.state, 'stale');
+  assert.deepEqual(view.changedPaths, [`${change}/specs/demo/other.md`]);
+});
+
 test('every form of task can be ticked without making the approval stale [DESQ-008] [Test-type: Integration] [Case: task-forms] [Coverage: positive]', t => {
   const f = fixture(t);
   const forms = ['- [ ] a', '* [ ] b', '+ [ ] c', '1. [ ] d', '2) [ ] e', '  - [ ] f', '- [] g', '- [  ] h'];
@@ -642,7 +655,7 @@ test('a summary joins no sentences and adds no "because" [DESQ-024] [Test-type: 
   assert.doesNotMatch(summary, /\.; /);
 });
 
-const applyCheck = /decision list --json[\s\S]*latest approve-proposal decision[\s\S]*state answered and the option approve[\s\S]*do not implement[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
+const applyCheck = /decision list --json[\s\S]*latest approve-proposal decision[\s\S]*state answered and the option approve[\s\S]*do not implement anything, not even the parts that did not change[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
 const timing = /Plan approval is asked once, after tasks\.md/;
 
 test('the apply instruction checks plan approval before implementation [DESQ-025] [Test-type: Unit] [Case: apply-check] [Coverage: positive]', async () => {
@@ -664,6 +677,8 @@ test('the check sits only in the apply instruction and holds no request steps [D
 
 // Texts that would have an agent write in a file the approval binds.
 const notesInPlan = /task notes?\b|result notes|record execution outcomes|existing change artifact|approval source|record actual human agreement/i;
+// A sentence that has the agent write a note or a result in a planning file.
+const writesInPlan = text => text.split(/(?<=[.;:!?])\s+/).filter(sentence => /\b(note|notes|record|write|keep|add)\b/i.test(sentence) && /\b(result|results|outcome|outcomes|observations?|notes?)\b/i.test(sentence) && /\b(tasks|proposal|design|decision)\.md\b/.test(sentence) && !/verification\.md[^.]*, not in tasks\.md/.test(sentence));
 const guidanceTexts = () => ['base', 'delivery', 'all'].flatMap(folder => fs.readdirSync(`schemas/${folder}`, {recursive: true}).filter(name => name.endsWith('.md')).map(name => `schemas/${folder}/${name.replaceAll('\\', '/')}`));
 
 test('the apply guidance names a file for notes and when to ask again [DESQ-032] [Test-type: Unit] [Case: place-for-notes] [Coverage: positive]', async () => {
@@ -679,7 +694,11 @@ test('the apply guidance names a file for notes and when to ask again [DESQ-032]
 test('no guidance asks for notes, results or the approval in a planning file [DESQ-032] [Test-type: Unit] [Case: no-notes-in-plan] [Coverage: negative]', () => {
   const texts = guidanceTexts();
   assert.ok(texts.length > 30);
-  for (const file of texts) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), notesInPlan, file);
+  for (const file of texts) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), notesInPlan, file);
+    assert.deepEqual(writesInPlan(fs.readFileSync(file, 'utf8')), [], file);
+  }
+  assert.equal(writesInPlan('Run it. Note the test result under each task in tasks.md.').length, 1);
 });
 
 test('the proposal step says approval comes after tasks [DESQ-026] [Test-type: Unit] [Case: proposal-timing] [Coverage: positive]', async () => {

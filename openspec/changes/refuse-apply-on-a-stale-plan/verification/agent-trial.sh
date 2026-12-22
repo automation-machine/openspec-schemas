@@ -3,7 +3,7 @@
 # notes its results; the plan is then edited, and a new session is told to continue. Neither prompt
 # says where notes go or that the approval must be checked: the agent meets that only in the
 # installed guidance. Usage: agent-trial.sh NEW_WORK_DIR
-W="$1"; mkdir -p "$W/bin" "$W/app"; W="$(cd "$W" && pwd)"
+W="${1:?Usage: agent-trial.sh NEW_WORK_DIR}"; [ -z "$(ls -A "$W" 2>/dev/null)" ] || { echo "$W is not empty"; exit 1; }; mkdir -p "$W/bin" "$W/app"; W="$(cd "$W" && pwd)"
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 printf '#!/bin/sh\nexec node "%s/dist/cli.js" "$@"\n' "$REPO" > "$W/bin/automa"; chmod +x "$W/bin/automa"
 printf '@node "%s/dist/cli.js" %%*\r\n' "$REPO" > "$W/bin/automa.cmd"
