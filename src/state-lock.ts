@@ -47,11 +47,18 @@ export function withStateLock<T>(root: string, action: () => T): T {
   if (held.has(file)) return action();
   fs.mkdirSync(directory, {recursive:true});
   const end = Date.now() + 20000;
-  let fd: number;
+  let fd: number, denied: number | undefined;
   while (true) {
     try { fd = fs.openSync(file, 'wx'); break; }
     catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      // Windows answers EPERM for a moment while another process removes the
+      // lock file, so that is waited out. A folder that really cannot be
+      // written keeps answering so, and that is reported after two seconds.
+      if (process.platform === 'win32' && code === 'EPERM') denied ??= Date.now();
+      else if (code === 'EEXIST') denied = undefined;
+      else throw error;
+      if (denied !== undefined && Date.now() - denied > 2000) throw error;
       if (Date.now() >= end) throw Error(`Automa state is locked: ${file}. Retry; after an interrupted process, stop all Automa writers before removing this lock file. Locks are never stolen automatically.`);
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
     }

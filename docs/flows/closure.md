@@ -8,7 +8,7 @@ If the result changes after acceptance, the judge is asked again and closure wai
 
 OpenSpec archives the change: it merges the spec changes into the accepted specs and moves the change folder. The actor repairs the links inside the archived change, which now sits one folder deeper. For delivered behavior with evidence enabled, the actor collects fresh evidence, because the archive is a new commit. `automa decision check` confirms that what is about to land is what the judge accepted, and the change is integrated by push or by pull request, as `acceptance.integration` says. When the integration branch has moved in the meantime, the actor merges it and the check runs again; it then fails because the base moved, and the judge is asked again.
 
-After acceptance only files under `openspec/specs/` and `openspec/changes/`, decision files and review records may change. The installed guidance also asks the actor to keep useful lessons and to reassess plan items at closure, and either edit makes the check fail; the guidance contradicts itself on both. A failed or partial archive is handled by the guidance and is not drawn.
+After acceptance only files under `openspec/specs/` and `openspec/changes/`, decision files, review records and the trace may change. The installed guidance also asks the actor to keep useful lessons and to reassess plan items at closure, and either edit makes the check fail; the guidance contradicts itself on both. A failed or partial archive is handled by the guidance and is not drawn.
 
 ```yaml flow
 id: closure

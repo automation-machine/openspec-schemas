@@ -94,6 +94,52 @@ test('changing any other file changes the tree digest [ACPT-004] [Test-type: Int
   assert.notEqual(treeDigest(r.root, added), treeDigest(r.root, edited), 'an added file counts');
 });
 
+test('committing a record in the trace keeps the tree digest [ACPT-004] [Test-type: Integration] [Case: trace-commit] [Coverage: positive]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const r = repository(t);
+  const candidate = r.commit('candidate', {'src/a.txt': 'one\n'});
+  const recorded = r.commit('records', {'.automa/trace/demo.jsonl': '{}\n', '.automa/trace/baseline': 'abc\n'});
+  assert.equal(treeDigest(r.root, recorded), treeDigest(r.root, candidate));
+  assert.equal(treeDigest(r.root, r.commit('more records', {'.automa/trace/demo.jsonl': '{}\n{}\n'})), treeDigest(r.root, candidate));
+});
+
+for (const file of ['.automa/trace/notes.md', '.automa/trace/old/x.jsonl']) test(`another file in the trace folder changes the tree digest: ${file} [ACPT-004] [Test-type: Integration] [Case: ${path.basename(file)}] [Coverage: negative]`, async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const r = repository(t);
+  const candidate = r.commit('candidate', {'src/a.txt': 'one\n'});
+  assert.notEqual(treeDigest(r.root, r.commit('other', {[file]: 'x\n'})), treeDigest(r.root, candidate));
+});
+
+// Windows cannot have these names on disk, so the trees are written straight to Git.
+function treeOf(r, files) {
+  const input = files.map(([file, text]) => {
+    const object = spawnSync('git', ['hash-object', '-w', '--stdin'], {cwd: r.root, input: text, encoding: 'utf8'}).stdout.trim();
+    return {file, object};
+  });
+  const index = path.join(r.root, '.git', 'names-index');
+  fs.rmSync(index, {force: true});
+  const env = {...process.env, GIT_INDEX_FILE: index};
+  const run = (args, stdin) => { const result = spawnSync('git', ['-c', 'core.protectNTFS=false', ...args], {cwd: r.root, input: stdin, encoding: 'utf8', env}); assert.equal(result.status, 0, result.stderr); return result.stdout.trim(); };
+  run(['update-index', '-z', '--index-info'], input.map(({file, object}) => `100644 ${object}\t${file}\0`).join(''));
+  return {commit: run(['commit-tree', run(['write-tree']), '-m', 'names']), objects: input.map(entry => entry.object)};
+}
+
+test('a file name with a line break cannot stand for two files in the tree digest [ACPT-034] [Test-type: Integration] [Case: line-break] [Coverage: positive]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const r = repository(t);
+  const two = treeOf(r, [['a', 'one\n'], ['b', 'two\n']]);
+  const one = treeOf(r, [[`a\n${two.objects[1]} b`, 'one\n']]);
+  assert.notEqual(treeDigest(r.root, one.commit), treeDigest(r.root, two.commit));
+});
+
+test('a tree without such names keeps the digest that earlier acceptances are bound to [ACPT-034] [Test-type: Integration] [Case: earlier-digest] [Coverage: negative]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const {createHash} = await import('node:crypto');
+  const r = repository(t);
+  const {commit, objects} = treeOf(r, [['src/a b.txt', 'one\n'], ['src/æ.txt', 'two\n']]);
+  assert.equal(treeDigest(r.root, commit), createHash('sha256').update(`${objects[0]} src/a b.txt\n${objects[1]} src/æ.txt\n`).digest('hex'));
+});
+
 test('acceptance defaults to main and ask, and refuses auto [ACPT-013] [Test-type: Unit] [Case: defaults] [Coverage: positive]', async () => {
   const {configFrom} = await import('../dist/core.js');
   const settings = configFrom(os.tmpdir(), 'docsRoot: docs\n');
@@ -410,6 +456,30 @@ test('an unknown revision is an error, not a result [ACPT-010] [Test-type: Integ
   assert.deepEqual(JSON.parse(result.stdout), {ok: false, error: 'Base no-such-ref is not a commit'});
 });
 
+const manifest = version => JSON.stringify({version, files: {}, migrations: []});
+
+test('a failed check that is older than the project says so [ACPT-033] [Test-type: Integration] [Case: older-check] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  w.commit('updated by a newer Automa', {'.automa/manifest.json': manifest('99.1.0')});
+  const result = check(w, [], 1);
+  assert.match(result.message, /last updated by Automa 99\.1\.0, but this check runs Automa \d+\.\d+\.\d+[\s\S]*Automa 99\.1\.0 or newer/);
+  assert.match(w.run(['decision', 'check'], {expected: 1}).stdout, /99\.1\.0/);
+  // The candidate writes this text, so only the numbers are repeated.
+  w.commit('odd version', {'.automa/manifest.json': manifest('99.1.0\n::error::hello')});
+  assert.doesNotMatch(check(w, [], 1).message, /hello/);
+});
+
+test('a check that passes, or that is not older than the project, says nothing about versions [ACPT-033] [Test-type: Integration] [Case: same-or-newer-check] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  const same = JSON.parse(readPage('package.json')).version;
+  for (const content of [manifest(same), manifest('0.1.0'), '{"version": 7}', 'not json']) {
+    w.commit('manifest', {'.automa/manifest.json': content});
+    assert.doesNotMatch(check(w, [], 1).message, /last updated by/, content);
+  }
+  w.commit('newer', {'.automa/manifest.json': manifest('99.1.0')}); accepted(w);
+  assert.doesNotMatch(check(w).message, /last updated by/);
+});
+
 // OpenSpec's archive: move the change into the archive and sync its specs.
 function archive(w, extra = {}) {
   fs.mkdirSync(path.join(w.root, 'openspec/changes/archive'), {recursive: true});
@@ -531,6 +601,201 @@ test('a review record added with the archive passes [ACPT-026] [Test-type: Integ
 test('another file under .automa after acceptance fails [ACPT-026] [Test-type: Integration] [Case: other-state-file] [Coverage: negative]', t => {
   const w = approved(workspace(t));
   accepted(w); archive(w, {'.automa/config-copy.yaml': 'docsRoot: docs\n'});
+  assert.match(check(w, [], 1).changes[0].reason, /^content changed/);
+});
+
+const records = w => fs.readFileSync(path.join(w.root, '.automa/trace/demo.jsonl'), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+const requestText = w => w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml']).stdout;
+
+test('a request for acceptance is recorded in the trace [ACPT-027] [Test-type: Integration] [Case: recorded] [Coverage: positive]', async t => {
+  const {folderDigest} = await import('../dist/trace.js');
+  const w = workspace(t);
+  assert.match(requestText(w), /\.automa\/trace\/demo\.jsonl/);
+  const [record, ...rest] = records(w);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([record.step, record.observed.candidate, record.observed.change.digest], ['acceptance.requested', w.candidate, folderDigest(w.root, w.candidate, 'openspec/changes/demo')]);
+  assert.equal(record.observed.decisions.acceptance, 'pending');
+});
+
+test('agents read where the record of the request is as JSON [ACPT-027] [Test-type: Integration] [Case: json] [Coverage: positive]', t => {
+  const w = workspace(t);
+  const result = w.json(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml']);
+  assert.equal(result.decision.state, 'pending');
+  assert.equal(result.trace.recorded, true); assert.equal(result.trace.path, '.automa/trace/demo.jsonl');
+});
+
+test('the record of a request lists the committed work and no local file [TRACE-025] [Test-type: Integration] [Case: local-file] [Coverage: positive]', t => {
+  const w = workspace(t);
+  w.write('notes/contract.txt', 'private\n');
+  w.request();
+  assert.deepEqual(Object.keys(records(w)[0].observed.paths), ['src/demo.txt']);
+});
+
+// The request's own record is removed, as when it could not be written, and recorded by hand later.
+const recordLater = (w, options) => w.run(['trace', 'record', '--change', 'demo', '--step', 'acceptance.requested'], options);
+
+test('a record written later notes the commit the judge was asked about [TRACE-027] [Test-type: Integration] [Case: later-record] [Coverage: positive]', async t => {
+  const {folderDigest} = await import('../dist/trace.js');
+  const w = workspace(t);
+  w.request(); fs.rmSync(path.join(w.root, '.automa/trace'), {recursive: true});
+  w.commit('request', {});
+  recordLater(w);
+  assert.equal(records(w)[0].observed.candidate, w.candidate);
+  assert.equal(records(w)[0].observed.change.digest, folderDigest(w.root, w.candidate, 'openspec/changes/demo'));
+});
+
+test('a record written after the content changed is refused [TRACE-027] [Test-type: Integration] [Case: moved-on] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.request(); fs.rmSync(path.join(w.root, '.automa/trace'), {recursive: true});
+  w.commit('request and more', {'openspec/changes/demo/proposal.md': '# Another proposal\n'});
+  assert.match(recordLater(w, {expected: 2}).stderr, /not what the judge was asked about[\s\S]*request acceptance again/);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/trace')), false);
+});
+
+test('a record written after the archive is refused without asking the judge again [TRACE-027] [Test-type: Integration] [Case: after-archive] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w); fs.rmSync(path.join(w.root, '.automa/trace'), {recursive: true}); archive(w);
+  const {stderr} = recordLater(w, {expected: 2});
+  assert.match(stderr, /acceptance itself is not affected/); assert.doesNotMatch(stderr, /request acceptance again/);
+  assert.equal(check(w).result, 'pass');
+});
+
+test('another step still lists a local file [TRACE-025] [Test-type: Integration] [Case: other-step] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.write('notes/contract.txt', 'local\n');
+  w.run(['trace', 'record', '--change', 'demo', '--step', 'change.apply.completed']);
+  assert.ok('notes/contract.txt' in records(w)[0].observed.paths);
+});
+
+test('a request for a change that the commit does not hold is refused [ACPT-002] [Test-type: Integration] [Case: unknown-change] [Coverage: negative]', t => {
+  const w = workspace(t);
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'dmeo', '--from', 'request.yaml'], {expected: 2}).stderr, /holds no change named dmeo/);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/decisions')), false);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/trace')), false);
+});
+
+test('a request for plan approval is not recorded [ACPT-027] [Test-type: Integration] [Case: plan-approval] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.write('request.yaml', JSON.stringify({...acceptBody, options: [{id: 'approve', effect: 'a'}, {id: 'request-changes', effect: 'b'}, {id: 'reject', effect: 'c'}], recommendation: {option: 'approve', reason: 'r'}}));
+  assert.equal(w.json(['decision', 'request', '--point', 'approve-proposal', '--subject', 'demo', '--from', 'request.yaml']).trace, undefined);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/trace')), false);
+});
+
+test('the request and its record are committed before the judge answers [ACPT-029] [Test-type: Integration] [Case: committed-first] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  const decision = w.request();
+  w.git('add', '.automa'); w.git('commit', '-qm', 'request and record');
+  assert.equal(w.git('status', '--porcelain'), '');
+  assert.equal(w.git('ls-files', '.automa/trace'), '.automa/trace/demo.jsonl');
+  assert.equal(w.answer(decision.id).state, 'answered');
+  w.git('add', '.automa'); w.git('commit', '-qm', 'answer');
+  const result = check(w);
+  assert.equal(result.result, 'pass', JSON.stringify(result));
+  assert.equal(result.changes[0].reason, 'accepted for this base and content');
+});
+
+for (const [name, first, commitRecord] of [
+  ['withdrawn-uncommitted', 'withdraw', false], ['withdrawn-committed', 'withdraw', true],
+  ['request-changes-uncommitted', 'request-changes', false], ['request-changes-committed', 'request-changes', true],
+  ['tracked-and-edited', 'tracked', false],
+]) test(`acceptance is requested again: ${name} [ACPT-030] [Test-type: Integration] [Case: ${name}] [Coverage: positive]`, t => {
+  const w = workspace(t);
+  if (first === 'tracked') {
+    // The run file is already in a commit, and the first request's record is a change to it.
+    w.run(['trace', 'record', '--change', 'demo', '--step', 'change.apply.completed']);
+    w.git('add', '.automa'); w.git('commit', '-qm', 'record');
+  }
+  const before = first === 'tracked' ? 1 : 0;
+  const decision = w.request();
+  if (first === 'request-changes') { w.answer(decision.id, 'request-changes'); w.git('add', '.automa/decisions'); w.git('commit', '-qm', 'answer'); }
+  else w.run(['decision', 'withdraw', decision.id, '--reason', 'Asked too early']);
+  if (commitRecord) { w.git('add', '.automa/trace'); w.git('commit', '-qm', 'record'); }
+  assert.equal(w.request().state, 'pending');
+  assert.equal(records(w).slice(before).filter(record => record.step === 'acceptance.requested').length, 2);
+});
+
+test('uncommitted work beside an edited run file still refuses the request [ACPT-002] [Test-type: Integration] [Case: trace-and-work] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.run(['trace', 'record', '--change', 'demo', '--step', 'change.apply.completed']);
+  w.commit('record and notes', {'.automa/trace/notes.md': 'notes\n'});
+  w.write('.automa/trace/demo.jsonl', '{}\n'); w.write('.automa/trace/notes.md', 'edited\n');
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /needs a clean working tree/);
+});
+
+test('a run file renamed to another run file does not refuse the request, and work renamed into the trace does [ACPT-002] [Test-type: Integration] [Case: trace-renames] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.commit('run', {'.automa/trace/old.jsonl': '{"a":1}\n', 'src/long.txt': 'some work\n'});
+  w.git('mv', '.automa/trace/old.jsonl', '.automa/trace/new.jsonl');
+  const decision = w.request();
+  w.run(['decision', 'withdraw', decision.id, '--reason', 'again']);
+  w.git('mv', 'src/long.txt', '.automa/trace/work.jsonl');
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /needs a clean working tree/);
+});
+
+test('a request during a merge that conflicts in a run file is refused [ACPT-002] [Test-type: Integration] [Case: trace-conflict] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.git('switch', '-qc', 'other'); w.commit('theirs', {'.automa/trace/demo.jsonl': 'theirs\n'});
+  w.git('switch', '-q', 'change'); w.commit('ours', {'.automa/trace/demo.jsonl': 'ours\n'});
+  assert.equal(spawnSync('git', ['merge', '-q', 'other'], {cwd: w.root}).status, 1);
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /needs a clean working tree/);
+});
+
+test('a request for a change with a reserved name says how it can be recorded [ACPT-031] [Test-type: Integration] [Case: reserved-name] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.commit('work', {'openspec/changes/direct-fix/proposal.md': '# Proposal\n'});
+  const out = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'direct-fix', '--from', 'request.yaml']).stdout;
+  assert.match(out, /reserved[\s\S]*Withdraw the request, rename the change direct-fix, commit, and ask for plan approval and acceptance again/);
+});
+
+test('the guidance tells agents to commit the record and lets the trace change [ACPT-032] [Test-type: Unit] [Case: guidance] [Coverage: positive]', () => {
+  const page = readPage('schemas/base/instructions/acceptance.md');
+  assert.match(page, /commit the decision file and the record in \.automa\/trace\//);
+  assert.match(page, /Until the judge answers, commit only decision files and the trace\. After accept, OpenSpec's archive/);
+});
+
+test('a request whose record cannot be written stays, and says so [ACPT-031] [Test-type: Integration] [Case: shallow] [Coverage: negative]', t => {
+  const w = workspace(t);
+  // A bare origin whose main moves on, and a shallow clone that has lost the commit its branch left main at.
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-acceptance-origin-')), clone = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-acceptance-shallow-'));
+  t.after(() => { for (const folder of [bare, clone]) fs.rmSync(folder, {recursive: true, force: true}); });
+  spawnSync('git', ['init', '-q', '--bare', '-b', 'main', bare]);
+  w.git('remote', 'add', 'origin', bare); w.git('push', '-q', 'origin', 'main');
+  const url = 'file://' + bare.replace(/\\/g, '/').replace(/^([A-Za-z]:)/, '/$1');
+  const inClone = (command, args, expected = 0) => {
+    const result = spawnSync(command, args, {cwd: clone, encoding: 'utf8', timeout: 30000});
+    assert.equal(result.status, expected, result.stderr + result.stdout);
+    return result.stdout;
+  };
+  inClone('git', ['clone', '-q', '--depth', '1', url, '.']);
+  inClone('git', ['config', 'user.name', 'Fixture']); inClone('git', ['config', 'user.email', 'fixture@example.invalid']);
+  inClone('git', ['switch', '-qc', 'change']);
+  fs.mkdirSync(path.join(clone, 'openspec/changes/demo'), {recursive: true});
+  fs.writeFileSync(path.join(clone, 'openspec/changes/demo/proposal.md'), '# Proposal\n');
+  inClone('git', ['add', '-A']); inClone('git', ['commit', '-qm', 'work']);
+  w.git('switch', '-q', 'main'); w.commit('one', {'README.md': 'one\n'}); w.commit('two', {'README.md': 'two\n'}); w.git('push', '-q', 'origin', 'main');
+  inClone('git', ['fetch', '-q', '--depth', '1', 'origin']);
+  fs.writeFileSync(path.join(clone, 'request.yaml'), JSON.stringify(acceptBody));
+  const args = [cli, 'decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'];
+  const out = inClone(process.execPath, args);
+  assert.match(out, /Pending decision demo-accept-change/);
+  assert.match(out, /not recorded in the trace[\s\S]*shallow[\s\S]*automa trace record --change demo --step acceptance\.requested/);
+  assert.equal(fs.existsSync(path.join(clone, '.automa/decisions/demo-accept-change.yaml')), true);
+  assert.equal(fs.existsSync(path.join(clone, '.automa/trace')), false);
+});
+
+test('records added to the trace after acceptance pass [ACPT-028] [Test-type: Integration] [Case: records] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  accepted(w); archive(w);
+  w.run(['trace', 'record', '--change', 'demo', '--step', 'change.archive.completed']);
+  w.commit('last record', {'.automa/trace/baseline': 'abc\n'});
+  const result = check(w);
+  assert.equal(result.result, 'pass', JSON.stringify(result));
+  for (const place of ['openspec/changes/', 'openspec/specs/', 'decisions', 'reviews', 'trace']) assert.ok(result.changes[0].reason.includes(place), place);
+});
+
+for (const file of ['.automa/trace/notes.md', '.automa/trace/old/x.jsonl']) test(`another file in the trace folder after acceptance fails: ${file} [ACPT-028] [Test-type: Integration] [Case: ${path.basename(file)}] [Coverage: negative]`, t => {
+  const w = approved(workspace(t));
+  accepted(w); archive(w, {[file]: 'x\n'});
   assert.match(check(w, [], 1).changes[0].reason, /^content changed/);
 });
 

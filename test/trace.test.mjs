@@ -6,8 +6,9 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {withStateLock} from '../dist/state-lock.js';
 import {pathKind} from '../dist/trace-paths.js';
-import {folderDigest} from '../dist/trace.js';
+import {folderDigest, recordDirect} from '../dist/trace.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 const sha = text => 'sha256:' + createHash('sha256').update(text).digest('hex');
@@ -56,7 +57,10 @@ function project(t, {remote = false, branch = 'main'} = {}) {
     if (tasks) write(`openspec/changes/${name}/tasks.md`, tasks);
   };
   const record = (name, step, options) => automa(['trace', 'record', '--change', name, '--step', step], options);
-  return {root, base, write, read, exists, git, automa, commit, records, last, blob, change, record};
+  // The run files of direct changes, oldest first.
+  const directRuns = () => exists('.automa/trace') ? fs.readdirSync(path.join(root, '.automa/trace')).filter(name => name.startsWith('direct-')).map(name => name.slice(0, -6)).sort() : [];
+  const direct = (why, args = [], options) => automa(['trace', 'direct', '--why', why, ...args], options);
+  return {directRuns, direct, root, base, write, read, exists, git, automa, commit, records, last, blob, change, record};
 }
 
 test('paths are classified in one place [TRACE-005] [Test-type: Unit] [Case: kinds] [Coverage: positive]', () => {
@@ -617,4 +621,244 @@ test('a history that Git cannot read is reported, not taken for unrelated histor
   fs.rmSync(path.join(p.root, '.git/objects', parent.slice(0, 2), parent.slice(2)), {force: true});
   assert.match(p.record('add-vat', 'change.create.completed', {expected: 2}).stderr, /Cannot compare HEAD with the integration branch/);
   assert.equal(p.exists('.automa/trace'), false);
+});
+
+test('a direct record and a late one have exactly the named fields [TRACE-015] [Test-type: Integration] [Case: direct-fields] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'fix'); p.write('src/price.mjs', 'fixed\n');
+  p.direct('Fix the price');
+  const direct = p.last(p.directRuns()[0]);
+  assert.deepEqual(Object.keys(direct), ['version', 'run', 'route', 'step', 'why', 'observed', 'at', 'by', 'prev']);
+  assert.deepEqual(Object.keys(direct.observed), ['head', 'base', 'paths', 'from']);
+  fs.rmSync(path.join(p.root, '.automa/trace'), {recursive: true}); p.commit('fix');
+  p.direct('Fix the price', ['--commit', 'HEAD']);
+  const late = p.last(p.directRuns()[0]);
+  assert.deepEqual(Object.keys(late), ['version', 'run', 'route', 'step', 'why', 'observed', 'at', 'by', 'prev']);
+  assert.deepEqual(Object.keys(late.observed), ['head', 'base', 'paths', 'from', 'late']);
+});
+
+test('a direct change is recorded with its reason [TRACE-016] [Test-type: Integration] [Case: direct] [Coverage: positive]', t => {
+  const p = project(t);
+  const before = p.blob('src/price.mjs');
+  p.git('checkout', '-qb', 'fix'); p.write('src/price.mjs', 'fixed\n');
+  const out = p.direct('Fix a typo in the price label').stdout;
+  const [run] = p.directRuns();
+  assert.match(run, /^direct-\d{14}-[0-9a-f]{6}$/);
+  assert.match(out, new RegExp(`\\.automa/trace/${run}\\.jsonl`));
+  assert.match(out, /Commit/);
+  assert.equal(p.records(run).length, 1);
+  const record = p.last(run);
+  assert.deepEqual([record.version, record.run, record.route, record.step, record.why, record.by, record.prev], [1, run, 'direct', 'direct', 'Fix a typo in the price label', 'Fixture', null]);
+  assert.deepEqual([record.observed.head, record.observed.base], [p.base, p.base]);
+  assert.deepEqual(record.observed.paths, {'src/price.mjs': p.blob('src/price.mjs')});
+  assert.deepEqual(record.observed.from, {'src/price.mjs': before});
+  // The name holds the time and a digest over the paths and the reason.
+  assert.equal(run.slice(7, 21), record.at.replace(/\D/g, '').slice(0, 14));
+  assert.equal(run.slice(22), sha(JSON.stringify(record.observed.paths) + record.why).slice(7, 13));
+});
+
+test('a reason with quotes and a line break is kept as written [TRACE-016] [Test-type: Integration] [Case: reason-text] [Coverage: positive]', t => {
+  const p = project(t);
+  const why = ' Say "net", not \'gross\'\nbecause æ is \\ fine ';
+  p.write('src/price.mjs', 'fixed\n');
+  p.direct(why, ['--by', 'codex']);
+  const [run] = p.directRuns();
+  assert.equal(p.records(run).length, 1);
+  assert.equal(p.last(run).why, why); assert.equal(p.last(run).by, 'codex');
+});
+
+test('two direct changes get two run files [TRACE-017] [Test-type: Integration] [Case: two-changes] [Coverage: positive]', t => {
+  const p = project(t, {remote: true});
+  p.write('src/price.mjs', 'fixed\n'); p.direct('First');
+  const [first] = p.directRuns();
+  p.commit('first'); p.git('push', '-q', 'origin', 'main');
+  p.write('docs/README.md', '# Better docs\n'); p.direct('Second');
+  const runs = p.directRuns();
+  assert.equal(runs.length, 2);
+  const second = runs.find(name => name !== first);
+  assert.deepEqual(Object.keys(p.last(second).observed.paths), ['docs/README.md']);
+  assert.equal(p.records(first).length, 1);
+});
+
+test('a direct change with nothing changed is not recorded [TRACE-018] [Test-type: Integration] [Case: nothing-changed] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('.automa/decisions/a.yaml', 'version: 1\n');
+  assert.match(p.direct('Nothing', [], {expected: 2}).stderr, /Nothing that needs a record has changed/);
+  assert.equal(p.exists('.automa/trace'), false);
+});
+
+test('a direct change without a reason is not recorded [TRACE-018] [Test-type: Integration] [Case: no-reason] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('src/price.mjs', 'fixed\n');
+  for (const args of [[], ['--why'], ['--why', ''], ['--why', ' \n\t ']]) assert.match(p.automa(['trace', 'direct', ...args], {expected: 2}).stderr, /--why/, JSON.stringify(args));
+  assert.match(p.direct('A reason', ['--change', 'add-vat'], {expected: 2}).stderr, /trace direct/);
+  assert.equal(p.exists('.automa/trace'), false);
+});
+
+test('the same direct change in the same second is not recorded twice [TRACE-018] [Test-type: Integration] [Case: same-second] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('src/price.mjs', 'fixed\n');
+  t.mock.timers.enable({apis: ['Date'], now: Date.UTC(2026, 11, 22, 10, 0, 0)});
+  const {message} = recordDirect(p.root, 'Fix');
+  const [run] = p.directRuns(), written = p.read(`.automa/trace/${run}.jsonl`);
+  assert.match(run, /^direct-20261222100000-/); assert.match(message, new RegExp(run));
+  assert.throws(() => recordDirect(p.root, 'Fix'), /already exists/);
+  assert.equal(p.read(`.automa/trace/${run}.jsonl`), written);
+  recordDirect(p.root, 'Another reason');
+  assert.equal(p.directRuns().length, 2);
+});
+
+test('a commit without a record gets one afterwards [TRACE-019] [Test-type: Integration] [Case: late] [Coverage: positive]', t => {
+  const p = project(t, {remote: true});
+  const before = p.blob('src/price.mjs');
+  p.write('src/price.mjs', 'rounded\n'); const commit = p.commit('round'); p.git('push', '-q', 'origin', 'main');
+  const after = p.blob('src/price.mjs');
+  p.write('docs/README.md', '# Later\n'); p.commit('later');
+  p.direct('Fix the rounding', ['--commit', commit.slice(0, 10)]);
+  const {observed, why} = p.last(p.directRuns()[0]);
+  assert.equal(why, 'Fix the rounding');
+  assert.deepEqual(observed, {head: commit, base: p.base, paths: {'src/price.mjs': after}, from: {'src/price.mjs': before}, late: true});
+});
+
+test('a late record leaves out uncommitted work [TRACE-021] [Test-type: Integration] [Case: dirty-tree] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('src/price.mjs', 'rounded\n'); p.git('rm', '-q', 'src/old.mjs'); p.commit('round');
+  p.write('src/price.mjs', 'edited again\n'); p.write('src/new.mjs', 'new\n');
+  p.direct('Fix the rounding', ['--commit', 'HEAD']);
+  const {observed} = p.last(p.directRuns()[0]);
+  assert.deepEqual(observed.paths, {'src/old.mjs': null, 'src/price.mjs': p.git('rev-parse', 'HEAD:src/price.mjs')});
+});
+
+test('a late record of a merge notes what it changed against its first parent [TRACE-021] [Test-type: Integration] [Case: merge] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'side'); p.write('src/side.mjs', 'side\n'); p.commit('side');
+  p.git('checkout', '-q', 'main'); p.write('docs/README.md', '# Main\n'); const first = p.commit('main');
+  p.git('merge', '-q', '--no-edit', 'side');
+  p.direct('Bring in the side work', ['--commit', 'HEAD']);
+  const {observed} = p.last(p.directRuns()[0]);
+  assert.equal(observed.base, first);
+  assert.deepEqual(Object.keys(observed.paths), ['src/side.mjs']);
+});
+
+for (const [name, revision, pattern, prepare] of [
+  ['no-commit', 'no-such-ref', /no-such-ref is not a commit/],
+  ['a-file', 'HEAD:src/price.mjs', /is not a commit/],
+  ['excluded', '^HEAD', /\^HEAD is not a commit/],
+  ['first-commit', 'HEAD', /has no parent/],
+  ['only-decisions', 'HEAD', /changed nothing that needs a record/, p => { p.write('.automa/decisions/a.yaml', 'version: 1\n'); p.commit('decision'); }],
+]) test(`a late record for nothing is refused: ${name} [TRACE-020] [Test-type: Integration] [Case: ${name}] [Coverage: negative]`, t => {
+  const p = project(t);
+  prepare?.(p);
+  assert.match(p.direct('Why', ['--commit', revision], {expected: 2}).stderr, pattern);
+  assert.equal(p.exists('.automa/trace'), false);
+});
+
+test('a late record names a shallow clone when the parent is missing for that reason [TRACE-020] [Test-type: Integration] [Case: shallow-parent] [Coverage: negative]', t => {
+  const p = project(t, {remote: true});
+  p.write('src/price.mjs', 'rounded\n'); p.commit('round'); p.git('push', '-q', 'origin', 'main');
+  const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-trace-shallow-'));
+  t.after(() => fs.rmSync(clone, {recursive: true, force: true}));
+  const origin = 'file://' + p.git('remote', 'get-url', 'origin').replace(/\\/g, '/').replace(/^([A-Za-z]:)/, '/$1');
+  assert.equal(spawnSync('git', ['clone', '-q', '--depth', '1', '--branch', 'main', origin, clone]).status, 0);
+  const result = spawnSync(process.execPath, [cli, 'trace', 'direct', '--why', 'Why', '--commit', 'HEAD', '--root', clone], {encoding: 'utf8'});
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stderr, /clone is shallow/);
+  assert.equal(fs.existsSync(path.join(clone, '.automa/trace')), false);
+});
+
+for (const name of ['direct-fix', 'waiver-x', 'revert-y']) test(`a change named ${name} is refused [TRACE-022] [Test-type: Integration] [Case: ${name}] [Coverage: negative]`, t => {
+  const p = project(t);
+  p.git('checkout', '-qb', name); p.change(name);
+  assert.match(p.record(name, 'change.create.completed', {expected: 2}).stderr, /reserved/);
+  assert.equal(p.exists('.automa/trace'), false);
+});
+
+test('a change whose name only holds a reserved word is recorded [TRACE-022] [Test-type: Integration] [Case: near-name] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'work'); p.change('directions'); p.change('add-direct-debit');
+  p.record('directions', 'change.create.completed'); p.record('add-direct-debit', 'change.create.completed');
+  assert.equal(p.records('directions').length + p.records('add-direct-debit').length, 2);
+});
+
+test('a direct change that is already committed is pointed to a late record [TRACE-018] [Test-type: Integration] [Case: already-committed] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('src/price.mjs', 'fixed\n'); p.commit('fix');
+  assert.match(p.direct('Fix', [], {expected: 2}).stderr, /already committed[\s\S]*--commit/);
+  assert.match(p.direct('--json was wrong', [], {expected: 2}).stderr, /--why[\s\S]*cannot start with --/);
+});
+
+test('an ordinary run file and baseline are written [TRACE-023] [Test-type: Integration] [Case: ordinary-file] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat'); p.write('.automa/trace/add-vat.jsonl', '');
+  p.record('add-vat', 'change.create.completed'); p.automa(['trace', 'baseline']);
+  assert.equal(p.records('add-vat').length, 1); assert.equal(p.read('.automa/trace/baseline').trim(), p.base);
+});
+
+test('a run file or a baseline that is a symbolic link is refused [TRACE-023] [Test-type: Integration] [Case: linked-run-file] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('.automa/trace/keep.jsonl', '');
+  try { for (const name of ['add-vat.jsonl', 'baseline']) fs.symlinkSync('../../src/price.mjs', path.join(p.root, '.automa/trace', name)); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('this account may not create symbolic links'); throw error; }
+  const before = p.read('src/price.mjs');
+  assert.match(p.record('add-vat', 'change.create.completed', {expected: 2}).stderr, /Symlink not supported/);
+  assert.match(p.automa(['trace', 'baseline'], {expected: 2}).stderr, /Symlink not supported/);
+  assert.equal(p.read('src/price.mjs'), before);
+});
+
+// Windows answers EPERM for a moment while the holder removes the lock file.
+function lockAnswers(t, answers) {
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', {...platform, value: 'win32'});
+  t.after(() => Object.defineProperty(process, 'platform', platform));
+  const open = fs.openSync;
+  t.mock.method(fs, 'openSync', (file, ...rest) => {
+    const code = String(file).endsWith('state.lock') ? answers() : null;
+    if (code) throw Object.assign(Error(`${code}: test`), {code});
+    return open(file, ...rest);
+  });
+}
+
+test('a lock that is being released is waited out, also after a long wait [TRACE-024] [Test-type: Integration] [Case: lock-release] [Coverage: positive]', t => {
+  const p = project(t), start = Date.now();
+  let released = 0;
+  lockAnswers(t, () => Date.now() - start < 2300 ? 'EEXIST' : released++ < 3 ? 'EPERM' : null);
+  assert.equal(withStateLock(p.root, () => 'done'), 'done');
+});
+
+test('a lock folder that cannot be written is reported [TRACE-024] [Test-type: Integration] [Case: lock-denied] [Coverage: negative]', t => {
+  const p = project(t), start = Date.now();
+  lockAnswers(t, () => 'EPERM');
+  assert.throws(() => withStateLock(p.root, () => 'done'), /EPERM/);
+  assert.ok(Date.now() - start < 10000);
+});
+
+test('a run file that Git ignores is named as such [TRACE-026] [Test-type: Integration] [Case: ignored] [Coverage: positive]', t => {
+  const p = project(t);
+  p.write('.gitignore', '*.jsonl\n'); p.commit('ignore'); p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('src/price.mjs', 'fixed\n');
+  for (const out of [p.direct('Fix').stdout, p.record('add-vat', 'change.create.completed').stdout]) assert.match(out, /Git ignores \.automa\/trace\/[^ ]+\.jsonl[\s\S]*\.gitignore/);
+  assert.equal(p.records('add-vat').length, 1);
+  // A rule for the whole folder cannot be undone for one file, so the rule itself is named.
+  p.write('.gitignore', '# local\n.automa/trace/\n');
+  assert.match(p.record('add-vat', 'change.apply.completed').stdout, /\.gitignore:2:\.automa\/trace\/[\s\S]*Remove or narrow that rule/);
+});
+
+test('a run file that Git does not ignore, or already tracks, gets no such note [TRACE-026] [Test-type: Integration] [Case: not-ignored] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  assert.doesNotMatch(p.record('add-vat', 'change.create.completed').stdout, /ignores/);
+  p.commit('record'); p.write('.gitignore', '*.jsonl\n');
+  assert.doesNotMatch(p.record('add-vat', 'change.apply.completed').stdout, /ignores/);
+});
+
+test('recording leaves the objects of the repository alone [TRACE-024] [Test-type: Integration] [Case: own-objects] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('src/price.mjs', 'content no commit holds\n');
+  const objects = () => fs.readdirSync(path.join(p.root, '.git/objects'), {recursive: true}).sort();
+  const before = objects();
+  p.record('add-vat', 'change.apply.completed'); p.direct('Fix');
+  assert.deepEqual(objects(), before);
+  assert.equal(p.last('add-vat').observed.paths['src/price.mjs'], p.blob('src/price.mjs'));
 });

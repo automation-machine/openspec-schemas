@@ -8,8 +8,8 @@ import {execFileSync} from 'node:child_process';
 import {Document, parseAllDocuments, Scalar} from 'yaml';
 import {config, local} from './core.js';
 import {decisionPoints} from './decision-settings.js';
-import {normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
-import {commitOf, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
+import {changeFolderAmong, normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
+import {commitOf, filesAt, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
 import {withStateLock} from './state-lock.js';
 
 export const decisionDirectory = '.automa/decisions';
@@ -115,13 +115,14 @@ function treeSubject(root: string, change: string): TreeSubject {
   // Requested on the branch tip itself, the base would equal the candidate and
   // the push check could never match the remote's tip.
   if (candidate === base) fail(`HEAD is the tip of ${branch}, so there is no new work to accept; commit the change on a branch and request acceptance there`);
+  if (changeFolderAmong(filesAt(root, candidate, 'openspec/changes'), change).state === 'absent') fail(`HEAD holds no change named ${change}; check the name, or commit the change first`);
   return {change, base, candidate, tree: treeDigest(root, candidate)};
 }
 
 function candidateUnchanged(root: string, record: DecisionRecord): void {
   if (!isTreeSubject(record.subject)) return;
   const head = commitOf(root, 'HEAD');
-  if (!head || treeDigest(root, head) !== record.subject.tree) fail(`Decision ${record.id} no longer matches HEAD: files outside ${decisionDirectory}/ changed since the request; write a new request for the current candidate`);
+  if (!head || treeDigest(root, head) !== record.subject.tree) fail(`Decision ${record.id} no longer matches HEAD: files other than decisions and the trace changed since the request; withdraw this request and write a new request for the current commit`);
 }
 
 function baseline(root: string): string | null {

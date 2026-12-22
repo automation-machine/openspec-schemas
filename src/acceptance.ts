@@ -2,9 +2,10 @@
 // them need an accepted `accept-change` decision, and whether they have one.
 import {decisionsDirectory, legacyDecisionsDirectory, filesAt, fileAt, changedPaths, commitOf, commitsBetween, isAncestor, treeDigest} from './git-objects.js';
 import {decisionFromText, isTreeSubject, requestDigest, subjectName, type DecisionRecord} from './decisions.js';
-import {config} from './core.js';
+import {config, version} from './core.js';
 import {settingsAt} from './committed-settings.js';
 import {changeOfPath} from './openspec-changes.js';
+import {isTrace} from './trace-paths.js';
 
 // Decision records as committed at a commit, read from Git objects.
 export function decisionsAt(root: string, commit: string): DecisionRecord[] {
@@ -52,6 +53,21 @@ function resolve(root: string, revision: string, label: string): string {
   return commit;
 }
 
+// An older Automa can fail a change that the project's own version accepts, so
+// a failed check names the difference. The project's version is the one that
+// last wrote its installed files, as the candidate holds it.
+function olderThanProject(root: string, candidate: string): string {
+  let project: unknown;
+  try { project = (JSON.parse(fileAt(root, candidate, '.automa/manifest.json') ?? 'null') as {version?: unknown} | null)?.version; } catch { return ''; }
+  const numbers = (text: string) => text.match(/^(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number);
+  const theirs = typeof project === 'string' ? numbers(project) : undefined, ours = numbers(version);
+  if (!theirs || !ours) return '';
+  // Only the numbers are repeated, because the candidate writes the rest of the text.
+  const at = theirs.findIndex((part, index) => part !== ours[index]);
+  if (at < 0 || theirs[at] < ours[at]) return '';
+  return ` This project was last updated by Automa ${theirs.join('.')}, but this check runs Automa ${version}. An older version can fail a change that is accepted. Run the check with Automa ${theirs.join('.')} or newer.`;
+}
+
 // One accepted state per integration: each change that needs acceptance must
 // have an accept answer for this base and exactly this tree.
 export function checkIntegration(root: string, options: {candidate?: string; base?: string} = {}): CheckResult {
@@ -71,7 +87,7 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     const match = accepted.find(record => isTreeSubject(record.subject) && record.subject.base === base && record.subject.tree === tree);
     if (match) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted for this base and content', decision: match.id};
     const archived = archivedAfterAcceptance(root, base, candidate, accepted);
-    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only changes, openspec/specs/ and decisions changed after acceptance', decision: archived};
+    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only openspec/changes/, openspec/specs/, decisions, reviews and the trace changed after acceptance', decision: archived};
     const reason = !requests.length ? 'no request: run decision request --point accept-change'
       : !answered.length ? 'not answered: the judge has not answered the acceptance request'
       : !accepted.length ? `answered with another option (${answered.map(record => record.answer?.option).join(', ')})`
@@ -80,7 +96,7 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     return {change: touched.change, needsAcceptance: true, status: 'missing', reason};
   });
   const missing = changes.filter(change => change.status === 'missing');
-  const message = missing.length ? `${missing.length} change${missing.length === 1 ? '' : 's'} without acceptance: ${missing.map(change => change.change).join(', ')}`
+  const message = missing.length ? `${missing.length} change${missing.length === 1 ? '' : 's'} without acceptance: ${missing.map(change => change.change).join(', ')}.${olderThanProject(root, candidate)}`
     : changes.some(change => change.needsAcceptance) ? 'Every change that needs acceptance is accepted for this base and content.'
     : 'No tracked change needs acceptance in this integration.';
   return {version: 1, base, candidate, result: missing.length ? 'fail' : 'pass', message, changes};
@@ -89,12 +105,13 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
 // The archive the agent makes after `accept` needs no new acceptance: the
 // accepted tree must be at a commit between the accepted base and the
 // candidate, and everything after it may touch only changes, synced specs,
-// decision files and test review records (closure writes one per capability). Other changes there are checked on their own, so changes
-// accepted together can be archived one push at a time. The accepted base must
+// decision files, test review records (closure writes one per capability) and
+// the trace, whose last records are written after acceptance. Other changes
+// there are checked on their own, so changes accepted together can be archived one push at a time. The accepted base must
 // be in the base's history, so one push still integrates one accepted state.
 const reviewsDirectory = '.automa/reviews/';
 function archivedAfterAcceptance(root: string, base: string, candidate: string, accepted: DecisionRecord[]): string | null {
-  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith(reviewsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/');
+  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith(reviewsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/') || isTrace(file);
   for (const record of accepted) {
     if (!isTreeSubject(record.subject)) continue;
     const {tree, base: acceptedBase} = record.subject;
