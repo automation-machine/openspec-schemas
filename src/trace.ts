@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {parse} from 'yaml';
 import {settingsAt, settingsTextAt} from './committed-settings.js';
-import {config} from './core.js';
+import {config, local} from './core.js';
 import {commitOf, fileAt} from './git-objects.js';
 import {changeFolderAmong, type ChangeFolder} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
@@ -229,7 +229,9 @@ function observe(root: string, change: string): Observed {
 }
 
 const runPath = (run: string) => `${traceDirectory}/${run}.jsonl`;
-const runFile = (root: string, run: string) => path.join(root, runPath(run));
+// A link in the trace folder is refused, as it is for decision files, so a
+// record is never written somewhere else.
+const runFile = (root: string, run: string) => local(root, runPath(run));
 function earlier(root: string, run: string): string[] {
   const file = runFile(root, run);
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').map(line => line.trim()).filter(Boolean) : [];
@@ -288,7 +290,7 @@ export function recordRequest(root: string, change: string): {recorded: boolean;
     const result = recordStep(root, change, acceptanceRequested);
     return result.recorded ? {recorded: true, path: result.path, message: `Recorded the request in ${result.path}. Commit that file together with the request.`} : result;
   } catch (error) {
-    return {recorded: false, message: `The request is written, but it is not recorded in the trace: ${(error as Error).message}\nWhen that is solved, run automa trace record --change ${change} --step ${acceptanceRequested}.`};
+    return {recorded: false, message: `The request is written, but it is not recorded in the trace: ${(error as Error).message}\nWhen that is solved, run automa trace record --change ${reservedRun(change) ? 'NAME' : change} --step ${acceptanceRequested}.`};
   }
 }
 
@@ -302,7 +304,7 @@ export function recordDirect(root: string, why: string, options: {commit?: strin
   root = topOf(root);
   const observed = options.commit === undefined ? observeWork(root).observed : observeCommit(root, options.commit);
   const count = Object.keys(observed.paths).length;
-  if (!count) throw Error(options.commit === undefined ? 'No work path has changed, so there is nothing to record. Make the change first, then record it, then commit both together.' : `${options.commit} changed no work path, so it needs no record.`);
+  if (!count) throw Error(options.commit === undefined ? 'No work path has changed, so there is nothing to record. Make the change first, then record it, then commit both together. If the change is already committed, add --commit REV.' : `${options.commit} changed no work path, so it needs no record.`);
   const at = new Date();
   const run = `direct-${at.toISOString().replace(/\D/g, '').slice(0, 14)}-${createHash('sha256').update(JSON.stringify(observed.paths) + why).digest('hex').slice(0, 6)}`;
   const record = append(root, run, {route: 'direct', step: 'direct', why, observed}, options.by, at);
@@ -316,7 +318,7 @@ export function writeBaseline(root: string): string {
   root = topOf(root);
   const head = commitOf(root, 'HEAD');
   if (!head) throw Error('This repository has no commit yet, so there is no baseline to mark.');
-  const file = path.join(root, baselineFile);
+  const file = local(root, baselineFile);
   const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : '';
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, head + '\n');

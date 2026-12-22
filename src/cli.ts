@@ -8,7 +8,7 @@ import {cleanup, cleanupText} from './cleanup.js';
 
 const args = process.argv.slice(2);
 const wantsJson = args.includes('--json');
-function option(name: string) { const i = args.indexOf(name); if (i < 0) return undefined; const value = args[i + 1]; if (!value || value.startsWith('--')) throw Error(`Missing value for ${name}`); args.splice(i, 2); return value; }
+function option(name: string) { const i = args.indexOf(name); if (i < 0) return undefined; const value = args[i + 1]; if (!value || value.startsWith('--')) throw Error(`Missing value for ${name}; a value cannot start with --`); args.splice(i, 2); return value; }
 function flag(name: string) { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; }
 try {
   const root = path.resolve(option('--root') ?? process.cwd());

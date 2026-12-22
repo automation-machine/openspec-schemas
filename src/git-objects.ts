@@ -24,7 +24,8 @@ function required(root: string, args: string[], what: string): string {
 // The full commit ID for a revision, or null when it does not name a commit.
 export function commitOf(root: string, revision: string): string | null {
   const result = git(root, ['rev-parse', '--verify', '-q', `${revision}^{commit}`]);
-  return result.status === 0 ? result.stdout.trim() : null;
+  // Git answers an exclusion such as ^HEAD with a caret before the ID.
+  return result.status === 0 && /^[0-9a-f]+$/.test(result.stdout.trim()) ? result.stdout.trim() : null;
 }
 
 // A SHA-256 over every file's path and object ID in the commit's tree,
@@ -67,10 +68,11 @@ export function commitsBetween(root: string, from: string, to: string): string[]
 }
 
 // True when tracked files have no uncommitted changes. Untracked files do not
-// affect a commit and are ignored; so is the trace, which no digest binds.
+// affect a commit and are ignored; so is the trace, which no digest binds,
+// unless a merge left a conflict in it.
 export function trackedFilesClean(root: string): boolean {
   // Each entry is two status letters, a space and the path from the top folder;
   // without rename detection no entry has a second path.
   return required(root, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=no'], 'Cannot read the working tree status')
-    .split('\0').filter(Boolean).every(entry => isTrace(entry.slice(3)));
+    .split('\0').filter(Boolean).every(entry => isTrace(entry.slice(3)) && !/^(?:U.|.U|AA|DD)/.test(entry));
 }

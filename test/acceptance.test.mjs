@@ -618,6 +618,37 @@ test('uncommitted work beside an edited run file still refuses the request [ACPT
   assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /needs a clean working tree/);
 });
 
+test('a run file renamed to another run file does not refuse the request, and work renamed into the trace does [ACPT-002] [Test-type: Integration] [Case: trace-renames] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.commit('run', {'.automa/trace/old.jsonl': '{"a":1}\n', 'src/long.txt': 'some work\n'});
+  w.git('mv', '.automa/trace/old.jsonl', '.automa/trace/new.jsonl');
+  const decision = w.request();
+  w.run(['decision', 'withdraw', decision.id, '--reason', 'again']);
+  w.git('mv', 'src/long.txt', '.automa/trace/work.jsonl');
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /needs a clean working tree/);
+});
+
+test('a request during a merge that conflicts in a run file is refused [ACPT-002] [Test-type: Integration] [Case: trace-conflict] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.git('switch', '-qc', 'other'); w.commit('theirs', {'.automa/trace/demo.jsonl': 'theirs\n'});
+  w.git('switch', '-q', 'change'); w.commit('ours', {'.automa/trace/demo.jsonl': 'ours\n'});
+  assert.equal(spawnSync('git', ['merge', '-q', 'other'], {cwd: w.root}).status, 1);
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'demo', '--from', 'request.yaml'], {expected: 2}).stderr, /needs a clean working tree/);
+});
+
+test('a request for a change with a reserved name says how it can be recorded [ACPT-031] [Test-type: Integration] [Case: reserved-name] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.commit('work', {'openspec/changes/direct-fix/proposal.md': '# Proposal\n'});
+  const out = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'direct-fix', '--from', 'request.yaml']).stdout;
+  assert.match(out, /reserved[\s\S]*another name[\s\S]*trace record --change NAME --step acceptance\.requested/);
+});
+
+test('the guidance tells agents to commit the record and lets the trace change [ACPT-028] [Test-type: Unit] [Case: guidance] [Coverage: positive]', () => {
+  const page = readPage('schemas/base/instructions/acceptance.md');
+  assert.match(page, /commit the decision file and the record in \.automa\/trace\//);
+  assert.match(page, /only the change's own files may change[^.]*the trace/);
+});
+
 test('a request whose record cannot be written stays, and says so [ACPT-031] [Test-type: Integration] [Case: shallow] [Coverage: negative]', t => {
   const w = workspace(t);
   // A bare origin whose main moves on, and a shallow clone that has lost the commit its branch left main at.

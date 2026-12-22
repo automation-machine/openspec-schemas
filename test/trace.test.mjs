@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {withStateLock} from '../dist/state-lock.js';
 import {pathKind} from '../dist/trace-paths.js';
 import {folderDigest, recordDirect} from '../dist/trace.js';
 
@@ -742,6 +743,7 @@ test('a late record of a merge notes what it changed against its first parent [T
 for (const [name, revision, pattern, prepare] of [
   ['no-commit', 'no-such-ref', /no-such-ref is not a commit/],
   ['a-file', 'HEAD:src/price.mjs', /is not a commit/],
+  ['excluded', '^HEAD', /\^HEAD is not a commit/],
   ['first-commit', 'HEAD', /has no parent/],
   ['only-decisions', 'HEAD', /changed no work path/, p => { p.write('.automa/decisions/a.yaml', 'version: 1\n'); p.commit('decision'); }],
 ]) test(`a late record for nothing is refused: ${name} [TRACE-020] [Test-type: Integration] [Case: ${name}] [Coverage: negative]`, t => {
@@ -776,4 +778,50 @@ test('a change whose name only holds a reserved word is recorded [TRACE-022] [Te
   p.git('checkout', '-qb', 'work'); p.change('directions'); p.change('add-direct-debit');
   p.record('directions', 'change.create.completed'); p.record('add-direct-debit', 'change.create.completed');
   assert.equal(p.records('directions').length + p.records('add-direct-debit').length, 2);
+});
+
+test('a direct change that is already committed is pointed to a late record [TRACE-018] [Test-type: Integration] [Case: already-committed] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('src/price.mjs', 'fixed\n'); p.commit('fix');
+  assert.match(p.direct('Fix', [], {expected: 2}).stderr, /already committed[\s\S]*--commit/);
+  assert.match(p.direct('--json was wrong', [], {expected: 2}).stderr, /--why[\s\S]*cannot start with --/);
+});
+
+test('a run file or a baseline that is a symbolic link is refused [TRACE-008] [Test-type: Integration] [Case: linked-run-file] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('.automa/trace/keep.jsonl', '');
+  try { for (const name of ['add-vat.jsonl', 'baseline']) fs.symlinkSync('../../src/price.mjs', path.join(p.root, '.automa/trace', name)); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('this account may not create symbolic links'); throw error; }
+  const before = p.read('src/price.mjs');
+  assert.match(p.record('add-vat', 'change.create.completed', {expected: 2}).stderr, /Symlink not supported/);
+  assert.match(p.automa(['trace', 'baseline'], {expected: 2}).stderr, /Symlink not supported/);
+  assert.equal(p.read('src/price.mjs'), before);
+});
+
+// Windows answers EPERM for a moment while the holder removes the lock file.
+function lockAnswers(t, answers) {
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', {...platform, value: 'win32'});
+  t.after(() => Object.defineProperty(process, 'platform', platform));
+  const open = fs.openSync;
+  t.mock.method(fs, 'openSync', (file, ...rest) => {
+    const code = String(file).endsWith('state.lock') ? answers() : null;
+    if (code) throw Object.assign(Error(`${code}: test`), {code});
+    return open(file, ...rest);
+  });
+}
+
+test('a lock that is being released is waited out, also after a long wait [TRACE-008] [Test-type: Integration] [Case: lock-release] [Coverage: positive]', t => {
+  const p = project(t), start = Date.now();
+  let released = 0;
+  lockAnswers(t, () => Date.now() - start < 2300 ? 'EEXIST' : released++ < 3 ? 'EPERM' : null);
+  assert.equal(withStateLock(p.root, () => 'done'), 'done');
+});
+
+test('a lock folder that cannot be written is reported [TRACE-008] [Test-type: Integration] [Case: lock-denied] [Coverage: negative]', t => {
+  const p = project(t), start = Date.now();
+  lockAnswers(t, () => 'EPERM');
+  assert.throws(() => withStateLock(p.root, () => 'done'), /EPERM/);
+  assert.ok(Date.now() - start < 10000);
 });
