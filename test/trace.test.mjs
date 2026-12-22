@@ -839,6 +839,9 @@ test('a run file that Git ignores is named as such [TRACE-026] [Test-type: Integ
   p.write('src/price.mjs', 'fixed\n');
   for (const out of [p.direct('Fix').stdout, p.record('add-vat', 'change.create.completed').stdout]) assert.match(out, /Git ignores \.automa\/trace\/[^ ]+\.jsonl[\s\S]*\.gitignore/);
   assert.equal(p.records('add-vat').length, 1);
+  // A rule for the whole folder cannot be undone for one file, so the rule itself is named.
+  p.write('.gitignore', '# local\n.automa/trace/\n');
+  assert.match(p.record('add-vat', 'change.apply.completed').stdout, /\.gitignore:2:\.automa\/trace\/[\s\S]*Remove or narrow that rule/);
 });
 
 test('a run file that Git does not ignore, or already tracks, gets no such note [TRACE-026] [Test-type: Integration] [Case: not-ignored] [Coverage: negative]', t => {

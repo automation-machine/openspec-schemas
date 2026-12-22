@@ -37,7 +37,7 @@ The trace folder is `.automa/trace/`. It has no setting, because the check reads
 | `observed.change` | `state` (`active`, `archived` or `absent`), `path`, `schema`, `tracksTasks`, `docsRoot`, and `digest` when acceptance is requested |
 | `observed.tasks` | `done` and `open` |
 | `observed.decisions` | `plan` and `acceptance`: the option, `pending` or `null` |
-| `observed.candidate` | The current commit, when acceptance is requested |
+| `observed.candidate` | When acceptance is requested: the commit the judge is asked about |
 | `observed.late` | `true` when a direct record was written for a commit already made; `head` is then that commit and `base` its first parent |
 | `at`, `by` | The time and the declared actor |
 | `prev` | `sha256:` and the digest of the line before, or `null` |

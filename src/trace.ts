@@ -10,7 +10,7 @@ import path from 'node:path';
 import {parse} from 'yaml';
 import {settingsAt, settingsTextAt} from './committed-settings.js';
 import {config, local} from './core.js';
-import {commitOf, fileAt} from './git-objects.js';
+import {commitOf, fileAt, treeDigest} from './git-objects.js';
 import {changeFolderAmong, type ChangeFolder} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
 import {baselineFile, isWork, reservedRun, traceDirectory} from './trace-paths.js';
@@ -162,14 +162,19 @@ function docsRootAt(root: string, commit: string): string {
   return yamlText(settingsTextAt(root, commit), 'docsRoot') ?? 'docs';
 }
 
-// The answer of the request with the highest number at a point, as the working tree holds it.
-function latestAnswer(root: string, change: string, point: string): string | null {
+// The request with the highest number at a point, as the working tree holds it.
+function latestRequest(root: string, change: string, point: string): string | null {
   const directory = path.join(root, decisionsDirectory);
   if (!fs.existsSync(directory)) return null;
   const pattern = new RegExp(`^${change}-${point}(?:-(\\d+))?\\.yaml$`);
   const file = fs.readdirSync(directory).filter(name => pattern.test(name)).sort((a, b) => Number(a.match(pattern)?.[1] ?? 1) - Number(b.match(pattern)?.[1] ?? 1)).pop();
-  if (!file) return null;
-  return fs.readFileSync(path.join(directory, file), 'utf8').match(/^answer:\r?\n(?:  .*\r?\n)*?  option: ["']?([^\s"']+)/m)?.[1] ?? 'pending';
+  return file ? fs.readFileSync(path.join(directory, file), 'utf8') : null;
+}
+
+function latestAnswer(root: string, change: string, point: string): string | null {
+  const request = latestRequest(root, change, point);
+  if (request === null) return null;
+  return request.match(/^answer:\r?\n(?:  .*\r?\n)*?  option: ["']?([^\s"']+)/m)?.[1] ?? 'pending';
 }
 
 // Tasks are counted as OpenSpec counts them: any list marker, and any mark in the box means done.
@@ -257,9 +262,20 @@ function append(root: string, run: string, noted: Pick<TraceRecord, 'route' | 's
 // A record that is never committed explains nothing, so an ignored file is
 // named. Git answers no for a file it already tracks.
 const ignoredNote = (root: string, file: string): string => spawnSync('git', ['check-ignore', '-q', '--', file], {cwd: root, windowsHide: true}).status === 0
-  ? `\nGit ignores ${file}, so it will not be committed. Take .automa/trace/ out of the ignore rules, for example with !.automa/trace/*.jsonl in .gitignore.` : '';
+  ? `\nGit ignores ${file}, so it will not be committed. The rule is ${tryGit(root, ['check-ignore', '-v', '--', file]).split('\t')[0]}. Remove or narrow that rule.` : '';
 
 export const usage = `Use trace record --change NAME --step STEP [--by NAME], where NAME is the change's kebab-case name and STEP is one of ${steps.join(', ')}`;
+
+// The commit the judge was asked about. A record written later than its request
+// may stand on a newer commit, which must then hold the same content.
+function requestedCandidate(root: string, change: string, head: string): string {
+  const request = latestRequest(root, change, 'accept-change');
+  let subject: {candidate?: unknown; tree?: unknown} | undefined;
+  try { subject = (parse(request ?? '') as {subject?: typeof subject} | null)?.subject; } catch { /* noted as without a request */ }
+  if (typeof subject?.tree !== 'string' || typeof subject.candidate !== 'string') return head;
+  if (treeDigest(root, head) !== subject.tree) throw Error(`HEAD is not what the judge was asked about in the latest acceptance request for ${change}, so a record of that request would be wrong. Nothing was recorded; request acceptance again, which records it.`);
+  return subject.candidate;
+}
 
 export function recordStep(root: string, change: string, step: string, by?: string): RecordResult {
   if (!steps.includes(step) || change === 'archive') throw Error(usage);
@@ -271,7 +287,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
   // commit is noted, so a later check can tell that the folder is still what
   // was accepted without needing the commit.
   if (step === acceptanceRequested) {
-    observed.candidate = observed.head;
+    observed.candidate = requestedCandidate(root, change, observed.head);
     const committed = changeFolderAmong(tree(root, observed.head).keys(), change).path;
     state.digest = committed ? folderDigest(root, observed.head, committed) : null;
   }

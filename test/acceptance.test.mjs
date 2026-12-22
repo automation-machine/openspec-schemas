@@ -631,6 +631,27 @@ test('the record of a request lists the committed work and no local file [TRACE-
   assert.deepEqual(Object.keys(records(w)[0].observed.paths), ['src/demo.txt']);
 });
 
+// The request's own record is removed, as when it could not be written, and recorded by hand later.
+const recordLater = (w, options) => w.run(['trace', 'record', '--change', 'demo', '--step', 'acceptance.requested'], options);
+
+test('a record written later notes the commit the judge was asked about [TRACE-027] [Test-type: Integration] [Case: later-record] [Coverage: positive]', async t => {
+  const {folderDigest} = await import('../dist/trace.js');
+  const w = workspace(t);
+  w.request(); fs.rmSync(path.join(w.root, '.automa/trace'), {recursive: true});
+  w.commit('request', {});
+  recordLater(w);
+  assert.equal(records(w)[0].observed.candidate, w.candidate);
+  assert.equal(records(w)[0].observed.change.digest, folderDigest(w.root, w.candidate, 'openspec/changes/demo'));
+});
+
+test('a record written after the content changed is refused [TRACE-027] [Test-type: Integration] [Case: moved-on] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.request(); fs.rmSync(path.join(w.root, '.automa/trace'), {recursive: true});
+  w.commit('request and more', {'openspec/changes/demo/proposal.md': '# Another proposal\n'});
+  assert.match(recordLater(w, {expected: 2}).stderr, /not what the judge was asked about[\s\S]*request acceptance again/);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/trace')), false);
+});
+
 test('another step still lists a local file [TRACE-025] [Test-type: Integration] [Case: other-step] [Coverage: negative]', t => {
   const w = workspace(t);
   w.write('notes/contract.txt', 'local\n');

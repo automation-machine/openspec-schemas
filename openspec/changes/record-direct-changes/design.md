@@ -36,7 +36,7 @@ No new decision record. Decision 062 and its amendment of December 21, 2026 hold
 
 ## Risks and Verification
 
-- **Tests:** at least one test per situation in TRACE-015 to TRACE-026 and in the new and changed scenarios of `change-acceptance`, with the existing acceptance tests unchanged.
+- **Tests:** at least one test per situation in TRACE-015 to TRACE-027 and in the new and changed scenarios of `change-acceptance`, with the existing acceptance tests unchanged.
 - **Oracle:** the prototype's 56 scripted cases again, now with the product writing direct records too, and with `decision request` writing the acceptance record in place of the script's own call. Every case must give the prototype's answer. The script and its notes are in this change's `verification/` folder.
 - **Review:** one adversarial review in a clean context of the two commands and the changed check.
 - **Load:** the oracle run and the full test suite are each run once, one at a time, because the machine is shared.

@@ -70,7 +70,7 @@ When Git ignores the run file that a record was written to, the output SHALL nam
 #### Scenario: An ignored run file [TRACE-026]
 Test-type: Integration
 - **WHEN** a project's ignore rules cover `*.jsonl`, and a step or a direct change is recorded
-- **THEN** the record is written, and the output says that Git ignores the file and how to change that
+- **THEN** the record is written, and the output says that Git ignores the file and names the rule
 
 ## MODIFIED Requirements
 
@@ -86,6 +86,19 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** acceptance is requested for a committed change while the working tree has an untracked file
 - **THEN** the record lists the committed work and not the untracked file
+
+### Requirement: Note the change folder when acceptance is requested
+A record of the step `acceptance.requested` SHALL also note as `candidate` the commit that the latest acceptance request names, or the current commit when there is none, and, as `change.digest`, a digest of the change folder in the current commit, or `null` when the folder is not in it. The command SHALL refuse when the current commit's tree digest is not the one the request is bound to. The digest SHALL cover each file's path inside the folder and its content, with relative link prefixes in Markdown files normalized, so that the archive's move and link repair do not change it.
+
+#### Scenario: The folder digest survives the archive [TRACE-011]
+Test-type: Integration
+- **WHEN** acceptance is recorded for a change, and the change is then archived and a relative link in it is repaired to the new depth
+- **THEN** the digest of the archived folder equals the recorded one, and it differs after any other edit to a file in the folder
+
+#### Scenario: A record written after its request [TRACE-027]
+Test-type: Integration
+- **WHEN** the record of a request is written later, once with only the request committed in between, and once after the change was edited and committed
+- **THEN** the first record notes the commit that the request names, and the second is refused with nothing written
 
 ### Requirement: Keep one record format
 A record SHALL have the fields `version`, `run`, `route`, `step`, `observed`, `at`, `by` and `prev`, and a direct record also `why`, after `step`. `observed` SHALL have `head`, `base`, `paths` and `from`; for a tracked change also `change` (`state`, `path`, `schema`, `tracksTasks`, `docsRoot`), `tasks` (`done`, `open`) and `decisions` (`plan`, `acceptance`); and for a late direct record also `late`. Digests SHALL be written as `sha256:` and 64 hexadecimal digits.

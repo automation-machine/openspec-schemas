@@ -12,7 +12,7 @@ After `decision request --point accept-change` has written the request, it SHALL
 #### Scenario: A request for acceptance is recorded [ACPT-027]
 Test-type: Integration
 - **WHEN** an agent requests acceptance of a committed change
-- **THEN** `.automa/trace/<change>.jsonl` gains one record with the step `acceptance.requested`, the request's candidate and the digest of the change folder, and the output names the file; with `--json` the output has a `trace` object with `recorded`, `path` and `message`
+- **THEN** `.automa/trace/<change>.jsonl` gains one record with the step `acceptance.requested`, the request's candidate and the digest of the change folder, and the output names the file; with `--json` the output has a `trace` object with `recorded` and `message`, and `path` when `recorded` is true
 
 #### Scenario: The request and its record are committed before the judge answers [ACPT-029]
 Test-type: Integration

@@ -79,7 +79,7 @@
     "run-trace": {
       "prefix": "TRACE",
       "previousPrefixes": [],
-      "highWater": 26
+      "highWater": 27
     }
   },
   "unassignedPrefixes": {}

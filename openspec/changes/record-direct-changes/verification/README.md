@@ -77,6 +77,10 @@ bash agent-direct.sh /tmp/oracle/base /tmp/oracle/agents claude
 
 A reviewer in a clean context read everything after commit `8f4e56f` and found no blocking fault. The version note is now specified for the case it is for, a change that lacks acceptance; it is tested with the same version and repeats only the numbers of a version; and the design names the tests as they are. That the tree digest leaves out the file mode is older than this change and is an item in the plan.
 
+## The second pull request review
+
+`/pr-review` on commit `79c6273` found only four optional points, all corrected: the changelog names the reserved names, the guide says when `path` is present, the note about an ignored run file names the rule, and a record written later than its request notes the commit the judge was asked about or is refused.
+
 ## What is not shown
 
 The block in `AGENTS.md` is written by the fixture. Automa installs it in the next change, which also tries whole tracked changes with agents.
