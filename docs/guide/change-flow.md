@@ -120,7 +120,7 @@ jobs:
 
 The check needs the full history (`fetch-depth: 0`) to compare commits. A pull request is checked against its base commit, a push to `main` against the previous tip, and a push to another branch against `main`. Event values go through environment variables, so they never become part of the script.
 
-Use the same Automa version in CI, for your agents and on your own machine. As a dev dependency, the version is in `package.json` and its lock file, and `npx automa` runs it everywhere. A separate installation in CI or on a machine can fall behind: it can fail a change that is accepted, because it does not know a file that a newer version writes. When you update Automa, commit the new dependency together with the files that `automa update` changes. A failed check says when it is older than the project.
+Use the same Automa version in CI, for your agents and on your own machine. As a dev dependency, the version is in `package.json` and its lock file, and `npx automa` runs it everywhere. A separate installation in CI or on a machine can fall behind: it can fail a change that is accepted, because it does not know a file that a newer version writes. When you update Automa, commit the new dependency together with the files that `automa update` changes. When a change lacks acceptance, the check says whether it is older than the project. A much older check can instead stop with an error about a field or setting it does not know.
 
 What a failed check stops depends on the host:
 

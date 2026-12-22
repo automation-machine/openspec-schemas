@@ -254,6 +254,11 @@ function append(root: string, run: string, noted: Pick<TraceRecord, 'route' | 's
   });
 }
 
+// A record that is never committed explains nothing, so an ignored file is
+// named. Git answers no for a file it already tracks.
+const ignoredNote = (root: string, file: string): string => spawnSync('git', ['check-ignore', '-q', '--', file], {cwd: root, windowsHide: true}).status === 0
+  ? `\nGit ignores ${file}, so it will not be committed. Take .automa/trace/ out of the ignore rules, for example with !.automa/trace/*.jsonl in .gitignore.` : '';
+
 export const usage = `Use trace record --change NAME --step STEP [--by NAME], where NAME is the change's kebab-case name and STEP is one of ${steps.join(', ')}`;
 
 export function recordStep(root: string, change: string, step: string, by?: string): RecordResult {
@@ -282,7 +287,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
     return {recorded: false, message: `REFUSED: the plan of ${change} is not approved: ${why}. Nothing was recorded. Ask the judge to approve the plan, with a request whose options are approve, request-changes and reject, and stop here.`};
   }
   const record = append(root, change, {route: 'tracked', step, observed}, by);
-  return {recorded: true, record, path: runPath(change), message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} work path(s).`};
+  return {recorded: true, record, path: runPath(change), message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} work path(s).${ignoredNote(root, runPath(change))}`};
 }
 
 // The request for acceptance is written before this is called, and stays when
@@ -292,7 +297,7 @@ export function recordRequest(root: string, change: string): {recorded: boolean;
   if (reservedRun(change)) return {recorded: false, message: `The request is written, but it cannot be recorded in the trace: names that start with direct-, waiver- or revert- are reserved for other kinds of runs. Withdraw the request, rename the change ${change}, commit, and request acceptance again.`};
   try {
     const result = recordStep(root, change, acceptanceRequested);
-    return result.recorded ? {recorded: true, path: result.path, message: `Recorded the request in ${result.path}. Commit that file together with the request.`} : result;
+    return result.recorded ? {recorded: true, path: result.path, message: `Recorded the request in ${result.path}. Commit that file together with the request.${ignoredNote(root, result.path)}`} : result;
   } catch (error) {
     return {recorded: false, message: `The request is written, but it is not recorded in the trace: ${(error as Error).message}\nWhen that is solved, run automa trace record --change ${change} --step ${acceptanceRequested}.`};
   }
@@ -312,7 +317,7 @@ export function recordDirect(root: string, why: string, options: {commit?: strin
   const at = new Date();
   const run = `direct-${at.toISOString().replace(/\D/g, '').slice(0, 14)}-${createHash('sha256').update(JSON.stringify(observed.paths) + why).digest('hex').slice(0, 6)}`;
   const record = append(root, run, {route: 'direct', step: 'direct', why, observed}, options.by, at);
-  return {record, path: runPath(run), message: `Recorded the direct change with ${count} work path(s) in ${runPath(run)}. ${options.commit === undefined ? 'Commit that file together with the change.' : 'Commit that file.'}`};
+  return {record, path: runPath(run), message: `Recorded the direct change with ${count} work path(s) in ${runPath(run)}. ${options.commit === undefined ? 'Commit that file together with the change.' : 'Commit that file.'}${ignoredNote(root, runPath(run))}`};
 }
 
 // The baseline is the commit before Automa was adopted: work before it needs no

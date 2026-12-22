@@ -45,7 +45,7 @@ One reviewer in a clean context attacked the commands and the changed check in s
 | The changelog described the mix of versions too narrowly | It says that an earlier check fails for a change with a committed trace file |
 | No test covered a rename inside the trace | Tests for a rename within the trace and for work renamed into it |
 
-Left as they are: a run file that the project ignores is not committed by `git add -A`, a project in a subfolder of its repository is not supported by the decisions either, and a mistyped change name in a request leaves a run file with that name.
+The reviewer also noted three smaller things. An ignored run file is now named in the output, a mistyped change name is refused, and a project in a subfolder of its repository is an item in the change engine plan.
 
 ## The pull request review
 
@@ -72,6 +72,10 @@ Run a host with the fixture that `build-fixture.sh` makes:
 ```bash
 bash agent-direct.sh /tmp/oracle/base /tmp/oracle/agents claude
 ```
+
+## The review of the last corrections
+
+A reviewer in a clean context read everything after commit `8f4e56f` and found no blocking fault. The version note is now specified for the case it is for, a change that lacks acceptance; it is tested with the same version and repeats only the numbers of a version; and the design names the tests as they are. That the tree digest leaves out the file mode is older than this change and is an item in the plan.
 
 ## What is not shown
 

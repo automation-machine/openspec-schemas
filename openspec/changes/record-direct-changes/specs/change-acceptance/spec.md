@@ -31,11 +31,11 @@ Test-type: Integration
 - **AND** for a change with a name that is reserved for another kind of run, the output says to withdraw the request, rename the change and ask again
 
 ### Requirement: Name a check that is older than the project
-When `decision check` fails and `.automa/manifest.json` in the candidate names a newer Automa than the one that runs, the message SHALL name both versions and say to run the check with the project's version. The result and the exit code SHALL stay the same.
+When `decision check` fails because a change lacks acceptance, and `.automa/manifest.json` in the candidate names a newer Automa than the one that runs, the message SHALL name both versions and say to run the check with the project's version. The result and the exit code SHALL stay the same.
 
 #### Scenario: An older check fails [ACPT-033]
 Test-type: Integration
-- **WHEN** the check fails, and the candidate's manifest names a newer version, the same or an older version, or cannot be read
+- **WHEN** a change lacks acceptance, and the candidate's manifest names a newer version, the same or an older version, or cannot be read
 - **THEN** the message names the two versions only when the manifest names a newer one
 
 ### Requirement: Tell agents to commit the record of the request
@@ -50,7 +50,7 @@ Test-type: Unit
 
 ### Requirement: Request acceptance of a candidate
 
-`decision request --point accept-change --subject CHANGE --from FILE|-` SHALL require a clean working tree, in which trace files may differ but not hold an unresolved merge conflict. It SHALL bind the committed `HEAD` as the candidate and the tip of the integration branch as the base, and refuse when the base is not an ancestor of the candidate. The subject SHALL record `change`, `base`, `candidate` and `tree`, the tree digest of the candidate. The request's options SHALL be exactly `accept`, `request-changes` and `reject`.
+`decision request --point accept-change --subject CHANGE --from FILE|-` SHALL require a clean working tree, in which trace files may differ but not hold an unresolved merge conflict. It SHALL bind the committed `HEAD` as the candidate and the tip of the integration branch as the base, and refuse when the base is not an ancestor of the candidate or the candidate holds no change with that name. The subject SHALL record `change`, `base`, `candidate` and `tree`, the tree digest of the candidate. The request's options SHALL be exactly `accept`, `request-changes` and `reject`.
 
 #### Scenario: A request binds the candidate's tree and base [ACPT-001]
 Test-type: Integration
@@ -59,7 +59,7 @@ Test-type: Integration
 
 #### Scenario: A request that cannot be bound is refused [ACPT-002]
 Test-type: Integration
-- **WHEN** the working tree has uncommitted changes other than trace files, a merge left a conflict in a trace file, the integration branch does not exist, its tip is not an ancestor of `HEAD`, or the options are not exactly `accept`, `request-changes` and `reject`
+- **WHEN** the working tree has uncommitted changes other than trace files, a merge left a conflict in a trace file, the integration branch does not exist, its tip is not an ancestor of `HEAD`, `HEAD` holds no active or archived change with the name, or the options are not exactly `accept`, `request-changes` and `reject`
 - **THEN** the command writes nothing and names the problem
 
 ### Requirement: Answer acceptance only for its candidate

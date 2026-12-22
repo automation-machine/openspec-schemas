@@ -832,3 +832,19 @@ test('a lock folder that cannot be written is reported [TRACE-024] [Test-type: I
   assert.throws(() => withStateLock(p.root, () => 'done'), /EPERM/);
   assert.ok(Date.now() - start < 10000);
 });
+
+test('a run file that Git ignores is named as such [TRACE-026] [Test-type: Integration] [Case: ignored] [Coverage: positive]', t => {
+  const p = project(t);
+  p.write('.gitignore', '*.jsonl\n'); p.commit('ignore'); p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('src/price.mjs', 'fixed\n');
+  for (const out of [p.direct('Fix').stdout, p.record('add-vat', 'change.create.completed').stdout]) assert.match(out, /Git ignores \.automa\/trace\/[^ ]+\.jsonl[\s\S]*\.gitignore/);
+  assert.equal(p.records('add-vat').length, 1);
+});
+
+test('a run file that Git does not ignore, or already tracks, gets no such note [TRACE-026] [Test-type: Integration] [Case: not-ignored] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  assert.doesNotMatch(p.record('add-vat', 'change.create.completed').stdout, /ignores/);
+  p.commit('record'); p.write('.gitignore', '*.jsonl\n');
+  assert.doesNotMatch(p.record('add-vat', 'change.apply.completed').stdout, /ignores/);
+});

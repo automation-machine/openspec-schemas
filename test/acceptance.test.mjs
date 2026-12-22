@@ -464,11 +464,15 @@ test('a failed check that is older than the project says so [ACPT-033] [Test-typ
   const result = check(w, [], 1);
   assert.match(result.message, /updated with Automa 99\.1\.0[\s\S]*this check is \d+\.\d+\.\d+[\s\S]*same version/);
   assert.match(w.run(['decision', 'check'], {expected: 1}).stdout, /99\.1\.0/);
+  // The candidate writes this text, so only the numbers are repeated.
+  w.commit('odd version', {'.automa/manifest.json': manifest('99.1.0\n::error::hello')});
+  assert.doesNotMatch(check(w, [], 1).message, /hello/);
 });
 
 test('a check that passes, or that is not older than the project, says nothing about versions [ACPT-033] [Test-type: Integration] [Case: same-or-newer-check] [Coverage: negative]', t => {
   const w = approved(workspace(t));
-  for (const content of [manifest('0.1.0'), '{"version": 7}', 'not json']) {
+  const same = JSON.parse(readPage('package.json')).version;
+  for (const content of [manifest(same), manifest('0.1.0'), '{"version": 7}', 'not json']) {
     w.commit('manifest', {'.automa/manifest.json': content});
     assert.doesNotMatch(check(w, [], 1).message, /updated with/, content);
   }
@@ -634,6 +638,13 @@ test('another step still lists a local file [TRACE-025] [Test-type: Integration]
   assert.ok('notes/contract.txt' in records(w)[0].observed.paths);
 });
 
+test('a request for a change that the commit does not hold is refused [ACPT-002] [Test-type: Integration] [Case: unknown-change] [Coverage: negative]', t => {
+  const w = workspace(t);
+  assert.match(w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'dmeo', '--from', 'request.yaml'], {expected: 2}).stderr, /holds no change named dmeo/);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/decisions')), false);
+  assert.equal(fs.existsSync(path.join(w.root, '.automa/trace')), false);
+});
+
 test('a request for plan approval is not recorded [ACPT-027] [Test-type: Integration] [Case: plan-approval] [Coverage: negative]', t => {
   const w = workspace(t);
   w.write('request.yaml', JSON.stringify({...acceptBody, options: [{id: 'approve', effect: 'a'}, {id: 'request-changes', effect: 'b'}, {id: 'reject', effect: 'c'}], recommendation: {option: 'approve', reason: 'r'}}));
@@ -705,12 +716,6 @@ test('a request for a change with a reserved name says how it can be recorded [A
   w.commit('work', {'openspec/changes/direct-fix/proposal.md': '# Proposal\n'});
   const out = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'direct-fix', '--from', 'request.yaml']).stdout;
   assert.match(out, /reserved[\s\S]*Withdraw the request, rename the change direct-fix, commit, and request acceptance again/);
-});
-
-test('guidance that does not name the record is reported [ACPT-032] [Test-type: Unit] [Case: guidance-missing] [Coverage: negative]', () => {
-  const page = readPage('schemas/base/instructions/acceptance.md').replaceAll('.automa/trace/', '').replace(' and the trace', '');
-  assert.doesNotMatch(page, /commit the decision file and the record in \.automa\/trace\//);
-  assert.doesNotMatch(page, /only the change's own files may change[^.]*the trace/);
 });
 
 test('the guidance tells agents to commit the record and lets the trace change [ACPT-032] [Test-type: Unit] [Case: guidance] [Coverage: positive]', () => {

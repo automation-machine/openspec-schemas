@@ -8,8 +8,8 @@ import {execFileSync} from 'node:child_process';
 import {Document, parseAllDocuments, Scalar} from 'yaml';
 import {config, local} from './core.js';
 import {decisionPoints} from './decision-settings.js';
-import {normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
-import {commitOf, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
+import {changeFolderAmong, normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
+import {commitOf, filesAt, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
 import {withStateLock} from './state-lock.js';
 
 export const decisionDirectory = '.automa/decisions';
@@ -111,6 +111,7 @@ function treeSubject(root: string, change: string): TreeSubject {
   if (!base) fail(`The integration branch ${branch} does not exist; set acceptance.branch or create the branch`);
   const candidate = commitOf(root, 'HEAD');
   if (!candidate) fail('accept-change needs a commit to accept');
+  if (changeFolderAmong(filesAt(root, candidate, 'openspec/changes'), change).state === 'absent') fail(`HEAD holds no change named ${change}; check the name, or commit the change first`);
   if (!isAncestor(root, base, candidate)) fail(`The tip of ${branch} is not in HEAD's history; merge ${branch} into this branch first, so acceptance covers the result you integrate`);
   // Requested on the branch tip itself, the base would equal the candidate and
   // the push check could never match the remote's tip.

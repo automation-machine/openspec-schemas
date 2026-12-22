@@ -62,9 +62,10 @@ function olderThanProject(root: string, candidate: string): string {
   const numbers = (text: string) => text.match(/^(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number);
   const theirs = typeof project === 'string' ? numbers(project) : undefined, ours = numbers(version);
   if (!theirs || !ours) return '';
+  // Only the numbers are repeated, because the candidate writes the rest of the text.
   const at = theirs.findIndex((part, index) => part !== ours[index]);
   if (at < 0 || theirs[at] < ours[at]) return '';
-  return ` The project was updated with Automa ${project as string} and this check is ${version}, so the result can be wrong. Run the check with the same version as the project.`;
+  return ` The project was updated with Automa ${theirs.join('.')} and this check is ${version}, so the result can be wrong. Run the check with the same version as the project.`;
 }
 
 // One accepted state per integration: each change that needs acceptance must

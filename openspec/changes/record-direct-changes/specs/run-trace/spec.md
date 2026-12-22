@@ -64,6 +64,14 @@ Test-type: Integration
 - **WHEN** a command records while another one holds the lock, for longer than two seconds or just as the lock is released
 - **THEN** it records when the lock is free, and a lock that the system never lets it take is reported as an error
 
+### Requirement: Say when Git ignores the record
+When Git ignores the run file that a record was written to, the output SHALL name the file and say that it will not be committed.
+
+#### Scenario: An ignored run file [TRACE-026]
+Test-type: Integration
+- **WHEN** a project's ignore rules cover `*.jsonl`, and a step or a direct change is recorded
+- **THEN** the record is written, and the output says that Git ignores the file and how to change that
+
 ## MODIFIED Requirements
 
 ### Requirement: Note what the repository shows
