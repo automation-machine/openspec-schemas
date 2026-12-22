@@ -1,0 +1,37 @@
+version: 1
+id: remove-type-and-category-front-matter-approve-proposal
+point: approve-proposal
+title: Approve the plan for remove-type-and-category-front-matter
+question: Approve the plan to remove the front matter fields type and category from Automa's templates, guidance and current documents, as Decision 072 says?
+options:
+  - id: approve
+    effect: The agent implements the tasks test first, verifies them and asks you to accept the result.
+  - id: request-changes
+    effect: The agent changes the plan as you direct and asks again.
+  - id: reject
+    effect: The change stops; the agent asks how to close it.
+evidence:
+  - The /pr-review pipeline reviewed commit 9bf857e and reported one decision, one recommended fix and two nits. The maintainer chose to amend Decision 015, and the other three findings are applied. An earlier clean-context review is applied too. The corrected plan was not reviewed again.
+  - openspec validate passes with --strict.
+  - The front matter benchmarks of December 22, 2026 are not in the repository, so the plan cites the maintainer's conclusion without numbers.
+risks:
+  - Two guide examples keep type until the next release, because 0.9.0 requires it. Milestone 6.4 of the change engine plan records the follow-up.
+  - A project whose metadataRules require type or category gets findings on new records, and a failing check under enforce, until it changes the rule. The changelog says how.
+  - Tools outside this repository that read type cannot be seen from here. Existing files keep the field.
+  - The cleanup touches most current documents in docs/, so it can conflict with parallel work on the same first lines. It gets a commit of its own.
+recommendation:
+  option: approve
+  reason: Authors stop maintaining fields that repeat the folder and the index, and every field that is read stays.
+subject:
+  name: remove-type-and-category-front-matter
+  baseline: 0cf004d90ef3ab7f3616842bef50124610a3bf77
+  paths:
+    openspec/changes/remove-type-and-category-front-matter/design.md: sha256:3c481f48ddd964f48415bebed82e4ef11991cdac45ad5c395b02044c668d378f
+    openspec/changes/remove-type-and-category-front-matter/proposal.md: sha256:df0f3d00efe38be43964fd6a1ce4e3b2f9ff687709974530ba25dccd92d6f32a
+    openspec/changes/remove-type-and-category-front-matter/specs/decision-capture/spec.md: sha256:854643020af776de0a2e9fbc9f32ed323f72348628b39bb1915ec5094588aecf
+    openspec/changes/remove-type-and-category-front-matter/specs/installation-upgrades/spec.md: sha256:26ca00c8723adc34578c6a5caba4918329611ec23558c68f2fb34c4db1ba098a
+    openspec/changes/remove-type-and-category-front-matter/specs/project-learnings/spec.md: sha256:136726c3e1b2a9354a069b080f265c9d3f8b1a804996dd20114ec238e3e676e0
+    openspec/changes/remove-type-and-category-front-matter/tasks.md: sha256:c8fd455af32ac8d3f8a0fac41253051f51577dbb8a27c0f9a8038259678290f5
+requested:
+  by: claude-code
+  at: "2026-12-22T16:29:32.190Z"
