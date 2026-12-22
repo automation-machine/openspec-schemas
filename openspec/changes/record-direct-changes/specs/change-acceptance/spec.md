@@ -30,10 +30,10 @@ Test-type: Integration
 - **THEN** the request is written, and the output says that the record is missing, why, and that `trace record --step acceptance.requested` writes it
 - **AND** for a change with a name that is reserved for another kind of run, the output says to withdraw the request, rename the change and ask again
 
-### Requirement: Name a check that is older than the project
-When `decision check` fails because a change lacks acceptance, and `.automa/manifest.json` in the candidate names a newer Automa than the one that runs, the message SHALL name both versions and say to run the check with the project's version. The result and the exit code SHALL stay the same.
+### Requirement: Say when the check runs an older Automa than the project
+When `decision check` fails because a change lacks acceptance, and `.automa/manifest.json` in the candidate names a newer Automa than the one that runs, the message SHALL name both versions and say to run the check with the project's version or a newer one. The result and the exit code SHALL stay the same.
 
-#### Scenario: An older check fails [ACPT-033]
+#### Scenario: The check runs an older Automa [ACPT-033]
 Test-type: Integration
 - **WHEN** a change lacks acceptance, and the candidate's manifest names a newer version, the same or an older version, or cannot be read
 - **THEN** the message names the two versions only when the manifest names a newer one

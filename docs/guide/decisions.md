@@ -100,9 +100,17 @@ automa decision request --point accept-change --subject add-csv-export --from re
 
 The body has the same fields as above, and its options must be exactly `accept`, `request-changes` and `reject`. Instead of file digests, the subject names the change, the commit being accepted (`candidate`), a SHA-256 digest of that commit's tracked files (`tree`), and the tip of the integration branch it builds on (`base`). Files in `.automa/decisions/` and the [trace](cli.md#trace) are left out of the digest.
 
-The command refuses to write the request when tracked files outside the trace have uncommitted edits, when the commit holds no change with that name, when the integration branch does not exist, when its tip is not in the current branch's history, or when the current commit is that tip, as it is when you work directly on `main`. Commit the change on a branch and ask there. In the last case, merge the integration branch and ask again. `decision answer` refuses the answer once the branch has commits that change more than decision files and the trace, because the judge would be accepting something other than what was asked about.
+The command refuses to write the request when:
 
-After writing the request, the command adds a record of it to `.automa/trace/<change>.jsonl`. Commit that file with the request. If the record cannot be written, for example in a shallow clone, the request still stands, and the output gives the reason and the command that writes the record later.
+- tracked files have uncommitted edits. Commit them first. Edits to the trace are allowed;
+- the current commit has no change with that name. Check the spelling, or commit the change;
+- the integration branch does not exist. Create it, or set `acceptance.branch`;
+- the integration branch has commits that your branch does not have. Merge it into your branch and ask again;
+- the current commit is the tip of the integration branch, as it is when you work directly on `main`. Commit the change on a branch and ask there.
+
+ `decision answer` refuses the answer when anything other than decision files and the trace was committed after the request, because the judge would be accepting something other than what was asked about.
+
+After writing the request, the command adds a record of it to `.automa/trace/<change>.jsonl`. Commit that file with the request. If the record cannot be written, for example in a shallow clone, the request is still valid. The output says why, and what to do about it.
 
 After the request, change only the change's own files until it is integrated: the archive, the synced specs and the trace. Make other edits, such as a plan entry, before the request or as direct work after integration.
 

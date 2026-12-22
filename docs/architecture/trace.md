@@ -2,7 +2,7 @@
 
 Automa's heart is one question: was the flow run, and was our intent followed? This page describes the mechanism that answers the first half. Every run leaves records in a trace, and a flow check compares one commit with those records. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md) decides it; [the flows](../flows/README.md) show where each record is written.
 
-**Status.** The commands that write records are built: `automa trace record`, `automa trace direct` and `automa trace baseline`. `automa decision request` records a request for acceptance itself. Nothing else runs them yet, and the rest of this page is not built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
+**Status.** The commands that write records are built: `automa trace record`, `automa trace direct` and `automa trace baseline`. `automa decision request` records a request for acceptance itself. No workflow runs the other commands yet, and the rest of this page is not built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
 
 ## Runs and records
 
@@ -91,7 +91,7 @@ A waiver or a revert counts only while the judge's decision is in the same commi
 
 - **The record command refuses to record the start of apply on a plan that is not approved,** says so, and writes nothing. OpenSpec hands out that hook before the schema's own approval check, and asking the actor to check first was not reliable.
 - **The acceptance request writes its own record,** after the request, so the actor has no step to remember. When the record cannot be written, the request stays and the output says how to write the record.
-- **Acceptance leaves the trace out.** A record written after the request changes neither the digest the judge's answer is bound to nor what may change after acceptance, because the last records of a change come after acceptance.
+- **Acceptance ignores the trace.** The last records of a change are written after the judge accepted it. Trace files are therefore left out of the digest that the acceptance is bound to, and they may change afterwards.
 - **A block that Automa manages in the project's agent file,** `AGENTS.md`, tells the actor to record a direct change. OpenSpec has no hook before a change exists, so nothing else reaches the actor there.
 
 ## Limits
@@ -101,7 +101,7 @@ A waiver or a revert counts only while the judge's decision is in the same commi
 - **A return to old content passes.** A commit without a record that sets a path back to content a record once saw for that path is not reported.
 - **Some merges need a record:** a merge with a conflict resolved by hand, and a merge of recorded changes that started from different contents, which happens when a branch is older than two landings on the same file.
 - **The check needs the baseline commit.** A clone without history gets one finding that says so. After a history rewrite the baseline is written again and a judge lets that stand; until then an old clone that still holds the earlier commits can answer differently from a fresh one. A clean merge can only be redone where the merged contents are in the clone.
-- **A trace file is known by its name.** A link or an executable file named as a run file is left out of what the judge accepts, as a run file is. The record command never writes through a link.
+- **Acceptance recognizes a trace file by its path alone.** A symbolic link or an executable file with the path of a run file is ignored too, although it is not a record. The record command itself refuses to write to a link.
 - **Only content is compared.** A changed file mode is not seen, the depth of a relative link in a frozen change folder is not compared, and the files that count as bookkeeping, and Automa's two data files, may hold anything.
 - **A finding a judge let stand comes back when what it is about changes.** The judge's answer covers the finding as it was. For a change that means any edit to its folder before acceptance brings the finding back for a new answer; archiving the change and repairing its links do not. An edited record that was let stand stays so when later records follow it.
 - **Recording needs the integration branch in the clone.** The record command compares the work with `origin/<acceptance.branch>`, or the local branch without it, and stops with a message when neither is there. A remote with another name than `origin` is not looked at, and a stale `origin` branch makes a record list more paths, not fewer. The check falls back to the values a record noted when the commit a run started from is gone.

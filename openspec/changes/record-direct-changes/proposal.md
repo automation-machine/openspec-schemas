@@ -17,9 +17,9 @@ This is the third change of milestone 6.4 in [the change engine plan](../../../d
 - **`decision request --point accept-change` writes the `acceptance.requested` record** for the change, after it has written the request.
 - **Acceptance leaves the trace out of what it binds,** as it leaves out the decision files: run files `*.jsonl` and the file `baseline`, directly in `.automa/trace/`, by the classification the record command uses. So the record of the request can be committed before the judge answers, acceptance can be requested again while the run file has a new record, and the archive steps can record themselves after acceptance.
 - **The acceptance guidance tells agents to commit the record** and lists the trace among what may change after the request. Without it, an agent that follows the guidance leaves the file uncommitted, and `automa cleanup` then keeps the change's worktree.
-- **A failed `decision check` says when it is older than the project,** by the version in `.automa/manifest.json`. An older check does not know the trace and can fail a change that is accepted.
+- **`decision check` says when it runs an older Automa than the project,** by the version in `.automa/manifest.json`, when a change lacks acceptance. An older version does not know the trace and can fail a change that is accepted.
 - **`decision request --point accept-change` refuses a change that the commit does not hold,** such as a mistyped name, which would now also get a run file.
-- **A record in a file that Git ignores says so,** because it would never be committed.
+- **The commands say when Git ignores the file they wrote a record to,** because that record would never be committed.
 - **The tree digest writes a line break in a file name unambiguously,** so two trees cannot share a digest. Trees without such names keep theirs, and so do earlier acceptances.
 - **`trace record` refuses a change named like another kind of run,** `direct-`, `waiver-` or `revert-`.
 
@@ -39,6 +39,6 @@ None.
 ## Impact
 
 - **Code:** `src/trace.ts` (the direct record), `src/decisions.ts` (the record at the request), `src/acceptance.ts` (the allowed paths), `src/cli.ts`, and tests.
-- **Users:** one new command that nothing calls yet. A project that requests acceptance gets one new file, `.automa/trace/<change>.jsonl`, to commit with the decision file. A CI that runs `decision check` with an older Automa fails for a change that has a committed trace file, so the check and the agents must be updated together; the changelog says so.
+- **Users:** one new command that nothing calls yet. A project that requests acceptance gets one new file, `.automa/trace/<change>.jsonl`, to commit with the decision file. A CI that still runs `decision check` with Automa 0.9.0 fails for an accepted change that has a committed trace file, so CI must not run an older Automa than the one that requested acceptance; the changelog and the guide say so.
 - **Documentation:** `docs/guide/cli.md`, `docs/guide/decisions.md` for the new file at an acceptance request, `docs/architecture/trace.md`, `CHANGELOG.md`, and the plan, where the remaining recording becomes two changes.
 - **Riskiest assumption:** that writing a trace file at every acceptance request is harmless in a project that has not adopted the trace. The alternative is to write it only when `.automa/trace/baseline` exists, which adds a rule about when the trace is in use. Chosen: always write it, because the next change gives every project a baseline when it updates. Revise if a project's tooling objects to the new file.

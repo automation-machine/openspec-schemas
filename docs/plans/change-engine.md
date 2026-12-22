@@ -51,7 +51,7 @@ Each milestone becomes one or more OpenSpec changes when it becomes actionable. 
      6. **The decision point for flow findings,** with waive and revert as records.
      7. **This repository adopts the trace** and the next release carries it. That release also removes `type` from the examples in `docs/guide/all.md` and `docs/guide/leaving-openspec.md`, as [Decision 072](../decisions/072-front-matter-only-for-facts-that-are-used.md) says; until then the guides show what 0.9.0 requires and writes.
 
-     Found on the way, with a place each:
+     Faults found while building, each with the change that corrects it:
 
      - After change 3, as a change of its own: **refuse apply on a stale plan.** `trace record --step change.apply.before` accepts a plan that was edited after its approval. The same change adds the two refusals that the run-trace spec does not state yet: when an earlier record of the run noted a schema with tasks, and in a shallow clone without the starting commit.
      - In change 4: **a project in a subfolder of its repository.** The decisions go to the project's folder and the trace to the top of the repository, and the change is noted as absent. Installation decides which folder both belong in, or refuses the layout.

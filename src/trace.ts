@@ -279,7 +279,7 @@ function requestedCandidate(root: string, change: string, head: string): string 
   let subject: {candidate?: unknown; tree?: unknown} | undefined;
   try { subject = (parse(request ?? '') as {subject?: typeof subject} | null)?.subject; } catch { /* noted as without a request */ }
   if (typeof subject?.tree !== 'string' || typeof subject.candidate !== 'string') return head;
-  if (treeDigest(root, head) !== subject.tree) throw Error(`HEAD is not what the judge was asked about in the latest acceptance request for ${change}, so a record of that request would be wrong. Nothing was recorded; request acceptance again, which records it.`);
+  if (treeDigest(root, head) !== subject.tree) throw Error(`The current commit is not what the judge was asked about: the content changed after the latest acceptance request for ${change}. Nothing was recorded. Withdraw that request if it is unanswered, and request acceptance again; that also writes the record.`);
   return subject.candidate;
 }
 
@@ -309,7 +309,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
     return {recorded: false, message: `REFUSED: the plan of ${change} is not approved: ${why}. Nothing was recorded. Ask the judge to approve the plan, with a request whose options are approve, request-changes and reject, and stop here.`};
   }
   const record = append(root, change, {route: 'tracked', step, observed}, by);
-  return {recorded: true, record, path: runPath(change), message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} work path(s).${ignoredNote(root, runPath(change))}`};
+  return {recorded: true, record, path: runPath(change), message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} changed file(s).${ignoredNote(root, runPath(change))}`};
 }
 
 // The request for acceptance is written before this is called, and stays when
@@ -335,11 +335,11 @@ export function recordDirect(root: string, why: string, options: {commit?: strin
   root = topOf(root);
   const observed = options.commit === undefined ? observeWork(root).observed : observeCommit(root, options.commit);
   const count = Object.keys(observed.paths).length;
-  if (!count) throw Error(options.commit === undefined ? 'No work path has changed, so there is nothing to record. Make the change first, then record it, then commit both together. If the change is already committed, add --commit REV.' : `${options.commit} changed no work path, so it needs no record.`);
+  if (!count) throw Error(options.commit === undefined ? 'Nothing that needs a record has changed. Make the change, record it, and commit both together. If the change is already committed, name the commit with --commit REV.' : `${options.commit} changed nothing that needs a record.`);
   const at = new Date();
   const run = `direct-${at.toISOString().replace(/\D/g, '').slice(0, 14)}-${createHash('sha256').update(JSON.stringify(observed.paths) + why).digest('hex').slice(0, 6)}`;
   const record = append(root, run, {route: 'direct', step: 'direct', why, observed}, options.by, at);
-  return {record, path: runPath(run), message: `Recorded the direct change with ${count} work path(s) in ${runPath(run)}. ${options.commit === undefined ? 'Commit that file together with the change.' : 'Commit that file.'}${ignoredNote(root, runPath(run))}`};
+  return {record, path: runPath(run), message: `Recorded the direct change (${count} changed file(s)) in ${runPath(run)}. ${options.commit === undefined ? 'Commit that file together with the change.' : 'Commit that file.'}${ignoredNote(root, runPath(run))}`};
 }
 
 // The baseline is the commit before Automa was adopted: work before it needs no

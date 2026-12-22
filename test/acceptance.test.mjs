@@ -462,7 +462,7 @@ test('a failed check that is older than the project says so [ACPT-033] [Test-typ
   const w = approved(workspace(t));
   w.commit('updated by a newer Automa', {'.automa/manifest.json': manifest('99.1.0')});
   const result = check(w, [], 1);
-  assert.match(result.message, /updated with Automa 99\.1\.0[\s\S]*this check is \d+\.\d+\.\d+[\s\S]*same version/);
+  assert.match(result.message, /last updated by Automa 99\.1\.0, but this check runs Automa \d+\.\d+\.\d+[\s\S]*Automa 99\.1\.0 or newer/);
   assert.match(w.run(['decision', 'check'], {expected: 1}).stdout, /99\.1\.0/);
   // The candidate writes this text, so only the numbers are repeated.
   w.commit('odd version', {'.automa/manifest.json': manifest('99.1.0\n::error::hello')});
@@ -474,10 +474,10 @@ test('a check that passes, or that is not older than the project, says nothing a
   const same = JSON.parse(readPage('package.json')).version;
   for (const content of [manifest(same), manifest('0.1.0'), '{"version": 7}', 'not json']) {
     w.commit('manifest', {'.automa/manifest.json': content});
-    assert.doesNotMatch(check(w, [], 1).message, /updated with/, content);
+    assert.doesNotMatch(check(w, [], 1).message, /last updated by/, content);
   }
   w.commit('newer', {'.automa/manifest.json': manifest('99.1.0')}); accepted(w);
-  assert.doesNotMatch(check(w).message, /updated with/);
+  assert.doesNotMatch(check(w).message, /last updated by/);
 });
 
 // OpenSpec's archive: move the change into the archive and sync its specs.

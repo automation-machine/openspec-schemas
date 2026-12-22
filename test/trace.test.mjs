@@ -683,7 +683,7 @@ test('two direct changes get two run files [TRACE-017] [Test-type: Integration] 
 test('a direct change with nothing changed is not recorded [TRACE-018] [Test-type: Integration] [Case: nothing-changed] [Coverage: negative]', t => {
   const p = project(t);
   p.write('.automa/decisions/a.yaml', 'version: 1\n');
-  assert.match(p.direct('Nothing', [], {expected: 2}).stderr, /No work path/);
+  assert.match(p.direct('Nothing', [], {expected: 2}).stderr, /Nothing that needs a record has changed/);
   assert.equal(p.exists('.automa/trace'), false);
 });
 
@@ -745,7 +745,7 @@ for (const [name, revision, pattern, prepare] of [
   ['a-file', 'HEAD:src/price.mjs', /is not a commit/],
   ['excluded', '^HEAD', /\^HEAD is not a commit/],
   ['first-commit', 'HEAD', /has no parent/],
-  ['only-decisions', 'HEAD', /changed no work path/, p => { p.write('.automa/decisions/a.yaml', 'version: 1\n'); p.commit('decision'); }],
+  ['only-decisions', 'HEAD', /changed nothing that needs a record/, p => { p.write('.automa/decisions/a.yaml', 'version: 1\n'); p.commit('decision'); }],
 ]) test(`a late record for nothing is refused: ${name} [TRACE-020] [Test-type: Integration] [Case: ${name}] [Coverage: negative]`, t => {
   const p = project(t);
   prepare?.(p);
