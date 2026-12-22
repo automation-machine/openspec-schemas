@@ -12,7 +12,7 @@
 
 ## 2. Final verification
 
-- [ ] 2.1 Run `npm test`, `npm run docs:build`, `openspec validate remove-type-and-category-front-matter` and `automa docs check`. Confirm that each new test fails without its change.
+- [x] 2.1 Run `npm test`, `npm run docs:build`, `openspec validate remove-type-and-category-front-matter` and `automa docs check`. Confirm that each new test fails without its change.
 
 ## Workflow follow-up
 
