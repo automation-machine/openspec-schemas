@@ -319,7 +319,8 @@ test('ticking a task and writing results beside the plan do not refuse apply [TR
   const p = project(t);
   p.git('checkout', '-qb', 'add-vat'); p.change('add-vat'); approve(p, 'add-vat');
   p.write(`${plan}/tasks.md`, p.read(`${plan}/tasks.md`).replace('[ ]', '[x]')); p.write(`${plan}/verification.md`, '# Results\n');
-  // Another change's decision that cannot be read is not this change's problem.
+  // Neither another change's unreadable decision nor broken settings get in the way.
+  p.write('.automa/config.yaml', 'docsRoot: docs\nunknownSetting: true\n');
   p.write('.automa/decisions/other-approve-proposal.yaml', '<<<<<<< HEAD\n');
   p.record('add-vat', 'change.apply.before');
   assert.equal(p.last('add-vat').observed.tasks.done, 3);

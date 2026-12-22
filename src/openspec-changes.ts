@@ -7,16 +7,21 @@ import {local} from './core.js';
 
 const kebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// A link is refused when a request is written. Afterwards it must not stop the
-// decisions from being listed, so with `listLinks` it is one of the files.
-function files(root: string, directory: string, listLinks = false): string[] {
+const isFolder = (file: string) => { try { return fs.statSync(file).isDirectory(); } catch { return false; } };
+
+// The Markdown files under a folder. A link is refused when a request is
+// written. Afterwards it must not stop the decisions from being listed, so with
+// `listLinks` one that could hold plan, a Markdown file or a folder, is named.
+function markdownFiles(root: string, directory: string, listLinks: boolean): string[] {
   const absolute = local(root, directory);
   if (!fs.existsSync(absolute)) return [];
   return fs.readdirSync(absolute, {withFileTypes: true}).flatMap(entry => {
-    const relative = `${directory}/${entry.name}`;
-    if (entry.isSymbolicLink() && listLinks) return [relative];
-    if (entry.isSymbolicLink()) throw Error(`Symlink not supported: ${relative}`);
-    return entry.isDirectory() ? files(root, relative, listLinks) : entry.isFile() ? [relative] : [];
+    const relative = `${directory}/${entry.name}`, markdown = entry.name.endsWith('.md');
+    if (entry.isSymbolicLink()) {
+      if (!listLinks) throw Error(`Symlink not supported: ${relative}`);
+      return markdown || isFolder(path.join(absolute, entry.name)) ? [relative] : [];
+    }
+    return entry.isDirectory() ? markdownFiles(root, relative, listLinks) : entry.isFile() && markdown ? [relative] : [];
   });
 }
 
@@ -28,7 +33,7 @@ export function proposalApprovalPaths(root: string, change: string, listLinks = 
   const directory = `openspec/changes/${change}`;
   if (!fs.existsSync(path.join(local(root, directory), 'proposal.md'))) throw Error(`No proposal found for change ${change} at ${directory}/proposal.md`);
   const named = ['proposal.md', 'decision.md', 'design.md', 'tasks.md'].map(name => `${directory}/${name}`).filter(file => fs.existsSync(local(root, file)));
-  return [...named, ...files(root, `${directory}/specs`, listLinks).filter(file => file.endsWith('.md'))].sort();
+  return [...named, ...markdownFiles(root, `${directory}/specs`, listLinks)].sort();
 }
 
 // A change is active while its proposal is in the active folder. The folder

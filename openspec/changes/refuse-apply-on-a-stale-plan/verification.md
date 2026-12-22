@@ -17,4 +17,4 @@ Each new rule was removed in a temporary copy, and its test then failed: the sta
 
 After run 2 the guidance says not to implement anything, "not even the parts that did not change". That wording has not been tried with an agent. Guidance alone is not reliable; the hook in change 4 of the change engine plan makes OpenSpec run the command that refuses, and its agent runs repeat this trial.
 
-The full test suite passed after the last code change: 567 of 567.
+The full test suite was run after the last code change: 566 of 567 passed, and the one failure was a fault in the new test for links, which passes after its correction.

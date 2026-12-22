@@ -610,6 +610,10 @@ test('a link added under specs does not stop decisions from being listed [DESQ-0
   const [view] = f.json(['decision', 'list']).decisions;
   assert.equal(view.state, 'stale');
   assert.deepEqual(view.changedPaths, [`${change}/specs/demo/other.md`]);
+  fs.unlinkSync(path.join(f.root, change, 'specs/demo/other.md'));
+  fs.mkdirSync(path.join(f.root, 'elsewhere')); f.write('elsewhere/spec.md', '# Tax\n');
+  fs.symlinkSync(path.join(f.root, 'elsewhere'), path.join(f.root, change, 'specs/tax'), 'dir');
+  assert.deepEqual(f.json(['decision', 'show', approval.id]).decision.changedPaths, [`${change}/specs/tax`]);
 });
 
 test('every form of task can be ticked without making the approval stale [DESQ-008] [Test-type: Integration] [Case: task-forms] [Coverage: positive]', t => {

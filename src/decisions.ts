@@ -256,6 +256,12 @@ export function listDecisions(root: string, pendingOnly = false): DecisionView[]
 
 export function showDecision(root: string, id: string): DecisionView {
   config(root);
+  return currentView(root, id);
+}
+
+// The same view without reading the settings, which it does not depend on: the
+// trace records also when the working tree's settings are broken.
+export function currentView(root: string, id: string): DecisionView {
   const {record} = readDecision(root, id);
   // Other decisions matter only when an accepted result can cover this one, so
   // a file that cannot be read does not get in the way of an active change.

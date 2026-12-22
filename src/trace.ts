@@ -10,7 +10,7 @@ import path from 'node:path';
 import {parse} from 'yaml';
 import {settingsAt, settingsTextAt} from './committed-settings.js';
 import {config, local} from './core.js';
-import {requestNumber, showDecision} from './decisions.js';
+import {currentView, requestNumber} from './decisions.js';
 import {commitOf, fileAt, treeDigest} from './git-objects.js';
 import {changeFolderAmong, taskBox, type ChangeFolder} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
@@ -326,7 +326,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
   // An approval covers the plan it was given for. `decision show` tells whether
   // that is still the plan, so the two never disagree.
   if (needsPlan) {
-    const approval = showDecision(root, latestRequestId(root, change, 'approve-proposal')!);
+    const approval = currentView(root, latestRequestId(root, change, 'approve-proposal')!);
     if (approval.state !== 'answered') {
       const why = [approval.changedPaths.length ? `these files changed since the approval was requested: ${approval.changedPaths.join(', ')}` : '', approval.requestChanged ? 'the request was edited after it was answered' : ''].filter(Boolean).join('; ');
       return {recorded: false, message: `REFUSED: the approval of ${change} does not cover the plan as it is now: ${why}. Nothing was recorded. Ask the judge to approve the plan again, with a new request, and stop here.`};

@@ -52,7 +52,7 @@ automa decision request --point approve-proposal --subject add-csv-export --from
 
 This writes `.automa/decisions/add-csv-export-approve-proposal.yaml`. A later request for the same change and point gets `-2`, `-3` and so on. The command refuses a body with a missing or unknown field, fewer than two options, a recommendation that is not one of the options, a second YAML document, or a leftover template placeholder such as `REPLACE_WITH_…` or `<REQUIRED>`.
 
-The written file adds the subject. For `approve-proposal`, that is the change's `proposal.md`, `decision.md` or `design.md`, every file under `specs/`, and `tasks.md`, each with a SHA-256 digest of its text. The file also records the current commit as `baseline` and when the request was made. Files in `.automa/decisions/` are never bound, so committing an answer does not change what it is bound to.
+The written file adds the subject. For `approve-proposal`, that is the change's `proposal.md`, `decision.md` or `design.md`, every Markdown file under `specs/`, and `tasks.md`, each with a SHA-256 digest of its text. The file also records the current commit as `baseline` and when the request was made. Files in `.automa/decisions/` are never bound, so committing an answer does not change what it is bound to.
 
 ## Find and answer requests
 
