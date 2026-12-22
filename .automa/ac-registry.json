@@ -29,7 +29,7 @@
     "decision-queue": {
       "prefix": "DESQ",
       "previousPrefixes": [],
-      "highWater": 32
+      "highWater": 33
     },
     "change-acceptance": {
       "prefix": "ACPT",

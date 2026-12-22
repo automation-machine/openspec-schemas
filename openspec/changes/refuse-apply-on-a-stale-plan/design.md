@@ -28,7 +28,8 @@ flowchart LR
 - `trace record --step change.apply.before` keeps its present check first. When the latest answer is `approve`, it reads that decision and refuses when the state is `stale`. The message names the changed files, or says that the request was edited after it was answered.
 - An accepted result covers the approval only when the change has no active folder. The rule exists because the archive moves the approved files, and an active change has not been moved.
 - `proposalApprovalPaths` returns only `*.md` under `specs/`, which is what OpenSpec reads there. An earlier request that names another file still compares it.
-- `normalizeBookkeeping` treats as a task what `countTasks` in `src/trace.ts` counts, with one shared pattern, so the two cannot disagree. An unticked task keeps its text, so digests of unticked files stay the same.
+- `normalizeBookkeeping` treats as a task what `countTasks` in `src/trace.ts` counts, with one shared pattern, so the two cannot disagree. Every counted box becomes `[ ]`, also `[]` and `[  ]`, so ticking any of them changes nothing. The digest of a file with only `[ ]` boxes, or with `- [x]`, stays the same.
+- `requestDecision` numbers a request above the highest existing one instead of taking the first free number, because `latestRequest` takes the highest as the latest.
 - An approval file that cannot be read as a decision gives an error that names the file, with exit code 2, and nothing is recorded. Today a file with little more than an `answer` passes.
 - The record's format does not change. A start on a stale plan is never recorded, so a record does not need to note it.
 
@@ -38,7 +39,7 @@ Alternatives:
 - Bind the list of files in the request with a new field. The request already names its files, so the field would repeat them, and earlier requests would not have it.
 - Also stop an apply that is running when the plan is edited. OpenSpec has no hook there, and the acceptance covers the final content.
 
-**Notes outside the plan.** `plan-approval-check.md` gets the rule, and the texts that ask for notes in planning files are changed to match: the tasks and apply instructions of Delivery, `testing-approach.md`, the tasks template, and the handling of scope findings in `planning.md`. A scope finding that changes the plan is a change to the plan, and the judge is asked again.
+**Notes outside the plan.** `plan-approval-check.md` gets the rule, and the texts that ask for notes in planning files are changed to match: the tasks and apply instructions of Delivery, `testing-approach.md`, `closure.md`, `work-scoping.md`, the tasks template, and the handling of scope findings in `planning.md`. In Combined, the template and instructions for `decision.md` stop asking for the source of the approval in its text: after approval only `status:` changes, which the digest already ignores. A scope finding that changes the plan is a change to the plan, and the judge is asked again.
 
 - Alternative: ignore some sections of the planning files when the digest is computed. It needs a rule for which text counts, and an agent could change the plan inside such a section.
 
@@ -50,4 +51,4 @@ No new decision record. The behavior follows [Decision 062: Record every run at 
 
 - **More questions to the judge.** Any edit to the plan's text after approval, even a spelling correction, needs a new approval before apply starts or resumes. That is the rule the flows already state. Ticking tasks, line endings and notes in `verification.md` do not count.
 - **Tests with incomplete approval files.** The tests in `test/trace.test.mjs` write short approval files by hand. Those that start apply on an approved plan change to real requests and answers.
-- **Verification:** the new tests are seen to fail without their code change, except for the two refusals that already exist, where removing the refusal must make the test fail. The trial from the proposal is repeated with the built command. The full test suite runs before acceptance. No agent trial: the hook that makes an agent run `trace record` comes with change 4, and its trials cover this refusal.
+- **Verification:** the new tests are seen to fail without their code change, except for the two refusals that already exist, where removing the refusal must make the test fail. The trial from the proposal is repeated with the built command. The full test suite runs before acceptance. One targeted agent trial with Claude Code checks the new guidance in a temporary project: the agent keeps its results out of the plan's files, and asks again when it is told to resume on an edited plan. The hook that makes an agent run `trace record` comes with change 4, whose trials cover the refusal itself.

@@ -2,6 +2,20 @@
 
 ## MODIFIED Requirements
 
+### Requirement: Define the proposal approval point
+
+The engine SHALL define the decision point `approve-proposal`. Its default subject SHALL bind the change's `proposal.md`, `decision.md` or `design.md` when present, every Markdown file under `specs/`, and `tasks.md` with task checkbox marks normalized. In `decision.md`, the `status:` line of the leading frontmatter SHALL be normalized, because it repeats the answer. The decision queue itself SHALL NOT block implementation; `trace record` refuses to record its start without a valid approval.
+
+#### Scenario: Proposal approval binds the change's planning files [DESQ-013]
+Test-type: Integration
+- **WHEN** an agent requests `approve-proposal` for a change without naming paths
+- **THEN** the request binds the change's proposal, decision or design, specs and tasks files and nothing outside the change
+
+#### Scenario: Recording the approval in decision.md keeps it answered [DESQ-020]
+Test-type: Integration
+- **WHEN** the approval is answered and the agent then changes the frontmatter `status:` of `decision.md` from `proposed` to `accepted`
+- **THEN** the decision remains `answered`, while any other change to `decision.md`, including a `status:` line outside the frontmatter, makes it `stale`
+
 ### Requirement: Compute decision state
 
 A decision without an answer SHALL be `pending`. An answered decision SHALL be `answered` while every bound digest matches the current content and the request digest stored in the answer matches the request fields, and `stale` otherwise. For `approve-proposal`, a planning file that a new request would bind and this request does not SHALL count as changed content. For a tree-bound decision, list and show SHALL compare only the request digest; whether it applies to a candidate is decided by `decision check`. The state SHALL be computed when read and never stored.
@@ -56,9 +70,17 @@ Test-type: Unit
 ## ADDED Requirements
 
 ### Requirement: Keep notes out of the approved plan
-The guidance of Delivery and Combined SHALL tell the agent to change the approved planning files during implementation only by ticking tasks, to keep notes and results in `verification.md` in the change's folder, and to ask the judge again when the plan itself must change. No other installed guidance SHALL ask for notes or results in a planning file.
+The guidance of Delivery and Combined SHALL tell the agent to change the approved planning files after approval only by ticking tasks and, in Combined, by setting `status:` in the frontmatter of `decision.md`; to keep notes and results in `verification.md` in the change's folder, and to ask the judge again when the plan itself must change. No other installed guidance SHALL ask for notes, results or the source of the approval in a planning file; the recorded answer already holds who approved and why.
 
 #### Scenario: The guidance names a place for notes [DESQ-032]
 Test-type: Unit
-- **WHEN** an agent reads the tasks and apply instructions, the tasks template and the planning guidance of Delivery or Combined
-- **THEN** they name `verification.md` for notes and results, and none asks to write them in `tasks.md` or another planning file
+- **WHEN** every instruction, template and reference that Automa installs for Delivery and Combined is read
+- **THEN** the apply guidance names `verification.md` for notes and results, and no text asks for a task note, a result or the source of the approval in `tasks.md`, `decision.md` or another planning file
+
+### Requirement: Number a repeated request above the earlier ones
+A repeated request for the same subject and point SHALL get a number above the highest one that exists, also when a lower number is free after a withdrawal, so that the highest number is always the latest request.
+
+#### Scenario: A withdrawn number is not used again [DESQ-033]
+Test-type: Integration
+- **WHEN** requests 1, 2 and 3 exist for a subject and point, request 2 is withdrawn, and a new request is written
+- **THEN** the new request gets the number 4
