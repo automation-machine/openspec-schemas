@@ -1,6 +1,3 @@
----
-type: guide
----
 # Your first change
 
 This guide takes a small CSV exporter from a new project to archived OpenSpec specs. Use a separate repository so you can review everything the package installs. You need Git, npm and Node.js 22.20 or newer for the development tarball and OpenSpec 2.4.1 used here. See [version compatibility](../configuration.md#version-compatibility) for published-package requirements. Configure a Git name and email before the commit steps.

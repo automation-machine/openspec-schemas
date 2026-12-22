@@ -1,6 +1,4 @@
 ---
-type: decision
-category: compatibility
 status: superseded
 ---
 # Require Node 22.12+ and include the Mermaid parser

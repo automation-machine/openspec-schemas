@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Require OpenSpec 2 or newer

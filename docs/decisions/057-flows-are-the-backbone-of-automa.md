@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: accepted
 ---
 # Make flows the backbone of Automa

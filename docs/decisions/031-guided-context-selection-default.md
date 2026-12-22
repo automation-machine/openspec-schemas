@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Enable focused context selection by default

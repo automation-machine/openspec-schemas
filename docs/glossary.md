@@ -1,6 +1,3 @@
----
-type: reference
----
 # Glossary
 
 The words Automa uses, each defined once. Guides, architecture pages and decision records link here instead of defining a term again. Words that belong to OpenSpec are listed last with a link to OpenSpec's own documentation.

@@ -1,6 +1,3 @@
----
-type: example
----
 # CSV export example
 
 ```js

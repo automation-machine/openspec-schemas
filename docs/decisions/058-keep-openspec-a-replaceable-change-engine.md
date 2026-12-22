@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: accepted
 ---
 # Keep OpenSpec a replaceable change engine, and track its versions

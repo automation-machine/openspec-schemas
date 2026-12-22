@@ -1,6 +1,3 @@
----
-type: flow
----
 # The tracked route
 
 Work that goes through an OpenSpec change. OpenSpec's workflows carry it, and Automa adds the judge's two control points and [closure](closure.md). One flow serves the three schemas. They differ in one thing that matters to the route: whether the change has tasks, which is what the schema's `apply.tracks` says.

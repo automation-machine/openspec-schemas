@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: accepted
 ---
 # Prioritize OpenSpec 2 and configurable project improvements

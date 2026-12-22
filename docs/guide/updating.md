@@ -1,6 +1,3 @@
----
-type: guide
----
 # Update an existing installation
 
 Installing an Automa npm package updates the CLI. Run `update` to refresh the files Automa installed in your project, such as schema definitions and templates. It preserves project configuration, the OpenSpec default, authored changes and documents, and the AC registry.

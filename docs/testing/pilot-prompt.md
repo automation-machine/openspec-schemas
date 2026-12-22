@@ -1,6 +1,3 @@
----
-type: testing
----
 # CSV pilot reference prompt
 
 Use this prompt to evaluate whether the installed Automa schema provides enough workflow guidance from a concrete task description.

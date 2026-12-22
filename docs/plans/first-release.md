@@ -1,6 +1,3 @@
----
-type: plan
----
 # Prepare the first 0.1.0 release
 
 Completed: [0.1.0 is published](../releases/0.1.0-release.md) on npm/latest and GitHub v0.1.0 under the owner's subsequent explicit release instruction. Historical preparation evidence below retains its original inputs.

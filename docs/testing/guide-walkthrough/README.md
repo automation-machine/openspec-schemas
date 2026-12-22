@@ -1,6 +1,3 @@
----
-type: guide
----
 # Try the guide with fresh coding-agent sessions
 
 This maintainer exercise asks an agent to use the public first-change guide, then review it afterward. It complements human usability testing. [Decision 022: Use targeted agent trials for major changes and each release](../../decisions/022-proportionate-agent-validation.md) defines the cadence: select one representative agent for a major journey change or the shared release-cycle minimum. Minor guide edits use deterministic checks and documented input reuse; there is no three-profile quota.

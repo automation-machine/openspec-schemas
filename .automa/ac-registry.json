@@ -49,17 +49,17 @@
     "decision-capture": {
       "prefix": "DCAP",
       "previousPrefixes": [],
-      "highWater": 4
+      "highWater": 6
     },
     "project-learnings": {
       "prefix": "LEARN",
       "previousPrefixes": [],
-      "highWater": 5
+      "highWater": 6
     },
     "installation-upgrades": {
       "prefix": "INST",
       "previousPrefixes": [],
-      "highWater": 9
+      "highWater": 10
     },
     "spec-export": {
       "prefix": "SPEX",

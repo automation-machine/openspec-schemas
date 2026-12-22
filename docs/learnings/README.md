@@ -1,6 +1,3 @@
----
-type: index
----
 # Learnings
 
 Lessons from doing the work, found again when they matter. Read this index first and open only the notes that apply. Current specs and accepted decisions outrank a lesson.

@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: superseded
 ---
 # Preserve existing project authorities and document addresses

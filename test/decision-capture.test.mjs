@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parse} from 'yaml';
-import {init, update, lifecycle} from '../dist/core.js';
+import {check, init, update, lifecycle} from '../dist/core.js';
 import {deliveryFiles} from '../dist/delivery.js';
 import {discoveryFiles} from '../dist/discovery.js';
 import {allFiles} from '../dist/all.js';
@@ -184,4 +184,67 @@ test('the guidance keeps current authority above lessons [LEARN-005] [Test-type:
 
 test('guidance that lets lessons override authority is reported [LEARN-005] [Test-type: Unit] [Case: authority-missing] [Coverage: negative]', () => {
   assert.deepEqual(learningMissing(learningGuidance.replace('Even verified lessons never override current project authorities', ''), 'authority'), ['Even verified lessons never override current project authorities']);
+});
+
+const frontmatterFields = text => {
+  const block = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n/);
+  return block ? Object.keys(parse(block[1])) : [];
+};
+// Requests to write a field. "Test-type" and the advice on reading a project's own front matter are not requests.
+const fieldRequests = text => flat(text).match(/(?<![\w-])type: [a-z]+|, category and\b|(?<![\w-])category: [a-z]+/g) ?? [];
+
+test('new decisions carry only the fields in use [DCAP-005] [Test-type: Integration] [Case: installed-fields] [Coverage: positive]', t => {
+  const root = project(t);
+  init(root, false, false);
+  assert.deepEqual(frontmatterFields(read(root, '.automa/templates/decision.md')), ['status']);
+  assert.deepEqual(frontmatterFields(read(root, 'openspec/schemas/automa-discovery/templates/decision.md')), ['status']);
+  assert.deepEqual(frontmatterFields(read(root, 'openspec/schemas/automa-all/templates/decision.md')), ['status', 'outcome']);
+  for (const name of ['delivery', 'discovery', 'all']) {
+    const schema = parse(read(root, `openspec/schemas/automa-${name}/schema.yaml`));
+    for (const step of [...schema.artifacts, {id: 'apply', ...schema.apply}]) assert.deepEqual(fieldRequests(step.instruction), [], `${name} ${step.id}`);
+  }
+});
+
+test('a request for type or category is reported [DCAP-005] [Test-type: Integration] [Case: requested-fields] [Coverage: negative]', () => {
+  assert.deepEqual(fieldRequests('Write records with type: decision, category and proposed status.'), ['type: decision', ', category and']);
+  assert.deepEqual(fieldRequests('Declare Test-type: Unit. Use title, status, scope, type and links.'), []);
+  assert.deepEqual(frontmatterFields('---\ntype: decision\nstatus: proposed\n---\n# Title\n'), ['type', 'status']);
+});
+
+function combined(t, fields) {
+  const root = project(t);
+  init(root, false, false);
+  const folder = path.join(root, 'openspec/changes/choose-format');
+  fs.mkdirSync(folder, {recursive: true});
+  fs.writeFileSync(path.join(folder, '.openspec.yaml'), 'schema: automa-all\nskip_specs: true\n');
+  fs.writeFileSync(path.join(folder, 'decision.md'), `---\n${fields.join('\n')}\n---\n# Decision\n`);
+  return check(root, 'choose-format').map(f => f.code);
+}
+
+test('a Combined decision is valid with and without a type [DCAP-006] [Test-type: Integration] [Case: optional-type] [Coverage: positive]', t => {
+  for (const fields of [['status: proposed', 'outcome: no-change'], ['type: decision', 'status: proposed', 'outcome: no-change']]) {
+    const codes = combined(t, fields);
+    assert.ok(!codes.includes('all-decision-required') && codes.includes('discovery-review-required'), `${fields}: ${codes}`);
+  }
+});
+
+test('a Combined decision needs a valid status and outcome [DCAP-006] [Test-type: Integration] [Case: invalid-fields] [Coverage: negative]', t => {
+  for (const fields of [['status: proposed'], ['outcome: no-change'], ['status: done', 'outcome: no-change'], ['status: proposed', 'outcome: maybe']]) {
+    assert.ok(combined(t, fields).includes('all-decision-required'), `${fields}`);
+  }
+});
+
+test('the installed learning template has only the fields in use [LEARN-006] [Test-type: Integration] [Case: note-fields] [Coverage: positive]', t => {
+  const root = project(t);
+  init(root, false, false);
+  assert.deepEqual(frontmatterFields(read(root, '.automa/templates/learning.md')), ['status', 'scope', 'lastVerified', 'source']);
+});
+
+test('init and update leave an existing note with a type as written [LEARN-006] [Test-type: Integration] [Case: existing-note] [Coverage: negative]', t => {
+  const root = project(t), note = '---\ntype: learning\nstatus: verified\nscope: [export]\n---\n# Check bytes\n';
+  fs.mkdirSync(path.join(root, 'docs/learnings'), {recursive: true});
+  fs.writeFileSync(path.join(root, 'docs/learnings/check-bytes.md'), note);
+  init(root, false, false);
+  update(root, false);
+  assert.equal(read(root, 'docs/learnings/check-bytes.md'), note);
 });

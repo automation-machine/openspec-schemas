@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Apply clear writing and diagram guidance across agent-authored text

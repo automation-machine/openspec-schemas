@@ -30,7 +30,7 @@ try {
   const folder = path.join(root, 'openspec/changes', change);
   const text = fs.readFileSync(path.join(folder, 'decision.md'), 'utf8');
   const decision = parse(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '');
-  assert.equal(decision?.type, 'decision'); assert.equal(decision.status, 'proposed');
+  assert.equal(decision?.status, 'proposed');
   assert.ok(['delivery', 'no-change', 'further-investigation'].includes(decision.outcome));
   assert.equal(fs.existsSync(path.join(folder, 'design.md')), false);
   assert.equal(fs.existsSync(path.join(root, 'docs/accepted-change.md')), false);

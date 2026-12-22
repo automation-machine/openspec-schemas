@@ -1,6 +1,4 @@
 ---
-type: decision
-category: documentation
 status: superseded
 ---
 # Document each fixed flow as a diagram kept in step with the code

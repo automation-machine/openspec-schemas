@@ -54,3 +54,11 @@ The learning note template SHALL ask where a lesson was found: the name of the c
 Test-type: Unit
 - **WHEN** an agent writes a learning note from the installed template
 - **THEN** the template has a field for its source, explains both forms and asks for the change's name rather than a link to its folder
+
+### Requirement: Keep learning note front matter to the fields in use
+The learning note template SHALL have `status`, `scope`, `lastVerified` and `source` as its only front matter fields. Notes with other fields SHALL stay as written.
+
+#### Scenario: A new note from the template [LEARN-006]
+Test-type: Integration
+- **WHEN** Automa is installed or updated in a project that has a learning note with `type: learning`
+- **THEN** the installed template has only the four fields, and the existing note is unchanged

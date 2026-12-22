@@ -1,6 +1,4 @@
 ---
-type: decision
-category: process
 status: accepted
 ---
 # Develop Automa with Automa, with the same experience as its users

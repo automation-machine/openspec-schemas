@@ -1,6 +1,3 @@
----
-type: guide
----
 # Decision requests
 
 A decision request is a question an agent or a person writes down for someone with authority to answer. It records the question, the options and what each one does, the evidence and risks, and a recommendation. The answer records who gave it, through which channel and why. Requests live in the repository, so the question and its answer survive the session and show up in reviews.

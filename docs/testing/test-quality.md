@@ -1,6 +1,3 @@
----
-type: reference
----
 # Test quality and lifecycle
 
 These checks assess case declarations and review records. You still review whether assertions prove the intended behavior.

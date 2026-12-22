@@ -1,6 +1,3 @@
----
-type: guide
----
 # Automa for OpenSpec
 
 Automa adds project documentation, Decision Records, stable acceptance criterion IDs, and test evidence to an [OpenSpec](https://openspec.dev/) workflow. OpenSpec is the workflow engine; its source and community are at [Fission-AI/OpenSpec on GitHub](https://github.com/Fission-AI/OpenSpec). Use Automa when you want an agent to leave behind an explanation of what changed and a record of which scenarios were tested.

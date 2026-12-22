@@ -1,6 +1,3 @@
----
-type: flow
----
 # OpenSpec: the change and its hook points
 
 OpenSpec owns everything on this page, and Automa cannot change it. It is written down so that Automa's flows can name where they attach, and so that a check notices when a new OpenSpec version changes something Automa relies on. Described for OpenSpec 2.4.1.

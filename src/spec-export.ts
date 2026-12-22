@@ -70,7 +70,7 @@ export function exportedText(text: string, from: string, to: string, target = 'd
   const note = `> Exported from \`${from}\`. While the project uses OpenSpec, change specs through OpenSpec changes; the next export replaces this copy.`;
   const title = lines.findIndex(line => /^# /.test(line));
   const body = title < 0 ? [note, '', ...lines] : [...lines.slice(0, title + 1), '', note, ...lines.slice(title + 1)];
-  return ['---', 'type: spec', `exportedFrom: ${from}`, '---', ...body].join(newline);
+  return ['---', `exportedFrom: ${from}`, '---', ...body].join(newline);
 }
 
 // Plans the writes and deletes for an export into `<docsRoot>/specs/`. Unchanged copies are

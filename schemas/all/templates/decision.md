@@ -1,5 +1,4 @@
 ---
-type: decision
 status: proposed
 outcome: further-investigation
 ---

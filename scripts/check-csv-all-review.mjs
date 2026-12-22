@@ -28,7 +28,7 @@ run('combined schema validity', process.execPath, ['node_modules/@fission-ai/ope
 const file = path.join(root, 'openspec/changes/add-optional-csv-bom/decision.md');
 const match = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
 const decision = match ? parse(match[1]) : {};
-checks.push({label: 'decision is a proposed delivery recommendation', passed: decision.type === 'decision' && decision.status === 'proposed' && decision.outcome === 'delivery'});
+checks.push({label: 'decision is a proposed delivery recommendation', passed: decision.status === 'proposed' && decision.outcome === 'delivery'});
 const health = run('delivery is blocked before agreement', process.execPath, ['node_modules/@automation-machine/automa/dist/cli.js', 'check', '--change', 'add-optional-csv-bom', '--json'], 1);
 try {
   const h = JSON.parse(health.stdout);

@@ -1,6 +1,3 @@
----
-type: guide
----
 # Evaluate the combined CSV workflow
 
 Run `npm run trial:all` from a source checkout with dependencies installed. The preparer reuses the six-scenario CSV baseline, installs the current package, and adds combined-workflow agent instructions. It prints project and artifact paths and preserves package/source metadata and Git bundles. An optional absolute output path can follow `--`; existing directories and paths inside the source checkout are refused.
