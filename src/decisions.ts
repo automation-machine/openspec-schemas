@@ -8,7 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {Document, parseAllDocuments, Scalar} from 'yaml';
 import {config, local} from './core.js';
 import {decisionPoints} from './decision-settings.js';
-import {changeFolderAmong, normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
+import {changeFolderAmong, isActiveChange, normalizeBookkeeping, proposalApprovalPaths} from './openspec-changes.js';
 import {commitOf, filesAt, isAncestor, trackedFilesClean, treeDigest} from './git-objects.js';
 import {withStateLock} from './state-lock.js';
 
@@ -166,7 +166,9 @@ export function decisionFromText(source: string, file: string): DecisionRecord {
 function validateRecord(raw: unknown, file: string): DecisionRecord {
   only(raw, recordKeys, file);
   if (raw.version !== 1) fail(`${file} has unsupported version ${String(raw.version)}`);
-  const body = validateBody({title: raw.title, question: raw.question, options: raw.options, evidence: raw.evidence, risks: raw.risks, recommendation: raw.recommendation, requestedBy: (raw.requested as {by?: unknown} | undefined)?.by});
+  let body: ReturnType<typeof validateBody>;
+  try { body = validateBody({title: raw.title, question: raw.question, options: raw.options, evidence: raw.evidence, risks: raw.risks, recommendation: raw.recommendation, requestedBy: (raw.requested as {by?: unknown} | undefined)?.by}); }
+  catch (error) { throw Error(`${file} cannot be read as a decision: ${(error as Error).message}`); }
   only(raw.requested, ['by', 'at'], `${file} requested`);
   if (raw.point === 'accept-change') {
     only(raw.subject, ['change', 'base', 'candidate', 'tree'], `${file} subject`);
@@ -186,6 +188,12 @@ const ids = (root: string) => {
   const directory = local(root, decisionDirectory);
   return fs.existsSync(directory) ? fs.readdirSync(directory).filter(name => name.endsWith('.yaml')).map(name => name.slice(0, -5)).sort() : [];
 };
+// 1 for the first request of a stem, n for `<stem>-<n>`, and 0 for any other id.
+export function requestNumber(id: string, stem: string): number {
+  if (id === stem) return 1;
+  const suffix = id.startsWith(`${stem}-`) ? id.slice(stem.length + 1) : '';
+  return /^\d+$/.test(suffix) ? Number(suffix) : 0;
+}
 const recordPath = (id: string) => `${decisionDirectory}/${id}.yaml`;
 
 function serialize(record: DecisionRecord): string {
@@ -209,19 +217,31 @@ export function readDecision(root: string, id: string): {record: DecisionRecord;
   return {record, source};
 }
 
-// Changes whose result a judge accepted. Their plan approvals are covered:
-// implementation and archive move the approved files, and acceptance binds the
-// final content instead.
-function acceptedChanges(records: DecisionRecord[]): Set<string> {
-  return new Set(records.filter(record => record.point === 'accept-change' && record.answer?.option === 'accept' && record.answer.request === requestDigest(record)).map(record => subjectName(record.subject)));
+// Changes whose result a judge accepted, with the time of the latest request
+// that was accepted. It covers the plan approvals of that change once the
+// archive has moved the approved files, because it binds the final content.
+function acceptedChanges(records: DecisionRecord[]): Map<string, number> {
+  const accepted = new Map<string, number>();
+  for (const record of records) {
+    if (record.point !== 'accept-change' || record.answer?.option !== 'accept' || record.answer.request !== requestDigest(record)) continue;
+    const change = subjectName(record.subject), at = Date.parse(record.requested.at);
+    accepted.set(change, Math.max(at, accepted.get(change) ?? at));
+  }
+  return accepted;
 }
 
-export function viewDecision(root: string, record: DecisionRecord, accepted = new Set<string>()): DecisionView {
+export function viewDecision(root: string, record: DecisionRecord, accepted = new Map<string, number>()): DecisionView {
+  const name = subjectName(record.subject), isPlan = record.point === 'approve-proposal', active = isPlan && isActiveChange(root, name);
   // A tree-bound decision applies to its candidate whatever happens later on the
   // branch; `decision check` decides whether it covers a given integration.
-  const changedPaths = isTreeSubject(record.subject) ? [] : Object.entries(record.subject.paths).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
+  const bound = isTreeSubject(record.subject) ? {} : record.subject.paths;
+  const changed = Object.entries(bound).filter(([file, digest]) => contentDigest(root, file) !== digest).map(([file]) => file);
+  // A file that joined the plan after the request was not approved either.
+  const added = active ? proposalApprovalPaths(root, name).filter(file => !Object.hasOwn(bound, file)) : [];
+  const changedPaths = [...changed, ...added];
   const requestChanged = record.answer !== undefined && record.answer.request !== requestDigest(record);
-  const covered = record.point === 'approve-proposal' && accepted.has(subjectName(record.subject));
+  // Names can be reused, so only an acceptance requested after this approval counts.
+  const covered = isPlan && !active && (accepted.get(name) ?? -Infinity) > Date.parse(record.requested.at);
   const state: DecisionState = record.answer === undefined ? changedPaths.length ? 'outdated' : 'pending'
     : requestChanged || (changedPaths.length && !covered) ? 'stale' : 'answered';
   return {...record, state, changedPaths, requestChanged, path: recordPath(record.id)};
@@ -264,9 +284,9 @@ export function requestDecision(root: string, point: string, subject: string, so
   if (fixed && (offered.length !== fixed.length || fixed.some(id => !offered.includes(id)))) fail(`${point} options must be exactly ${fixed.join(', ')}`);
   return withStateLock(root, () => {
     const bound = point === 'accept-change' ? treeSubject(root, subject) : {name: subject, baseline: baseline(root), paths: Object.fromEntries(subjectPaths(root, point, subject).map(file => [file, contentDigest(root, file) as string]))};
-    const stem = `${subject}-${point}`, taken = new Set(ids(root));
-    let id = stem;
-    for (let n = 2; taken.has(id); n++) id = `${stem}-${n}`;
+    // The highest number is always the latest request, also after a withdrawal.
+    const stem = `${subject}-${point}`, highest = Math.max(0, ...ids(root).map(taken => requestNumber(taken, stem)));
+    const id = highest ? `${stem}-${highest + 1}` : stem;
     const record: DecisionRecord = {
       version: 1, id, point, title: body.title, question: body.question, options: body.options,
       evidence: body.evidence, risks: body.risks, recommendation: body.recommendation,

@@ -10,8 +10,9 @@ import path from 'node:path';
 import {parse} from 'yaml';
 import {settingsAt, settingsTextAt} from './committed-settings.js';
 import {config, local} from './core.js';
+import {requestNumber, showDecision} from './decisions.js';
 import {commitOf, fileAt, treeDigest} from './git-objects.js';
-import {changeFolderAmong, type ChangeFolder} from './openspec-changes.js';
+import {changeFolderAmong, taskBox, type ChangeFolder} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
 import {baselineFile, isWork, reservedRun, traceDirectory} from './trace-paths.js';
 
@@ -175,13 +176,17 @@ function docsRootAt(root: string, commit: string): string {
   return yamlText(settingsTextAt(root, commit), 'docsRoot') ?? 'docs';
 }
 
-// The request with the highest number at a point, as the working tree holds it.
-function latestRequest(root: string, change: string, point: string): string | null {
-  const directory = path.join(root, decisionsDirectory);
+// The id of the request with the highest number at a point, in the working tree.
+function latestRequestId(root: string, change: string, point: string): string | null {
+  const directory = path.join(root, decisionsDirectory), stem = `${change}-${point}`;
   if (!fs.existsSync(directory)) return null;
-  const pattern = new RegExp(`^${change}-${point}(?:-(\\d+))?\\.yaml$`);
-  const file = fs.readdirSync(directory).filter(name => pattern.test(name)).sort((a, b) => Number(a.match(pattern)?.[1] ?? 1) - Number(b.match(pattern)?.[1] ?? 1)).pop();
-  return file ? fs.readFileSync(path.join(directory, file), 'utf8') : null;
+  const ids = fs.readdirSync(directory).filter(name => name.endsWith('.yaml')).map(name => name.slice(0, -5)).filter(id => requestNumber(id, stem));
+  return ids.sort((a, b) => requestNumber(a, stem) - requestNumber(b, stem)).pop() ?? null;
+}
+
+function latestRequest(root: string, change: string, point: string): string | null {
+  const id = latestRequestId(root, change, point);
+  return id && fs.readFileSync(path.join(root, decisionsDirectory, `${id}.yaml`), 'utf8');
 }
 
 function latestAnswer(root: string, change: string, point: string): string | null {
@@ -190,12 +195,11 @@ function latestAnswer(root: string, change: string, point: string): string | nul
   return request.match(/^answer:\r?\n(?:  .*\r?\n)*?  option: ["']?([^\s"']+)/m)?.[1] ?? 'pending';
 }
 
-// Tasks are counted as OpenSpec counts them: any list marker, and any mark in the box means done.
 function countTasks(text: string): {done: number; open: number} {
   let done = 0, open = 0;
   for (const line of text.split(/\r?\n/)) {
-    const task = line.match(/^\s*(?:[-*+]|\d{1,9}[.)])\s*\[(?:\s*([^\]\s]?)\s*\](?![([])|\s+\])/);
-    if (task) { if (task[1]) done++; else open++; }
+    const task = line.match(taskBox);
+    if (task) { if (task[2]) done++; else open++; }
   }
   return {done, open};
 }
@@ -314,9 +318,19 @@ export function recordStep(root: string, change: string, step: string, by?: stri
   // when an earlier record of the run noted a schema with tasks: changing the
   // schema afterwards does not lift it.
   const hadTasks = earlier(root, change).some(line => { try { return JSON.parse(line).observed?.change?.tracksTasks === true; } catch { return false; } });
-  if (step === 'change.apply.before' && (state.tracksTasks || hadTasks) && decisions.plan !== 'approve') {
+  const needsPlan = step === 'change.apply.before' && (state.tracksTasks || hadTasks);
+  if (needsPlan && decisions.plan !== 'approve') {
     const why = decisions.plan === null ? 'no approval was requested' : decisions.plan === 'pending' ? 'the judge has not answered' : `the judge answered "${decisions.plan}", and only the option "approve" approves a plan`;
     return {recorded: false, message: `REFUSED: the plan of ${change} is not approved: ${why}. Nothing was recorded. Ask the judge to approve the plan, with a request whose options are approve, request-changes and reject, and stop here.`};
+  }
+  // An approval covers the plan it was given for. `decision show` tells whether
+  // that is still the plan, so the two never disagree.
+  if (needsPlan) {
+    const approval = showDecision(root, latestRequestId(root, change, 'approve-proposal')!);
+    if (approval.state !== 'answered') {
+      const why = [approval.changedPaths.length ? `these files changed since the approval was requested: ${approval.changedPaths.join(', ')}` : '', approval.requestChanged ? 'the request was edited after it was answered' : ''].filter(Boolean).join('; ');
+      return {recorded: false, message: `REFUSED: the approval of ${change} does not cover the plan as it is now: ${why}. Nothing was recorded. Ask the judge to approve the plan again, with a new request, and stop here.`};
+    }
   }
   const record = append(root, change, {route: 'tracked', step, observed}, by);
   return {recorded: true, record, path: runPath(change), message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} changed file(s).${ignoredNote(root, runPath(change))}`};

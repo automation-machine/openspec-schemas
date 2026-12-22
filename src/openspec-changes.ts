@@ -18,20 +18,31 @@ function files(root: string, directory: string): string[] {
 }
 
 // Planning files a reader approves for a change: the proposal, its design or
-// decision, every spec delta and the task list.
+// decision, every spec delta and the task list. OpenSpec reads only Markdown
+// under specs/, so a file that a system or an editor leaves there is not plan.
 export function proposalApprovalPaths(root: string, change: string): string[] {
   if (!kebab.test(change)) throw Error('Change must be a kebab-case name');
   const directory = `openspec/changes/${change}`;
   if (!fs.existsSync(path.join(local(root, directory), 'proposal.md'))) throw Error(`No proposal found for change ${change} at ${directory}/proposal.md`);
   const named = ['proposal.md', 'decision.md', 'design.md', 'tasks.md'].map(name => `${directory}/${name}`).filter(file => fs.existsSync(local(root, file)));
-  return [...named, ...files(root, `${directory}/specs`)].sort();
+  return [...named, ...files(root, `${directory}/specs`).filter(file => file.endsWith('.md'))].sort();
 }
+
+// A change is active while its proposal is in the active folder. The folder
+// alone does not tell: Git leaves it behind when it holds an ignored file.
+export function isActiveChange(root: string, change: string): boolean {
+  return kebab.test(change) && fs.existsSync(path.join(root, 'openspec/changes', change, 'proposal.md'));
+}
+
+// A task as OpenSpec counts it: any list marker, and any mark in the box means
+// done. The first group is the text before the box and the second the mark.
+export const taskBox = /^(\s*(?:[-*+]|\d{1,9}[.)])\s*)\[(?:\s*([^\]\s]?)\s*\](?![([])|\s+\])/;
 
 // Bookkeeping that follows an approval must not make it stale: ticking a task
 // off, and recording the approval as `status:` in decision.md's frontmatter.
 // The answer in the decision queue is the approval; the status line repeats it.
 export function normalizeBookkeeping(file: string, text: string): string {
-  if (/(^|\/)tasks\.md$/.test(file)) return text.replace(/^(\s*[-*] )\[[xX]\]/gm, '$1[ ]');
+  if (/(^|\/)tasks\.md$/.test(file)) return text.split('\n').map(line => line.replace(taskBox, '$1[ ]')).join('\n');
   if (/(^|\/)decision\.md$/.test(file)) return text.replace(/^(---\n(?:(?!---\n)[^\n]*\n)*?)status:[^\n]*/, '$1status:');
   return text;
 }

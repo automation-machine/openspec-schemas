@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse, stringify} from 'yaml';
 import {validateBody, parseOneDocument, decideAutomatically, requestDecision, contentDigest, decisionSummary} from '../dist/decisions.js';
+import {normalizeBookkeeping} from '../dist/openspec-changes.js';
 import {decisionSettings, decisionPoints} from '../dist/decision-settings.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
@@ -519,8 +520,13 @@ function implemented(t, option) {
   return {f, approval};
 }
 
+// Archives the change as OpenSpec does: the folder moves and the active one is gone.
+const archive = (f, date) => { fs.mkdirSync(path.join(f.root, 'openspec/changes/archive'), {recursive: true}); fs.renameSync(path.join(f.root, change), path.join(f.root, `openspec/changes/archive/${date}-demo`)); };
+const stateOf = (f, id) => f.json(['decision', 'show', id]).decision.state;
+
 test('an accepted result covers its changed plan approval [DESQ-023] [Test-type: Integration] [Case: covered] [Coverage: positive]', t => {
   const {f, approval} = implemented(t, 'accept');
+  archive(f, '2026-12-22');
   const view = f.json(['decision', 'show', approval.id]).decision;
   assert.equal(view.state, 'answered');
   assert.ok(view.changedPaths.length);
@@ -532,6 +538,92 @@ test('a changed approval without an accepted result stays stale [DESQ-023] [Test
     const {f, approval} = implemented(t, option);
     assert.equal(f.json(['decision', 'show', approval.id]).decision.state, 'stale', String(option));
   }
+});
+
+test('an approval of a changed plan is stale until the accepted change is archived [DESQ-031] [Test-type: Integration] [Case: before-archive] [Coverage: negative]', t => {
+  const {f, approval} = implemented(t, 'accept');
+  assert.equal(stateOf(f, approval.id), 'stale');
+  archive(f, '2026-12-22');
+  assert.equal(stateOf(f, approval.id), 'answered');
+  // An ignored file can keep the change's old folder in place.
+  f.write(`${change}/specs/.DS_Store`, 'x');
+  assert.equal(stateOf(f, approval.id), 'answered');
+});
+
+test('the acceptance of an earlier change does not cover a new change with its name [DESQ-031] [Test-type: Integration] [Case: reused-name] [Coverage: negative]', t => {
+  const {f, approval} = implemented(t, 'accept');
+  archive(f, '2026-12-22');
+  f.write(`${change}/proposal.md`, '# Another change\n');
+  const second = f.request();
+  f.answer(second.id);
+  assert.equal(stateOf(f, second.id), 'answered');
+  f.write(`${change}/proposal.md`, '# Another change, edited\n');
+  assert.equal(stateOf(f, second.id), 'stale');
+  archive(f, '2026-12-23');
+  assert.equal(stateOf(f, second.id), 'stale');
+  assert.equal(stateOf(f, approval.id), 'answered');
+});
+
+test('a file added to the plan makes the approval stale and names the file [DESQ-030] [Test-type: Integration] [Case: added-file] [Coverage: positive]', t => {
+  for (const file of [`${change}/specs/tax/spec.md`, `${change}/specs/notes.md`, `${change}/design.md`]) {
+    const f = fixture(t);
+    const approval = f.request();
+    f.answer(approval.id);
+    f.write(file, '# Added\n');
+    const view = f.json(['decision', 'show', approval.id]).decision;
+    assert.equal(view.state, 'stale', file);
+    assert.deepEqual(view.changedPaths, [file]);
+    assert.equal(f.json(['decision', 'list']).decisions[0].state, 'stale', file);
+    fs.rmSync(path.join(f.root, file));
+    assert.equal(stateOf(f, approval.id), 'answered', file);
+  }
+});
+
+test('a file added before the answer makes the request outdated [DESQ-030] [Test-type: Integration] [Case: added-before-answer] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const pending = f.request();
+  f.write(`${change}/design.md`, '# Added\n');
+  const view = f.json(['decision', 'show', pending.id]).decision;
+  assert.equal(view.state, 'outdated');
+  assert.deepEqual(view.changedPaths, [`${change}/design.md`]);
+  assert.match(f.automa(['decision', 'answer', pending.id, '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /design\.md/);
+});
+
+test('a file that is not part of the plan changes nothing [DESQ-030] [Test-type: Integration] [Case: stray-file] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  f.write(`${change}/specs/.DS_Store`, 'x');
+  const approval = f.request();
+  assert.ok(!Object.keys(approval.subject.paths).some(file => file.endsWith('.DS_Store')));
+  f.answer(approval.id);
+  f.write(`${change}/specs/demo/.spec.md.swp`, 'x'); f.write(`${change}/verification.md`, '# Results\n');
+  assert.equal(stateOf(f, approval.id), 'answered');
+});
+
+test('every form of task can be ticked without making the approval stale [DESQ-008] [Test-type: Integration] [Case: task-forms] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const forms = ['- [ ] a', '* [ ] b', '+ [ ] c', '1. [ ] d', '2) [ ] e', '  - [ ] f', '- [] g', '- [  ] h'];
+  f.write(`${change}/tasks.md`, forms.join('\n') + '\n');
+  const approval = f.request();
+  f.answer(approval.id);
+  for (const mark of ['x', 'X', '~']) {
+    f.write(`${change}/tasks.md`, forms.map(line => line.replace(/\[\s*\]/, `[${mark}]`)).join('\n') + '\n');
+    assert.equal(stateOf(f, approval.id), 'answered', mark);
+  }
+  f.write(`${change}/tasks.md`, forms.join('\n').replace(' d', ' another task') + '\n');
+  assert.equal(stateOf(f, approval.id), 'stale');
+});
+
+test('the digest of ordinary task files is the one earlier versions wrote [DESQ-008] [Test-type: Unit] [Case: same-digest] [Coverage: boundary]', () => {
+  const text = '# Tasks\n\n- [ ] 1.1 A\n- [x] 1.2 B\n  * [X] C\n\nSee [x](y) and [ ].\n';
+  assert.equal(normalizeBookkeeping('tasks.md', text), '# Tasks\n\n- [ ] 1.1 A\n- [ ] 1.2 B\n  * [ ] C\n\nSee [x](y) and [ ].\n');
+});
+
+test('a withdrawn number is not used again [DESQ-033] [Test-type: Integration] [Case: gap] [Coverage: positive]', t => {
+  const f = fixture(t);
+  f.request(); const second = f.request(); f.request();
+  f.automa(['decision', 'withdraw', second.id, '--reason', 'Not needed.']);
+  assert.equal(f.request().id, 'demo-approve-proposal-4');
+  assert.equal(f.request().id, 'demo-approve-proposal-5');
 });
 
 const sentences = {version: 1, id: 'demo-approve-proposal', point: 'approve-proposal', state: 'pending', changedPaths: [], requestChanged: false,
