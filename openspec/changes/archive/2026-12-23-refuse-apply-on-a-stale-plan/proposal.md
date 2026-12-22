@@ -2,7 +2,7 @@
 
 ## Why
 
-A judge approves the plan of a change before it is implemented. If the plan is edited after that, the approval no longer covers it, and [the flows' rule for asking again](../../../docs/flows/README.md#asking-again) says that the judge is asked again. Automa does not hold to that rule in two places. A trial in a temporary project on December 22, 2026 showed both:
+A judge approves the plan of a change before it is implemented. If the plan is edited after that, the approval no longer covers it, and [the flows' rule for asking again](../../../../docs/flows/README.md#asking-again) says that the judge is asked again. Automa does not hold to that rule in two places. A trial in a temporary project on December 22, 2026 showed both:
 
 - **Apply can start on a plan that the judge did not approve.** `automa trace record --step change.apply.before` refuses a plan without the answer `approve`, but it does not look at whether the plan has changed since. After an edit to `proposal.md`, `decision show` reported the approval as `stale`, and the command still recorded the start.
 - **A file added to the plan is not noticed at all.** An approval covers the files that existed when it was requested. After a new spec file or a new `design.md` was added, `decision show` still reported the approval as `answered`.
@@ -39,5 +39,5 @@ None.
 - **After updating Automa:** the approval of an active change can be shown as `stale` where it was `answered` before: when the plan gained a file, when the result is accepted but not archived and the plan was edited, or when `tasks.md` had tasks in an unusual form, such as `- []` or an already ticked `1. [x]`, when approval was requested. No decision file is rewritten, and `decision check` is not affected.
 - **Code:** `src/decisions.ts`, `src/openspec-changes.ts`, `src/trace.ts`, the guidance in `schemas/`, and their tests.
 - **Documentation:** `docs/guide/cli.md`, `docs/guide/decisions.md`, `docs/guide/all.md`, `docs/guide/workflow.md`, `docs/architecture/trace.md`, `docs/flows/tracked-change.md` and `CHANGELOG.md`. No flow gets new steps.
-- **Plan:** this is the change named after change 3 in milestone 6.4 of [the change engine plan](../../../docs/plans/change-engine.md).
+- **Plan:** this is the change named after change 3 in milestone 6.4 of [the change engine plan](../../../../docs/plans/change-engine.md).
 - **Riskiest assumption:** that asking again after every edit to the plan is worth the interruption. The alternative is to let the agent judge which edits matter, which leaves the judge unable to rely on the approval.

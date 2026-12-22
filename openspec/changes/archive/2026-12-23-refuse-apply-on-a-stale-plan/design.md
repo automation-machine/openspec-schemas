@@ -46,7 +46,7 @@ Alternatives:
 
 ## Durable Decisions
 
-No new decision record. The behavior follows [Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md) and [Decision 064: A judge decides from a decision request](../../../docs/decisions/064-a-judge-decides-from-a-decision-request.md).
+No new decision record. The behavior follows [Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md) and [Decision 064: A judge decides from a decision request](../../../../docs/decisions/064-a-judge-decides-from-a-decision-request.md).
 
 ## Risks and Verification
 
