@@ -1,5 +1,4 @@
 ---
-type: learning
 status: tentative
 scope: [.automa/decisions, docs/decisions, docs/plans, src/acceptance.ts]
 lastVerified: 2026-12-21

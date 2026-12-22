@@ -1,6 +1,3 @@
----
-type: flow
----
 # The direct route
 
 Small work that needs no plan: a typo, a link, a plan entry. It does not go through an OpenSpec change, so no OpenSpec hook applies to it.

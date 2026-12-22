@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Separate test coverage, effectiveness, and lifecycle review

@@ -1,6 +1,3 @@
----
-type: architecture
----
 # The trace and the flow check
 
 Automa's heart is one question: was the flow run, and was our intent followed? This page describes the mechanism that answers the first half. Every run leaves records in a trace, and a flow check compares one commit with those records. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md) decides it; [the flows](../flows/README.md) show where each record is written.

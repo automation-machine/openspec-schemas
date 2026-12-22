@@ -1,5 +1,4 @@
 ---
-type: learning
 status: verified
 scope: [docs/architecture, docs/flows, src, openspec/changes]
 lastVerified: 2026-12-21

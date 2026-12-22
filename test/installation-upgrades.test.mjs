@@ -230,3 +230,14 @@ test('a supported runtime with a pending journal recovers it [INST-005] [Test-ty
   assert.equal(lifecycle(root,'update').recoveredTransaction,true);
   assert.equal(fs.readFileSync(path.join(root,'docs/authored.md'),'utf8'),'recovered');
 });
+
+test('init writes a documentation README without front matter [INST-010] [Test-type: Integration] [Case: new-readme] [Coverage: positive]',t=>{
+  const root=fixture(t);localTool(root);init(root,false,false);
+  assert.ok(fs.readFileSync(path.join(root,'docs/README.md'),'utf8').startsWith('# Project documentation\n'));
+});
+
+test('init keeps an existing documentation README with a type [INST-010] [Test-type: Integration] [Case: existing-readme] [Coverage: negative]',t=>{
+  const root=fixture(t),readme='---\ntype: overview\n---\n# Our docs\n';localTool(root);write(root,'docs/README.md',readme);
+  init(root,false,false);
+  assert.equal(fs.readFileSync(path.join(root,'docs/README.md'),'utf8'),readme);
+});

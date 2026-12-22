@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: accepted
 ---
 # Acceptance IDs belong to capabilities

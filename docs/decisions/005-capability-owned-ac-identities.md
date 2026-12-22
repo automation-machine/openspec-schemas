@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: superseded
 ---
 # Let capabilities own persistent AC sequences

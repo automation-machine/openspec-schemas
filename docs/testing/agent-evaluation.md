@@ -1,6 +1,3 @@
----
-type: guide
----
 # Evaluate workflows with proportionate agent trials
 
 Every shipped schema needs deterministic regression coverage. This page holds the rules for validating Automa. They were decision records until December 20, 2026, when an Automa maintainer moved them here, because they are a plan for this repository and not decisions about the product. The superseded records keep their history: [Decision 009](../decisions/009-agent-evaluation-profiles-and-initial-provider.md), [Decision 018](../decisions/018-agent-guide-walkthroughs.md), [Decision 022](../decisions/022-proportionate-agent-validation.md) and [Decision 041](../decisions/041-change-scoped-agent-trials.md). [agent-evaluation.yaml](agent-evaluation.yaml) lists the profiles, scenarios, source files, and observed reports. Use the [CLI trial guide](cli-evaluation.md) to run the pinned profiles and capture raw traces. Plan validation alone does not establish that a combination passed.

@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Keep the vision and goals in known places

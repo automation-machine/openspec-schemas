@@ -1,6 +1,3 @@
----
-type: guide
----
 # Existing projects and agents
 
 Review the generated files in a branch or separate pilot before using it in a working project. `init --dry-run` previews changes. Omit `--default` to preserve your existing default schema, and select `automa-delivery` explicitly for a trial change.
@@ -13,7 +10,7 @@ Preserve existing document paths, titles, links, and lifecycle meanings. A proje
 
 If an existing tool owns ID allocation, keep using it. The native registry is not an adapter for another ledger, and it must not become a second authority for the same IDs. Full ledger, naming, and lifecycle adapters remain planned. You can reference existing decisions while evaluating the delivery instructions in a separate pilot.
 
-Existing documents do not need an immediate frontmatter migration. Use type metadata for newly authored durable documents and preserve the existing project's status vocabulary. Automa's proposed/accepted guidance does not automatically translate another method's inferred/verified statuses.
+Existing documents need no frontmatter migration, and Automa leaves the fields in your documents as they are. Preserve the existing project's status vocabulary. Automa's proposed/accepted guidance does not automatically translate another method's inferred/verified statuses.
 
 ## Coding agents
 

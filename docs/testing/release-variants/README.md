@@ -1,6 +1,3 @@
----
-type: guide
----
 # Prepare a release variant
 
 These maintainer fixtures exercise paths outside the primary CSV scenarios. Preparation creates one disposable project and a one-case Codex suite; it makes no agent call. All use existing schemas, dependencies, and pinned budgets from [the evaluation manifest](../agent-evaluation.yaml).

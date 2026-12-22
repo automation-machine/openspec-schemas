@@ -1,6 +1,3 @@
----
-type: guide
----
 # From proposal to archive
 
 Choose `automa-delivery` when you understand the problem and are ready to specify and implement a change. OpenSpec uses one schema per change. The default schema in `openspec/config.yaml` applies to new changes; changing it does not rewrite an existing change's schema selection.

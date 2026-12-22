@@ -18,10 +18,11 @@ test('archived combined authority needs accepted delivery, without requiring a d
   write('type: decision\nstatus: accepted\noutcome: delivery');
   assert.equal(fs.existsSync(path.join(root, 'docs/decisions')), false);
   assert.equal(readAcceptedCombinedDecision(folder).status, 'accepted');
+  write('status: accepted\noutcome: delivery');
+  assert.equal(readAcceptedCombinedDecision(folder).status, 'accepted');
   for (const invalid of [
     'type: decision\nstatus: proposed\noutcome: delivery',
     'type: decision\nstatus: accepted\noutcome: no-change',
-    'status: accepted\noutcome: delivery',
   ]) {
     write(invalid);
     assert.throws(() => readAcceptedCombinedDecision(folder));

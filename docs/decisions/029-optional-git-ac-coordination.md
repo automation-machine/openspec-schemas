@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Keep local acceptance IDs and offer explicit Git coordination

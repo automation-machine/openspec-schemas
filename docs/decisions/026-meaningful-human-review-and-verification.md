@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: superseded
 ---
 # Make human review useful without routine approval gates

@@ -1,6 +1,4 @@
 ---
-type: decision
-category: process
 status: superseded
 ---
 # Publish user documentation on GitHub Pages during development

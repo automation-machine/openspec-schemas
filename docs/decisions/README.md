@@ -1,6 +1,3 @@
----
-type: index
----
 # Decisions
 
 These records hold the choices that bind Automa, grouped by subject with the heart of the product first. Numbers show the order in which decisions were made, not their weight. Acceptance describes the intended design, not implementation or release status; each record states relevant limits. A superseded record keeps its reasoning and links to its replacement. The words used here are defined in [the glossary](../glossary.md); detailed commands live in [configuration](../configuration.md) and [the evidence contract](../testing/evidence.md).
@@ -59,6 +56,7 @@ Where a project's knowledge lives and how it is written.
 |---|---|---|
 | [066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md) | Vision, goals and decision records under `docsRoot`; the owner states vision and goals; existing documents keep their addresses; adoption says what is missing; accepted specs stay with the change engine | Accepted December 20, 2026; supersedes Decisions 006, 007, 025 and 044; adoption is not implemented |
 | [068: Clear writing and diagrams in everything an agent writes](068-clear-writing-and-diagrams-in-everything-an-agent-writes.md) | One writing rule and one diagram rule for every text an agent writes | Accepted December 20, 2026; supersedes Decisions 011 and 012 |
+| [072: Use front matter only for facts that a reader or tool uses](072-front-matter-only-for-facts-that-are-used.md) | Decision records keep `status`, learning notes their selection fields and exports `exportedFrom`; `type` and `category` go; a project's own front matter stays valid | Accepted December 22, 2026; amends Decisions 015 and 066; implemented, not released |
 | [033: Check documentation with independent advisory defaults](033-read-only-documentation-checks.md) | Read-only local links, optional metadata and included Mermaid syntax checks; independent off/advisory/enforce policies | Archived November 18, 2026; review corrections and 160-test Windows/Linux CI pass on Node 22.12.0 and 24; verification limits retained |
 | [054: User documentation describes the current release](054-user-documentation-describes-the-current-release.md) | Guides, configuration reference, README and site describe only the current release; history goes in the CHANGELOG and release records; planned features stay marked as planned | Accepted December 17, 2026 |
 | [055: Name active changes in plain text](055-name-active-changes-in-plain-text.md) | Documents outside `openspec/changes/` name an active change instead of linking into its folder; closure repairs links only inside the archived change | Accepted December 17, 2026 |

@@ -1,6 +1,4 @@
 ---
-type: decision
-category: documentation
 status: accepted
 ---
 # Check documentation with independent advisory defaults

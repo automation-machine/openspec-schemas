@@ -1,6 +1,3 @@
----
-type: guide
----
 # Investigate before choosing a change
 
 Use `automa-discovery` when you need to understand a problem or compare alternatives before committing to implementation. It produces a proposal, an investigation, and a recommendation. A useful outcome can be to keep the current system.

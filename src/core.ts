@@ -523,7 +523,7 @@ function planInit(root: string, makeDefault: boolean): Record<string, string | n
   // Authored docs/config are never included in the owned-file manifest.
   const docsRoot = fs.existsSync(local(root, cp)) ? config(root).docsRoot : 'docs';
   const entry = `${docsRoot}/README.md`;
-  if (!fs.existsSync(local(root, entry))) writes[entry] = '---\ntype: overview\n---\n# Project documentation\n\nKeep architecture/, design/, decisions/, testing/ and optional plans/ here as needed. Link to OpenSpec specs for behavior. Do not invent project intent.\n';
+  if (!fs.existsSync(local(root, entry))) writes[entry] = '# Project documentation\n\nKeep architecture/, design/, decisions/, testing/ and optional plans/ here as needed. Link to OpenSpec specs for behavior. Do not invent project intent.\n';
   const ignore = `${state}/.gitignore`;
   if (!fs.existsSync(local(root, ignore))) writes[ignore] = 'evidence.json\ntransaction.json\nreview-output/\n';
   const cfgPath = 'openspec/config.yaml';
@@ -785,8 +785,8 @@ function evaluateCheck(root: string, change?: string, failPending = false, capab
       const decisionPath = local(root, `openspec/changes/${change}/decision.md`);
       const frontmatter = fs.existsSync(decisionPath) ? read(decisionPath).match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/) : undefined;
       const decision = frontmatter ? parse(frontmatter[1]) : undefined;
-      if (!decision || decision.type !== 'decision' || !['delivery', 'no-change', 'further-investigation'].includes(decision.outcome) || !['proposed', 'accepted'].includes(decision.status)) {
-        add('all-decision-required', 'decision.md needs type: decision, status: proposed or accepted, and outcome: delivery, no-change, or further-investigation');
+      if (!decision || !['delivery', 'no-change', 'further-investigation'].includes(decision.outcome) || !['proposed', 'accepted'].includes(decision.status)) {
+        add('all-decision-required', 'decision.md needs status: proposed or accepted, and outcome: delivery, no-change, or further-investigation');
         return finish();
       }
       if (decision.outcome !== 'delivery') {

@@ -1,6 +1,4 @@
 ---
-type: decision
-category: process
 status: superseded
 ---
 # Test the CLI contract on every commit and run agent trials for changed guidance

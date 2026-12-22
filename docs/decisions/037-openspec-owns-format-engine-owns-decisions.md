@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: superseded
 ---
 # Let OpenSpec own the format and the engine own decisions

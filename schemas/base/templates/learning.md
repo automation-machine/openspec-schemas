@@ -1,5 +1,4 @@
 ---
-type: learning
 status: tentative
 scope: []
 lastVerified: null

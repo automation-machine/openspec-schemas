@@ -1,6 +1,3 @@
----
-type: guide
----
 # Triage bugs and ideas
 
 This guide is for maintainers of Automa for OpenSpec. Contributors can use the [bug form](../.github/ISSUE_TEMPLATE/bug_report.yml), [idea form](../.github/ISSUE_TEMPLATE/idea.yml), or a blank issue. A use case or a small reproduction is enough; a patch or complete design is optional.

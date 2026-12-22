@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: superseded
 ---
 # Attach Cliewen's apply and archive steps to OpenSpec's operations guidance

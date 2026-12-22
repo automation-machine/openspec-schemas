@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: accepted
 ---
 # Keep plans in the repository and collect ideas in one inbox

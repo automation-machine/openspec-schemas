@@ -1,7 +1,3 @@
----
-type: plan
-status: active
----
 # Build the change engine
 
 The owner confirmed the direction on December 11, 2026 in [Decision 035: Consolidate Cliewen into this repository as a change engine](../decisions/035-consolidate-into-one-change-engine-repository.md) and approved this plan the same day. The plan orders the work and may change until it is complete.
@@ -53,7 +49,7 @@ Each milestone becomes one or more OpenSpec changes when it becomes actionable. 
      4. **Records at the hook points:** the lifecycle actions written by `init` and `update`, with OpenSpec 2.3 as the minimum, and the managed block in `AGENTS.md` for the direct route. Adopting a project marks the baseline and records itself as a direct run. Agent runs on three hosts prove it.
      5. **`automa flow check`,** reading one commit, with `decision check` as one case of it. This settles the disagreement found in 6.3: a recorded run on top of an accepted change is judged on its own.
      6. **The decision point for flow findings,** with waive and revert as records.
-     7. **This repository adopts the trace** and the next release carries it.
+     7. **This repository adopts the trace** and the next release carries it. That release also removes `type` from the examples in `docs/guide/all.md` and `docs/guide/leaving-openspec.md`, as [Decision 072](../decisions/072-front-matter-only-for-facts-that-are-used.md) says; until then the guides show what 0.9.0 requires and writes.
 
      Found on the way, with a place each:
 

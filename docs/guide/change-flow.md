@@ -1,6 +1,3 @@
----
-type: guide
----
 # The change flow
 
 A change is work that has its own directory under `openspec/changes/`, with a proposal, specs and tasks. It goes through two judge steps: the plan is approved before implementation, and the result is accepted before it reaches the integration branch, `main` by default. Between and after those steps, the agent works without asking.

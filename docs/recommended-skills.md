@@ -1,6 +1,3 @@
----
-type: reference
----
 # Recommended maintainer skills
 
 These external skills support work on this repository. Installation is a maintainer action; package behavior for adopting projects is documented separately.

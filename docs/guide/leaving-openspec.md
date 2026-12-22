@@ -1,6 +1,3 @@
----
-type: guide
----
 # Leave OpenSpec and keep your specs
 
 OpenSpec keeps a project's accepted specs in `openspec/specs/`. If you stop using OpenSpec and delete `openspec/`, those specs are gone, apart from Git history. `automa specs export` copies them into your documentation first, as plain Markdown that needs neither tool to read. [Decision 046: Export accepted specs when a team leaves OpenSpec](../decisions/046-export-accepted-specs-when-leaving.md) explains why the copy is made on demand instead of after every archive.

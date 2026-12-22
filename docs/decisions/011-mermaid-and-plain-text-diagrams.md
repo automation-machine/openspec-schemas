@@ -1,6 +1,4 @@
 ---
-type: decision
-category: documentation
 status: superseded
 ---
 # Prefer Mermaid for diagrams and plain text for file trees

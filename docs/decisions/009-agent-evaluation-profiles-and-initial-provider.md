@@ -1,6 +1,4 @@
 ---
-type: decision
-category: process
 status: superseded
 ---
 # Evaluate fixed agent profiles and start with OpenCode pay-as-you-go

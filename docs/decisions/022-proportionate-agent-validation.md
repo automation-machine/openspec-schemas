@@ -1,6 +1,4 @@
 ---
-type: decision
-category: process
 status: superseded
 ---
 # Use targeted agent trials for major changes and each release

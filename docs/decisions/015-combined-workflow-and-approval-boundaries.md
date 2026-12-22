@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: accepted
 ---
 # Keep combined investigation and delivery behind explicit agreement
@@ -34,3 +32,7 @@ The [combined workflow guide](../guide/all.md) explains user commands and defaul
 ## Amendment: acceptance authorizes archive and integration (December 20, 2026)
 
 [Decision 064: A judge decides from a decision request](064-a-judge-decides-from-a-decision-request.md), accepted by an Automa maintainer on December 20, 2026, replaces one sentence here. This record says that archive requires its own authorization and that agreement to implement authorizes neither archive, push nor a pull request. That still holds for plan approval. Acceptance of the result now authorizes the archive and the integration together, as the project's `acceptance.integration` setting says. The rest of this record stands.
+
+## Amendment: the decision declares no type (December 22, 2026)
+
+[Decision 072: Use front matter only for facts that a reader or tool uses](072-front-matter-only-for-facts-that-are-used.md), accepted by an Automa maintainer on December 22, 2026, removes `type: decision` from what the decision declares. It declares `status` and `outcome`, with the values named above. The change `remove-type-and-category-front-matter` implements this. The rest of this record stands.
