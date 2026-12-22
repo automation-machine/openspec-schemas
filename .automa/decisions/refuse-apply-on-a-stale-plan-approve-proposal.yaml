@@ -1,0 +1,35 @@
+version: 1
+id: refuse-apply-on-a-stale-plan-approve-proposal
+point: approve-proposal
+title: Approve the plan of refuse-apply-on-a-stale-plan
+question: May the agent implement the change that refuses to start apply when the plan was edited after its approval?
+options:
+  - id: approve
+    effect: The agent implements the plan, tries the new guidance once with Claude Code, has the result reviewed and asks for acceptance. Nothing is merged before acceptance.
+  - id: request-changes
+    effect: The agent changes the plan as described and asks again. Nothing is implemented.
+  - id: reject
+    effect: The change is stopped. Apply can still start on a plan that was edited after its approval.
+evidence:
+  - A trial on December 22, 2026 showed that apply starts on an edited plan, and that a file added to the plan is not noticed by decision show.
+  - Three reviews in a clean context found sixteen findings; all are corrected in the plan. The corrections after the third review have not been reviewed again.
+  - openspec validate and automa docs check pass.
+risks:
+  - Every edit to the text of an approved plan needs a new approval before apply starts or resumes, also when a judge asked for changes and the agent adds a task for them.
+  - The approval of an active change can be shown as stale after updating Automa. No decision file is rewritten.
+  - Agents are told to keep notes and results in verification.md instead of the plan's own files; one agent run tests this.
+recommendation:
+  option: approve
+  reason: An approval should cover the plan that is implemented, and the same rule then holds in the command, the decision list and the guidance.
+subject:
+  name: refuse-apply-on-a-stale-plan
+  baseline: 31fd8c07b1c0223b40c954ceba187dfdf940396e
+  paths:
+    openspec/changes/refuse-apply-on-a-stale-plan/design.md: sha256:43cd7769ae7f96ce3951914d2598f756a0fbbe8671e916b68675e591aa317b55
+    openspec/changes/refuse-apply-on-a-stale-plan/proposal.md: sha256:72525bb5791f7a8dd3f26293e704f943d643fd1f58761ca6c6a3473ac9d8c548
+    openspec/changes/refuse-apply-on-a-stale-plan/specs/decision-queue/spec.md: sha256:e109e1bd7475b5038ab96400c798c6b7adbb3d6f9ef96d14b397924688f03bc1
+    openspec/changes/refuse-apply-on-a-stale-plan/specs/run-trace/spec.md: sha256:6990775ab8893e0664752a342637f79509fc1146ec450664166a0982af923b11
+    openspec/changes/refuse-apply-on-a-stale-plan/tasks.md: sha256:0c5119900a2f3e24cfca111e46c4f8e9a051bba11db20207bd3809cc20aabb1a
+requested:
+  by: Claude Code
+  at: "2026-12-22T20:16:16.220Z"
