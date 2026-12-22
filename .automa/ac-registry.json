@@ -49,12 +49,12 @@
     "decision-capture": {
       "prefix": "DCAP",
       "previousPrefixes": [],
-      "highWater": 4
+      "highWater": 6
     },
     "project-learnings": {
       "prefix": "LEARN",
       "previousPrefixes": [],
-      "highWater": 5
+      "highWater": 6
     },
     "installation-upgrades": {
       "prefix": "INST",
