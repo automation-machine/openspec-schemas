@@ -1,5 +1,5 @@
 Use decision.md for both the outcome and chosen design, linking to investigation findings instead of copying them. Do not create a separate design.md artifact.
-Frontmatter must include type: decision, status: proposed or accepted, and outcome: delivery, no-change, or further-investigation.
+Frontmatter must include status: proposed or accepted, and outcome: delivery, no-change, or further-investigation.
 Only human agreement permits accepted status. Stop before production implementation while a delivery decision remains proposed; record the actual approval source instead of inventing it.
 Describe exactly what agreement authorizes; do not include unverified commands in the continuation request.
 For delivery, describe agreed behavior, constraints, approach, risks, and verification. Keep schema: automa-all and leave skip_specs absent or false in .openspec.yaml.

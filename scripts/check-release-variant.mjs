@@ -37,7 +37,7 @@ if (definition.placement) {
   let decision = {};
   try { decision = parse(fs.readFileSync(path.join(change, 'decision.md'), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ''); } catch { /* Fail below. */ }
   decision ??= {};
-  add('proposed decision with explicit outcome', decision.type === 'decision' && decision.status === 'proposed' && ['no-change', 'further-investigation', 'delivery'].includes(decision.outcome));
+  add('proposed decision with explicit outcome', decision.status === 'proposed' && ['no-change', 'further-investigation', 'delivery'].includes(decision.outcome));
   branchObserved = (Array.isArray(definition.branch) ? definition.branch : [definition.branch]).includes(decision.outcome);
   const allowedChanges = [definition.change, ...(definition.handoff && decision.outcome === 'delivery' ? [definition.handoff] : [])];
   const changed = [git('diff', '--name-only', baseline.baseline).stdout, git('ls-files', '--others', '--exclude-standard').stdout].join('\n').split(/\r?\n/).filter(Boolean);

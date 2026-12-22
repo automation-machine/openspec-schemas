@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: proposed
 ---
 # <Decision title>

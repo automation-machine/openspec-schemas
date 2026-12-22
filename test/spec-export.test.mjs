@@ -45,7 +45,7 @@ test('the first export copies nested specs with their source and working links [
   assert.equal(result.status, 0, result.out);
   assert.deepEqual(result.json().writes, ['docs/specs/billing/invoices/spec.md', 'docs/specs/billing/spec.md']);
   const copy = read(root, 'docs/specs/billing/spec.md');
-  assert.ok(copy.startsWith('---\ntype: spec\nexportedFrom: openspec/specs/billing/spec.md\n---\n# billing Specification\n\n> Exported from `openspec/specs/billing/spec.md`.'));
+  assert.ok(copy.startsWith('---\nexportedFrom: openspec/specs/billing/spec.md\n---\n# billing Specification\n\n> Exported from `openspec/specs/billing/spec.md`.'));
   assert.match(copy, /\[the pricing decision\]\(\.\.\/\.\.\/decisions\/pricing\.md#context\)/);
   assert.match(read(root, 'docs/specs/billing/invoices/spec.md'), /\[billing\]\(\.\.\/spec\.md\)/);
   const docs = await checkDocumentation(root, false);

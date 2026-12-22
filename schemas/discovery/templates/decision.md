@@ -1,5 +1,4 @@
 ---
-type: decision
 status: proposed
 ---
 # Investigation recommendation

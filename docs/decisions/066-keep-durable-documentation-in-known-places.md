@@ -40,7 +40,7 @@ Accepted specs are the exception: they stay with the change engine, in `openspec
 
 **In an existing project, Automa says what is missing.** Planned: adoption reports a missing vision, goals and decision records. For the vision and goals it asks the owner and proposes wording. For choices that the existing system already shows, it writes `inferred` decision records for a judge to confirm. Today installation creates none of them. The glossary's "Automa compliant" describes a project that has them; a project may still choose to work without a vision and goals.
 
-**Every fact has one home.** A document links to where a fact lives and does not copy it. Documents are created when they are useful, not for every task, and each change updates the documents it affects. New durable Markdown carries frontmatter that says what type it is; existing documents adopt it gradually. Behavior and acceptance IDs stay in the specs and are not repeated in other documents. A facility that is turned off adds no work, and turning it off deletes nothing the project wrote.
+**Every fact has one home.** A document links to where a fact lives and does not copy it. Documents are created when they are useful, not for every task, and each change updates the documents it affects. A document carries front matter only for facts that a reader or tool uses, such as the status of a decision ([Decision 072: Use front matter only for facts that a reader or tool uses](072-front-matter-only-for-facts-that-are-used.md)). Behavior and acceptance IDs stay in the specs and are not repeated in other documents. A facility that is turned off adds no work, and turning it off deletes nothing the project wrote.
 
 ## Consequences
 

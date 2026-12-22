@@ -61,10 +61,9 @@ documentationChecks:
   metadata: enforce
   metadataRules:
     - path: docs/decisions
-      required: [type, status]
+      required: [status]
       values:
-        type: [decision]
-        status: [proposed, accepted, rejected, superseded]
+        status: [proposed, accepted, inferred, rejected, superseded]
 ```
 
 Rules match an exact file or subtree; all matching rules apply. A subtree rule also covers its README/index: use file-specific rules or a narrower subtree when those documents have different metadata. `required` controls presence. `values` checks allowed strings only when the field exists. Unlisted fields remain allowed. Native OpenSpec artifacts gain no frontmatter requirement unless explicitly covered by a rule.
