@@ -601,3 +601,20 @@ test('a folder outside a repository is refused with the reason Git gives [TRACE-
   assert.equal(result.status, 2);
   assert.match(result.stderr, /not a git repository/);
 });
+
+test('another invalid setting does not change the documentation root [TRACE-007] [Test-type: Integration] [Case: docs-root-unknown-key] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('.automa/config.yaml', 'docsRoot: handbook\nfromANewerAutoma: true\n'); p.commit('a setting this version does not know');
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.change.docsRoot, 'handbook');
+});
+
+test('a history that Git cannot read is reported, not taken for unrelated histories [TRACE-004] [Test-type: Integration] [Case: broken-history] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.write('src/price.mjs', 'one\n'); const parent = p.commit('one');
+  p.write('src/price.mjs', 'two\n'); p.commit('two'); p.change('add-vat');
+  fs.rmSync(path.join(p.root, '.git/objects', parent.slice(0, 2), parent.slice(2)), {force: true});
+  assert.match(p.record('add-vat', 'change.create.completed', {expected: 2}).stderr, /Cannot compare HEAD with the integration branch/);
+  assert.equal(p.exists('.automa/trace'), false);
+});

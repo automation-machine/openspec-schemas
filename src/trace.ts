@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parse} from 'yaml';
-import {settingsAt} from './committed-settings.js';
+import {settingsAt, settingsTextAt} from './committed-settings.js';
 import {config} from './core.js';
 import {commitOf, fileAt} from './git-objects.js';
 import {changeFolderAmong, type ChangeFolder} from './openspec-changes.js';
@@ -156,8 +156,10 @@ function yamlText(text: string, key: string): string | null {
   try { const value = (parse(text) as Record<string, unknown> | null)?.[key]; return typeof value === 'string' && value ? value : null; } catch { return null; }
 }
 
+// Only this setting is read, so another one that is invalid, or that a newer
+// Automa knows, does not change where the documentation is.
 function docsRootAt(root: string, commit: string): string {
-  try { return settingsAt(root, commit).docsRoot; } catch { return 'docs'; }
+  return yamlText(settingsTextAt(root, commit), 'docsRoot') ?? 'docs';
 }
 
 // The answer of the request with the highest number at a point, as the working tree holds it.

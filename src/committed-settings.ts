@@ -8,6 +8,10 @@ import {fileAt} from './git-objects.js';
 const settingsFile = '.automa/config.yaml';
 const legacySettingsFile = '.cliewen-openspec/config.yaml';
 
+export function settingsTextAt(root: string, commit: string): string {
+  return fileAt(root, commit, settingsFile) ?? fileAt(root, commit, legacySettingsFile) ?? '{}\n';
+}
+
 export function settingsAt(root: string, commit: string): Config {
-  return configFrom(root, fileAt(root, commit, settingsFile) ?? fileAt(root, commit, legacySettingsFile) ?? '{}\n');
+  return configFrom(root, settingsTextAt(root, commit));
 }
