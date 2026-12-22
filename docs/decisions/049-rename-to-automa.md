@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: accepted
 ---
 # Rename Cliewen to Automa

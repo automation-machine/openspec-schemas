@@ -1,6 +1,3 @@
----
-type: guide
----
 # Remove installed Automa resources
 
 `uninstall` first exports the accepted specs to `<docsRoot>/specs/`, then removes unchanged installer-owned schemas, templates, and references plus their ownership manifest. It preserves authored docs, active/archived change files, permanent specs, project configuration, AC registry, evidence, and custom files. The npm package remains installed unless you remove it separately afterward.

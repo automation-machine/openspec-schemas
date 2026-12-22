@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: superseded
 ---
 # Lean on maintained skills above a fixed baseline

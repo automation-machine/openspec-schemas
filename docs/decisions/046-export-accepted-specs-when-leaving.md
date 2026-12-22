@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: accepted
 ---
 # Export accepted specs when a team leaves OpenSpec

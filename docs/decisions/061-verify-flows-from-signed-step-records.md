@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: proposed
 ---
 # Verify that a flow was followed from signed step records

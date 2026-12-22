@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: accepted
 ---
 # Serve user projects with a clear boundary for maintainer tooling

@@ -1,6 +1,4 @@
 ---
-type: decision
-category: product
 status: accepted
 ---
 # Name active changes in plain text

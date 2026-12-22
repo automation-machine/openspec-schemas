@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: accepted
 ---
 # Keep combined investigation and delivery behind explicit agreement

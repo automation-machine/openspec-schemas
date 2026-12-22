@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: accepted
 ---
 # Build on a change engine through its hook points

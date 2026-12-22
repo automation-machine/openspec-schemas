@@ -1,5 +1,4 @@
 ---
-type: learning
 status: verified
 scope: [docs/flows, flows]
 lastVerified: 2026-12-20

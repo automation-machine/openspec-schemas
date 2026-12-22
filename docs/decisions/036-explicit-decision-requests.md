@@ -1,6 +1,4 @@
 ---
-type: decision
-category: architecture
 status: superseded
 ---
 # Present every decision point as an explicit decision request

@@ -1,6 +1,3 @@
----
-type: guide
----
 # Run the CLI agent trials
 
 Use these trials to check whether agents can follow the shipped schemas in a small CSV project. The runner saves their actual commands and responses. Separate checkers test the resulting project; a reviewer assesses the explanation, decision, and evidence.

@@ -1,6 +1,3 @@
----
-type: draft
----
 # Introduce Automa for OpenSpec
 
 The owner approved the introduction text on November 16, 2026. Submission is deferred until the owner explicitly says the project is ready to contact OpenSpec. No issue, PR, or message has been sent. The text below describes published 0.2.0 and the organization guide; refresh its facts and upstream instructions before any future submission.

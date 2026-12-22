@@ -1,6 +1,4 @@
 ---
-type: decision
-category: process
 status: superseded
 ---
 # Exercise guides with fresh coding-agent sessions

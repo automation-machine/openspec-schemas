@@ -1,6 +1,3 @@
----
-type: reference
----
 # Project configuration
 
 Automa reads project settings from `.automa/config.yaml`.

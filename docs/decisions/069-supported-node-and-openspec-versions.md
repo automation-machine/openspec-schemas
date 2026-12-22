@@ -1,6 +1,4 @@
 ---
-type: decision
-category: compatibility
 status: accepted
 ---
 # Supported Node and OpenSpec versions

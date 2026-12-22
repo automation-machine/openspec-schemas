@@ -1,6 +1,3 @@
----
-type: reference
----
 # Command reference
 
 Run commands from the project root. All commands accept `--root PATH` to select another project. For example, `npx --no-install automa check --root ../my-project --json`. The examples below omit `npx --no-install` for readability.

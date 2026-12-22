@@ -1,6 +1,3 @@
----
-type: guide
----
 # Build and test the docs
 
 The site uses VitePress with its default theme, local full-text search, and a light/dark appearance switch. Mermaid renders embedded diagrams and follows the selected appearance. All browser assets and the search index are served by the site; visitors do not need a model provider, API key, or Harbor installation.

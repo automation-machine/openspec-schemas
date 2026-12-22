@@ -1,6 +1,3 @@
----
-type: guide
----
 # Existing projects and agents
 
 Review the generated files in a branch or separate pilot before using it in a working project. `init --dry-run` previews changes. Omit `--default` to preserve your existing default schema, and select `automa-delivery` explicitly for a trial change.

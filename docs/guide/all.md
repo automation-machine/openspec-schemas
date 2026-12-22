@@ -1,6 +1,3 @@
----
-type: guide
----
 # Investigate and deliver in one change
 
 Choose `automa-all` when a change needs investigation before you can specify its behavior, and you want to keep the resulting delivery in the same change. For investigation alone, use [discovery](discovery.md); for an understood change, use [delivery](workflow.md).

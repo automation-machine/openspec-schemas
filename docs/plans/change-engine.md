@@ -1,7 +1,3 @@
----
-type: plan
-status: active
----
 # Build the change engine
 
 The owner confirmed the direction on December 11, 2026 in [Decision 035: Consolidate Cliewen into this repository as a change engine](../decisions/035-consolidate-into-one-change-engine-repository.md) and approved this plan the same day. The plan orders the work and may change until it is complete.

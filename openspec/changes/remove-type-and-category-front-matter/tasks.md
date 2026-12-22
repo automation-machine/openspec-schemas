@@ -8,7 +8,7 @@
 - [x] 1.4 Init: write the integration test for INST-010 and see it fail, then remove the front matter from the README that `planInit` in `src/core.ts` writes. Run the affected tests.
 - [x] 1.5 User documentation: update `docs/guide/existing-projects.md` and the `metadataRules` example in `docs/configuration.md`. Add a `CHANGELOG.md` entry that tells projects with a rule requiring `type` or `category` what to change, and that the first export after the upgrade rewrites every copy once to drop `type: spec`. Leave the examples in `docs/guide/all.md` and `docs/guide/leaving-openspec.md` for the next release, as `design.md` explains.
 - [x] 1.6 Decision 066: replace the sentence that asks for a type with a link to Decision 072, and update the row of Decision 072 in `docs/decisions/README.md`.
-- [ ] 1.7 Current documents, in a commit of its own: remove the fields as `design.md` describes, in `docs/` outside `docs/testing/`, `docs/releases/` and `docs/analysis/`, and in the six documents in `docs/testing/` that it names. Check with a script that only lines in leading front matter blocks changed.
+- [x] 1.7 Current documents, in a commit of its own: remove the fields as `design.md` describes, in `docs/` outside `docs/testing/`, `docs/releases/` and `docs/analysis/`, and in the six documents in `docs/testing/` that it names. Check with a script that only lines in leading front matter blocks changed.
 
 ## 2. Final verification
 

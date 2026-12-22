@@ -1,6 +1,3 @@
----
-type: architecture
----
 # Flows: the backbone of Automa
 
 Automa is built around its flows. A flow is a fixed route that everyone can see and follow, much like a CI pipeline: people talk about Automa in terms of its flows, a change to how Automa works starts as a change to a flow, and Automa can check afterwards whether a change followed its route. This page explains the model. [Decision 057: Make flows the backbone of Automa](../decisions/057-flows-are-the-backbone-of-automa.md) records the choice, and [the change engine plan](../plans/change-engine.md), milestone 6, orders the work to get there.

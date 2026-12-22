@@ -1,6 +1,3 @@
----
-type: testing
----
 # Execution evidence and review
 
 Automa checks test execution against acceptance criteria using a revision-bound evidence report. Optional case metadata supports [test quality and lifecycle checks](test-quality.md), which default to advisory review.

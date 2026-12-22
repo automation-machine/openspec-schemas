@@ -1,6 +1,4 @@
 ---
-type: decision
-category: integration
 status: accepted
 ---
 # Inspect required CI checks without changing integration policy

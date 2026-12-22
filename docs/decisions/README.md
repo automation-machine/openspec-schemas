@@ -1,6 +1,3 @@
----
-type: index
----
 # Decisions
 
 These records hold the choices that bind Automa, grouped by subject with the heart of the product first. Numbers show the order in which decisions were made, not their weight. Acceptance describes the intended design, not implementation or release status; each record states relevant limits. A superseded record keeps its reasoning and links to its replacement. The words used here are defined in [the glossary](../glossary.md); detailed commands live in [configuration](../configuration.md) and [the evidence contract](../testing/evidence.md).
