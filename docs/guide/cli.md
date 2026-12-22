@@ -251,7 +251,7 @@ A record holds:
 - the commit the change started from: where your branch left the integration branch (`acceptance.branch`, `main` by default). Automa reads `origin/main`, or your local `main` when the clone has no `origin/main`. A remote with another name is not used;
 - every file that differs from that commit, whether committed, staged, unstaged or untracked, with the Git hash of its content now and before. Decision files, review records, the trace itself and the change's own folder are left out;
 - the change's folder, schema, done and open tasks, and the judge's latest answers at plan approval and acceptance;
-- for `acceptance.requested`, a digest of the change's folder in the current commit;
+- for `acceptance.requested`, a digest of the change's folder in the current commit. This record lists only committed files, because the judge is asked about the commit;
 - the digest of the record before it, so an edit to an earlier record shows.
 
 Commit the files in `.automa/trace/` with your work. You can commit records after acceptance is requested or given: `decision answer` and `automa decision check` leave out the run files (`*.jsonl`) and `baseline` directly in that folder. Any other file there counts as work.

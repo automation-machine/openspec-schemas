@@ -51,7 +51,33 @@ Test-type: Integration
 - **WHEN** a step is recorded for a change named `direct-fix`, `waiver-x` or `revert-y`
 - **THEN** the command writes nothing, says that the name is reserved and exits 2
 
+### Requirement: Write records only in the trace folder, one at a time
+A command that writes a record or the baseline SHALL refuse a file or folder on the way that is a symbolic link, and change nothing. Commands that record at the same time SHALL wait for each other, so that no record is lost or shares a predecessor.
+
+#### Scenario: A linked run file is refused [TRACE-023]
+Test-type: Integration
+- **WHEN** the run file or the baseline file is a symbolic link to another file, and a step or a baseline is recorded
+- **THEN** the command exits 2 and names the link, and the linked file is unchanged
+
+#### Scenario: Commands wait for each other [TRACE-024]
+Test-type: Integration
+- **WHEN** a command records while another one holds the lock, for longer than two seconds or just as the lock is released
+- **THEN** it records when the lock is free, and a lock that the system never lets it take is reported as an error
+
 ## MODIFIED Requirements
+
+### Requirement: Note what the repository shows
+A record SHALL note the current commit, the commit the run started from, and for each work path that differs from that commit, whether committed, staged, unstaged or untracked, the Git blob hash of its content now and at that commit, with `null` for a file that does not exist. A record of the step `acceptance.requested` SHALL list only what the current commit holds, because that is what the judge is asked about.
+
+#### Scenario: Committed and uncommitted work is noted [TRACE-003]
+Test-type: Integration
+- **WHEN** a branch has one committed change to a source file, one unstaged edit, one untracked new file, one deleted file and one staged rename
+- **THEN** the record lists each path with its hashes now and before, `null` now for the deleted file and for the old name of the renamed file, and `null` before for the new file and the new name
+
+#### Scenario: A record of an acceptance request leaves out local files [TRACE-025]
+Test-type: Integration
+- **WHEN** acceptance is requested for a committed change while the working tree has an untracked file
+- **THEN** the record lists the committed work and not the untracked file
 
 ### Requirement: Keep one record format
 A record SHALL have the fields `version`, `run`, `route`, `step`, `observed`, `at`, `by` and `prev`, and a direct record also `why`, after `step`. `observed` SHALL have `head`, `base`, `paths` and `from`; for a tracked change also `change` (`state`, `path`, `schema`, `tracksTasks`, `docsRoot`), `tasks` (`done`, `open`) and `decisions` (`plan`, `acceptance`); and for a late direct record also `late`. Digests SHALL be written as `sha256:` and 64 hexadecimal digits.

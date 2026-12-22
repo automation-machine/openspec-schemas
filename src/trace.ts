@@ -188,12 +188,13 @@ function difference(from: Map<string, string>, now: Map<string, string>): {paths
   return {paths: Object.fromEntries(changed.map(file => [file, now.get(file) ?? null])), from: Object.fromEntries(changed.map(file => [file, from.get(file) ?? null]))};
 }
 
-// What every record of current work notes, with the working tree it was read from.
-function observeWork(root: string): {observed: Observed; now: Map<string, string>} {
+// What every record of current work notes, with the working tree it was read
+// from. With `committed`, only what the current commit holds is listed.
+function observeWork(root: string, committed = false): {observed: Observed; now: Map<string, string>} {
   const head = commitOf(root, 'HEAD');
   if (!head) throw Error('This repository has no commit yet, so there is nothing to record against.');
   const base = startOf(root), now = snapshot(root);
-  return {observed: {head, base, ...difference(tree(root, base), now)}, now};
+  return {observed: {head, base, ...difference(tree(root, base), committed ? tree(root, head) : now)}, now};
 }
 
 // One commit against its first parent, which for a merge is what it changed on
@@ -208,8 +209,9 @@ function observeCommit(root: string, revision: string): Observed {
   return {head, base, ...difference(tree(root, base), tree(root, head)), late: true};
 }
 
-function observe(root: string, change: string): Observed {
-  const {observed, now} = observeWork(root);
+function observe(root: string, change: string, step: string): Observed {
+  // The judge is asked about the commit, so local files are left out of that record.
+  const {observed, now} = observeWork(root, step === acceptanceRequested);
   const folder = changeFolderAmong(now.keys(), change);
   const read = (file: string) => { const full = folder.path && path.join(root, folder.path, file); return full && fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : ''; };
   const tasks = read('tasks.md');
@@ -258,7 +260,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
   if (!steps.includes(step) || change === 'archive') throw Error(usage);
   if (reservedRun(change)) throw Error(`The name ${change} is reserved: run files that start with direct-, waiver- or revert- are not the runs of a tracked change. Give the change another name. Nothing was recorded.`);
   root = topOf(root);
-  const observed = observe(root, change);
+  const observed = observe(root, change, step);
   const state = observed.change as ChangeState, decisions = observed.decisions as {plan: string | null; acceptance: string | null};
   // When the judge is asked to accept, the content of the change folder in that
   // commit is noted, so a later check can tell that the folder is still what
@@ -286,11 +288,13 @@ export function recordStep(root: string, change: string, step: string, by?: stri
 // The request for acceptance is written before this is called, and stays when
 // the record cannot be written: the judge may already have seen it.
 export function recordRequest(root: string, change: string): {recorded: boolean; path?: string; message: string} {
+  // The name must change, and with it the candidate, so this request cannot be used.
+  if (reservedRun(change)) return {recorded: false, message: `The request is written, but it cannot be recorded in the trace: names that start with direct-, waiver- or revert- are reserved for other kinds of runs. Withdraw the request, rename the change ${change}, commit, and request acceptance again.`};
   try {
     const result = recordStep(root, change, acceptanceRequested);
     return result.recorded ? {recorded: true, path: result.path, message: `Recorded the request in ${result.path}. Commit that file together with the request.`} : result;
   } catch (error) {
-    return {recorded: false, message: `The request is written, but it is not recorded in the trace: ${(error as Error).message}\nWhen that is solved, run automa trace record --change ${reservedRun(change) ? 'NAME' : change} --step ${acceptanceRequested}.`};
+    return {recorded: false, message: `The request is written, but it is not recorded in the trace: ${(error as Error).message}\nWhen that is solved, run automa trace record --change ${change} --step ${acceptanceRequested}.`};
   }
 }
 

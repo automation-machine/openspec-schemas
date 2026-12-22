@@ -570,6 +570,20 @@ test('agents read where the record of the request is as JSON [ACPT-027] [Test-ty
   assert.equal(result.trace.recorded, true); assert.equal(result.trace.path, '.automa/trace/demo.jsonl');
 });
 
+test('the record of a request lists the committed work and no local file [TRACE-025] [Test-type: Integration] [Case: local-file] [Coverage: positive]', t => {
+  const w = workspace(t);
+  w.write('notes/contract.txt', 'private\n');
+  w.request();
+  assert.deepEqual(Object.keys(records(w)[0].observed.paths), ['src/demo.txt']);
+});
+
+test('another step still lists a local file [TRACE-025] [Test-type: Integration] [Case: other-step] [Coverage: negative]', t => {
+  const w = workspace(t);
+  w.write('notes/contract.txt', 'local\n');
+  w.run(['trace', 'record', '--change', 'demo', '--step', 'change.apply.completed']);
+  assert.ok('notes/contract.txt' in records(w)[0].observed.paths);
+});
+
 test('a request for plan approval is not recorded [ACPT-027] [Test-type: Integration] [Case: plan-approval] [Coverage: negative]', t => {
   const w = workspace(t);
   w.write('request.yaml', JSON.stringify({...acceptBody, options: [{id: 'approve', effect: 'a'}, {id: 'request-changes', effect: 'b'}, {id: 'reject', effect: 'c'}], recommendation: {option: 'approve', reason: 'r'}}));
@@ -640,10 +654,16 @@ test('a request for a change with a reserved name says how it can be recorded [A
   const w = workspace(t);
   w.commit('work', {'openspec/changes/direct-fix/proposal.md': '# Proposal\n'});
   const out = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'direct-fix', '--from', 'request.yaml']).stdout;
-  assert.match(out, /reserved[\s\S]*another name[\s\S]*trace record --change NAME --step acceptance\.requested/);
+  assert.match(out, /reserved[\s\S]*Withdraw the request, rename the change direct-fix, commit, and request acceptance again/);
 });
 
-test('the guidance tells agents to commit the record and lets the trace change [ACPT-028] [Test-type: Unit] [Case: guidance] [Coverage: positive]', () => {
+test('guidance that does not name the record is reported [ACPT-032] [Test-type: Unit] [Case: guidance-missing] [Coverage: negative]', () => {
+  const page = readPage('schemas/base/instructions/acceptance.md').replaceAll('.automa/trace/', '').replace(' and the trace', '');
+  assert.doesNotMatch(page, /commit the decision file and the record in \.automa\/trace\//);
+  assert.doesNotMatch(page, /only the change's own files may change[^.]*the trace/);
+});
+
+test('the guidance tells agents to commit the record and lets the trace change [ACPT-032] [Test-type: Unit] [Case: guidance] [Coverage: positive]', () => {
   const page = readPage('schemas/base/instructions/acceptance.md');
   assert.match(page, /commit the decision file and the record in \.automa\/trace\//);
   assert.match(page, /only the change's own files may change[^.]*the trace/);

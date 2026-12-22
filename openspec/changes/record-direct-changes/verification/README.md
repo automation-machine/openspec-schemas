@@ -38,7 +38,7 @@ One reviewer in a clean context attacked the commands and the changed check in s
 | The new wait for a lock being released on Windows only worked during the first two seconds | The two seconds count from the first refusal |
 | A record was written through a symbolic link, also to a file outside the repository | A link in the trace folder is refused |
 | A request passed in the middle of a merge with a conflict in the run file | A conflict refuses the request |
-| For a change with a reserved name, the advice after a failed record could not be followed | The advice asks for the new name |
+| For a change with a reserved name, the advice after a failed record could not be followed | The advice is to withdraw the request, rename the change and ask again |
 | "No work path has changed" misled someone who had committed already | The message names `--commit` |
 | `--commit ^HEAD` gave Git's raw error | It is refused as not a commit |
 | A reason that starts with `--` was reported as missing | The message says that a value cannot start with `--` |
@@ -46,6 +46,10 @@ One reviewer in a clean context attacked the commands and the changed check in s
 | No test covered a rename inside the trace | Tests for a rename within the trace and for work renamed into it |
 
 Left as they are: a run file that the project ignores is not committed by `git add -A`, a project in a subfolder of its repository is not supported by the decisions either, and a mistyped change name in a request leaves a run file with that name.
+
+## The pull request review
+
+`/pr-review` on commit `8f4e56f` found nothing that blocks approval. After it, the specs also state what the code already did (the conflict and link refusals, the waiting for the lock, the `trace` object and the guidance), and the record of a request no longer lists untracked local files. The 56 cases and the full test suite were run again after these corrections, with the same result. One older fault is noted in the change engine plan: a file name with a line break can make two trees share a digest.
 
 ## What is not shown
 

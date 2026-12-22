@@ -12,7 +12,7 @@ After `decision request --point accept-change` has written the request, it SHALL
 #### Scenario: A request for acceptance is recorded [ACPT-027]
 Test-type: Integration
 - **WHEN** an agent requests acceptance of a committed change
-- **THEN** `.automa/trace/<change>.jsonl` gains one record with the step `acceptance.requested`, the request's candidate and the digest of the change folder, and the output names the file
+- **THEN** `.automa/trace/<change>.jsonl` gains one record with the step `acceptance.requested`, the request's candidate and the digest of the change folder, and the output names the file; with `--json` the output has a `trace` object with `recorded`, `path` and `message`
 
 #### Scenario: The request and its record are committed before the judge answers [ACPT-029]
 Test-type: Integration
@@ -28,12 +28,21 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** acceptance is requested in a shallow clone that does not hold the commit where the work left the integration branch
 - **THEN** the request is written, and the output says that the record is missing, why, and that `trace record --step acceptance.requested` writes it
+- **AND** for a change with a name that is reserved for another kind of run, the output says to withdraw the request, rename the change and ask again
+
+### Requirement: Tell agents to commit the record of the request
+The installed guidance SHALL tell agents to commit the record in `.automa/trace/` with the decision file, and SHALL list the trace among what may change after the request.
+
+#### Scenario: The guidance names the record [ACPT-032]
+Test-type: Unit
+- **WHEN** an agent reads the acceptance guidance of a schema with tasks
+- **THEN** it names the record in `.automa/trace/` as something to commit, and the trace as something that may change after the request
 
 ## MODIFIED Requirements
 
 ### Requirement: Request acceptance of a candidate
 
-`decision request --point accept-change --subject CHANGE --from FILE|-` SHALL require a clean working tree, in which trace files may differ. It SHALL bind the committed `HEAD` as the candidate and the tip of the integration branch as the base, and refuse when the base is not an ancestor of the candidate. The subject SHALL record `change`, `base`, `candidate` and `tree`, the tree digest of the candidate. The request's options SHALL be exactly `accept`, `request-changes` and `reject`.
+`decision request --point accept-change --subject CHANGE --from FILE|-` SHALL require a clean working tree, in which trace files may differ but not hold an unresolved merge conflict. It SHALL bind the committed `HEAD` as the candidate and the tip of the integration branch as the base, and refuse when the base is not an ancestor of the candidate. The subject SHALL record `change`, `base`, `candidate` and `tree`, the tree digest of the candidate. The request's options SHALL be exactly `accept`, `request-changes` and `reject`.
 
 #### Scenario: A request binds the candidate's tree and base [ACPT-001]
 Test-type: Integration
@@ -42,8 +51,17 @@ Test-type: Integration
 
 #### Scenario: A request that cannot be bound is refused [ACPT-002]
 Test-type: Integration
-- **WHEN** the working tree has uncommitted changes other than trace files, the integration branch does not exist, its tip is not an ancestor of `HEAD`, or the options are not exactly `accept`, `request-changes` and `reject`
+- **WHEN** the working tree has uncommitted changes other than trace files, a merge left a conflict in a trace file, the integration branch does not exist, its tip is not an ancestor of `HEAD`, or the options are not exactly `accept`, `request-changes` and `reject`
 - **THEN** the command writes nothing and names the problem
+
+### Requirement: Answer acceptance only for its candidate
+
+`decision answer` SHALL refuse to answer an `accept-change` request when the tree digest of `HEAD` no longer equals the bound `tree`.
+
+#### Scenario: An answer is refused after the candidate changed [ACPT-003]
+Test-type: Integration
+- **WHEN** a commit that changes files other than decision files and trace files is added after the request and the person's answer is then recorded
+- **THEN** the command changes nothing and says to write a new request
 
 ### Requirement: Digest the candidate's tree
 

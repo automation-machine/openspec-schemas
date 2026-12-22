@@ -787,7 +787,14 @@ test('a direct change that is already committed is pointed to a late record [TRA
   assert.match(p.direct('--json was wrong', [], {expected: 2}).stderr, /--why[\s\S]*cannot start with --/);
 });
 
-test('a run file or a baseline that is a symbolic link is refused [TRACE-008] [Test-type: Integration] [Case: linked-run-file] [Coverage: negative]', t => {
+test('an ordinary run file and baseline are written [TRACE-023] [Test-type: Integration] [Case: ordinary-file] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat'); p.write('.automa/trace/add-vat.jsonl', '');
+  p.record('add-vat', 'change.create.completed'); p.automa(['trace', 'baseline']);
+  assert.equal(p.records('add-vat').length, 1); assert.equal(p.read('.automa/trace/baseline').trim(), p.base);
+});
+
+test('a run file or a baseline that is a symbolic link is refused [TRACE-023] [Test-type: Integration] [Case: linked-run-file] [Coverage: negative]', t => {
   const p = project(t);
   p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
   p.write('.automa/trace/keep.jsonl', '');
@@ -812,14 +819,14 @@ function lockAnswers(t, answers) {
   });
 }
 
-test('a lock that is being released is waited out, also after a long wait [TRACE-008] [Test-type: Integration] [Case: lock-release] [Coverage: positive]', t => {
+test('a lock that is being released is waited out, also after a long wait [TRACE-024] [Test-type: Integration] [Case: lock-release] [Coverage: positive]', t => {
   const p = project(t), start = Date.now();
   let released = 0;
   lockAnswers(t, () => Date.now() - start < 2300 ? 'EEXIST' : released++ < 3 ? 'EPERM' : null);
   assert.equal(withStateLock(p.root, () => 'done'), 'done');
 });
 
-test('a lock folder that cannot be written is reported [TRACE-008] [Test-type: Integration] [Case: lock-denied] [Coverage: negative]', t => {
+test('a lock folder that cannot be written is reported [TRACE-024] [Test-type: Integration] [Case: lock-denied] [Coverage: negative]', t => {
   const p = project(t), start = Date.now();
   lockAnswers(t, () => 'EPERM');
   assert.throws(() => withStateLock(p.root, () => 'done'), /EPERM/);
