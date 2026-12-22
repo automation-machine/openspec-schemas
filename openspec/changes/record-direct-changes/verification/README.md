@@ -81,6 +81,10 @@ A reviewer in a clean context read everything after commit `8f4e56f` and found n
 
 `/pr-review` on commit `79c6273` found only four optional points, all corrected: the changelog names the reserved names, the guide says when `path` is present, the note about an ignored run file names the rule, and a record written later than its request notes the commit the judge was asked about or is refused.
 
+## A fault under concurrent recording
+
+The test that records six times at once failed now and then on Windows. It had two causes. The lock file can be refused for a moment while another process removes it, which was corrected first. Git can also refuse a write when two processes write the same object, and the command let Git write the objects of its snapshot into the repository. They now go to a temporary folder, so recording does not touch the repository's objects.
+
 ## What is not shown
 
 The block in `AGENTS.md` is written by the fixture. Automa installs it in the next change, which also tries whole tracked changes with agents.

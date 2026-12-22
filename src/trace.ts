@@ -49,23 +49,29 @@ const tryGit = (root: string, args: string[]): string => { try { return git(root
 const list = (text: string) => text.split('\0').filter(Boolean);
 
 // path -> blob hash, for every file in a commit.
-function tree(root: string, commit: string): Map<string, string> {
-  return new Map(list(git(root, ['ls-tree', '-r', '-z', commit])).map(entry => { const tab = entry.indexOf('\t'); return [entry.slice(tab + 1), entry.slice(0, tab).split(' ')[2]]; }));
+function tree(root: string, commit: string, env?: Record<string, string>): Map<string, string> {
+  return new Map(list(git(root, ['ls-tree', '-r', '-z', commit], {env})).map(entry => { const tab = entry.indexOf('\t'); return [entry.slice(tab + 1), entry.slice(0, tab).split(' ')[2]]; }));
 }
 
 // The working tree as the tree Git would commit if everything were added: a
 // copy of the index, with every change and new file added to it. Git itself
 // then decides each entry, so a symbolic link, a submodule, a file name with
 // any character and a content filter are noted exactly as a commit holds them.
-// Ignored files are not seen, as in a commit.
+// Ignored files are not seen, as in a commit. The objects this makes go to a
+// folder of their own that reads the repository's as alternates: two Git
+// processes that write the same object at once can fail on Windows, and the
+// repository gets nothing that no commit uses.
 function snapshot(root: string): Map<string, string> {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-trace-'));
   try {
     const index = path.join(folder, 'index'), real = path.resolve(root, tryGit(root, ['rev-parse', '--git-path', 'index']));
     if (fs.existsSync(real)) fs.copyFileSync(real, index);
-    const env = {GIT_INDEX_FILE: index};
+    const objects = path.join(folder, 'objects');
+    fs.mkdirSync(path.join(objects, 'info'), {recursive: true});
+    fs.writeFileSync(path.join(objects, 'info', 'alternates'), path.resolve(root, git(root, ['rev-parse', '--git-path', 'objects']).trim()).replaceAll('\\', '/') + '\n');
+    const env = {GIT_INDEX_FILE: index, GIT_OBJECT_DIRECTORY: objects};
     git(root, ['add', '-A', '--', '.'], {env});
-    return tree(root, git(root, ['write-tree'], {env}).trim());
+    return tree(root, git(root, ['write-tree'], {env}).trim(), env);
   } finally { fs.rmSync(folder, {recursive: true, force: true}); }
 }
 

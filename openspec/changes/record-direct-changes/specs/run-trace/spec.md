@@ -52,7 +52,7 @@ Test-type: Integration
 - **THEN** the command writes nothing, says that the name is reserved and exits 2
 
 ### Requirement: Write records only in the trace folder, one at a time
-A command that writes a record or the baseline SHALL refuse a file or folder on the way that is a symbolic link, and change nothing. Commands that record at the same time SHALL wait for each other, so that no record is lost or shares a predecessor.
+A command that writes a record or the baseline SHALL refuse a file or folder on the way that is a symbolic link, and change nothing. Commands that record at the same time SHALL wait for each other, so that no record is lost or shares a predecessor. Recording SHALL not write to the repository's Git objects, so that it can run beside other Git commands.
 
 #### Scenario: A linked run file is refused [TRACE-023]
 Test-type: Integration
@@ -63,6 +63,7 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** a command records while another one holds the lock, for longer than two seconds or just as the lock is released
 - **THEN** it records when the lock is free, and a lock that the system never lets it take is reported as an error
+- **AND** the repository's Git objects are the same before and after recording
 
 ### Requirement: Say when Git ignores the record
 When Git ignores the run file that a record was written to, the output SHALL name the file and say that it will not be committed.

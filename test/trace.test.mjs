@@ -851,3 +851,14 @@ test('a run file that Git does not ignore, or already tracks, gets no such note 
   p.commit('record'); p.write('.gitignore', '*.jsonl\n');
   assert.doesNotMatch(p.record('add-vat', 'change.apply.completed').stdout, /ignores/);
 });
+
+test('recording leaves the objects of the repository alone [TRACE-024] [Test-type: Integration] [Case: own-objects] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('src/price.mjs', 'content no commit holds\n');
+  const objects = () => fs.readdirSync(path.join(p.root, '.git/objects'), {recursive: true}).sort();
+  const before = objects();
+  p.record('add-vat', 'change.apply.completed'); p.direct('Fix');
+  assert.deepEqual(objects(), before);
+  assert.equal(p.last('add-vat').observed.paths['src/price.mjs'], p.blob('src/price.mjs'));
+});
