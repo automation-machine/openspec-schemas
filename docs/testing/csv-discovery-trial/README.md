@@ -1,6 +1,3 @@
----
-type: guide
----
 # Run a CSV streaming discovery trial
 
 This contributor trial asks whether CSV export needs streaming. It tests the discovery workflow's investigation and recommendation, not implementation. No production workload or performance requirement is supplied, and a reasoned no-change or further-investigation outcome is valid.

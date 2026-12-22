@@ -1,6 +1,3 @@
----
-type: guide
----
 # Run a CSV BOM trial with a fresh agent
 
 This trial checks whether an agent can extend an existing capability using the installed schema, without the project conversation. It is contributor evaluation tooling, separate from the public user guide and deterministic package tests.

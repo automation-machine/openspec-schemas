@@ -10,7 +10,7 @@ Preserve existing document paths, titles, links, and lifecycle meanings. A proje
 
 If an existing tool owns ID allocation, keep using it. The native registry is not an adapter for another ledger, and it must not become a second authority for the same IDs. Full ledger, naming, and lifecycle adapters remain planned. You can reference existing decisions while evaluating the delivery instructions in a separate pilot.
 
-Existing documents need no frontmatter migration. Automa's template for decision records has `status` as its only field, and Automa leaves other fields in your documents as they are. Preserve the existing project's status vocabulary. Automa's proposed/accepted guidance does not automatically translate another method's inferred/verified statuses.
+Existing documents need no frontmatter migration, and Automa leaves the fields in your documents as they are. Preserve the existing project's status vocabulary. Automa's proposed/accepted guidance does not automatically translate another method's inferred/verified statuses.
 
 ## Coding agents
 

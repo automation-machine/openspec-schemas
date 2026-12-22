@@ -1,6 +1,3 @@
----
-type: guide
----
 # Exercise project learnings and writing modes
 
 This maintainer fixture checks whether a fresh agent can use the installed proposal instructions, retrieve relevant indexed lessons, and follow Humanizer policy without changing code or existing knowledge. It complements deterministic configuration and ownership tests.

@@ -1,6 +1,3 @@
----
-type: guide
----
 # Try enforced test quality and lifecycle with an agent
 
 This maintainer trial checks whether an agent can repair weak tests and maintain them through an accepted behavior change. A small count parser starts with six passing tests, incomplete case coverage, and a weak numeric assertion. The requested change accepts zero, retires the limit of 99, and preserves malformed-input validation from a shared test.
