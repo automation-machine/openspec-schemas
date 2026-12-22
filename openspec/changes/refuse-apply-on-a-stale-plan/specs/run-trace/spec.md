@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Refuse the start of apply on a changed plan
-For a change whose present schema has tasks, or for which an earlier record of the run noted a schema with tasks, `trace record --step change.apply.before` SHALL write nothing, print a line starting with `REFUSED` that says why and what to do, and exit 3, when the latest plan approval is `stale`. The state SHALL be the one `decision show` reports. When the latest plan approval cannot be read as a decision, the command SHALL write nothing, name the file and exit 2.
+For a change whose present schema has tasks, or for which an earlier record of the run noted a schema with tasks, `trace record --step change.apply.before` SHALL write nothing, print a line starting with `REFUSED` that says why and what to do, and exit 3, when the latest plan approval is `stale`. The state SHALL be the one `decision show` reports. When the latest plan approval says `approve` but cannot be read as a decision, the command SHALL write nothing, name the file and exit 2.
 
 #### Scenario: The plan changed after its approval [TRACE-028]
 Test-type: Integration

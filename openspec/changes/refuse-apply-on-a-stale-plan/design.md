@@ -26,11 +26,12 @@ flowchart LR
 
 - For `approve-proposal`, `viewDecision` also compares the files that a new request would cover (`proposalApprovalPaths`) with the files the request names. A file that is only in the first set is a changed path. When the change has no `proposal.md` in its active folder, as after the archive, there is nothing to add; the missing files already count as changed.
 - `trace record --step change.apply.before` keeps its present check first. When the latest answer is `approve`, it reads that decision and refuses when the state is `stale`. The message names the changed files, or says that the request was edited after it was answered.
-- An accepted result covers the approval only when the change has no active folder. The rule exists because the archive moves the approved files, and an active change has not been moved.
+- A change is active when `openspec/changes/<name>/proposal.md` exists. The rule above and the next one both use this test, because Git leaves an empty-looking folder behind when it holds an ignored file.
+- An accepted result covers the approval only when the change is not active and the acceptance was requested after the approval. The rule exists because the archive moves the approved files, and an active change has not been moved. The order keeps an earlier change's acceptance from covering a later change with the same name.
 - `proposalApprovalPaths` returns only `*.md` under `specs/`, which is what OpenSpec reads there. An earlier request that names another file still compares it.
 - `normalizeBookkeeping` treats as a task what `countTasks` in `src/trace.ts` counts, with one shared pattern, so the two cannot disagree. Every counted box becomes `[ ]`, also `[]` and `[  ]`, so ticking any of them changes nothing. The digest of a file with only `[ ]` boxes, or with `- [x]`, stays the same.
 - `requestDecision` numbers a request above the highest existing one instead of taking the first free number, because `latestRequest` takes the highest as the latest.
-- An approval file that cannot be read as a decision gives an error that names the file, with exit code 2, and nothing is recorded. Today a file with little more than an `answer` passes.
+- An approval file that says `approve` but cannot be read as a decision gives an error that names the file, with exit code 2, and nothing is recorded. Today a file with little more than an `answer` passes. A file without that answer is refused as not approved, as today.
 - The record's format does not change. A start on a stale plan is never recorded, so a record does not need to note it.
 
 Alternatives:

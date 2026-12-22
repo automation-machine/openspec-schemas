@@ -2,6 +2,27 @@
 
 ## MODIFIED Requirements
 
+### Requirement: Write a pending decision request
+
+`decision request --point POINT --subject SUBJECT --from FILE|-` SHALL write a pending request to `.automa/decisions/<subject>-<point>.yaml`, with a numeric suffix for repeats. The request SHALL contain `version: 1`, an `id`, the point, a title, a question, at least two options each with an effect, evidence, risks, a recommendation naming a listed option with its reason, the bound subject, and who requested it and when, with timestamps as strings.
+
+#### Scenario: A valid request is written [DESQ-001]
+Test-type: Integration
+- **WHEN** an agent supplies a complete request body for a defined point and subject
+- **THEN** the command writes one YAML file in `.automa/decisions/` with the request fields, the baseline commit and a digest per bound path, and no `answer`
+- **AND** `--json` reports the new request's id and path
+
+#### Scenario: A repeated request gets a new file [DESQ-002]
+Test-type: Integration
+- **WHEN** a request for the same subject and point already exists
+- **THEN** the new request is written with a numeric suffix one above the highest existing one and the existing file is unchanged
+
+#### Scenario: An invalid request is refused [DESQ-003]
+Test-type: Unit
+Test-type: Integration
+- **WHEN** the body names an undefined point, lacks a required field, has fewer than two options, recommends an option that is not listed, contains an unknown field, contains more than one YAML document, or still holds a template placeholder
+- **THEN** the command writes nothing and names the problem in plain language
+
 ### Requirement: Define the proposal approval point
 
 The engine SHALL define the decision point `approve-proposal`. Its default subject SHALL bind the change's `proposal.md`, `decision.md` or `design.md` when present, every Markdown file under `specs/`, and `tasks.md` with task checkbox marks normalized. In `decision.md`, the `status:` line of the leading frontmatter SHALL be normalized, because it repeats the answer. The decision queue itself SHALL NOT block implementation; `trace record` refuses to record its start without a valid approval.
@@ -47,7 +68,7 @@ Test-type: Integration
 - **AND** a file under `specs/` that is not Markdown, such as `.DS_Store`, changes nothing
 
 ### Requirement: Let an accepted result cover its plan approval
-An `approve-proposal` decision SHALL be reported as `answered`, not `stale`, when a decision for the same change at `accept-change` is answered `accept`, its request is unchanged, and the change is no longer in the active folder `openspec/changes/<name>/`.
+An `approve-proposal` decision SHALL be reported as `answered`, not `stale`, when a decision for the same change at `accept-change` is answered `accept`, its request is unchanged and was written after the plan approval's request, and the change is no longer active, that is, `openspec/changes/<name>/proposal.md` does not exist.
 
 #### Scenario: The approved plan changed before acceptance [DESQ-023]
 Test-type: Integration
@@ -57,7 +78,7 @@ Test-type: Integration
 #### Scenario: An active change is not covered [DESQ-031]
 Test-type: Integration
 - **WHEN** a change's result was accepted, and its plan is then edited before the archive, or a new change with the same name gets its plan approved and then edited
-- **THEN** list and show report the latest plan approval as `stale`
+- **THEN** list and show report the latest plan approval as `stale`, also when that new change is archived without an accepted result of its own
 
 ### Requirement: Check plan approval before implementation
 The apply instruction of Delivery and Combined SHALL tell the agent to run `automa decision list --json` before implementing and, unless the change's latest `approve-proposal` decision has the state `answered` and the option `approve`, to ask for approval with the existing steps and stop.
