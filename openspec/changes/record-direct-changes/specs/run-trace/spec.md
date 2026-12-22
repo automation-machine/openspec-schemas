@@ -100,6 +100,7 @@ Test-type: Integration
 Test-type: Integration
 - **WHEN** the record of a request is written later, once with only the request committed in between, and once after the change was edited and committed
 - **THEN** the first record notes the commit that the request names, and the second is refused with nothing written
+- **AND** when the judge has already accepted and the archive changed the content, the refusal says that the acceptance is not affected
 
 ### Requirement: Keep one record format
 A record SHALL have the fields `version`, `run`, `route`, `step`, `observed`, `at`, `by` and `prev`, and a direct record also `why`, after `step`. `observed` SHALL have `head`, `base`, `paths` and `from`; for a tracked change also `change` (`state`, `path`, `schema`, `tracksTasks`, `docsRoot`), `tasks` (`done`, `open`) and `decisions` (`plan`, `acceptance`); and for a late direct record also `late`. Digests SHALL be written as `sha256:` and 64 hexadecimal digits.

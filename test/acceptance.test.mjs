@@ -652,6 +652,14 @@ test('a record written after the content changed is refused [TRACE-027] [Test-ty
   assert.equal(fs.existsSync(path.join(w.root, '.automa/trace')), false);
 });
 
+test('a record written after the archive is refused without asking the judge again [TRACE-027] [Test-type: Integration] [Case: after-archive] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  accepted(w); fs.rmSync(path.join(w.root, '.automa/trace'), {recursive: true}); archive(w);
+  const {stderr} = recordLater(w, {expected: 2});
+  assert.match(stderr, /acceptance itself is not affected/); assert.doesNotMatch(stderr, /request acceptance again/);
+  assert.equal(check(w).result, 'pass');
+});
+
 test('another step still lists a local file [TRACE-025] [Test-type: Integration] [Case: other-step] [Coverage: negative]', t => {
   const w = workspace(t);
   w.write('notes/contract.txt', 'local\n');
@@ -736,13 +744,13 @@ test('a request for a change with a reserved name says how it can be recorded [A
   const w = workspace(t);
   w.commit('work', {'openspec/changes/direct-fix/proposal.md': '# Proposal\n'});
   const out = w.run(['decision', 'request', '--point', 'accept-change', '--subject', 'direct-fix', '--from', 'request.yaml']).stdout;
-  assert.match(out, /reserved[\s\S]*Withdraw the request, rename the change direct-fix, commit, and request acceptance again/);
+  assert.match(out, /reserved[\s\S]*Withdraw the request, rename the change direct-fix, commit, and ask for plan approval and acceptance again/);
 });
 
 test('the guidance tells agents to commit the record and lets the trace change [ACPT-032] [Test-type: Unit] [Case: guidance] [Coverage: positive]', () => {
   const page = readPage('schemas/base/instructions/acceptance.md');
   assert.match(page, /commit the decision file and the record in \.automa\/trace\//);
-  assert.match(page, /only the change's own files may change[^.]*the trace/);
+  assert.match(page, /Until the judge answers, commit only decision files and the trace\. After accept, OpenSpec's archive/);
 });
 
 test('a request whose record cannot be written stays, and says so [ACPT-031] [Test-type: Integration] [Case: shallow] [Coverage: negative]', t => {

@@ -237,7 +237,7 @@ automa trace direct --why "Fix a typo in the price label"
 automa trace direct --why "Fix the rounding" --commit 4f2a91c
 ```
 
-These commands write the trace: a record of what the repository showed at each step of a change. `decision request --point accept-change` writes a record too. No workflow runs the other commands yet, and nothing reads the records yet. The lifecycle actions that run `trace record` at OpenSpec's hooks, the guidance that tells agents to run `trace direct`, and `automa flow check`, which reads the records, are planned. Until then you can run the commands by hand to see what they write.
+These commands write the trace, a log in `.automa/trace/`. For each step of a change it notes which files differ and what the judge has answered. Each entry in the log is called a record. `decision request --point accept-change` writes a record too. Automa does not tell your AI agent to run the other commands yet, and nothing reads the records yet. The lifecycle actions that run `trace record` at OpenSpec's hooks, the guidance that tells agents to run `trace direct`, and `automa flow check`, which reads the records, are planned. Until then you can run the commands by hand to see what they write.
 
 `trace baseline` writes the current commit's hash to `.automa/trace/baseline`. Work before that commit needs no record. Run it once, when a project starts using the trace. Running it again moves the baseline to the current commit and says so.
 
@@ -253,11 +253,11 @@ A record holds:
 
 Commit the files in `.automa/trace/` with your work. You can commit records after acceptance is requested or given: `decision answer` and `decision check` ignore changes to the trace, which is the `.jsonl` files and the file `baseline` directly in that folder. Any other file you put there counts as part of what was accepted.
 
-A change cannot be named `direct-...`, `waiver-...` or `revert-...`, because those names are kept for other kinds of records. `trace record` refuses them.
+Do not give a change a name that starts with `direct-`, `waiver-` or `revert-`, because those names are used for other kinds of records. `trace record` refuses such a change. `decision request --point accept-change` still writes the request, but cannot record it, and tells you to rename the change.
 
-`trace direct` records a small change that has no OpenSpec change, such as a typo or a one-line fix. Make the change, run the command, and commit the file it names together with the change. The record holds your reason (`--why`) and the same list of files and hashes as above, and it gets a file of its own, `.automa/trace/direct-<time>-<digest>.jsonl`. The list covers everything that differs from the commit where your branch left the integration branch, so it includes commits you have not pushed.
+`trace direct` records a small change that has no OpenSpec change, such as a typo or a one-line fix. Make the change, run the command, and commit the file it names together with the change. The record holds your reason (`--why`) and the same list of files and hashes as above, and it gets a file of its own, `.automa/trace/direct-<time>-<digest>.jsonl`. The list covers everything that differs from the commit where your branch left the integration branch, that is, all commits on your branch, pushed or not, and your uncommitted files. To record one commit alone, use `--commit`.
 
-If you have already committed the change, name the commit with `--commit REV`. The record then holds what that commit changed compared with the commit before it (for a merge, its first parent), and leaves out anything you have not committed. In a shallow clone that does not have the commit before it, fetch the full history first.
+If you have already committed the small change, name the commit with `--commit REV`. The record then holds what that commit changed compared with the commit before it (for a merge, its first parent), and leaves out anything you have not committed. In a shallow clone that does not have the commit before it, fetch the full history first.
 
 `trace record --step change.apply.before` refuses when the change's schema has tasks and its plan is not approved. It prints a line that starts with `REFUSED`, writes nothing and exits with code 3. Ask for plan approval and record the step again after `approve`. A Discovery change has no tasks and is not refused.
 

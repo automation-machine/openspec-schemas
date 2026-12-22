@@ -85,6 +85,10 @@ A reviewer in a clean context read everything after commit `8f4e56f` and found n
 
 The test that records six times at once failed now and then on Windows. It had two causes. The lock file can be refused for a moment while another process removes it, which was corrected first. Git can also refuse a write when two processes write the same object, and the command let Git write the objects of its snapshot into the repository. They now go to a temporary folder, so recording does not touch the repository's objects.
 
+## The review of the texts and the last code
+
+An Automa maintainer read "update CI and agents together" as the version of the AI agent, where the version of Automa was meant. All new texts and messages were rewritten, and a reviewer in a clean context read them as a developer who does not know the project. It found eleven sentences to correct, among them one in the installed guidance that could be read as permission to archive before the judge answers. It also reviewed the two corrections made after the second pull request review: the snapshot held in every case, and a late record after the archive is no longer answered with the advice to ask the judge again.
+
 ## What is not shown
 
 The block in `AGENTS.md` is written by the fixture. Automa installs it in the next change, which also tries whole tracked changes with agents.

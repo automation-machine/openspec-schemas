@@ -279,13 +279,16 @@ function requestedCandidate(root: string, change: string, head: string): string 
   let subject: {candidate?: unknown; tree?: unknown} | undefined;
   try { subject = (parse(request ?? '') as {subject?: typeof subject} | null)?.subject; } catch { /* noted as without a request */ }
   if (typeof subject?.tree !== 'string' || typeof subject.candidate !== 'string') return head;
+  // After acceptance the archive changes the content, which `decision check`
+  // allows, so the judge must not be asked again for the sake of a record.
+  if (treeDigest(root, head) !== subject.tree && latestAnswer(root, change, 'accept-change') === 'accept') throw Error(`The content changed after the judge accepted ${change}, so the acceptance request can no longer be recorded from the current commit. Nothing was recorded. The acceptance itself is not affected: automa decision check tells whether it still holds.`);
   if (treeDigest(root, head) !== subject.tree) throw Error(`The current commit is not what the judge was asked about: the content changed after the latest acceptance request for ${change}. Nothing was recorded. Withdraw that request if it is unanswered, and request acceptance again; that also writes the record.`);
   return subject.candidate;
 }
 
 export function recordStep(root: string, change: string, step: string, by?: string): RecordResult {
   if (!steps.includes(step) || change === 'archive') throw Error(usage);
-  if (reservedRun(change)) throw Error(`The name ${change} is reserved: run files that start with direct-, waiver- or revert- are not the runs of a tracked change. Give the change another name. Nothing was recorded.`);
+  if (reservedRun(change)) throw Error(`The name ${change} is reserved: run files that start with direct-, waiver- or revert- are not the runs of a tracked change. Nothing was recorded. Rename the change, and ask for plan approval and acceptance under the new name.`);
   root = topOf(root);
   const observed = observe(root, change, step);
   const state = observed.change as ChangeState, decisions = observed.decisions as {plan: string | null; acceptance: string | null};
@@ -316,7 +319,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
 // the record cannot be written: the judge may already have seen it.
 export function recordRequest(root: string, change: string): {recorded: boolean; path?: string; message: string} {
   // The name must change, and with it the candidate, so this request cannot be used.
-  if (reservedRun(change)) return {recorded: false, message: `The request is written, but it cannot be recorded in the trace: names that start with direct-, waiver- or revert- are reserved for other kinds of runs. Withdraw the request, rename the change ${change}, commit, and request acceptance again.`};
+  if (reservedRun(change)) return {recorded: false, message: `The request is written, but it cannot be recorded in the trace: names that start with direct-, waiver- or revert- are reserved for other kinds of runs. Withdraw the request, rename the change ${change}, commit, and ask for plan approval and acceptance again under the new name.`};
   try {
     const result = recordStep(root, change, acceptanceRequested);
     return result.recorded ? {recorded: true, path: result.path, message: `Recorded the request in ${result.path}. Commit that file together with the request.${ignoredNote(root, result.path)}`} : result;

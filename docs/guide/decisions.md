@@ -108,11 +108,11 @@ The command refuses to write the request when:
 - the integration branch has commits that your branch does not have. Merge it into your branch and ask again;
 - the current commit is the tip of the integration branch, as it is when you work directly on `main`. Commit the change on a branch and ask there.
 
- `decision answer` refuses the answer when anything other than decision files and the trace was committed after the request, because the judge would be accepting something other than what was asked about.
+`decision answer` refuses the answer when anything other than decision files and the trace was committed after the request, because the judge would be accepting something other than what was asked about.
 
 After writing the request, the command adds a record of it to `.automa/trace/<change>.jsonl`. Commit that file with the request. If the record cannot be written, for example in a shallow clone, the request is still valid. The output says why, and what to do about it.
 
-After the request, change only the change's own files until it is integrated: the archive, the synced specs and the trace. Make other edits, such as a plan entry, before the request or as direct work after integration.
+Until the judge answers, commit only decision files and the trace. After `accept`, you can also commit the archive, the synced specs and test review records. Make other edits, such as a plan entry, before the request or as direct work after integration.
 
 Later commits do not make an `accept-change` answer stale; `decision check` compares them with the accepted content instead. Editing the request after the answer does. [Check an integration](cli.md#decision-check)
 
