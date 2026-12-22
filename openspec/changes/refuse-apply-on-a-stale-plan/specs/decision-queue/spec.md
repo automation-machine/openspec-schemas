@@ -72,7 +72,7 @@ An `approve-proposal` decision SHALL be reported as `answered`, not `stale`, whe
 
 #### Scenario: The approved plan changed before acceptance [DESQ-023]
 Test-type: Integration
-- **WHEN** a change's approved files changed during implementation its result was accepted, and the change is archived
+- **WHEN** a change's approved files changed during implementation, its result was accepted, and the change is archived
 - **THEN** list and show report the approval as `answered`, while an approval without such an acceptance is still `stale`
 
 #### Scenario: An active change is not covered [DESQ-031]
