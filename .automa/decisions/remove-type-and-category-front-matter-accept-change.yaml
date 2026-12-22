@@ -1,0 +1,34 @@
+version: 1
+id: remove-type-and-category-front-matter-accept-change
+point: accept-change
+title: Accept the result of remove-type-and-category-front-matter
+question: Accept the removal of the front matter fields type and category from Automa's templates, checks, exports and current documents?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main, pushes, and removes the branch and its worktree.
+  - id: request-changes
+    effect: The agent changes the result as you direct and asks again.
+  - id: reject
+    effect: Nothing is integrated; the agent asks how to close the change.
+evidence:
+  - New decision records have only status, and learning notes only the fields used to choose and check them. Automa check, specs export and init no longer require or write type (DCAP-005, DCAP-006, LEARN-006, INST-010, SPEX-001).
+  - Existing files that have type still work, and init and update leave them as written.
+  - All 487 tests passed before the last review fixes. Sixteen failed in the first run, which was started without npm's path; their files passed with it set. After the fixes, which change only documents, the six related test files and the 44 tests with evidence for this change passed. Docs build passes, and docs check reports no broken links.
+  - The front matter cleanup is a commit of its own. A script confirmed that its 113 files lost only lines in leading front matter blocks.
+  - The pr-review pipeline found three optional nits in the result, all fixed. One removes type from six trial guides that design.md does not list; the approved plan was not edited for it.
+risks:
+  - A project whose metadataRules require type or category gets findings on new records and exported copies until it changes the rule. The changelog says so.
+  - No agent run was made, because agents only fill in fewer fields. The advisory test review record was not written.
+  - The fixes after the final review were not reviewed again.
+  - Two guide examples keep type until the next release, because 0.9.0 requires it. Item 6 of milestone 6.4 in docs/plans/change-engine.md, This repository adopts the trace, names their removal.
+recommendation:
+  option: accept
+  reason: Authors stop maintaining fields that repeat the folder and the index, and existing projects keep working.
+subject:
+  change: remove-type-and-category-front-matter
+  base: 8a9d448de9a64b48cc5a10ca44320844415a0de9
+  candidate: 71d4863dab5a4a04f6d9357f40b18283cafca611
+  tree: 3c3af5bf703ab34f8a59ad2e6078b4709d3daae2fd2a9c9b25be72563f91f5a5
+requested:
+  by: claude-code
+  at: "2026-12-22T18:34:12.094Z"
