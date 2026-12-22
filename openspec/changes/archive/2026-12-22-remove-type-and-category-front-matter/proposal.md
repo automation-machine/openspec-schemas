@@ -4,7 +4,7 @@
 
 Automa asks authors to fill in front matter that nobody uses. Its decision template has `type: decision` and `category: architecture`, and its learning template has `type: learning`. The folder already shows the type, the index of decision records groups them by subject, and the CLI never reads `category`. It reads `type` only to refuse a Combined change whose `decision.md` lacks `type: decision`.
 
-An Automa maintainer benchmarked front matter, concluded that it is generally not worth its cost, and accepted [Decision 072: Use front matter only for facts that a reader or tool uses](../../../docs/decisions/072-front-matter-only-for-facts-that-are-used.md). This change implements it.
+An Automa maintainer benchmarked front matter, concluded that it is generally not worth its cost, and accepted [Decision 072: Use front matter only for facts that a reader or tool uses](../../../../docs/decisions/072-front-matter-only-for-facts-that-are-used.md). This change implements it.
 
 ## What Changes
 

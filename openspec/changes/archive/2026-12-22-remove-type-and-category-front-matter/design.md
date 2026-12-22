@@ -10,7 +10,7 @@ Remove the condition on `type` instead of making it optional with a check of its
 
 In this repository, delete only the lines `type:` and `category:` from the leading front matter, and delete the block when nothing remains. Also remove `status: active` from `docs/plans/change-engine.md`, because no reader or tool uses the status of a plan. In `docs/testing/`, clean only the documents still in use: `evidence.md`, `agent-evaluation.md`, `cli-evaluation.md`, `test-quality.md`, `pilot-prompt.md` and `release-variants/README.md`. The trial prompts under `release-variants/` stay as written, because an agent may still write `type`. Do this in a commit of its own, so the diff can be checked mechanically: no line outside a leading front matter block may change.
 
-The guide is published from `main` between releases, and 0.9.0 rejects a Combined decision without `type`. So the examples in `docs/guide/all.md` and `docs/guide/leaving-openspec.md` keep `type` until the next release, which [the change engine plan](../../../docs/plans/change-engine.md) records in milestone 6.4. A decision copied from the example passes in both versions.
+The guide is published from `main` between releases, and 0.9.0 rejects a Combined decision without `type`. So the examples in `docs/guide/all.md` and `docs/guide/leaving-openspec.md` keep `type` until the next release, which [the change engine plan](../../../../docs/plans/change-engine.md) records in milestone 6.4. A decision copied from the example passes in both versions.
 
 Alternatives:
 
@@ -23,7 +23,7 @@ The installed copies in `.automa/templates/` and `openspec/schemas/` come from t
 
 ## Durable Decisions
 
-[Decision 072: Use front matter only for facts that a reader or tool uses](../../../docs/decisions/072-front-matter-only-for-facts-that-are-used.md), accepted December 22, 2026. It amends Decisions 015 and 066.
+[Decision 072: Use front matter only for facts that a reader or tool uses](../../../../docs/decisions/072-front-matter-only-for-facts-that-are-used.md), accepted December 22, 2026. It amends Decisions 015 and 066.
 
 ## Risks and Verification
 
