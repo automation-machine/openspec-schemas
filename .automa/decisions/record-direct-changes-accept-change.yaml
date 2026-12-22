@@ -1,0 +1,31 @@
+version: 1
+id: record-direct-changes-accept-change
+point: accept-change
+title: Accept record-direct-changes
+question: Accept the commands that record direct changes and acceptance requests, and that let the trace change after acceptance, as the third change of milestone 6.4?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main, pushes, removes the branch, and plans the change that refuses apply on a stale plan.
+  - id: request-changes
+    effect: The agent changes the result as you direct and asks again.
+  - id: reject
+    effect: The change stops; the agent asks how to close it.
+evidence:
+  - The whole suite passes on the final code merged with main, 546 of 546.
+  - All 56 scripted cases gave the prototype's answer with the product writing every record; after that run only texts, messages and the refusal of a late record changed.
+  - Claude Code, Codex CLI and OpenCode each recorded a small fix with automa trace direct; the prompt did not mention records.
+  - The second pull request review found only four optional points. A clean-context reviewer then read the later code and all new texts, and its findings are corrected.
+risks:
+  - If CI still runs Automa 0.9.0 when a newer version requests acceptance, decision check in CI fails for an accepted change. The changelog and the guide say to update Automa in CI first or in the same commit.
+  - "Planned: refusing apply on a stale plan is the next change; a project in a subfolder and guidance that names the project's own Automa belong to change 4; the file mode in the tree digest belongs to change 5."
+recommendation:
+  option: accept
+  reason: The record side is complete as commands, and every known finding is corrected or has a place in the plan.
+subject:
+  change: record-direct-changes
+  base: a441d6579e1062a339b7717ef73831b020d6a20c
+  candidate: 983cbe43479cf3e065338af76a53c6cde288360c
+  tree: 731d72aa911b5ea89036b8ca31e82acbd8b6e8cbab6aff8e1641c62be3e964f1
+requested:
+  by: claude-code
+  at: "2026-12-22T19:33:00.058Z"
