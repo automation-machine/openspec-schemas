@@ -1,0 +1,34 @@
+version: 1
+id: record-direct-changes-approve-proposal-2
+point: approve-proposal
+title: Approve the amended plan for record-direct-changes
+question: Approve the plan as it reads after the reviews and after the known risks were addressed?
+options:
+  - id: approve
+    effect: The amended proposal, design and specs are the plan that the result is accepted against.
+  - id: request-changes
+    effect: The agent changes the plan as you direct and asks again.
+  - id: reject
+    effect: The change stops; the agent asks how to close it.
+evidence:
+  - The specs now state behavior that the reviews found missing, such as that a trace file committed after the request does not block the answer (ACPT-003), and that the record of a request leaves out local files (TRACE-025).
+  - "New behavior that answers the known risks and findings: a check names an older version (ACPT-033), a file name with a line break is unambiguous in the digest (ACPT-034), an ignored run file is named (TRACE-026), and a mistyped change name is refused (ACPT-002)."
+  - The guidance tells agents to commit the record (ACPT-032), which the first plan left to the next change.
+  - A small trial with three agent hosts replaces the statement that no agent run is made.
+risks:
+  - The change is larger than the plan approved on December 22, 2026; each addition answers a finding.
+recommendation:
+  option: approve
+  reason: Every addition is tested and answers a finding or a risk the maintainer asked to have addressed.
+subject:
+  name: record-direct-changes
+  baseline: ee9562e7f6987068fb0562b889500d5e15278536
+  paths:
+    openspec/changes/record-direct-changes/design.md: sha256:7bd28f8d81ec83bf4a238e1acf3098618b0066f974e0f8aaef08cfcb7dba1b3c
+    openspec/changes/record-direct-changes/proposal.md: sha256:9864aecd5f36f372f3c91b6151adc418a6170a4a021303221e5360391c9e5df9
+    openspec/changes/record-direct-changes/specs/change-acceptance/spec.md: sha256:42a9dda634755a092914b3ac0c2ae2cce69669d8fd9df83d38dc513e11223886
+    openspec/changes/record-direct-changes/specs/run-trace/spec.md: sha256:70448f7f16dc651a50b3d618408b0ecc32366f130bbd9aa2b0de7c3d1f1493bb
+    openspec/changes/record-direct-changes/tasks.md: sha256:b525b737de8fc51cf8431e357cc68aae921a160e885d3e872d856e8bd6310b0a
+requested:
+  by: claude-code
+  at: "2026-12-22T18:33:50.424Z"
