@@ -642,7 +642,7 @@ test('a summary joins no sentences and adds no "because" [DESQ-024] [Test-type: 
   assert.doesNotMatch(summary, /\.; /);
 });
 
-const applyCheck = /decision list --json[\s\S]*approve-proposal decision[\s\S]*do not implement[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
+const applyCheck = /decision list --json[\s\S]*latest approve-proposal decision[\s\S]*state answered and the option approve[\s\S]*do not implement[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
 const timing = /Plan approval is asked once, after tasks\.md/;
 
 test('the apply instruction checks plan approval before implementation [DESQ-025] [Test-type: Unit] [Case: apply-check] [Coverage: positive]', async () => {
@@ -656,6 +656,26 @@ test('the check sits only in the apply instruction and holds no request steps [D
     for (const artifact of schema.artifacts) assert.doesNotMatch(artifact.instruction, applyCheck, `${name} ${artifact.id}`);
     assert.doesNotMatch(schema.apply.instruction, requestGuidance, name);
   }
+});
+
+// Texts that would have an agent write in a file the approval binds.
+const notesInPlan = /task notes?\b|result notes|record execution outcomes|existing change artifact|approval source|record actual human agreement/i;
+const guidanceTexts = () => ['base', 'delivery', 'all'].flatMap(folder => fs.readdirSync(`schemas/${folder}`, {recursive: true}).filter(name => name.endsWith('.md')).map(name => `schemas/${folder}/${name.replaceAll('\\', '/')}`));
+
+test('the apply guidance names a file for notes and when to ask again [DESQ-032] [Test-type: Unit] [Case: place-for-notes] [Coverage: positive]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    assert.match(schema.apply.instruction, /only tick tasks[\s\S]*verification\.md in the change's folder[\s\S]*ask for approval of the plan again/, name);
+  }
+  assert.match(delivery.artifacts.find(artifact => artifact.id === 'tasks').instruction, /verification\.md/);
+  assert.match(fs.readFileSync('schemas/base/instructions/planning.md', 'utf8'), /Record the disposition once in verification\.md/);
+  assert.match(fs.readFileSync('schemas/delivery/templates/tasks.md', 'utf8'), /results in verification\.md/);
+});
+
+test('no guidance asks for notes, results or the approval in a planning file [DESQ-032] [Test-type: Unit] [Case: no-notes-in-plan] [Coverage: negative]', () => {
+  const texts = guidanceTexts();
+  assert.ok(texts.length > 30);
+  for (const file of texts) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), notesInPlan, file);
 });
 
 test('the proposal step says approval comes after tasks [DESQ-026] [Test-type: Unit] [Case: proposal-timing] [Coverage: positive]', async () => {

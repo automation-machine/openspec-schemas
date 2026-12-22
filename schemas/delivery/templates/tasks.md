@@ -9,7 +9,7 @@
 
 ## 2. Final verification
 
-- [ ] 2.1 Finish documentation and result notes, run the final regression command, and review assertion quality. This supplements each task's tests.
+- [ ] 2.1 Finish documentation, write results in verification.md, run the final regression command, and review assertion quality. This supplements each task's tests.
 
 ## Workflow follow-up
 

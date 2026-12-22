@@ -76,11 +76,11 @@ The answer goes into the same file, together with a digest of the request it ans
 | State | Meaning |
 |---|---|
 | `pending` | No answer yet. |
-| `outdated` | No answer yet, but a bound file changed after the request. `answer` refuses it; withdraw it and write a new request. |
-| `answered` | The answer matches the request and every bound file is unchanged. A plan approval also stays `answered` when its change's result was accepted, because acceptance covers the final content. |
-| `stale` | A bound file changed after the answer, or the request was edited after it was answered. `decision show` names the changed files. |
+| `outdated` | No answer yet, but a bound file changed after the request, or a file was added to the plan. `answer` refuses it; withdraw it and write a new request. |
+| `answered` | The answer matches the request and every bound file is unchanged. When a change's result was accepted and the change is archived, its plan approval stays `answered`, because acceptance covers the final content. |
+| `stale` | A bound file changed after the answer, a file was added to the plan, or the request was edited after it was answered. `decision show` names the changed files. |
 
-Automa computes the state each time it reads a request and never stores it. Ticking off a task in `tasks.md` does not make an approval stale, because checkbox marks are ignored. Setting `status:` in the frontmatter of `decision.md` is ignored too, because it only repeats the recorded answer. Line endings are ignored too, so a Windows checkout with `core.autocrlf` matches an LF checkout. Committing the answer or rebasing a branch without changing the bound files keeps the answer valid. To decide again after a change, write a new request.
+Automa computes the state each time it reads a request and never stores it. Ticking off a task in `tasks.md` does not make an approval stale, because checkbox marks are ignored. The plan is `proposal.md`, `design.md` or `decision.md`, `tasks.md` and the Markdown files under `specs/`. Other files in the change's folder can change freely, such as `verification.md`, where agents write notes and results. Setting `status:` in the frontmatter of `decision.md` is ignored too, because it only repeats the recorded answer. Line endings are ignored too, so a Windows checkout with `core.autocrlf` matches an LF checkout. Committing the answer or rebasing a branch without changing the bound files keeps the answer valid. To decide again after a change, write a new request. It gets the next number, so the request with the highest number is always the latest.
 
 To remove a request that no longer applies, withdraw it with a reason:
 

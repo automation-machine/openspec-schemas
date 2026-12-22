@@ -14,7 +14,7 @@ Two rules hold here and are not drawn: [asking again](README.md#asking-again) an
 
 The actor creates the change with OpenSpec, which is also where its schema is chosen: the default from `openspec/config.yaml`, or one the user names. Automa's guidance first reaches the actor here, through the instruction for the proposal: reading the vision, the goals and relevant learnings, and judging whether the work needs a change at all. The plan is approved once every planning artifact of the schema exists. All three schemas then go through OpenSpec's apply: a change with tasks is implemented and verified there, and a Discovery change is reviewed and closed there. Acceptance is requested from apply, and the result is accepted before archive.
 
-A plan approval request offers exactly `approve`, `request-changes` and `reject`, and `approve` is the only answer the guidance counts as approval to start apply.
+A plan approval request offers exactly `approve`, `request-changes` and `reject`, and `approve` is the only answer the guidance counts as approval to start apply. The approval covers the plan as it was: when a planning file is edited or added afterwards, the judge is [asked again](README.md#asking-again) before apply starts or resumes. Ticking tasks does not count, and notes and results go in `verification.md`, outside the plan.
 
 Three things in today's product do not fit the drawing, and each is listed for correction:
 
@@ -231,7 +231,7 @@ Blue steps are OpenSpec's, green steps are Automa's, yellow steps are a judge's 
 
 ### Apply in the target
 
-OpenSpec's apply, with a record at each of its two hooks. At the first hook the record command checks that the plan is approved: if it is not, it refuses, the actor asks for approval and stops, and no record is written. The first record therefore notes an approved plan; the second notes the paths that apply changed. Lessons and plan updates are written here, before acceptance is requested, because they are work and the judge accepts them with the rest. Evidence is collected after the second record, because it is bound to the commit the judge accepts; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
+OpenSpec's apply, with a record at each of its two hooks. At the first hook the record command checks that the plan is approved and unchanged since: if it is not, it refuses, the actor asks for approval and stops, and no record is written. The first record therefore notes an approved plan; the second notes the paths that apply changed. Lessons and plan updates are written here, before acceptance is requested, because they are work and the judge accepts them with the rest. Evidence is collected after the second record, because it is bound to the commit the judge accepts; the review records it writes are [bookkeeping, not work](README.md#work-and-bookkeeping).
 
 OpenSpec may hand out either hook again, for example when a paused apply is resumed, and then its record is written again. When a judge asks for changes and every task is already done, OpenSpec hands out only the second hook. Either way the records of the archive note every path that changed, so no work goes unexplained.
 

@@ -14,6 +14,6 @@ outcome: further-investigation
 
 ## Approval and remaining uncertainty
 
-<!-- Record actual human agreement and its scope before accepted status. Implementation approval does not authorize archive, push, or a pull request; the judge's acceptance of the result does. -->
+<!-- Write what remains uncertain. The answer to the approval request is recorded in .automa/decisions/, not here; after approval, change only status above. Implementation approval does not authorize archive, push, or a pull request; the judge's acceptance of the result does. -->
 
 ## Durable record and follow-up
