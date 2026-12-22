@@ -5,7 +5,7 @@ End-of-change defers the automated suite to final verification; still perform a 
 Final regression and revision-bound evidence collection still follow implementation in either mode.
 With evidence enabled, run project tests and automa check --change <name> before archive.
 With the Node reference adapter, collect using node node_modules/@automation-machine/automa/adapters/node-test.mjs --change <name> <test files> to scope results while preserving the full runner exit code. Pass the same change to check. After archive, commit and recollect without the adapter's --change before checking permanent specs.
-With evidence enabled, finish documentation, task notes, results, and any PR draft before the final commit, then collect and check on that clean HEAD. Keep collection logs outside tracked/untracked project inputs, for example in a project-local ignored directory.
+With evidence enabled, finish documentation, verification.md, and any PR draft before the final commit, then collect and check on that clean HEAD. Keep collection logs outside tracked/untracked project inputs, for example in a project-local ignored directory.
 After collection, any later commit, including documentation-only or metadata changes, makes earlier evidence stale. Recollect and rerun check after the last commit; report the tested revision and actual final check result in the handoff.
 Archive only after the judge accepts the result; implementation approval and a passing check do not authorize it.
 A successful traceability check does not establish assertion quality.

@@ -37,19 +37,19 @@ outcome: delivery
 ---
 ```
 
-`outcome` is `delivery`, `no-change`, or `further-investigation`. `status` is `proposed` until human agreement, then `accepted`. The agent records the real approval source. File completion or an agent-written `accepted` value cannot prove that agreement occurred.
+`outcome` is `delivery`, `no-change`, or `further-investigation`. `status` is `proposed` until human agreement, then `accepted`. Who approved, and why, is in the recorded answer in `.automa/decisions/`. File completion or an agent-written `accepted` value cannot prove that agreement occurred.
 
 ## Continue with delivery
 
 For `outcome: delivery`, keep native `skip_specs` absent or false in the change's `.openspec.yaml`. Write the behavior deltas using the decision's chosen approach. Then write small implementation tasks with their concrete tests, types, boundaries, and configured testing order. Use [evidence-first verification](../configuration.md#evidence-first-verification), with per-task placement by default.
 
-The agent writes the specs, with acceptance IDs allocated through the CLI as in Delivery, and the tasks while the decision is still `proposed`. Product code and tests stay untouched. When the tasks exist, the agent asks you to approve the whole plan once, as an `approve-proposal` request (see [Decision requests](decisions.md)). After your approval it sets `status: accepted` with its source; that edit does not invalidate the recorded approval. Request apply instructions:
+The agent writes the specs, with acceptance IDs allocated through the CLI as in Delivery, and the tasks while the decision is still `proposed`. Product code and tests stay untouched. When the tasks exist, the agent asks you to approve the whole plan once, as an `approve-proposal` request (see [Decision requests](decisions.md)). After your approval it sets `status: accepted` and changes nothing else in the plan, so the recorded approval stays valid. Notes and results go in `verification.md` in the change's folder. Request apply instructions:
 
 ```sh
 npx --no-install openspec instructions apply --change improve-export --json
 ```
 
-Finish implementation, documentation, task notes, and any PR draft, then commit the inputs and collect evidence for the same change:
+Finish implementation, documentation, `verification.md`, and any PR draft, then commit the inputs and collect evidence for the same change:
 
 ```sh
 node node_modules/@automation-machine/automa/adapters/node-test.mjs --change improve-export test/export.test.mjs

@@ -89,7 +89,7 @@ A waiver or a revert counts only while the judge's decision is in the same commi
 
 ## Things the commands do themselves
 
-- **The record command refuses to record the start of apply on a plan that is not approved,** says so, and writes nothing. OpenSpec hands out that hook before the schema's own approval check, and asking the actor to check first was not reliable.
+- **The record command refuses to record the start of apply on a plan that is not approved, or that changed after its approval,** says so, and writes nothing. `decision show` and the command use the same rule for what a changed plan is. OpenSpec hands out that hook before the schema's own approval check, and asking the actor to check first was not reliable.
 - **The acceptance request writes its own record,** after the request, so the actor has no step to remember. When the record cannot be written, the request stays and the output says how to write the record.
 - **Acceptance ignores the trace.** The last records of a change are written after the judge accepted it. Trace files are therefore left out of the digest that the acceptance is bound to, and they may change afterwards.
 - **A block that Automa manages in the project's agent file,** `AGENTS.md`, tells the actor to record a direct change. OpenSpec has no hook before a change exists, so nothing else reaches the actor there.

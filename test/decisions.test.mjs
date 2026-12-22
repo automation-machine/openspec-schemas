@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parse, stringify} from 'yaml';
 import {validateBody, parseOneDocument, decideAutomatically, requestDecision, contentDigest, decisionSummary} from '../dist/decisions.js';
+import {normalizeBookkeeping} from '../dist/openspec-changes.js';
 import {decisionSettings, decisionPoints} from '../dist/decision-settings.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
@@ -519,8 +520,13 @@ function implemented(t, option) {
   return {f, approval};
 }
 
+// Archives the change as OpenSpec does: the folder moves and the active one is gone.
+const archive = (f, date) => { fs.mkdirSync(path.join(f.root, 'openspec/changes/archive'), {recursive: true}); fs.renameSync(path.join(f.root, change), path.join(f.root, `openspec/changes/archive/${date}-demo`)); };
+const stateOf = (f, id) => f.json(['decision', 'show', id]).decision.state;
+
 test('an accepted result covers its changed plan approval [DESQ-023] [Test-type: Integration] [Case: covered] [Coverage: positive]', t => {
   const {f, approval} = implemented(t, 'accept');
+  archive(f, '2026-12-22');
   const view = f.json(['decision', 'show', approval.id]).decision;
   assert.equal(view.state, 'answered');
   assert.ok(view.changedPaths.length);
@@ -532,6 +538,109 @@ test('a changed approval without an accepted result stays stale [DESQ-023] [Test
     const {f, approval} = implemented(t, option);
     assert.equal(f.json(['decision', 'show', approval.id]).decision.state, 'stale', String(option));
   }
+});
+
+test('an approval of a changed plan is stale until the accepted change is archived [DESQ-031] [Test-type: Integration] [Case: before-archive] [Coverage: negative]', t => {
+  const {f, approval} = implemented(t, 'accept');
+  assert.equal(stateOf(f, approval.id), 'stale');
+  archive(f, '2026-12-22');
+  assert.equal(stateOf(f, approval.id), 'answered');
+  // An ignored file can keep the change's old folder in place.
+  f.write(`${change}/specs/.DS_Store`, 'x');
+  assert.equal(stateOf(f, approval.id), 'answered');
+});
+
+test('the acceptance of an earlier change does not cover a new change with its name [DESQ-031] [Test-type: Integration] [Case: reused-name] [Coverage: negative]', t => {
+  const {f, approval} = implemented(t, 'accept');
+  archive(f, '2026-12-22');
+  f.write(`${change}/proposal.md`, '# Another change\n');
+  const second = f.request();
+  f.answer(second.id);
+  assert.equal(stateOf(f, second.id), 'answered');
+  f.write(`${change}/proposal.md`, '# Another change, edited\n');
+  assert.equal(stateOf(f, second.id), 'stale');
+  archive(f, '2026-12-23');
+  assert.equal(stateOf(f, second.id), 'stale');
+  assert.equal(stateOf(f, approval.id), 'answered');
+});
+
+test('a file added to the plan makes the approval stale and names the file [DESQ-030] [Test-type: Integration] [Case: added-file] [Coverage: positive]', t => {
+  for (const file of [`${change}/specs/tax/spec.md`, `${change}/specs/notes.md`, `${change}/design.md`]) {
+    const f = fixture(t);
+    const approval = f.request();
+    f.answer(approval.id);
+    f.write(file, '# Added\n');
+    const view = f.json(['decision', 'show', approval.id]).decision;
+    assert.equal(view.state, 'stale', file);
+    assert.deepEqual(view.changedPaths, [file]);
+    assert.equal(f.json(['decision', 'list']).decisions[0].state, 'stale', file);
+    fs.rmSync(path.join(f.root, file));
+    assert.equal(stateOf(f, approval.id), 'answered', file);
+  }
+});
+
+test('a file added before the answer makes the request outdated [DESQ-030] [Test-type: Integration] [Case: added-before-answer] [Coverage: negative]', t => {
+  const f = fixture(t);
+  const pending = f.request();
+  f.write(`${change}/design.md`, '# Added\n');
+  const view = f.json(['decision', 'show', pending.id]).decision;
+  assert.equal(view.state, 'outdated');
+  assert.deepEqual(view.changedPaths, [`${change}/design.md`]);
+  assert.match(f.automa(['decision', 'answer', pending.id, '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'r'], {expected: 2}).stderr, /design\.md/);
+});
+
+test('a file that is not part of the plan changes nothing [DESQ-030] [Test-type: Integration] [Case: stray-file] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  f.write(`${change}/specs/.DS_Store`, 'x');
+  const approval = f.request();
+  assert.ok(!Object.keys(approval.subject.paths).some(file => file.endsWith('.DS_Store')));
+  f.answer(approval.id);
+  f.write(`${change}/specs/demo/.spec.md.swp`, 'x'); f.write(`${change}/verification.md`, '# Results\n');
+  assert.equal(stateOf(f, approval.id), 'answered');
+});
+
+test('a link added under specs does not stop decisions from being listed [DESQ-030] [Test-type: Integration] [Case: link] [Coverage: boundary]', t => {
+  const f = fixture(t);
+  const approval = f.request();
+  f.answer(approval.id);
+  const link = name => fs.symlinkSync('nowhere', path.join(f.root, change, 'specs/demo', name));
+  try { link('.lock'); } catch { return t.skip('this machine cannot create symbolic links'); }
+  assert.equal(stateOf(f, approval.id), 'answered');
+  link('other.md');
+  const [view] = f.json(['decision', 'list']).decisions;
+  assert.equal(view.state, 'stale');
+  assert.deepEqual(view.changedPaths, [`${change}/specs/demo/other.md`]);
+  fs.unlinkSync(path.join(f.root, change, 'specs/demo/other.md'));
+  fs.mkdirSync(path.join(f.root, 'elsewhere')); f.write('elsewhere/spec.md', '# Tax\n');
+  fs.symlinkSync(path.join(f.root, 'elsewhere'), path.join(f.root, change, 'specs/tax'), 'dir');
+  assert.deepEqual(f.json(['decision', 'show', approval.id]).decision.changedPaths, [`${change}/specs/tax`]);
+});
+
+test('every form of task can be ticked without making the approval stale [DESQ-008] [Test-type: Integration] [Case: task-forms] [Coverage: positive]', t => {
+  const f = fixture(t);
+  const forms = ['- [ ] a', '* [ ] b', '+ [ ] c', '1. [ ] d', '2) [ ] e', '  - [ ] f', '- [] g', '- [  ] h'];
+  f.write(`${change}/tasks.md`, forms.join('\n') + '\n');
+  const approval = f.request();
+  f.answer(approval.id);
+  for (const mark of ['x', 'X', '~']) {
+    f.write(`${change}/tasks.md`, forms.map(line => line.replace(/\[\s*\]/, `[${mark}]`)).join('\n') + '\n');
+    assert.equal(stateOf(f, approval.id), 'answered', mark);
+  }
+  f.write(`${change}/tasks.md`, forms.join('\n').replace(' d', ' another task') + '\n');
+  assert.equal(stateOf(f, approval.id), 'stale');
+});
+
+test('the digest of ordinary task files is the one earlier versions wrote [DESQ-008] [Test-type: Unit] [Case: same-digest] [Coverage: boundary]', () => {
+  const text = '# Tasks\n\n- [ ] 1.1 A\n- [x] 1.2 B\n  * [X] C\n\nSee [x](y) and [ ].\n';
+  assert.equal(normalizeBookkeeping('tasks.md', text), '# Tasks\n\n- [ ] 1.1 A\n- [ ] 1.2 B\n  * [ ] C\n\nSee [x](y) and [ ].\n');
+});
+
+test('a withdrawn number is not used again [DESQ-033] [Test-type: Integration] [Case: gap] [Coverage: positive]', t => {
+  const f = fixture(t);
+  f.request(); const second = f.request(); f.request();
+  f.automa(['decision', 'withdraw', second.id, '--reason', 'Not needed.']);
+  assert.equal(f.request().id, 'demo-approve-proposal-4');
+  assert.equal(f.request().id, 'demo-approve-proposal-5');
 });
 
 const sentences = {version: 1, id: 'demo-approve-proposal', point: 'approve-proposal', state: 'pending', changedPaths: [], requestChanged: false,
@@ -550,12 +659,16 @@ test('a summary joins no sentences and adds no "because" [DESQ-024] [Test-type: 
   assert.doesNotMatch(summary, /\.; /);
 });
 
-const applyCheck = /decision list --json[\s\S]*approve-proposal decision[\s\S]*do not implement[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
+const applyCheck = /decision list --json[\s\S]*latest approve-proposal decision[\s\S]*state answered and the option approve[\s\S]*do not implement anything, not even the parts that did not change[\s\S]*openspec instructions tasks --change[\s\S]*stop until the judge answers/;
 const timing = /Plan approval is asked once, after tasks\.md/;
 
 test('the apply instruction checks plan approval before implementation [DESQ-025] [Test-type: Unit] [Case: apply-check] [Coverage: positive]', async () => {
   const {delivery, combined} = await schemas();
-  for (const [name, schema] of Object.entries({delivery, combined})) assert.match(schema.apply.instruction, applyCheck, name);
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    assert.match(schema.apply.instruction, applyCheck, name);
+    // An agent trial missed the check when it came after the general guidance.
+    assert.match(schema.apply.instruction, /^First, before you implement or resume/, name);
+  }
 });
 
 test('the check sits only in the apply instruction and holds no request steps [DESQ-025] [Test-type: Unit] [Case: apply-only] [Coverage: negative]', async () => {
@@ -564,6 +677,32 @@ test('the check sits only in the apply instruction and holds no request steps [D
     for (const artifact of schema.artifacts) assert.doesNotMatch(artifact.instruction, applyCheck, `${name} ${artifact.id}`);
     assert.doesNotMatch(schema.apply.instruction, requestGuidance, name);
   }
+});
+
+// Texts that would have an agent write in a file the approval binds.
+const notesInPlan = /task notes?\b|result notes|record execution outcomes|existing change artifact|approval source|record actual human agreement/i;
+// A sentence that has the agent write a note or a result in a planning file.
+const writesInPlan = text => text.split(/(?<=[.;:!?])\s+/).filter(sentence => /\b(note|notes|record|write|keep|add)\b/i.test(sentence) && /\b(result|results|outcome|outcomes|observations?|notes?)\b/i.test(sentence) && /\b(tasks|proposal|design|decision)\.md\b/.test(sentence) && !/verification\.md[^.]*, not in tasks\.md/.test(sentence));
+const guidanceTexts = () => ['base', 'delivery', 'all'].flatMap(folder => fs.readdirSync(`schemas/${folder}`, {recursive: true}).filter(name => name.endsWith('.md')).map(name => `schemas/${folder}/${name.replaceAll('\\', '/')}`));
+
+test('the apply guidance names a file for notes and when to ask again [DESQ-032] [Test-type: Unit] [Case: place-for-notes] [Coverage: positive]', async () => {
+  const {delivery, combined} = await schemas();
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    assert.match(schema.apply.instruction, /only tick tasks[\s\S]*verification\.md in the change's folder[\s\S]*ask for approval of the plan again/, name);
+  }
+  assert.match(delivery.artifacts.find(artifact => artifact.id === 'tasks').instruction, /verification\.md/);
+  assert.match(fs.readFileSync('schemas/base/instructions/planning.md', 'utf8'), /Record the disposition once in verification\.md/);
+  assert.match(fs.readFileSync('schemas/delivery/templates/tasks.md', 'utf8'), /results in verification\.md/);
+});
+
+test('no guidance asks for notes, results or the approval in a planning file [DESQ-032] [Test-type: Unit] [Case: no-notes-in-plan] [Coverage: negative]', () => {
+  const texts = guidanceTexts();
+  assert.ok(texts.length > 30);
+  for (const file of texts) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), notesInPlan, file);
+    assert.deepEqual(writesInPlan(fs.readFileSync(file, 'utf8')), [], file);
+  }
+  assert.equal(writesInPlan('Run it. Note the test result under each task in tasks.md.').length, 1);
 });
 
 test('the proposal step says approval comes after tasks [DESQ-026] [Test-type: Unit] [Case: proposal-timing] [Coverage: positive]', async () => {

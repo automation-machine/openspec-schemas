@@ -274,12 +274,86 @@ for (const [name, files, reason] of [
   assert.equal(p.read('.automa/trace/add-vat.jsonl'), before);
 });
 
+// A real request and its answer, bound to the plan's files as they are now.
+function approve(p, name) {
+  p.write('request.json', JSON.stringify({title: 'Approve', question: 'May it start?', options: ['approve', 'request-changes', 'reject'].map(id => ({id, effect: 'Does it.'})), evidence: ['Read.'], risks: ['None known.'], recommendation: {option: 'approve', reason: 'It is ready.'}, requestedBy: 'A'}));
+  const {id} = JSON.parse(p.automa(['decision', 'request', '--point', 'approve-proposal', '--subject', name, '--from', 'request.json', '--json']).stdout).decision;
+  p.automa(['decision', 'answer', id, '--option', 'approve', '--by', 'A', '--via', 'agent', '--reason', 'Ready.']);
+  fs.rmSync(path.join(p.root, 'request.json'));
+  return `.automa/decisions/${id}.yaml`;
+}
+
 test('the start of apply is recorded on an approved plan [TRACE-009] [Test-type: Integration] [Case: approved] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat'); approve(p, 'add-vat');
+  p.record('add-vat', 'change.apply.before');
+  assert.equal(p.last('add-vat').step, 'change.apply.before');
+});
+
+const plan = 'openspec/changes/add-vat';
+for (const [name, edit, reason] of [
+  ['edited', p => p.write(`${plan}/proposal.md`, '# Another proposal\n'), `${plan}/proposal.md`],
+  ['spec-added', p => p.write(`${plan}/specs/tax/spec.md`, '# Tax\n'), `${plan}/specs/tax/spec.md`],
+  ['design-added', p => p.write(`${plan}/design.md`, '# Design\n'), `${plan}/design.md`],
+  ['removed', p => fs.rmSync(path.join(p.root, plan, 'tasks.md')), `${plan}/tasks.md`],
+  ['task-added', p => p.write(`${plan}/tasks.md`, p.read(`${plan}/tasks.md`) + '- [ ] 1.4 D\n'), `${plan}/tasks.md`],
+  ['request-edited', (p, file) => p.write(file, p.read(file).replace('May it start?', 'May it stop?')), 'the request was edited after it was answered'],
+]) test(`the start of apply is refused when the approved plan changed: ${name} [TRACE-028] [Test-type: Integration] [Case: ${name}] [Coverage: negative]`, t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const file = approve(p, 'add-vat');
+  p.record('add-vat', 'change.create.completed');
+  const before = p.read('.automa/trace/add-vat.jsonl');
+  edit(p, file);
+  const refused = p.record('add-vat', 'change.apply.before', {expected: 3}).stdout;
+  assert.match(refused, /^REFUSED: /);
+  assert.ok(refused.includes(reason), refused);
+  assert.match(refused, /Ask the judge to approve the plan again/);
+  assert.equal(p.read('.automa/trace/add-vat.jsonl'), before);
+  // A new approval of the plan as it is now lets apply start.
+  approve(p, 'add-vat');
+  p.record('add-vat', 'change.apply.before');
+});
+
+test('ticking a task and writing results beside the plan do not refuse apply [TRACE-028] [Test-type: Integration] [Case: ticked] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat'); approve(p, 'add-vat');
+  p.write(`${plan}/tasks.md`, p.read(`${plan}/tasks.md`).replace('[ ]', '[x]')); p.write(`${plan}/verification.md`, '# Results\n');
+  // Neither another change's unreadable decision nor broken settings get in the way.
+  p.write('.automa/config.yaml', 'docsRoot: docs\nunknownSetting: true\n');
+  p.write('.automa/decisions/other-approve-proposal.yaml', '<<<<<<< HEAD\n');
+  p.record('add-vat', 'change.apply.before');
+  assert.equal(p.last('add-vat').observed.tasks.done, 3);
+});
+
+test('a Combined plan stays approved when only its status is set [TRACE-028] [Test-type: Integration] [Case: combined-status] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write(`${plan}/decision.md`, '---\nstatus: proposed\noutcome: delivery\n---\n# Decision\n');
+  approve(p, 'add-vat');
+  p.write(`${plan}/decision.md`, '---\nstatus: accepted\noutcome: delivery\n---\n# Decision\n');
+  p.record('add-vat', 'change.apply.before');
+});
+
+test('an approval that cannot be read as a decision is an error [TRACE-031] [Test-type: Integration] [Case: unreadable] [Coverage: negative]', t => {
   const p = project(t);
   p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
   p.write('.automa/decisions/add-vat-approve-proposal.yaml', decision('add-vat-approve-proposal', 'approve-proposal', 'approve'));
-  p.record('add-vat', 'change.apply.before');
-  assert.equal(p.last('add-vat').step, 'change.apply.before');
+  assert.match(p.record('add-vat', 'change.apply.before', {expected: 2}).stderr, /add-vat-approve-proposal\.yaml/);
+  assert.deepEqual(p.records('add-vat'), []);
+});
+
+test('a schema without tasks does not lift the refusal of a run that had them [TRACE-029] [Test-type: Integration] [Case: swapped] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  const swap = kind => p.write(`${plan}/.openspec.yaml`, `schema: ${kind}\n`);
+  swap('automa-discovery');
+  const before = p.read('.automa/trace/add-vat.jsonl');
+  assert.match(p.record('add-vat', 'change.apply.before', {expected: 3}).stdout, /^REFUSED: .*no approval was requested/);
+  approve(p, 'add-vat'); p.write(`${plan}/proposal.md`, '# Another proposal\n');
+  assert.match(p.record('add-vat', 'change.apply.before', {expected: 3}).stdout, /^REFUSED: .*proposal\.md/);
+  assert.equal(p.read('.automa/trace/add-vat.jsonl'), before);
 });
 
 test('a schema without tasks is not refused at the start of apply [TRACE-010] [Test-type: Integration] [Case: no-tasks] [Coverage: positive]', t => {
@@ -385,7 +459,7 @@ test('recording from a subfolder notes paths from the top of the repository [TRA
   assert.equal(change.state, 'active');
 });
 
-test('a shallow clone without the starting commit is refused [TRACE-004] [Test-type: Integration] [Case: shallow] [Coverage: negative]', t => {
+test('a shallow clone without the starting commit is refused [TRACE-030] [Test-type: Integration] [Case: shallow] [Coverage: negative]', t => {
   const p = project(t, {remote: true});
   p.git('checkout', '-qb', 'add-vat'); p.write('src/price.mjs', 'work\n'); p.commit('work'); p.git('push', '-q', 'origin', 'add-vat');
   p.git('checkout', '-q', 'main'); p.write('docs/README.md', '# Later\n'); p.commit('main moves on'); p.git('push', '-q', 'origin', 'main');
@@ -395,7 +469,7 @@ test('a shallow clone without the starting commit is refused [TRACE-004] [Test-t
   assert.equal(spawnSync('git', ['clone', '-q', '--depth', '1', '--no-single-branch', '--branch', 'add-vat', origin, clone]).status, 0);
   const result = spawnSync(process.execPath, [cli, 'trace', 'record', '--change', 'add-vat', '--step', 'change.apply.completed', '--root', clone], {encoding: 'utf8'});
   assert.equal(result.status, 2, result.stdout + result.stderr);
-  assert.match(result.stderr, /This clone is shallow/);
+  assert.match(result.stderr, /This clone is shallow[\s\S]*git fetch --unshallow/);
   assert.equal(fs.existsSync(path.join(clone, '.automa/trace')), false);
 });
 
@@ -474,16 +548,6 @@ test('records written at the same time form one chain [TRACE-008] [Test-type: In
   const lines = p.records('add-vat');
   assert.equal(lines.length, 6);
   lines.forEach((line, index) => assert.equal(JSON.parse(line).prev, index ? sha(lines[index - 1]) : null));
-});
-
-test('changing the schema after the first record does not lift the refusal [TRACE-009] [Test-type: Integration] [Case: schema-swap] [Coverage: negative]', t => {
-  const p = project(t);
-  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
-  p.record('add-vat', 'change.create.completed');
-  p.write('openspec/changes/add-vat/.openspec.yaml', 'schema: automa-discovery\n');
-  const refused = p.record('add-vat', 'change.apply.before', {expected: 3});
-  assert.match(refused.stdout, /^REFUSED/);
-  assert.equal(p.records('add-vat').length, 1);
 });
 
 test('the folder digest compares binary files exactly and follows a file renamed inside the folder [TRACE-011] [Test-type: Integration] [Case: binary-and-rename] [Coverage: negative]', t => {

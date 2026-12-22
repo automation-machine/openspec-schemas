@@ -259,9 +259,9 @@ Do not give a change a name that starts with `direct-`, `waiver-` or `revert-`, 
 
 If you have already committed the small change, name the commit with `--commit REV`. The record then holds what that commit changed compared with the commit before it (for a merge, its first parent), and leaves out anything you have not committed. In a shallow clone that does not have the commit before it, fetch the full history first.
 
-`trace record --step change.apply.before` refuses when the change's schema has tasks and its plan is not approved. It prints a line that starts with `REFUSED`, writes nothing and exits with code 3. Ask for plan approval and record the step again after `approve`. A Discovery change has no tasks and is not refused.
+`trace record --step change.apply.before` refuses when the change's schema has tasks and its plan is not approved, or the plan changed after the approval. It prints a line that starts with `REFUSED` and names the changed files, writes nothing and exits with code 3. Ask for plan approval and record the step again after `approve`. Ticking off tasks is not a change to the plan ([what counts](decisions.md#states)). The command checks when apply starts or resumes, not while it runs. A Discovery change has no tasks and is not refused.
 
-Exit codes: 0 when the record or the baseline is written, 3 for the refusal, and 2 when the command cannot record: an unknown step, a missing or reserved change name, a missing integration branch, no reason, no changed files, or a `--commit` that is not a commit or has no parent.
+Exit codes: 0 when the record or the baseline is written, 3 for the refusal, and 2 when the command cannot record: an unknown step, a missing or reserved change name, a missing integration branch, a plan approval file that cannot be read, no reason, no changed files, or a `--commit` that is not a commit or has no parent.
 
 ## check
 

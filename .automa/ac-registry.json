@@ -29,7 +29,7 @@
     "decision-queue": {
       "prefix": "DESQ",
       "previousPrefixes": [],
-      "highWater": 29
+      "highWater": 33
     },
     "change-acceptance": {
       "prefix": "ACPT",
@@ -79,7 +79,7 @@
     "run-trace": {
       "prefix": "TRACE",
       "previousPrefixes": [],
-      "highWater": 27
+      "highWater": 31
     }
   },
   "unassignedPrefixes": {}

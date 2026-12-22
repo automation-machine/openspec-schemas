@@ -20,7 +20,7 @@ export function allFiles(): Record<string, string> {
   });
   return {
     [base + 'schema.yaml']: stringify({name: 'automa-all', version: 1, description: 'Investigation through delivery or explicit no-delivery closure in one change', artifacts,
-      apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [routing, approval, instruction('all/instructions/apply.md'), instruction('base/instructions/plan-approval-check.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ')}}),
+      apply: {requires: ['tasks'], tracks: 'tasks.md', instruction: [instruction('base/instructions/plan-approval-check.md'), routing, approval, instruction('all/instructions/apply.md'), deliveryTestingInstruction('apply'), instruction('base/instructions/acceptance.md')].join(' ')}}),
     [base + 'templates/proposal.md']: template('all/templates/proposal.md'),
     [base + 'templates/investigation.md']: template('discovery/templates/investigation.md'),
     [base + 'templates/decision.md']: template('all/templates/decision.md'),

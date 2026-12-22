@@ -266,7 +266,7 @@ An illustrative observation might read:
 
 This example is fictional. For real feedback, retain the supplied attribution, behavior, tested version, conditions, results, and limits; label missing details as unknown. Agent browser checks remain agent observations. If no human feedback was collected, report that when relevant.
 
-Reuse an investigation, review, task note, ticket, or handoff. Optional durable records follow `features.documentation` and existing paths. Setting it to `false` adds no optional observation document; the handoff still reports actual results. External records independently follow `features.planning` and existing permissions. No new setting is needed.
+Reuse an investigation, review, ticket, handoff, or the change's `verification.md`. Optional durable records follow `features.documentation` and existing paths. Setting it to `false` adds no optional observation document; the handoff still reports actual results. External records independently follow `features.planning` and existing permissions. No new setting is needed.
 
 Positive feedback records an observation. Change approval and release authorization require their own applicable authority. When behavior changes later, keep the original tested context, mark the affected observation as historical, and assess whether another check is needed.
 
