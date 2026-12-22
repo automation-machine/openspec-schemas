@@ -7,7 +7,7 @@ Accepted by an Automa maintainer on December 22, 2026 ("Ja, den beslutning er ac
 
 ## Context
 
-New durable documents carried YAML front matter with a `type`, and decision records also a `category`. The folder and title nearly always say what type a document is, and the index of decision records groups them by subject. Automa's CLI reads `type` in one place, the `decision.md` of a Combined change, only to require the value `decision`. It never reads `category`.
+New durable documents carried YAML front matter with a `type`, and decision records also a `category`. The folder and title nearly always say what type a document is, and the index of decision records groups them by subject. Automa's CLI reads `type` in one place, the `decision.md` of a Combined change, only to require the value `decision`. It never reads `category`. `automa init` also writes `type: overview` in the documentation README of a new project.
 
 The maintainer benchmarked front matter in Markdown files on December 22, 2026 and concluded that it is not worth its cost in general. The results are not in this repository.
 
@@ -41,4 +41,5 @@ A project's own front matter stays valid. Automa does not remove or rewrite it, 
 ## Related records
 
 - Amends [Decision 066: Keep durable documentation in known places](066-keep-durable-documentation-in-known-places.md), which said that new durable Markdown carries front matter that states its type.
+- Amends [Decision 015: Keep combined investigation and delivery behind explicit agreement](015-combined-workflow-and-approval-boundaries.md), which said that a Combined decision declares `type: decision`.
 - [Decision 033: Check documentation with independent advisory defaults](033-read-only-documentation-checks.md) stands: front matter is optional, and projects may set rules for it.

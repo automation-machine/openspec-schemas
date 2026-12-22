@@ -59,7 +59,7 @@
     "installation-upgrades": {
       "prefix": "INST",
       "previousPrefixes": [],
-      "highWater": 9
+      "highWater": 10
     },
     "spec-export": {
       "prefix": "SPEX",
