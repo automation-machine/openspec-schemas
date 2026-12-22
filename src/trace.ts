@@ -8,8 +8,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parse} from 'yaml';
-import {config, configFrom} from './core.js';
+import {settingsAt, settingsTextAt} from './committed-settings.js';
+import {config} from './core.js';
 import {commitOf, fileAt} from './git-objects.js';
+import {changeFolderAmong, type ChangeFolder} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
 import {baselineFile, isWork, traceDirectory} from './trace-paths.js';
 
@@ -18,11 +20,10 @@ export const acceptanceRequested = 'acceptance.requested';
 export const steps = [...hooks, acceptanceRequested];
 
 const decisionsDirectory = '.automa/decisions';
-const settingsFile = '.automa/config.yaml';
 const sha = (text: string) => 'sha256:' + createHash('sha256').update(text).digest('hex');
 
 type Hashes = Record<string, string | null>;
-type ChangeState = {state: 'active' | 'archived' | 'absent'; path: string | null; schema: string | null; tracksTasks: boolean; docsRoot: string; digest?: string | null};
+type ChangeState = ChangeFolder & {schema: string | null; tracksTasks: boolean; docsRoot: string; digest?: string | null};
 export type Observed = {head: string; base: string; paths: Hashes; from: Hashes; change?: ChangeState; tasks?: {done: number; open: number}; decisions?: {plan: string | null; acceptance: string | null}; candidate?: string};
 export type TraceRecord = {version: 1; run: string; route: 'tracked'; step: string; observed: Observed; at: string; by: string; prev: string | null};
 export type RecordResult = {recorded: true; record: TraceRecord; message: string} | {recorded: false; message: string};
@@ -38,9 +39,10 @@ const git = (root: string, args: string[], options?: {input?: string; env?: Reco
 // Every path in a record is relative to the repository's top folder, so the
 // command works from there wherever it was started.
 function topOf(root: string): string {
-  const top = tryGit(root, ['rev-parse', '--show-toplevel']);
-  if (!top) throw Error(`${root} is not inside a Git repository, so there is nothing to record.`);
-  return path.resolve(top);
+  // Git's own reason is kept: the folder may be outside a repository, or Git
+  // may refuse a checkout that another user owns.
+  try { return path.resolve(git(root, ['rev-parse', '--show-toplevel']).trim()); }
+  catch (error) { throw Error(`Cannot find the Git repository of ${root}, so there is nothing to record. ${(error as Error).message}`); }
 }
 const tryGit = (root: string, args: string[]): string => { try { return git(root, args).trim(); } catch { return ''; } };
 // Names come NUL-separated, so Git never quotes one.
@@ -80,17 +82,26 @@ function integrationTip(root: string): string {
   const tip = tipOf(suggested);
   if (!tip) throw missing(suggested);
   let configured = suggested;
-  try { configured = configFrom(root, fileAt(root, tip, settingsFile) ?? '{}\n').acceptance.branch; } catch { /* settings the branch broke do not move it */ }
+  try { configured = settingsAt(root, tip).acceptance.branch; } catch { /* settings the branch broke do not move it */ }
   if (configured === suggested) return tip;
   const configuredTip = tipOf(configured);
   if (!configuredTip) throw missing(configured);
   return configuredTip;
 }
 
+// The newest commit both histories hold, or null when they share none. Git
+// says that with exit code 1; any other failure is reported as it is.
+function mergeBase(root: string, tip: string): string | null {
+  const result = spawnSync('git', ['merge-base', 'HEAD', tip], {cwd: root, encoding: 'utf8', windowsHide: true});
+  if (result.status === 0) return result.stdout.trim();
+  if (result.status === 1) return null;
+  throw Error(`Cannot compare HEAD with the integration branch: ${result.error?.message ?? result.stderr.trim()}`);
+}
+
 // The commit a run started from: where the work left the integration branch.
 function startOf(root: string): string {
   const tip = integrationTip(root);
-  const shared = tryGit(root, ['merge-base', 'HEAD', tip]);
+  const shared = mergeBase(root, tip);
   if (shared) return shared;
   // Without a shared commit the tip stands in, which is right for unrelated
   // histories. In a shallow clone the shared commit is only missing, and the
@@ -116,12 +127,14 @@ function tracksTasks(text: string | null): boolean {
 export function folderDigest(root: string, commit: string, folder: string): string {
   const files = [...tree(root, commit)].filter(([file]) => file.startsWith(folder + '/')).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   const contents = blobs(root, files.map(([, blob]) => blob));
-  return sha(files.map(([file], index) => {
+  // Each file is a pair in one JSON list, so no file name can stand for two files.
+  return sha(JSON.stringify(files.map(([file], index) => {
     const content = contents[index];
     // Links are written inline, `](../x)`, or as a reference, `[x]: ../x`.
-    const compared = file.endsWith('.md') ? content.toString('utf8').replace(/\]\((\.\.\/)+/g, '](').replace(/^(\s*\[[^\]]+\]:\s*)(\.\.\/)+/gm, '$1') : content;
-    return file.slice(folder.length) + 'sha256:' + createHash('sha256').update(compared).digest('hex');
-  }).join('\n'));
+    // Read as latin1, where each byte is one character, so no byte is lost.
+    const compared = file.endsWith('.md') ? Buffer.from(content.toString('latin1').replace(/\]\((\.\.\/)+/g, '](').replace(/^(\s*\[[^\]]+\]:\s*)(\.\.\/)+/gm, '$1'), 'latin1') : content;
+    return [file.slice(folder.length + 1), createHash('sha256').update(compared).digest('hex')];
+  })));
 }
 
 // The content of many blobs in one Git process, as bytes, so a binary file is compared exactly.
@@ -138,20 +151,15 @@ function blobs(root: string, ids: string[]): Buffer[] {
   return contents;
 }
 
-// Where a change is, in the working tree or in a commit. The newest archive
-// folder counts when a name was archived more than once.
-const archivedName = (name: string, change: string) => /^\d{4}-\d{2}-\d{2}-/.test(name) && name.slice(11) === change;
-function changeIn(root: string, commit: string, change: string): string | null {
-  const files = [...tree(root, commit).keys()];
-  if (files.some(file => file.startsWith(`openspec/changes/${change}/`))) return `openspec/changes/${change}`;
-  const hit = [...new Set(files.map(file => file.match(/^openspec\/changes\/archive\/([^/]+)\//)?.[1]).filter((name): name is string => name !== undefined && archivedName(name, change)))].sort().pop();
-  return hit ? `openspec/changes/archive/${hit}` : null;
+// A setting in one of OpenSpec's or Automa's own YAML files, or null when the text cannot be read.
+function yamlText(text: string, key: string): string | null {
+  try { const value = (parse(text) as Record<string, unknown> | null)?.[key]; return typeof value === 'string' && value ? value : null; } catch { return null; }
 }
-function changeFolder(root: string, change: string): {state: ChangeState['state']; path: string | null} {
-  if (fs.existsSync(path.join(root, 'openspec/changes', change))) return {state: 'active', path: `openspec/changes/${change}`};
-  const archive = path.join(root, 'openspec/changes/archive');
-  const hit = fs.existsSync(archive) ? fs.readdirSync(archive).filter(name => archivedName(name, change)).sort().pop() : undefined;
-  return hit ? {state: 'archived', path: `openspec/changes/archive/${hit}`} : {state: 'absent', path: null};
+
+// Only this setting is read, so another one that is invalid, or that a newer
+// Automa knows, does not change where the documentation is.
+function docsRootAt(root: string, commit: string): string {
+  return yamlText(settingsTextAt(root, commit), 'docsRoot') ?? 'docs';
 }
 
 // The answer of the request with the highest number at a point, as the working tree holds it.
@@ -180,12 +188,12 @@ function observe(root: string, change: string): Observed {
   const base = startOf(root);
   const from = tree(root, base), now = snapshot(root);
   const changed = [...new Set([...from.keys(), ...now.keys()])].filter(file => isWork(file) && from.get(file) !== now.get(file)).sort();
-  const folder = changeFolder(root, change);
+  const folder = changeFolderAmong(now.keys(), change);
   const read = (file: string) => { const full = folder.path && path.join(root, folder.path, file); return full && fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : ''; };
   const tasks = read('tasks.md');
   // The rules a change is judged by are those in force when it started, so they
   // are read from the commit the run started from and noted with the record.
-  const schema = read('.openspec.yaml').match(/^schema:\s*(\S+)/m)?.[1] ?? null;
+  const schema = yamlText(read('.openspec.yaml'), 'schema');
   return {
     head, base,
     paths: Object.fromEntries(changed.map(file => [file, now.get(file) ?? null])),
@@ -193,7 +201,7 @@ function observe(root: string, change: string): Observed {
     change: {
       state: folder.state, path: folder.path, schema,
       tracksTasks: tracksTasks(schema === null ? null : fileAt(root, base, `openspec/schemas/${schema}/schema.yaml`)),
-      docsRoot: (fileAt(root, base, settingsFile) ?? '').match(/^docsRoot:\s*(\S+)/m)?.[1] ?? 'docs',
+      docsRoot: docsRootAt(root, base),
     },
     tasks: countTasks(tasks),
     decisions: {plan: latestAnswer(root, change, 'approve-proposal'), acceptance: latestAnswer(root, change, 'accept-change')},
@@ -231,7 +239,7 @@ export function recordStep(root: string, change: string, step: string, by?: stri
   // was accepted without needing the commit.
   if (step === acceptanceRequested) {
     observed.candidate = observed.head;
-    const committed = changeIn(root, observed.head, change);
+    const committed = changeFolderAmong(tree(root, observed.head).keys(), change).path;
     state.digest = committed ? folderDigest(root, observed.head, committed) : null;
   }
   // Apply may not start on a plan that is not approved. OpenSpec hands out this

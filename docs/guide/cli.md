@@ -252,7 +252,7 @@ A record holds:
 - for `acceptance.requested`, a digest of the change's folder in the current commit;
 - the digest of the record before it, so an edit to an earlier record shows.
 
-Commit the files in `.automa/trace/` with your work.
+Commit the files in `.automa/trace/` with your work, but not after you have requested acceptance: `automa decision check` counts a trace file committed later as a change to the accepted content and fails. Until a later release allows it, leave the records of `acceptance.requested` and the two archive steps uncommitted in a change that must pass that check. If you must request acceptance again, commit the trace file first, because a request needs a clean working tree.
 
 `trace record --step change.apply.before` refuses when the change's schema has tasks and its plan is not approved. It prints a line that starts with `REFUSED`, writes nothing and exits with code 3. Ask for plan approval and record the step again after `approve`. A Discovery change has no tasks and is not refused.
 

@@ -16,7 +16,16 @@ bash build-fixture.sh /tmp/oracle/base
 bash scripted-runs.sh /tmp/oracle/base /tmp/oracle/runs > out.txt
 ```
 
-The answers are compared with the prototype's `scripted-runs.out.txt`, with commit hashes, run names and timings masked. `oracle.out.txt` is the output of the run on the final code.
+The answers are compared with the prototype's `scripted-runs.out.txt`, with commit hashes, run names and timings masked:
+
+```bash
+mask() { grep -v "^     \|request for the judge" "$1" | sed -E 's/\b[0-9a-f]{7,40}\b/HASH/g; s/direct-[0-9]{14}-HASH/direct-RUN/g; s/[0-9.]+ ?(ms|s|KB)\b/N \1/g'; }
+diff <(mask ../../2026-12-21-design-the-trace-and-flow-check/prototype/scripted-runs.out.txt) <(mask out.txt)
+```
+
+`oracle.out.txt` is the output of the run on the final code, without the request for the judge that case F prints. That request lists hashes and paths of the run, and it was left out of the comparison: what the comparison shows is each case's verdict and findings, not the text of case F's request.
+
+The folder digest was given another encoding on December 22, 2026, after a review found two folders that got the same digest. The prototype's check computes the first encoding, so repeating this comparison needs the code as it was at commit `f757ac3`.
 
 **Result:** all 56 cases give the prototype's answer, on the first version and again on the final code after the review's corrections. One line differs, as intended: in case X9 the refusal names the options `approve, request-changes and reject` where the prototype said `approve and revise`.
 

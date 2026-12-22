@@ -504,3 +504,117 @@ test('acceptance requested notes the folder as the commit holds it, also when th
   p.record('add-vat', 'acceptance.requested');
   assert.equal(p.last('add-vat').observed.change.digest, digest);
 });
+
+test('the documentation root is the one the integration branch has [TRACE-007] [Test-type: Integration] [Case: docs-root-from-base] [Coverage: positive]', t => {
+  const p = project(t);
+  p.write('.automa/config.yaml', 'docsRoot: "project-docs"\n'); p.commit('another documentation root, quoted');
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.write('.automa/config.yaml', 'docsRoot: src\n'); p.commit('bend the rules on the branch');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.change.docsRoot, 'project-docs');
+});
+
+test('the documentation root is docs when no setting names it [TRACE-007] [Test-type: Integration] [Case: docs-root-default] [Coverage: positive]', t => {
+  const p = project(t);
+  p.write('.automa/config.yaml', '{}\n'); p.commit('no documentation root');
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.change.docsRoot, 'docs');
+});
+
+test('a quoted schema name is read as YAML [TRACE-010] [Test-type: Integration] [Case: quoted-schema] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'explore'); p.change('explore', {kind: '"automa-discovery" # quoted', tasks: ''});
+  p.record('explore', 'change.apply.before');
+  assert.equal(p.last('explore').observed.change.schema, 'automa-discovery');
+  assert.equal(p.last('explore').observed.change.tracksTasks, false);
+});
+
+test('settings still in the old folder on the integration branch are used [TRACE-014] [Test-type: Integration] [Case: legacy-settings] [Coverage: positive]', t => {
+  const p = project(t, {branch: 'trunk'});
+  p.git('branch', 'main');                                             // an unrelated branch named main
+  p.git('mv', '.automa', '.cliewen-openspec'); p.write('.cliewen-openspec/config.yaml', 'docsRoot: handbook\nacceptance:\n  branch: trunk\n');
+  const base = p.commit('settings from before the move');
+  p.git('checkout', '-qb', 'add-vat'); p.git('mv', '.cliewen-openspec', '.automa'); p.commit('move the settings');
+  p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.base, base);
+  assert.equal(p.last('add-vat').observed.change.docsRoot, 'handbook');
+});
+
+test('the folder digest tells invalid UTF-8 in a Markdown file apart [TRACE-011] [Test-type: Integration] [Case: latin1-markdown] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const file = path.join(p.root, 'openspec/changes/add-vat/notes.md');
+  fs.writeFileSync(file, Buffer.from([0x62, 0xe5, 0x64]));
+  const first = folderDigest(p.root, p.commit('a Latin-1 file'), 'openspec/changes/add-vat');
+  fs.writeFileSync(file, Buffer.from([0x62, 0xf8, 0x64]));
+  assert.notEqual(folderDigest(p.root, p.commit('one byte differs'), 'openspec/changes/add-vat'), first);
+});
+
+test('a file name with a line break cannot stand for two files in the folder digest [TRACE-011] [Test-type: Integration] [Case: ambiguous-name] [Coverage: negative]', t => {
+  const p = project(t);
+  const folder = 'openspec/changes/add-vat';
+  // Built with Git's own objects, because Windows cannot hold such a file name.
+  const blob = text => spawnSync('git', ['hash-object', '-w', '--stdin'], {cwd: p.root, input: text, encoding: 'utf8'}).stdout.trim();
+  const commitOf = entries => {
+    const env = {...process.env, GIT_INDEX_FILE: path.join(p.root, '.git', 'digest-index')};
+    fs.rmSync(env.GIT_INDEX_FILE, {force: true});
+    const added = spawnSync('git', ['-c', 'core.protectNTFS=false', 'update-index', '-z', '--index-info'], {cwd: p.root, env, input: entries.map(([name, id]) => `100644 ${id}\t${folder}/${name}\0`).join(''), encoding: 'utf8'});
+    assert.equal(added.status, 0, added.stderr);
+    const written = spawnSync('git', ['write-tree'], {cwd: p.root, env, encoding: 'utf8'});
+    assert.equal(written.status, 0, written.stderr);
+    return p.git('commit-tree', '-m', 'made by hand', written.stdout.trim());
+  };
+  const two = commitOf([['a', blob('one')], ['b', blob('two')]]);
+  const one = commitOf([[`a${sha('one')}\n/b`, blob('two')]]);
+  assert.equal(p.git('ls-tree', '-r', '-z', one).split('\0').filter(Boolean).length, 1);
+  assert.notEqual(folderDigest(p.root, one, folder), folderDigest(p.root, two, folder));
+});
+
+test('a submodule is noted with the commit it points to [TRACE-003] [Test-type: Integration] [Case: submodule] [Coverage: positive]', t => {
+  const p = project(t), inner = project(t);
+  p.git('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', inner.root.replace(/\\/g, '/'), 'vendor/inner');
+  p.commit('a submodule');
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  const inside = (...args) => { const r = spawnSync('git', args, {cwd: path.join(p.root, 'vendor/inner'), encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+  inside('-c', 'user.name=A', '-c', 'user.email=a@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'the submodule moves on');
+  p.record('add-vat', 'change.apply.completed');
+  const {paths, from} = p.last('add-vat').observed;
+  assert.equal(paths['vendor/inner'], inside('rev-parse', 'HEAD'));
+  assert.equal(from['vendor/inner'], inner.base);
+});
+
+test('the actor is unknown without a Git user name [TRACE-001] [Test-type: Integration] [Case: no-user-name] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.git('config', '--unset', 'user.name');
+  const result = spawnSync(process.execPath, [cli, 'trace', 'record', '--change', 'add-vat', '--step', 'change.create.completed'], {cwd: p.root, encoding: 'utf8', env: {...process.env, GIT_CONFIG_GLOBAL: path.join(p.root, '.git', 'no-such-settings'), GIT_CONFIG_NOSYSTEM: '1'}});
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(p.last('add-vat').by, 'unknown');
+});
+
+test('a folder outside a repository is refused with the reason Git gives [TRACE-004] [Test-type: Integration] [Case: git-reason] [Coverage: negative]', t => {
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-trace-outside-'));
+  t.after(() => fs.rmSync(outside, {recursive: true, force: true}));
+  const result = spawnSync(process.execPath, [cli, 'trace', 'baseline', '--root', outside], {encoding: 'utf8', env: {...process.env, LC_ALL: 'C', GIT_CEILING_DIRECTORIES: path.dirname(outside)}});
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /not a git repository/);
+});
+
+test('another invalid setting does not change the documentation root [TRACE-007] [Test-type: Integration] [Case: docs-root-unknown-key] [Coverage: negative]', t => {
+  const p = project(t);
+  p.write('.automa/config.yaml', 'docsRoot: handbook\nfromANewerAutoma: true\n'); p.commit('a setting this version does not know');
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.record('add-vat', 'change.create.completed');
+  assert.equal(p.last('add-vat').observed.change.docsRoot, 'handbook');
+});
+
+test('a history that Git cannot read is reported, not taken for unrelated histories [TRACE-004] [Test-type: Integration] [Case: broken-history] [Coverage: negative]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.write('src/price.mjs', 'one\n'); const parent = p.commit('one');
+  p.write('src/price.mjs', 'two\n'); p.commit('two'); p.change('add-vat');
+  fs.rmSync(path.join(p.root, '.git/objects', parent.slice(0, 2), parent.slice(2)), {force: true});
+  assert.match(p.record('add-vat', 'change.create.completed', {expected: 2}).stderr, /Cannot compare HEAD with the integration branch/);
+  assert.equal(p.exists('.automa/trace'), false);
+});
