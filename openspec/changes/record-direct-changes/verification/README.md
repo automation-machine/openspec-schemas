@@ -49,7 +49,7 @@ The reviewer also noted three smaller things. An ignored run file is now named i
 
 ## The pull request review
 
-`/pr-review` on commit `8f4e56f` found nothing that blocks approval. After it, the specs also state what the code already did (the conflict and link refusals, the waiting for the lock, the `trace` object and the guidance), and the record of a request no longer lists untracked local files. The 56 cases and the full test suite were run again after each later round of corrections. The last run of the suite had one failure, a new check that hid a more precise message; its order was corrected, and all acceptance and decision tests were run again and pass.
+`/pr-review` on commit `8f4e56f` found nothing that blocks approval. After it, the specs also state what the code already did (the conflict and link refusals, the waiting for the lock, the `trace` object and the guidance), and the record of a request no longer lists untracked local files. The 56 cases and the full test suite were run again after each later round of corrections. The last run, on the final code merged with `main` as of December 22, 2026, passed all 545 tests and gave the prototype's answer in all 56 cases.
 
 ## The three risks named at the first request for acceptance
 
