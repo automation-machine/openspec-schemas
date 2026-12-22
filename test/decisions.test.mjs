@@ -647,7 +647,11 @@ const timing = /Plan approval is asked once, after tasks\.md/;
 
 test('the apply instruction checks plan approval before implementation [DESQ-025] [Test-type: Unit] [Case: apply-check] [Coverage: positive]', async () => {
   const {delivery, combined} = await schemas();
-  for (const [name, schema] of Object.entries({delivery, combined})) assert.match(schema.apply.instruction, applyCheck, name);
+  for (const [name, schema] of Object.entries({delivery, combined})) {
+    assert.match(schema.apply.instruction, applyCheck, name);
+    // An agent trial missed the check when it came after the general guidance.
+    assert.match(schema.apply.instruction, /^First, before you implement or resume/, name);
+  }
 });
 
 test('the check sits only in the apply instruction and holds no request steps [DESQ-025] [Test-type: Unit] [Case: apply-only] [Coverage: negative]', async () => {
