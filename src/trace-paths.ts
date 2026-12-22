@@ -22,3 +22,8 @@ export function pathKind(file: string): PathKind {
 }
 
 export const isWork = (file: string): boolean => pathKind(file) === 'work';
+export const isTrace = (file: string): boolean => pathKind(file) === 'trace';
+
+// Run files with these names are not the runs of a tracked change, so no
+// change may have one.
+export const reservedRun = (name: string): boolean => /^(?:direct|waiver|revert)-/.test(name);

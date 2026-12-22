@@ -51,7 +51,12 @@ export function withStateLock<T>(root: string, action: () => T): T {
   while (true) {
     try { fd = fs.openSync(file, 'wx'); break; }
     catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      // Windows answers EPERM for a moment while another process removes the
+      // lock file, so that is waited out. A folder that really cannot be
+      // written keeps the answer, and it is reported after two seconds.
+      const releasing = process.platform === 'win32' && code === 'EPERM' && Date.now() < end - 18000;
+      if (code !== 'EEXIST' && !releasing) throw error;
       if (Date.now() >= end) throw Error(`Automa state is locked: ${file}. Retry; after an interrupted process, stop all Automa writers before removing this lock file. Locks are never stolen automatically.`);
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
     }

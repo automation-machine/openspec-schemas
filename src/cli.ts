@@ -80,8 +80,9 @@ try {
   }
   else if (command === 'trace') {
     const action = args.shift();
-    const step = action === 'record' ? option('--step') : undefined, by = action === 'record' ? option('--by') : undefined;
-    const {recordStep, writeBaseline, usage} = await import('./trace.js');
+    const {recordStep, recordDirect, writeBaseline, usage, directUsage} = await import('./trace.js');
+    const step = action === 'record' ? option('--step') : undefined, by = action === 'record' || action === 'direct' ? option('--by') : undefined;
+    const why = action === 'direct' ? option('--why') : undefined, commit = action === 'direct' ? option('--commit') : undefined;
     if (args.length) throw Error(`Unexpected argument: ${args[0]}`);
     if (action === 'record') {
       if (!change || !step) throw Error(usage);
@@ -89,10 +90,13 @@ try {
       console.log(result.message);
       // A refusal is neither a usage error nor a failed check: the command worked and the flow says stop.
       if (!result.recorded) process.exitCode = 3;
+    } else if (action === 'direct') {
+      if (change || why === undefined) throw Error(directUsage);
+      console.log(recordDirect(root, why, {commit, by}).message);
     } else if (action === 'baseline') {
       if (change) throw Error('Use trace baseline');
       console.log(writeBaseline(root));
-    } else throw Error('Use trace record --change NAME --step STEP [--by NAME] or trace baseline');
+    } else throw Error('Use trace record --change NAME --step STEP [--by NAME], trace direct --why TEXT [--commit REV] [--by NAME] or trace baseline');
   }
   else if (command === 'decision') {
     const action = args.shift();
@@ -124,7 +128,8 @@ try {
       const from = required('--from');
       const source = from === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(from), 'utf8');
       const decision = requestDecision(root, required('--point'), required('--subject'), source);
-      console.log(json ? JSON.stringify({version: 1, decision}, null, 2) : `Pending decision ${decision.id} written to ${decision.path}.\n${decisionSummary(decision)}`);
+      const trace = decision.point === 'accept-change' ? (await import('./trace.js')).recordRequest(root, required('--subject')) : undefined;
+      console.log(json ? JSON.stringify({version: 1, decision, ...(trace && {trace})}, null, 2) : `Pending decision ${decision.id} written to ${decision.path}.\n${decisionSummary(decision)}${trace ? `\n${trace.message}` : ''}`);
     } else if (action === 'withdraw') {
       if (args.length !== 1) throw Error(usage);
       const withdrawn = withdrawDecision(root, args[0], required('--reason'));
@@ -179,7 +184,7 @@ try {
     ].join('\n'));
     if (!json && result.error !== undefined) console.error(result.error);
     process.exitCode = result.error === undefined ? (result.ok ? 0 : 1) : 2;
-  } else if (!command || command === '--help') console.log('automa\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nspecs export [--dry-run] [--json]\ncleanup [BRANCH] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision withdraw ID --reason TEXT [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ntrace record --change NAME --step STEP [--by NAME]\ntrace baseline\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
+  } else if (!command || command === '--help') console.log('automa\ninit [--default] [--dry-run] [--profile solo|team]\nprofile solo|team [--concurrent] [--shared-review] [--apply [--enable-review]] [--json]\nupdate [--dry-run] [--json]\nuninstall [--default-schema NAME] [--dry-run] [--json]\nspecs export [--dry-run] [--json]\ncleanup [BRANCH] [--dry-run] [--json]\nac next --capability NAME\nac next PREFIX (registered active prefix only)\nac rename-prefix CAPABILITY PREFIX\nac coordinate REMOTE [--apply] (preview by default)\nac sync\nac resume\nac abandon\ndocs check [--external-links] [--json]\nci inspect [--json]\nevidence compose REPORT REPORT [...] [--json]\ndecision request --point POINT --subject SUBJECT --from FILE|- [--json]\ndecision list [--pending] [--json]\ndecision show ID [--json]\ndecision answer ID --option OPTION --by NAME --via terminal|agent|factory --reason TEXT [--statement TEXT] [--json]\ndecision withdraw ID --reason TEXT [--json]\ndecision check [--candidate REV] [--base REV] [--json]\ntrace record --change NAME --step STEP [--by NAME]\ntrace direct --why TEXT [--commit REV] [--by NAME]\ntrace baseline\ncheck [--change NAME | --capability NAME] [--json] [--fail-on-pending]\nrecover\nAll commands accept --root PATH.');
   else throw Error(`Unknown command: ${command}`);
 } catch (e) {
   const message = e instanceof Error ? e.message : String(e);

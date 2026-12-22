@@ -121,7 +121,7 @@ function treeSubject(root: string, change: string): TreeSubject {
 function candidateUnchanged(root: string, record: DecisionRecord): void {
   if (!isTreeSubject(record.subject)) return;
   const head = commitOf(root, 'HEAD');
-  if (!head || treeDigest(root, head) !== record.subject.tree) fail(`Decision ${record.id} no longer matches HEAD: files outside ${decisionDirectory}/ changed since the request; write a new request for the current candidate`);
+  if (!head || treeDigest(root, head) !== record.subject.tree) fail(`Decision ${record.id} no longer matches HEAD: files other than decisions and the trace changed since the request; write a new request for the current candidate`);
 }
 
 function baseline(root: string): string | null {

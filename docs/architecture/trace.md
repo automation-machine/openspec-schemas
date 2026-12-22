@@ -5,7 +5,7 @@ type: architecture
 
 Automa's heart is one question: was the flow run, and was our intent followed? This page describes the mechanism that answers the first half. Every run leaves records in a trace, and a flow check compares one commit with those records. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md) decides it; [the flows](../flows/README.md) show where each record is written.
 
-**Status.** The record command for a tracked change and the baseline are built: `automa trace record` and `automa trace baseline`. Nothing runs them yet, and the rest of this page is not built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
+**Status.** The commands that write records are built: `automa trace record`, `automa trace direct` and `automa trace baseline`. `automa decision request` records a request for acceptance itself. Nothing else runs them yet, and the rest of this page is not built. It was designed with a prototype and tried against fifty-six scripted cases and runs by three agent hosts in [the investigation design-the-trace-and-flow-check](../../openspec/changes/archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), and locked by an Automa maintainer on December 21, 2026. Milestone 6.4 of [the change engine plan](../plans/change-engine.md) builds it.
 
 ## Runs and records
 
@@ -25,18 +25,20 @@ Three kinds of record do not come from a step. A direct record can be written af
 
 ### Where the trace is and what a record holds
 
-The trace folder is `.automa/trace/`. It has no setting, because the check reads one commit and must find the trace there without first trusting a setting that the same commit can change. A run's file is `<run>.jsonl`, directly in the folder, and the baseline file is `baseline`.
+The trace folder is `.automa/trace/`. It has no setting, because the check reads one commit and must find the trace there without first trusting a setting that the same commit can change. A run's file is `<run>.jsonl`, directly in the folder, and the baseline file is `baseline`. A tracked change's run has the change's name. A direct change's run is `direct-<time>-<digest>`, so two direct changes never share a file. A change may not have a name that starts with `direct-`, `waiver-` or `revert-`.
 
 | Field | Holds |
 |---|---|
 | `version` | `1` |
 | `run`, `route`, `step` | The run's name, `tracked` or `direct`, and the step |
+| `why` | The reason, in a direct record |
 | `observed.head`, `observed.base` | The current commit, and the commit the run started from |
 | `observed.paths`, `observed.from` | For each work path that differs: the Git blob hash now and at the start, `null` when the file does not exist |
 | `observed.change` | `state` (`active`, `archived` or `absent`), `path`, `schema`, `tracksTasks`, `docsRoot`, and `digest` when acceptance is requested |
 | `observed.tasks` | `done` and `open` |
 | `observed.decisions` | `plan` and `acceptance`: the option, `pending` or `null` |
 | `observed.candidate` | The current commit, when acceptance is requested |
+| `observed.late` | `true` when a direct record was written for a commit already made; `head` is then that commit and `base` its first parent |
 | `at`, `by` | The time and the declared actor |
 | `prev` | `sha256:` and the digest of the line before, or `null` |
 
@@ -88,9 +90,11 @@ The findings go to a judge as a decision request that names the commit and lists
 
 A waiver or a revert counts only while the judge's decision is in the same commit. A direct change that landed without a record needs no judge: its record can be written afterwards.
 
-## Two things the commands do themselves
+## Things the commands do themselves
 
 - **The record command refuses to record the start of apply on a plan that is not approved,** says so, and writes nothing. OpenSpec hands out that hook before the schema's own approval check, and asking the actor to check first was not reliable.
+- **The acceptance request writes its own record,** after the request, so the actor has no step to remember. When the record cannot be written, the request stays and the output says how to write the record.
+- **Acceptance leaves the trace out.** A record written after the request changes neither the digest the judge's answer is bound to nor what may change after acceptance, because the last records of a change come after acceptance.
 - **A block that Automa manages in the project's agent file,** `AGENTS.md`, tells the actor to record a direct change. OpenSpec has no hook before a change exists, so nothing else reaches the actor there.
 
 ## Limits
@@ -108,6 +112,5 @@ A waiver or a revert counts only while the judge's decision is in the same commi
 - **Acceptance notes the change folder as the current commit holds it.** An edit to the folder that is not committed when acceptance is requested is not in the digest.
 - **A local branch can name itself the integration branch.** The record command reads the branch name from the branch's own committed settings, so a branch whose committed settings name itself gets a record with no work paths. The record cannot stop that; the check does not use the record's starting commit to decide what must be explained, only the baseline.
 - **The refusal reads the schema from the change's own folder.** It holds when an earlier record of the run noted a schema with tasks. A change whose schema is swapped before its first record is not refused; the check sees the schema each record noted.
-- **The acceptance check does not know the trace yet.** Until it does, a trace file that is committed after acceptance was requested changes the accepted content, and `automa decision check` fails. The next change of milestone 6.4 lets the trace change then.
 - **Records never expire,** and a record on a long branch repeats every path that differs from the integration branch.
 - **Change folders from before the baseline are not checked,** and a schema that is not in the project's `openspec/schemas/` is taken to have tasks.

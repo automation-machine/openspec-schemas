@@ -220,11 +220,11 @@ automa decision request --point accept-change --subject add-csv-export --from ac
 automa decision check --json
 ```
 
-`decision request` writes a pending request to `.automa/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `outdated`, `answered` or `stale`; `--pending` lists only requests that wait for an answer and still match their files. `decision withdraw` deletes a pending or outdated request and refuses an answered one. `decision request` refuses options other than the point's fixed three. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. An `accept-change` request is bound to the committed result and the tip of the integration branch instead of to files; see [accept the result](decisions.md#accept-the-result). Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
+`decision request` writes a pending request to `.automa/decisions/`, bound to the subject's files. `--from -` reads the body from standard input. `decision list` and `decision show` report each request as `pending`, `outdated`, `answered` or `stale`; `--pending` lists only requests that wait for an answer and still match their files. `decision withdraw` deletes a pending or outdated request and refuses an answered one. `decision request` refuses options other than the point's fixed three. `decision answer` adds the answer to the request's file and refuses unlisted options, answered requests and requests whose bound files changed. An `accept-change` request is bound to the committed result and the tip of the integration branch instead of to files; see [accept the result](decisions.md#accept-the-result). It is also recorded in the [trace](#trace), and with `--json` the output has a `trace` object with `recorded`, `path` and `message`. Every subcommand accepts `--json`; the output carries `version: 1`. Errors exit with code 2. See [decision requests](decisions.md) for the format and states.
 
 ### decision check
 
-`decision check [--candidate REV] [--base REV] [--json]` decides whether an integration may land. It looks at the changes whose files differ between the base and the candidate. A change needs acceptance when its plan was approved (`approve-proposal` answered `approve`) or it is archived; drafts and unapproved proposals pass. A change that needs acceptance passes when an `accept` answer names this base and this content, or when the accepted content is a commit between the accepted base and the candidate and only `openspec/changes/`, `openspec/specs/`, decision files and test review records under `.automa/reviews/` changed after it. That second rule lets the archive made after acceptance through, also when changes accepted together are archived one push at a time. Each other change under `openspec/changes/` is checked on its own.
+`decision check [--candidate REV] [--base REV] [--json]` decides whether an integration may land. It looks at the changes whose files differ between the base and the candidate. A change needs acceptance when its plan was approved (`approve-proposal` answered `approve`) or it is archived; drafts and unapproved proposals pass. A change that needs acceptance passes when an `accept` answer names this base and this content, or when the accepted content is a commit between the accepted base and the candidate and only `openspec/changes/`, `openspec/specs/`, decision files, test review records under `.automa/reviews/` and the [trace](#trace) changed after it. That second rule lets the archive made after acceptance through, also when changes accepted together are archived one push at a time. Each other change under `openspec/changes/` is checked on its own.
 
 The candidate defaults to `HEAD`. The base defaults to the tip of `acceptance.branch` (`main` by default). The command reads the configuration from the base commit and the decisions from the candidate commit, so neither can be changed by editing the working tree. Each failing change gets a reason: `no request`, `not answered`, `answered with another option`, `base moved` or `content changed`. When the base is not in the candidate's history, for example after a force push, the range cannot be assessed and the check fails.
 
@@ -236,9 +236,11 @@ The exit code is 0 when the check passes, 1 when it fails and 2 on an error. Wit
 automa trace baseline
 automa trace record --change add-csv-export --step change.apply.completed
 automa trace record --change add-csv-export --step change.apply.completed --by codex
+automa trace direct --why "Fix a typo in the price label"
+automa trace direct --why "Fix the rounding" --commit 4f2a91c
 ```
 
-These two commands write the trace: a record of what the repository showed at each step of a change. No workflow runs them yet, and nothing reads the records yet. The lifecycle actions that run `trace record` at OpenSpec's hooks, and `automa flow check`, which reads the records, are planned. Until then you can run the commands by hand to see what they write.
+These commands write the trace: a record of what the repository showed at each step of a change. `decision request --point accept-change` writes a record too. Nothing else runs them yet, and nothing reads the records yet. The lifecycle actions that run `trace record` at OpenSpec's hooks, the guidance that tells agents to run `trace direct`, and `automa flow check`, which reads the records, are planned. Until then you can run the commands by hand to see what they write.
 
 `trace baseline` writes the current commit's hash to `.automa/trace/baseline`. Work before that commit needs no record. Run it once, when a project starts using the trace. Running it again moves the baseline to the current commit and says so.
 
@@ -252,11 +254,17 @@ A record holds:
 - for `acceptance.requested`, a digest of the change's folder in the current commit;
 - the digest of the record before it, so an edit to an earlier record shows.
 
-Commit the files in `.automa/trace/` with your work, but not after you have requested acceptance: `automa decision check` counts a trace file committed later as a change to the accepted content and fails. Until a later release allows it, leave the records of `acceptance.requested` and the two archive steps uncommitted in a change that must pass that check. If you must request acceptance again, commit the trace file first, because a request needs a clean working tree.
+Commit the files in `.automa/trace/` with your work. You can commit records after acceptance is requested or given: `decision answer` and `automa decision check` leave out the run files (`*.jsonl`) and `baseline` directly in that folder. Any other file there counts as work.
+
+A change cannot be named `direct-...`, `waiver-...` or `revert-...`, because those names are kept for other kinds of records. `trace record` refuses them.
+
+`trace direct` records a small change that has no OpenSpec change, such as a typo or a one-line fix. Make the change, run the command, and commit the file it names together with the change. The record holds your reason (`--why`) and the same list of files and hashes as above, and it gets a file of its own, `.automa/trace/direct-<time>-<digest>.jsonl`. The list covers everything that differs from the integration branch, so commits you have not pushed are in it.
+
+If you committed without a record, add `--commit REV`. The record then holds what that commit changed against its first parent, and your working tree is not read. In a shallow clone that lacks the parent, fetch the full history first.
 
 `trace record --step change.apply.before` refuses when the change's schema has tasks and its plan is not approved. It prints a line that starts with `REFUSED`, writes nothing and exits with code 3. Ask for plan approval and record the step again after `approve`. A Discovery change has no tasks and is not refused.
 
-Exit codes: 0 when the record or the baseline is written, 3 for the refusal, 2 for an unknown step, a missing change name or a missing integration branch.
+Exit codes: 0 when the record or the baseline is written, 3 for the refusal, and 2 when the command cannot record: an unknown step, a missing or reserved change name, a missing integration branch, no reason, no changed files, or a `--commit` that is not a commit or has no parent.
 
 ## check
 

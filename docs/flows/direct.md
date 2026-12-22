@@ -7,11 +7,11 @@ Small work that needs no plan: a typo, a link, a plan entry. It does not go thro
 
 ## Today
 
-Automa takes no part in the work itself: the actor makes the change, commits it and integrates it, and the only trace is the commit. No Automa command or record is involved. Where a project runs `automa decision check`, it passes a direct change unless the change touches the folder of a change that needs acceptance, which includes an archived one. One step needs no diagram.
+Automa takes no part in the work itself: the actor makes the change, commits it and integrates it. `automa trace direct --why TEXT` can record the reason and what changed, but nothing tells the actor to run it yet, so what is left is usually only the commit. Where a project runs `automa decision check`, it passes a direct change unless the change touches the folder of a change that needs acceptance, which includes an archived one. One step needs no diagram.
 
 ## Target
 
-> **Target.** Not built. The mechanism is described in [The trace and the flow check](../architecture/trace.md), which was designed with a prototype.
+> **Target.** The command is built; the block that tells the actor to run it is not. The mechanism is described in [The trace and the flow check](../architecture/trace.md), which was designed with a prototype.
 
 The direct route leaves one record, which makes taking it a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../decisions/062-record-runs-at-hook-points-and-check-them.md)). After making the change, the actor runs one Automa command, which writes the reason for the change and the content of each path that changed. The record is committed with the change. That is one command and no question to a judge.
 

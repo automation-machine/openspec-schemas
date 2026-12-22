@@ -5,6 +5,7 @@ import {decisionFromText, isTreeSubject, requestDigest, subjectName, type Decisi
 import {config} from './core.js';
 import {settingsAt} from './committed-settings.js';
 import {changeOfPath} from './openspec-changes.js';
+import {isTrace} from './trace-paths.js';
 
 // Decision records as committed at a commit, read from Git objects.
 export function decisionsAt(root: string, commit: string): DecisionRecord[] {
@@ -71,7 +72,7 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     const match = accepted.find(record => isTreeSubject(record.subject) && record.subject.base === base && record.subject.tree === tree);
     if (match) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted for this base and content', decision: match.id};
     const archived = archivedAfterAcceptance(root, base, candidate, accepted);
-    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only changes, openspec/specs/ and decisions changed after acceptance', decision: archived};
+    if (archived) return {change: touched.change, needsAcceptance: true, status: 'accepted', reason: 'accepted, then archived: only openspec/changes/, openspec/specs/, decisions, reviews and the trace changed after acceptance', decision: archived};
     const reason = !requests.length ? 'no request: run decision request --point accept-change'
       : !answered.length ? 'not answered: the judge has not answered the acceptance request'
       : !accepted.length ? `answered with another option (${answered.map(record => record.answer?.option).join(', ')})`
@@ -89,12 +90,13 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
 // The archive the agent makes after `accept` needs no new acceptance: the
 // accepted tree must be at a commit between the accepted base and the
 // candidate, and everything after it may touch only changes, synced specs,
-// decision files and test review records (closure writes one per capability). Other changes there are checked on their own, so changes
-// accepted together can be archived one push at a time. The accepted base must
+// decision files, test review records (closure writes one per capability) and
+// the trace, whose last records are written after acceptance. Other changes
+// there are checked on their own, so changes accepted together can be archived one push at a time. The accepted base must
 // be in the base's history, so one push still integrates one accepted state.
 const reviewsDirectory = '.automa/reviews/';
 function archivedAfterAcceptance(root: string, base: string, candidate: string, accepted: DecisionRecord[]): string | null {
-  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith(reviewsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/');
+  const allowed = (file: string) => file.startsWith(decisionsDirectory) || file.startsWith(reviewsDirectory) || file.startsWith('openspec/specs/') || file.startsWith('openspec/changes/') || isTrace(file);
   for (const record of accepted) {
     if (!isTreeSubject(record.subject)) continue;
     const {tree, base: acceptedBase} = record.subject;

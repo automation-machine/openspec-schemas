@@ -13,7 +13,7 @@ import {config} from './core.js';
 import {commitOf, fileAt} from './git-objects.js';
 import {changeFolderAmong, type ChangeFolder} from './openspec-changes.js';
 import {withStateLock} from './state-lock.js';
-import {baselineFile, isWork, traceDirectory} from './trace-paths.js';
+import {baselineFile, isWork, reservedRun, traceDirectory} from './trace-paths.js';
 
 export const hooks = ['change.create.completed', 'change.apply.before', 'change.apply.completed', 'change.archive.before', 'change.archive.completed'];
 export const acceptanceRequested = 'acceptance.requested';
@@ -24,9 +24,9 @@ const sha = (text: string) => 'sha256:' + createHash('sha256').update(text).dige
 
 type Hashes = Record<string, string | null>;
 type ChangeState = ChangeFolder & {schema: string | null; tracksTasks: boolean; docsRoot: string; digest?: string | null};
-export type Observed = {head: string; base: string; paths: Hashes; from: Hashes; change?: ChangeState; tasks?: {done: number; open: number}; decisions?: {plan: string | null; acceptance: string | null}; candidate?: string};
-export type TraceRecord = {version: 1; run: string; route: 'tracked'; step: string; observed: Observed; at: string; by: string; prev: string | null};
-export type RecordResult = {recorded: true; record: TraceRecord; message: string} | {recorded: false; message: string};
+export type Observed = {head: string; base: string; paths: Hashes; from: Hashes; change?: ChangeState; tasks?: {done: number; open: number}; decisions?: {plan: string | null; acceptance: string | null}; candidate?: string; late?: true};
+export type TraceRecord = {version: 1; run: string; route: 'tracked' | 'direct'; step: string; why?: string; observed: Observed; at: string; by: string; prev: string | null};
+export type RecordResult = {recorded: true; record: TraceRecord; path: string; message: string} | {recorded: false; message: string};
 
 function gitBytes(root: string, args: string[], options: {input?: string; env?: Record<string, string>} = {}): Buffer {
   const result = spawnSync('git', args, {cwd: root, input: options.input, maxBuffer: 1024 * 1024 * 1024, windowsHide: true, env: {...process.env, GIT_TERMINAL_PROMPT: '0', ...options.env}});
@@ -182,12 +182,34 @@ function countTasks(text: string): {done: number; open: number} {
   return {done, open};
 }
 
-function observe(root: string, change: string): Observed {
+// The work paths that differ between two trees, with the content of each after and before.
+function difference(from: Map<string, string>, now: Map<string, string>): {paths: Hashes; from: Hashes} {
+  const changed = [...new Set([...from.keys(), ...now.keys()])].filter(file => isWork(file) && from.get(file) !== now.get(file)).sort();
+  return {paths: Object.fromEntries(changed.map(file => [file, now.get(file) ?? null])), from: Object.fromEntries(changed.map(file => [file, from.get(file) ?? null]))};
+}
+
+// What every record of current work notes, with the working tree it was read from.
+function observeWork(root: string): {observed: Observed; now: Map<string, string>} {
   const head = commitOf(root, 'HEAD');
   if (!head) throw Error('This repository has no commit yet, so there is nothing to record against.');
-  const base = startOf(root);
-  const from = tree(root, base), now = snapshot(root);
-  const changed = [...new Set([...from.keys(), ...now.keys()])].filter(file => isWork(file) && from.get(file) !== now.get(file)).sort();
+  const base = startOf(root), now = snapshot(root);
+  return {observed: {head, base, ...difference(tree(root, base), now)}, now};
+}
+
+// One commit against its first parent, which for a merge is what it changed on
+// the branch it landed on. The working tree is not read.
+function observeCommit(root: string, revision: string): Observed {
+  const head = commitOf(root, revision);
+  if (!head) throw Error(`${revision} is not a commit, so there is nothing to record.`);
+  const base = commitOf(root, `${head}^1`);
+  // The commit itself still names a parent that a shallow clone does not hold.
+  if (!base && /^parent /m.test(git(root, ['cat-file', 'commit', head]).split('\n\n')[0])) throw Error(`This clone is shallow and does not hold the parent of ${revision}. Fetch the full history, for example with git fetch --unshallow, and record again.`);
+  if (!base) throw Error(`${revision} is the first commit and has no parent to compare it with. Work before the baseline needs no record; trace baseline marks it.`);
+  return {head, base, ...difference(tree(root, base), tree(root, head)), late: true};
+}
+
+function observe(root: string, change: string): Observed {
+  const {observed, now} = observeWork(root);
   const folder = changeFolderAmong(now.keys(), change);
   const read = (file: string) => { const full = folder.path && path.join(root, folder.path, file); return full && fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : ''; };
   const tasks = read('tasks.md');
@@ -195,20 +217,19 @@ function observe(root: string, change: string): Observed {
   // are read from the commit the run started from and noted with the record.
   const schema = yamlText(read('.openspec.yaml'), 'schema');
   return {
-    head, base,
-    paths: Object.fromEntries(changed.map(file => [file, now.get(file) ?? null])),
-    from: Object.fromEntries(changed.map(file => [file, from.get(file) ?? null])),
+    ...observed,
     change: {
       state: folder.state, path: folder.path, schema,
-      tracksTasks: tracksTasks(schema === null ? null : fileAt(root, base, `openspec/schemas/${schema}/schema.yaml`)),
-      docsRoot: docsRootAt(root, base),
+      tracksTasks: tracksTasks(schema === null ? null : fileAt(root, observed.base, `openspec/schemas/${schema}/schema.yaml`)),
+      docsRoot: docsRootAt(root, observed.base),
     },
     tasks: countTasks(tasks),
     decisions: {plan: latestAnswer(root, change, 'approve-proposal'), acceptance: latestAnswer(root, change, 'accept-change')},
   };
 }
 
-const runFile = (root: string, run: string) => path.join(root, traceDirectory, `${run}.jsonl`);
+const runPath = (run: string) => `${traceDirectory}/${run}.jsonl`;
+const runFile = (root: string, run: string) => path.join(root, runPath(run));
 function earlier(root: string, run: string): string[] {
   const file = runFile(root, run);
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').map(line => line.trim()).filter(Boolean) : [];
@@ -216,10 +237,12 @@ function earlier(root: string, run: string): string[] {
 
 // Each record holds the digest of the line before it, so an edit to an earlier
 // record shows. The lock keeps two records written at once from sharing one.
-function append(root: string, run: string, step: string, observed: Observed, by: string | undefined): TraceRecord {
+function append(root: string, run: string, noted: Pick<TraceRecord, 'route' | 'step' | 'why' | 'observed'>, by: string | undefined, at = new Date()): TraceRecord {
   return withStateLock(root, () => {
-    const file = runFile(root, run), previous = earlier(root, run).pop();
-    const record: TraceRecord = {version: 1, run, route: 'tracked', step, observed, at: new Date().toISOString(), by: by ?? (tryGit(root, ['config', 'user.name']) || 'unknown'), prev: previous ? sha(previous) : null};
+    const file = runFile(root, run);
+    if (noted.route === 'direct' && fs.existsSync(file)) throw Error(`The record ${runPath(run)} already exists: the same change was recorded with the same reason in this second. Nothing was written.`);
+    const previous = earlier(root, run).pop();
+    const record: TraceRecord = {version: 1, run, ...noted, at: at.toISOString(), by: by ?? (tryGit(root, ['config', 'user.name']) || 'unknown'), prev: previous ? sha(previous) : null};
     fs.mkdirSync(path.dirname(file), {recursive: true});
     const unfinished = fs.existsSync(file) && fs.statSync(file).size > 0 && !fs.readFileSync(file, 'utf8').endsWith('\n');
     fs.appendFileSync(file, (unfinished ? '\n' : '') + JSON.stringify(record) + '\n');
@@ -231,6 +254,7 @@ export const usage = `Use trace record --change NAME --step STEP [--by NAME], wh
 
 export function recordStep(root: string, change: string, step: string, by?: string): RecordResult {
   if (!steps.includes(step) || change === 'archive') throw Error(usage);
+  if (reservedRun(change)) throw Error(`The name ${change} is reserved: run files that start with direct-, waiver- or revert- are not the runs of a tracked change. Give the change another name. Nothing was recorded.`);
   root = topOf(root);
   const observed = observe(root, change);
   const state = observed.change as ChangeState, decisions = observed.decisions as {plan: string | null; acceptance: string | null};
@@ -253,8 +277,36 @@ export function recordStep(root: string, change: string, step: string, by?: stri
     const why = decisions.plan === null ? 'no approval was requested' : decisions.plan === 'pending' ? 'the judge has not answered' : `the judge answered "${decisions.plan}", and only the option "approve" approves a plan`;
     return {recorded: false, message: `REFUSED: the plan of ${change} is not approved: ${why}. Nothing was recorded. Ask the judge to approve the plan, with a request whose options are approve, request-changes and reject, and stop here.`};
   }
-  const record = append(root, change, step, observed, by);
-  return {recorded: true, record, message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} work path(s).`};
+  const record = append(root, change, {route: 'tracked', step, observed}, by);
+  return {recorded: true, record, path: runPath(change), message: `Recorded ${step} for ${change}: change ${state.state}, plan ${decisions.plan ?? 'not requested'}, acceptance ${decisions.acceptance ?? 'not requested'}, ${Object.keys(observed.paths).length} work path(s).`};
+}
+
+// The request for acceptance is written before this is called, and stays when
+// the record cannot be written: the judge may already have seen it.
+export function recordRequest(root: string, change: string): {recorded: boolean; path?: string; message: string} {
+  try {
+    const result = recordStep(root, change, acceptanceRequested);
+    return result.recorded ? {recorded: true, path: result.path, message: `Recorded the request in ${result.path}. Commit that file together with the request.`} : result;
+  } catch (error) {
+    return {recorded: false, message: `The request is written, but it is not recorded in the trace: ${(error as Error).message}\nWhen that is solved, run automa trace record --change ${change} --step ${acceptanceRequested}.`};
+  }
+}
+
+export const directUsage = 'Use trace direct --why TEXT [--commit REV] [--by NAME], where TEXT says why the change is made; with --commit the record is for one commit that is already made';
+
+// A direct change is one step, so its record is the only line of its own run
+// file. The name holds the time and a digest over what was noted, so nobody has
+// to invent one and two changes do not share a file.
+export function recordDirect(root: string, why: string, options: {commit?: string; by?: string} = {}): {record: TraceRecord; path: string; message: string} {
+  if (!why.trim()) throw Error(`--why must hold a reason. ${directUsage}`);
+  root = topOf(root);
+  const observed = options.commit === undefined ? observeWork(root).observed : observeCommit(root, options.commit);
+  const count = Object.keys(observed.paths).length;
+  if (!count) throw Error(options.commit === undefined ? 'No work path has changed, so there is nothing to record. Make the change first, then record it, then commit both together.' : `${options.commit} changed no work path, so it needs no record.`);
+  const at = new Date();
+  const run = `direct-${at.toISOString().replace(/\D/g, '').slice(0, 14)}-${createHash('sha256').update(JSON.stringify(observed.paths) + why).digest('hex').slice(0, 6)}`;
+  const record = append(root, run, {route: 'direct', step: 'direct', why, observed}, options.by, at);
+  return {record, path: runPath(run), message: `Recorded the direct change with ${count} work path(s) in ${runPath(run)}. ${options.commit === undefined ? 'Commit that file together with the change.' : 'Commit that file.'}`};
 }
 
 // The baseline is the commit before Automa was adopted: work before it needs no

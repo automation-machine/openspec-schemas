@@ -3,6 +3,7 @@
 // uncommitted edits.
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {isTrace} from './trace-paths.js';
 
 export const decisionsDirectory = '.automa/decisions/';
 // Where Cliewen kept decisions; a base from before the move still has them there.
@@ -27,12 +28,13 @@ export function commitOf(root: string, revision: string): string | null {
 }
 
 // A SHA-256 over every file's path and object ID in the commit's tree,
-// excluding decision files, so committing an answer leaves it unchanged.
+// excluding decision files and the trace, so committing an answer or a record
+// leaves it unchanged.
 export function treeDigest(root: string, commit: string): string {
   const entries = required(root, ['ls-tree', '-r', '--full-tree', '-z', commit], `Cannot read the tree of ${commit}`)
     .split('\0').filter(Boolean)
     .map(entry => { const tab = entry.indexOf('\t'); return {path: entry.slice(tab + 1), object: entry.slice(0, tab).split(' ')[2]}; })
-    .filter(entry => !entry.path.startsWith(decisionsDirectory) && !entry.path.startsWith(legacyDecisionsDirectory))
+    .filter(entry => !entry.path.startsWith(decisionsDirectory) && !entry.path.startsWith(legacyDecisionsDirectory) && !isTrace(entry.path))
     .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   return createHash('sha256').update(entries.map(entry => `${entry.object} ${entry.path}\n`).join('')).digest('hex');
 }
@@ -64,8 +66,11 @@ export function commitsBetween(root: string, from: string, to: string): string[]
   return required(root, ['rev-list', `${from}..${to}`], `Cannot list commits between ${from} and ${to}`).split(/\s+/).filter(Boolean);
 }
 
-// True when tracked files have no uncommitted changes; untracked files do not
-// affect a commit and are ignored.
+// True when tracked files have no uncommitted changes. Untracked files do not
+// affect a commit and are ignored; so is the trace, which no digest binds.
 export function trackedFilesClean(root: string): boolean {
-  return required(root, ['status', '--porcelain', '--untracked-files=no'], 'Cannot read the working tree status').trim() === '';
+  // Each entry is two status letters, a space and the path from the top folder;
+  // without rename detection no entry has a second path.
+  return required(root, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=no'], 'Cannot read the working tree status')
+    .split('\0').filter(Boolean).every(entry => isTrace(entry.slice(3)));
 }
