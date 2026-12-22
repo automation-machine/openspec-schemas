@@ -2,7 +2,7 @@
 
 ## Context
 
-[The trace and the flow check](../../../docs/architecture/trace.md) describes the mechanism. The prototype, `prototype/trace.mjs` in [the investigation's folder](../archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), implements it in one file of 435 lines; its functions `kind`, `snapshot`, `observe`, `append`, `record` and `baseline` are the part this change moves into the product. The product is TypeScript under `src/`, one module per feature, with the CLI in `src/cli.ts` and Git helpers in `src/git-objects.ts`.
+[The trace and the flow check](../../../../docs/architecture/trace.md) describes the mechanism. The prototype, `prototype/trace.mjs` in [the investigation's folder](../2026-12-21-design-the-trace-and-flow-check/investigation.md), implements it in one file of 435 lines; its functions `kind`, `snapshot`, `observe`, `append`, `record` and `baseline` are the part this change moves into the product. The product is TypeScript under `src/`, one module per feature, with the CLI in `src/cli.ts` and Git helpers in `src/git-objects.ts`.
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
 
 **Two modules.** `src/trace-paths.ts` holds the classification and nothing else, because the flow check and, later, the acceptance check share it. `src/trace.ts` holds observing and writing.
 
-**The trace folder is `.automa/trace/`, without a setting.** [Decision 052: Make every part of Cliewen configurable](../../../docs/decisions/052-everything-is-configurable.md) asks for a setting or an explicit reason. The reason: the check reads one commit and must find the trace there without first trusting a setting that the same commit can change.
+**The trace folder is `.automa/trace/`, without a setting.** [Decision 052: Make every part of Cliewen configurable](../../../../docs/decisions/052-everything-is-configurable.md) asks for a setting or an explicit reason. The reason: the check reads one commit and must find the trace there without first trusting a setting that the same commit can change.
 
 - Alternative: `.automa/reviews/trace/`, which the acceptance check already lets change after acceptance. It needs no change to that check, but review records and run files follow different rules, and the classification would need a folder inside a folder.
 

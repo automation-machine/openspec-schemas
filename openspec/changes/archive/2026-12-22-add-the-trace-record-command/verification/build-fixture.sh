@@ -7,7 +7,7 @@
 # tools/trace.mjs is a dispatcher that sends `record` and `baseline` to the product and every other
 # command to the prototype, so the product writes the records and the prototype's check reads them.
 set -e
-P="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$P/../../../.." && (pwd -W 2>/dev/null || pwd))"; F="$1"
+P="$(cd "$(dirname "$0")" && pwd)"; REPO="$(git -C "$P" rev-parse --show-toplevel)"; F="$1"
 rm -rf "$F"; mkdir -p "$F" && cd "$F" && F="$(pwd)"
 git init -q --bare -b main origin.git
 git init -q -b main pricing && cd pricing

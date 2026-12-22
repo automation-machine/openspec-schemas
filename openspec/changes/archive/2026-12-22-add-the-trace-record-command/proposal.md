@@ -2,9 +2,9 @@
 
 ## Why
 
-Automa cannot yet show that a change followed its flow. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md) answers that with a trace: one record per step, written by an Automa command that notes what the repository shows. The mechanism was designed and tried with a prototype in [the investigation design-the-trace-and-flow-check](../archive/2026-12-21-design-the-trace-and-flow-check/investigation.md) and is described in [The trace and the flow check](../../../docs/architecture/trace.md). None of it is in the product.
+Automa cannot yet show that a change followed its flow. [Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md) answers that with a trace: one record per step, written by an Automa command that notes what the repository shows. The mechanism was designed and tried with a prototype in [the investigation design-the-trace-and-flow-check](../2026-12-21-design-the-trace-and-flow-check/investigation.md) and is described in [The trace and the flow check](../../../../docs/architecture/trace.md). None of it is in the product.
 
-This is the second change of milestone 6.4 in [the change engine plan](../../../docs/plans/change-engine.md). It builds the part everything else stands on: the command that writes a record.
+This is the second change of milestone 6.4 in [the change engine plan](../../../../docs/plans/change-engine.md). It builds the part everything else stands on: the command that writes a record.
 
 ## What Changes
 

@@ -1,6 +1,6 @@
-// The one place where decision code reads OpenSpec's change layout
+// The one place where decision and trace code reads OpenSpec's change layout
 // (Decision 037): an OpenSpec upgrade that moves files changes this adapter,
-// not the decision layer.
+// not the layers above it.
 import fs from 'node:fs';
 import path from 'node:path';
 import {local} from './core.js';
@@ -46,4 +46,19 @@ export function changeOfPath(file: string): {change: string; archived: boolean} 
   if (parts[2] !== 'archive') return {change: parts[2], archived: false};
   if (parts.length < 5 || !archiveDate.test(parts[3])) return null;
   return {change: parts[3].replace(archiveDate, ''), archived: true};
+}
+
+// Where a change is among a commit's or a working tree's files. The newest
+// archive folder counts when a name was archived more than once.
+export type ChangeFolder = {state: 'active' | 'archived' | 'absent'; path: string | null};
+export function changeFolderAmong(files: Iterable<string>, change: string): ChangeFolder {
+  const archived = new Set<string>();
+  for (const file of files) {
+    const found = changeOfPath(file);
+    if (found?.change !== change) continue;
+    if (!found.archived) return {state: 'active', path: `openspec/changes/${change}`};
+    archived.add(file.split('/').slice(0, 4).join('/'));
+  }
+  const newest = [...archived].sort().pop();
+  return newest ? {state: 'archived', path: newest} : {state: 'absent', path: null};
 }
