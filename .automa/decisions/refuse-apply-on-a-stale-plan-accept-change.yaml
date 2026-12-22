@@ -1,0 +1,30 @@
+version: 1
+id: refuse-apply-on-a-stale-plan-accept-change
+point: accept-change
+title: Accept refuse-apply-on-a-stale-plan
+question: May the result be archived, merged to main and pushed?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main, pushes to GitHub and deletes the branch.
+  - id: request-changes
+    effect: The agent corrects what you name and asks again. Nothing is merged.
+  - id: reject
+    effect: The change is stopped. Apply can still start on a plan that changed after its approval.
+evidence:
+  - The 567 tests pass; each new rule was removed in turn and its test then failed.
+  - "Two reviews of the implementation in a clean context: the last one says it can be approved, with four nits. All are corrected; those last corrections are tested but not reviewed again."
+  - An agent trial with Claude Code, run twice. Notes stayed out of the plan both times.
+risks:
+  - An agent can still start work on a changed plan. In the second trial it asked for a new approval, but first did the part the old approval covered. The guidance is clearer since, but that wording is not tried. The hook in change 4 must stop it, and its trials repeat this one.
+  - After updating Automa, the plan approval of an active change can show as stale. No decision file is rewritten and decision check is not affected.
+recommendation:
+  option: accept
+  reason: The command and the decision list now agree on when an approval holds, and change 4 needs that rule before it can enforce it.
+subject:
+  change: refuse-apply-on-a-stale-plan
+  base: 8712f05236e8ba6845eeab328b8738ac88df4af8
+  candidate: d10ce32c039dc76a96ced029701c5f75e5426151
+  tree: f59345b2715f4428df5b26f24839dcbed18286456e57dbdc1fd452ec2303d377
+requested:
+  by: Claude Code
+  at: "2026-12-22T23:32:11.699Z"
