@@ -37,7 +37,10 @@ export function treeDigest(root: string, commit: string): string {
     .map(entry => { const tab = entry.indexOf('\t'); return {path: entry.slice(tab + 1), object: entry.slice(0, tab).split(' ')[2]}; })
     .filter(entry => !entry.path.startsWith(decisionsDirectory) && !entry.path.startsWith(legacyDecisionsDirectory) && !isTrace(entry.path))
     .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  return createHash('sha256').update(entries.map(entry => `${entry.object} ${entry.path}\n`).join('')).digest('hex');
+  // A line break in a name is written as NUL, which no name can hold, so one
+  // name cannot stand for two files. All other names keep the digest that
+  // earlier acceptances are bound to.
+  return createHash('sha256').update(entries.map(entry => `${entry.object} ${entry.path.replaceAll('\n', '\0')}\n`).join('')).digest('hex');
 }
 
 // A file's text at a commit, or null when the commit has no such file.

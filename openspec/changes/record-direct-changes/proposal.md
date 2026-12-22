@@ -17,6 +17,8 @@ This is the third change of milestone 6.4 in [the change engine plan](../../../d
 - **`decision request --point accept-change` writes the `acceptance.requested` record** for the change, after it has written the request.
 - **Acceptance leaves the trace out of what it binds,** as it leaves out the decision files: run files `*.jsonl` and the file `baseline`, directly in `.automa/trace/`, by the classification the record command uses. So the record of the request can be committed before the judge answers, acceptance can be requested again while the run file has a new record, and the archive steps can record themselves after acceptance.
 - **The acceptance guidance tells agents to commit the record** and lists the trace among what may change after the request. Without it, an agent that follows the guidance leaves the file uncommitted, and `automa cleanup` then keeps the change's worktree.
+- **A failed `decision check` says when it is older than the project,** by the version in `.automa/manifest.json`. An older check does not know the trace and can fail a change that is accepted.
+- **The tree digest writes a line break in a file name unambiguously,** so two trees cannot share a digest. Trees without such names keep theirs, and so do earlier acceptances.
 - **`trace record` refuses a change named like another kind of run,** `direct-`, `waiver-` or `revert-`.
 
 Not in this change: the lifecycle actions and the managed block in `AGENTS.md` that make an actor run these commands, and recording adoption itself (the next change); `automa flow check` and the decision point for flow findings (the two after).

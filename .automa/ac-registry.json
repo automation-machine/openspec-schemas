@@ -34,7 +34,7 @@
     "change-acceptance": {
       "prefix": "ACPT",
       "previousPrefixes": [],
-      "highWater": 32
+      "highWater": 34
     },
     "product-context": {
       "prefix": "PCTX",

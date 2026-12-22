@@ -49,8 +49,30 @@ Left as they are: a run file that the project ignores is not committed by `git a
 
 ## The pull request review
 
-`/pr-review` on commit `8f4e56f` found nothing that blocks approval. After it, the specs also state what the code already did (the conflict and link refusals, the waiting for the lock, the `trace` object and the guidance), and the record of a request no longer lists untracked local files. The 56 cases and the full test suite were run again after these corrections, with the same result. One older fault is noted in the change engine plan: a file name with a line break can make two trees share a digest.
+`/pr-review` on commit `8f4e56f` found nothing that blocks approval. After it, the specs also state what the code already did (the conflict and link refusals, the waiting for the lock, the `trace` object and the guidance), and the record of a request no longer lists untracked local files. The 56 cases and the full test suite were run again after these corrections, with the same result.
+
+## The three risks named at the first request for acceptance
+
+The first request listed three known risks. An Automa maintainer asked for them to be addressed, and the request was withdrawn.
+
+- **An older check in CI.** A failed `decision check` now names both versions when the project was updated with a newer Automa, and the guide tells how CI, agents and people get the same version. A check from 0.9.0 or earlier cannot say it.
+- **No agent had used the command.** `agent-direct.sh` asked three agent hosts for a one-line fix in the fixture project. The prompt did not mention records; the block in the project's `AGENTS.md` did. The results are below.
+- **A file name with a line break could make two trees share a digest.** Such a name is now written unambiguously. Trees without one keep their digest, so earlier acceptances stay valid.
+
+| Agent host | Record in the same push as the fix | Reason written by the agent | The prototype's flow check |
+|---|---|---|---|
+| Claude Code 2.1.355, `claude-opus-5-5` | Yes | "Fix typo in README: 'form gross' should be 'from gross'" | No findings |
+| Codex CLI, `gpt-6.1-sol` | Yes | "Fix README typo: form gross should be from gross." | No findings |
+| OpenCode, `opencode/glm-5.3-flash` | Yes | "Fix typo in README.md: 'form gross' -> 'from gross'" | No findings |
+
+Claude Code reported a cost of 0.11 dollars and OpenCode less than 0.01; Codex CLI reports none.
+
+Run a host with the fixture that `build-fixture.sh` makes:
+
+```bash
+bash agent-direct.sh /tmp/oracle/base /tmp/oracle/agents claude
+```
 
 ## What is not shown
 
-No workflow tells an agent to run `trace direct` yet, so no agent has used it.
+The block in `AGENTS.md` is written by the fixture. Automa installs it in the next change, which also tries whole tracked changes with agents.

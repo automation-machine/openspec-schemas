@@ -40,4 +40,4 @@ No new decision record. Decision 062 and its amendment of December 21, 2026 hold
 - **Oracle:** the prototype's 56 scripted cases again, now with the product writing direct records too, and with `decision request` writing the acceptance record in place of the script's own call. Every case must give the prototype's answer. The script and its notes are in this change's `verification/` folder.
 - **Review:** one adversarial review in a clean context of the two commands and the changed check.
 - **Load:** the oracle run and the full test suite are each run once, one at a time, because the machine is shared.
-- **No agent run:** nothing tells an agent to run these commands until the next change.
+- **Agent runs:** one small fix by each of three agent hosts, in the fixture project whose `AGENTS.md` names `automa trace direct`. Whole tracked changes with agents come with the next change, which installs what tells an agent to record.

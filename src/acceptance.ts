@@ -2,7 +2,7 @@
 // them need an accepted `accept-change` decision, and whether they have one.
 import {decisionsDirectory, legacyDecisionsDirectory, filesAt, fileAt, changedPaths, commitOf, commitsBetween, isAncestor, treeDigest} from './git-objects.js';
 import {decisionFromText, isTreeSubject, requestDigest, subjectName, type DecisionRecord} from './decisions.js';
-import {config} from './core.js';
+import {config, version} from './core.js';
 import {settingsAt} from './committed-settings.js';
 import {changeOfPath} from './openspec-changes.js';
 import {isTrace} from './trace-paths.js';
@@ -53,6 +53,20 @@ function resolve(root: string, revision: string, label: string): string {
   return commit;
 }
 
+// An older Automa can fail a change that the project's own version accepts, so
+// a failed check names the difference. The project's version is the one that
+// last wrote its installed files, as the candidate holds it.
+function olderThanProject(root: string, candidate: string): string {
+  let project: unknown;
+  try { project = (JSON.parse(fileAt(root, candidate, '.automa/manifest.json') ?? 'null') as {version?: unknown} | null)?.version; } catch { return ''; }
+  const numbers = (text: string) => text.match(/^(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number);
+  const theirs = typeof project === 'string' ? numbers(project) : undefined, ours = numbers(version);
+  if (!theirs || !ours) return '';
+  const at = theirs.findIndex((part, index) => part !== ours[index]);
+  if (at < 0 || theirs[at] < ours[at]) return '';
+  return ` The project was updated with Automa ${project as string} and this check is ${version}, so the result can be wrong. Run the check with the same version as the project.`;
+}
+
 // One accepted state per integration: each change that needs acceptance must
 // have an accept answer for this base and exactly this tree.
 export function checkIntegration(root: string, options: {candidate?: string; base?: string} = {}): CheckResult {
@@ -81,7 +95,7 @@ export function checkIntegration(root: string, options: {candidate?: string; bas
     return {change: touched.change, needsAcceptance: true, status: 'missing', reason};
   });
   const missing = changes.filter(change => change.status === 'missing');
-  const message = missing.length ? `${missing.length} change${missing.length === 1 ? '' : 's'} without acceptance: ${missing.map(change => change.change).join(', ')}`
+  const message = missing.length ? `${missing.length} change${missing.length === 1 ? '' : 's'} without acceptance: ${missing.map(change => change.change).join(', ')}.${olderThanProject(root, candidate)}`
     : changes.some(change => change.needsAcceptance) ? 'Every change that needs acceptance is accepted for this base and content.'
     : 'No tracked change needs acceptance in this integration.';
   return {version: 1, base, candidate, result: missing.length ? 'fail' : 'pass', message, changes};

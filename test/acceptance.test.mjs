@@ -110,6 +110,36 @@ for (const file of ['.automa/trace/notes.md', '.automa/trace/old/x.jsonl']) test
   assert.notEqual(treeDigest(r.root, r.commit('other', {[file]: 'x\n'})), treeDigest(r.root, candidate));
 });
 
+// Windows cannot have these names on disk, so the trees are written straight to Git.
+function treeOf(r, files) {
+  const input = files.map(([file, text]) => {
+    const object = spawnSync('git', ['hash-object', '-w', '--stdin'], {cwd: r.root, input: text, encoding: 'utf8'}).stdout.trim();
+    return {file, object};
+  });
+  const index = path.join(r.root, '.git', 'names-index');
+  fs.rmSync(index, {force: true});
+  const env = {...process.env, GIT_INDEX_FILE: index};
+  const run = (args, stdin) => { const result = spawnSync('git', ['-c', 'core.protectNTFS=false', ...args], {cwd: r.root, input: stdin, encoding: 'utf8', env}); assert.equal(result.status, 0, result.stderr); return result.stdout.trim(); };
+  run(['update-index', '-z', '--index-info'], input.map(({file, object}) => `100644 ${object}\t${file}\0`).join(''));
+  return {commit: run(['commit-tree', run(['write-tree']), '-m', 'names']), objects: input.map(entry => entry.object)};
+}
+
+test('a file name with a line break cannot stand for two files in the tree digest [ACPT-034] [Test-type: Integration] [Case: line-break] [Coverage: positive]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const r = repository(t);
+  const two = treeOf(r, [['a', 'one\n'], ['b', 'two\n']]);
+  const one = treeOf(r, [[`a\n${two.objects[1]} b`, 'one\n']]);
+  assert.notEqual(treeDigest(r.root, one.commit), treeDigest(r.root, two.commit));
+});
+
+test('a tree without such names keeps the digest that earlier acceptances are bound to [ACPT-034] [Test-type: Integration] [Case: earlier-digest] [Coverage: negative]', async t => {
+  const {treeDigest} = await import('../dist/git-objects.js');
+  const {createHash} = await import('node:crypto');
+  const r = repository(t);
+  const {commit, objects} = treeOf(r, [['src/a b.txt', 'one\n'], ['src/æ.txt', 'two\n']]);
+  assert.equal(treeDigest(r.root, commit), createHash('sha256').update(`${objects[0]} src/a b.txt\n${objects[1]} src/æ.txt\n`).digest('hex'));
+});
+
 test('acceptance defaults to main and ask, and refuses auto [ACPT-013] [Test-type: Unit] [Case: defaults] [Coverage: positive]', async () => {
   const {configFrom} = await import('../dist/core.js');
   const settings = configFrom(os.tmpdir(), 'docsRoot: docs\n');
@@ -424,6 +454,26 @@ test('an unknown revision is an error, not a result [ACPT-010] [Test-type: Integ
   const w = workspace(t);
   const result = w.run(['decision', 'check', '--base', 'no-such-ref', '--json'], {expected: 2});
   assert.deepEqual(JSON.parse(result.stdout), {ok: false, error: 'Base no-such-ref is not a commit'});
+});
+
+const manifest = version => JSON.stringify({version, files: {}, migrations: []});
+
+test('a failed check that is older than the project says so [ACPT-033] [Test-type: Integration] [Case: older-check] [Coverage: positive]', t => {
+  const w = approved(workspace(t));
+  w.commit('updated by a newer Automa', {'.automa/manifest.json': manifest('99.1.0')});
+  const result = check(w, [], 1);
+  assert.match(result.message, /updated with Automa 99\.1\.0[\s\S]*this check is \d+\.\d+\.\d+[\s\S]*same version/);
+  assert.match(w.run(['decision', 'check'], {expected: 1}).stdout, /99\.1\.0/);
+});
+
+test('a check that passes, or that is not older than the project, says nothing about versions [ACPT-033] [Test-type: Integration] [Case: same-or-newer-check] [Coverage: negative]', t => {
+  const w = approved(workspace(t));
+  for (const content of [manifest('0.1.0'), '{"version": 7}', 'not json']) {
+    w.commit('manifest', {'.automa/manifest.json': content});
+    assert.doesNotMatch(check(w, [], 1).message, /updated with/, content);
+  }
+  w.commit('newer', {'.automa/manifest.json': manifest('99.1.0')}); accepted(w);
+  assert.doesNotMatch(check(w).message, /updated with/);
 });
 
 // OpenSpec's archive: move the change into the archive and sync its specs.

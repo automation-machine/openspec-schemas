@@ -15,6 +15,7 @@ Design Automa as simply as possible. When a problem appears, first ask whether A
 Temporary rules, until the product provides them ([the change engine plan](docs/plans/change-engine.md), milestones 6.1 and 6.4):
 
 - An agent in a clean context, for example `/pr-review`, reviews flows and changes before an Automa maintainer judges them.
+- Correct what a review, a test or a trial finds, in the change where it is found. When a correction belongs in another change, add it to [the change engine plan](docs/plans/change-engine.md) as a named item before asking for acceptance, and name that item in the request. A known fault is never only listed as a risk.
 - Write what is agreed in conversation into the repository, so it does not depend on one session: choices as decision records, understanding in the architecture or the guide, and work in the plan. Record research findings that will be needed again where they belong, in the architecture when they shape it.
 - When explaining a workflow, a process or a choice between behaviors, lead with a small flow diagram that shows the order of the steps and where a judge decides, colored by who performs each step (OpenSpec, Automa, judge). Show the current state and the target, not intermediate drafts.
 - When the conversation is in another language than English, keep technical terms and identifiers in English, for example spec, change, decision request, acceptance criteria and subflow.

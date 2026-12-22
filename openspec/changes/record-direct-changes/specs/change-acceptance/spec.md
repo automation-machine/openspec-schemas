@@ -30,6 +30,14 @@ Test-type: Integration
 - **THEN** the request is written, and the output says that the record is missing, why, and that `trace record --step acceptance.requested` writes it
 - **AND** for a change with a name that is reserved for another kind of run, the output says to withdraw the request, rename the change and ask again
 
+### Requirement: Name a check that is older than the project
+When `decision check` fails and `.automa/manifest.json` in the candidate names a newer Automa than the one that runs, the message SHALL name both versions and say to run the check with the project's version. The result and the exit code SHALL stay the same.
+
+#### Scenario: An older check fails [ACPT-033]
+Test-type: Integration
+- **WHEN** the check fails, and the candidate's manifest names a newer version, the same or an older version, or cannot be read
+- **THEN** the message names the two versions only when the manifest names a newer one
+
 ### Requirement: Tell agents to commit the record of the request
 The installed guidance SHALL tell agents to commit the record in `.automa/trace/` with the decision file, and SHALL list the trace among what may change after the request.
 
@@ -65,12 +73,17 @@ Test-type: Integration
 
 ### Requirement: Digest the candidate's tree
 
-The tree digest SHALL be a SHA-256 over the candidate commit's tree as stored in Git, listing every file's path and object ID and excluding files under `.automa/decisions/` and trace files: files named `*.jsonl` and the file `baseline`, directly in `.automa/trace/`. It SHALL not depend on the working tree, line-ending settings or commit identity.
+The tree digest SHALL be a SHA-256 over the candidate commit's tree as stored in Git, listing every file's path and object ID and excluding files under `.automa/decisions/` and trace files: files named `*.jsonl` and the file `baseline`, directly in `.automa/trace/`. No file name SHALL be able to stand for two files. It SHALL not depend on the working tree, line-ending settings or commit identity.
 
 #### Scenario: Committing the answer keeps the digest [ACPT-004]
 Test-type: Integration
 - **WHEN** the answered decision file, or a record in a run file, is committed on top of the candidate
 - **THEN** the new commit's tree digest equals the bound `tree`, and a commit that changes any other file, including another file in `.automa/trace/`, gives a different digest
+
+#### Scenario: A file name with a line break [ACPT-034]
+Test-type: Integration
+- **WHEN** one tree has two files, and another has one file whose name holds a line break and the second file's entry
+- **THEN** their digests differ, and a tree without such names has the same digest as before this change
 
 ### Requirement: Let the archive after acceptance pass
 

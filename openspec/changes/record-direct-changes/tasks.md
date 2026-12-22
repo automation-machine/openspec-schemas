@@ -14,6 +14,7 @@ Each situation a scenario lists gets its own test case.
 
 - [x] 2.1 Run the 56 scripted cases with the product writing every record, and compare with the prototype's answers. Write the result in `verification/README.md`.
 - [x] 2.2 Have a reviewer in a clean context attack the commands and the changed check, fix what it finds and add each fault as a test. Run `npm test` once, `openspec validate record-direct-changes` and `automa docs check`.
+- [x] 2.3 Ask three agent hosts for a one-line fix in the fixture project and see whether each records it with `automa trace direct`. Write the result in `verification/README.md`.
 
 ## Workflow follow-up
 
