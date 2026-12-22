@@ -1,0 +1,32 @@
+version: 1
+id: record-direct-changes-accept-change
+point: accept-change
+title: Accept record-direct-changes
+question: Accept the commands that record direct changes and acceptance requests, and that let the trace change after acceptance, as the third change of milestone 6.4?
+options:
+  - id: accept
+    effect: The agent archives the change, merges it to main, pushes, removes the branch and plans change 4, the records at the hook points.
+  - id: request-changes
+    effect: The agent changes the result as you direct and asks again.
+  - id: reject
+    effect: The change stops; the agent asks how to close it.
+evidence:
+  - The whole test suite passes on the final code, 528 of 528.
+  - All 56 scripted cases give the prototype's answer with the product writing every record; one refusal text differs on purpose.
+  - A clean-context reviewer found no way to get work past decision check; its nine faults are corrected.
+  - The pull request review found nothing that blocks approval; its five findings about this change are corrected, and those corrections were tested but not reviewed again.
+risks:
+  - A CI that runs decision check with an earlier Automa fails for a change with a committed trace file, so CI and agents must be updated together; the changelog says so.
+  - No agent has used trace direct yet, because nothing tells an agent to run it until the next change.
+  - A file name with a line break can make two trees share a digest. This is older than the change and is noted in the change engine plan.
+recommendation:
+  option: accept
+  reason: The record side is complete as commands and gives the same verdicts as the prototype.
+subject:
+  change: record-direct-changes
+  base: 8a9d448de9a64b48cc5a10ca44320844415a0de9
+  candidate: cbc0f7becb4de713c315d629193e3e9f0a1824be
+  tree: c4c7ba2e93c4d920b711124b1d32696b6372894d40be907bb6da25bf4daa3f98
+requested:
+  by: claude-code
+  at: "2026-12-22T16:55:18.761Z"
