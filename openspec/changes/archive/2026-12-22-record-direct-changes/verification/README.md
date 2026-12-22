@@ -21,7 +21,7 @@ The script takes case names after the two folders, so the cases can be split ove
 
 ```bash
 mask() { grep -v "^     \|request for the judge" "$1" | sed -E 's/\b[0-9a-f]{7,40}\b/HASH/g; s/direct-[0-9]{14}-HASH/direct-RUN/g; s/[0-9.]+ ?(ms|s|KB)\b/N \1/g'; }
-diff <(mask ../../archive/2026-12-21-design-the-trace-and-flow-check/prototype/scripted-runs.out.txt) <(mask out.txt)
+diff <(mask ../../2026-12-21-design-the-trace-and-flow-check/prototype/scripted-runs.out.txt) <(mask out.txt)
 ```
 
 **Result:** all 56 cases give the prototype's answer. One line differs, as it did for the record command: in case X9 the refusal names the options `approve, request-changes and reject`. `oracle.out.txt` is the output, without the request for the judge that case F prints.

@@ -2,7 +2,7 @@
 
 ## Context
 
-[The trace and the flow check](../../../docs/architecture/trace.md) is the locked design. `src/trace.ts` already observes the repository and appends a record under the state lock; `src/trace-paths.ts` classifies paths. The prototype's `direct` function, in `prototype/trace.mjs` of [the investigation's folder](../archive/2026-12-21-design-the-trace-and-flow-check/investigation.md), is ported here. The acceptance check's allowed paths are one list in `archivedAfterAcceptance` in `src/acceptance.ts`.
+[The trace and the flow check](../../../../docs/architecture/trace.md) is the locked design. `src/trace.ts` already observes the repository and appends a record under the state lock; `src/trace-paths.ts` classifies paths. The prototype's `direct` function, in `prototype/trace.mjs` of [the investigation's folder](../2026-12-21-design-the-trace-and-flow-check/investigation.md), is ported here. The acceptance check's allowed paths are one list in `archivedAfterAcceptance` in `src/acceptance.ts`.
 
 ```mermaid
 flowchart LR

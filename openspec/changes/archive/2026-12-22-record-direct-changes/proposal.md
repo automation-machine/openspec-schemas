@@ -2,13 +2,13 @@
 
 ## Why
 
-`automa trace record` writes the records of a tracked change, but three parts of the record side of [The trace and the flow check](../../../docs/architecture/trace.md) are still missing, and all three are commands, not installation:
+`automa trace record` writes the records of a tracked change, but three parts of the record side of [The trace and the flow check](../../../../docs/architecture/trace.md) are still missing, and all three are commands, not installation:
 
-- **A direct change has no record.** The [direct route](../../../docs/flows/direct.md) is for a small change without an OpenSpec change, such as a typo or a one-line fix. Its target flow leaves one record with the reason, which is what makes the route a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md)).
+- **A direct change has no record.** The [direct route](../../../../docs/flows/direct.md) is for a small change without an OpenSpec change, such as a typo or a one-line fix. Its target flow leaves one record with the reason, which is what makes the route a recorded choice ([Decision 062: Record every run at the change engine's hook points and check it against the repository](../../../../docs/decisions/062-record-runs-at-hook-points-and-check-them.md)).
 - **The record of an acceptance request is written by hand.** `trace record --step acceptance.requested` notes the content of the change folder that the judge is asked about. The design says the command that requests acceptance writes it itself, so no actor has to remember it.
 - **The trace cannot change after acceptance.** The archive steps record themselves after the judge accepted, and `automa decision check` lets only `openspec/changes/`, `openspec/specs/`, `.automa/decisions/` and `.automa/reviews/` change then.
 
-This is the third change of milestone 6.4 in [the change engine plan](../../../docs/plans/change-engine.md). The plan had one change for all the recording that remains. It is split in two here: this change is the commands, which scripted cases can prove, and the next one is what `init` and `update` install, which needs agent runs on three hosts.
+This is the third change of milestone 6.4 in [the change engine plan](../../../../docs/plans/change-engine.md). The plan had one change for all the recording that remains. It is split in two here: this change is the commands, which scripted cases can prove, and the next one is what `init` and `update` install, which needs agent runs on three hosts.
 
 ## What Changes
 
