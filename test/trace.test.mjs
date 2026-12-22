@@ -350,6 +350,18 @@ test('names with spaces and other characters, a rename with an edit and line-end
   for (const [file, hash] of Object.entries(noted)) assert.equal(hash, committed[file] ?? null, file);
 });
 
+// Git compares a file's time with the index's to know that it must read the file.
+test('an edit of the same size, made as the index was written, is noted [TRACE-003] [Test-type: Integration] [Case: same-time] [Coverage: positive]', t => {
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');
+  p.git('config', 'core.trustctime', 'false');
+  const time = new Date('2026-01-01T00:00:00Z'), setTime = file => fs.utimesSync(path.join(p.root, file), time, time);
+  setTime('src/moved.mjs'); p.git('update-index', '--refresh');
+  p.write('src/moved.mjs', p.read('src/moved.mjs').replace(/\d/, '9')); setTime('src/moved.mjs'); setTime('.git/index');
+  p.record('add-vat', 'change.apply.completed');
+  assert.equal(p.last('add-vat').observed.paths['src/moved.mjs'], p.git('hash-object', 'src/moved.mjs'));
+});
+
 test('a symbolic link is noted as Git commits it [TRACE-003] [Test-type: Integration] [Case: symlink] [Coverage: positive]', t => {
   const p = project(t);
   p.git('checkout', '-qb', 'add-vat'); p.change('add-vat');

@@ -65,7 +65,14 @@ function snapshot(root: string): Map<string, string> {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-trace-'));
   try {
     const index = path.join(folder, 'index'), real = path.resolve(root, tryGit(root, ['rev-parse', '--git-path', 'index']));
-    if (fs.existsSync(real)) fs.copyFileSync(real, index);
+    if (fs.existsSync(real)) {
+      // Git reads a file again when it is not older than the index. A copy is
+      // newer than the original, which would hide an edit made just after the
+      // index was written, so it keeps the original's time, rounded down.
+      const written = Math.floor(fs.statSync(real).mtimeMs / 1000);
+      fs.copyFileSync(real, index);
+      fs.utimesSync(index, written, written);
+    }
     const objects = path.join(folder, 'objects');
     fs.mkdirSync(path.join(objects, 'info'), {recursive: true});
     fs.writeFileSync(path.join(objects, 'info', 'alternates'), path.resolve(root, git(root, ['rev-parse', '--git-path', 'objects']).trim()).replaceAll('\\', '/') + '\n');
