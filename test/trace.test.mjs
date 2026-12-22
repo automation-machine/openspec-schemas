@@ -699,6 +699,22 @@ test('a history that Git cannot read is reported, not taken for unrelated histor
   assert.equal(p.exists('.automa/trace'), false);
 });
 
+// Older Git, such as 2.43, answers a missing commit with the exit code for histories that share nothing.
+test('a broken history is reported when Git answers as older versions do [TRACE-004] [Test-type: Integration] [Case: broken-history-older-git] [Coverage: negative]', t => {
+  if (process.platform === 'win32') return t.skip('Node on Windows does not start a script in place of git.exe');
+  const p = project(t);
+  p.git('checkout', '-qb', 'add-vat'); p.write('src/price.mjs', 'one\n'); const parent = p.commit('one');
+  p.write('src/price.mjs', 'two\n'); p.commit('two'); p.change('add-vat');
+  fs.rmSync(path.join(p.root, '.git/objects', parent.slice(0, 2), parent.slice(2)), {force: true});
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'automa-older-git-')), before = process.env.PATH;
+  t.after(() => { process.env.PATH = before; fs.rmSync(folder, {recursive: true, force: true}); });
+  const real = spawnSync('sh', ['-c', 'command -v git'], {encoding: 'utf8'}).stdout.trim();
+  fs.writeFileSync(path.join(folder, 'git'), `#!/bin/sh\n"${real}" "$@"\ncode=$?\n[ "$1" = merge-base ] && [ $code -gt 1 ] && exit 1\nexit $code\n`, {mode: 0o755});
+  process.env.PATH = `${folder}${path.delimiter}${before}`;
+  assert.match(p.record('add-vat', 'change.create.completed', {expected: 2}).stderr, /Cannot compare HEAD with the integration branch/);
+  assert.equal(p.exists('.automa/trace'), false);
+});
+
 test('a direct record and a late one have exactly the named fields [TRACE-015] [Test-type: Integration] [Case: direct-fields] [Coverage: positive]', t => {
   const p = project(t);
   p.git('checkout', '-qb', 'fix'); p.write('src/price.mjs', 'fixed\n');

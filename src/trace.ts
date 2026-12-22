@@ -104,11 +104,17 @@ function integrationTip(root: string): string {
 }
 
 // The newest commit both histories hold, or null when they share none. Git
-// says that with exit code 1; any other failure is reported as it is.
+// says that with exit code 1; any other failure is reported as it is. Older
+// versions, such as 2.43, also exit 1 when a commit is missing, so the answer
+// counts only when both histories can be read to the end.
 function mergeBase(root: string, tip: string): string | null {
-  const result = spawnSync('git', ['merge-base', 'HEAD', tip], {cwd: root, encoding: 'utf8', windowsHide: true});
+  const run = (...args: string[]) => spawnSync('git', args, {cwd: root, encoding: 'utf8', windowsHide: true});
+  let result = run('merge-base', 'HEAD', tip);
   if (result.status === 0) return result.stdout.trim();
-  if (result.status === 1) return null;
+  if (result.status === 1) {
+    result = run('rev-list', '--count', 'HEAD', tip);
+    if (result.status === 0) return null;
+  }
   throw Error(`Cannot compare HEAD with the integration branch: ${result.error?.message ?? result.stderr.trim()}`);
 }
 
